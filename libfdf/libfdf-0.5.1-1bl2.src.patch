@@ -1,0 +1,23 @@
+--- origsrc/libfdf-0.5.1/src/Makefile.am	2023-11-18 19:36:35.000000000 +0000
++++ src/libfdf-0.5.1/src/Makefile.am	2026-11-28 19:11:01.988883900 +0000
+@@ -38,8 +38,9 @@ endif
+ # Define the FDF library
+ lib_LTLIBRARIES = libfdf.la
+ 
++AM_CPPFLAGS = -I$(top_builddir)/src
+ libfdf_la_SOURCES = $(fdf_srcs)
+-libfdf_la_LDFLAGS = -version-info 0:0:0
++libfdf_la_LDFLAGS = -no-undefined -version-info 0:0:0
+ 
+ # Install Fortran modules
+ f03moddir = $(includedir)
+@@ -61,6 +62,9 @@ parse.$(LTOBJEXT): \
+   utils.$(LTOBJEXT)
+ utils.$(LTOBJEXT): \
+   prec.$(LTOBJEXT)
++legacy_units.$(LTOBJEXT): \
++  prec.$(LTOBJEXT) \
++  utils.$(LTOBJEXT)
+ 
+ # Local cleaning
+ CLEANFILES = $(fdf_mods)

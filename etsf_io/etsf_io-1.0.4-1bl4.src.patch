@@ -1,5 +1,5 @@
---- origsrc/etsf_io-1.0.4/configure.ac	2011-11-25 22:18:31.000000000 +0900
-+++ src/etsf_io-1.0.4/configure.ac	2026-06-24 06:45:36.385260200 +0900
+--- origsrc/etsf_io-1.0.4/configure.ac	2011-11-25 13:18:31.000000000 +0000
++++ src/etsf_io-1.0.4/configure.ac	2026-11-28 19:12:42.727881600 +0000
 @@ -27,6 +27,8 @@ dnl Set th default prefix to /opt (see t
  dnl on the nanoquanta mailing list of october 2006).
  AC_PREFIX_DEFAULT([/opt])
@@ -9,8 +9,8 @@
  dnl If FC environement variable is not already set, it
  dnl looks for a modern Fortran compiler, prefering newest
  dnl fortran available (e. g. Fortran95). Then FC variable
---- origsrc/etsf_io-1.0.4/src/group_level/Makefile.am	2013-09-19 18:15:19.000000000 +0900
-+++ src/etsf_io-1.0.4/src/group_level/Makefile.am	2026-06-24 06:45:36.391158800 +0900
+--- origsrc/etsf_io-1.0.4/src/group_level/Makefile.am	2013-09-19 09:15:19.000000000 +0000
++++ src/etsf_io-1.0.4/src/group_level/Makefile.am	2026-11-28 19:12:42.727881600 +0000
 @@ -1,4 +1,4 @@
 -lib_LIBRARIES = libetsf_io.a
 +lib_LTLIBRARIES = libetsf_io.la
@@ -31,8 +31,8 @@
  
  #dependencies
  etsf_io.o: etsf_io.f90 \
---- origsrc/etsf_io-1.0.4/src/low_level/Makefile.am	2013-09-19 18:10:51.000000000 +0900
-+++ src/etsf_io-1.0.4/src/low_level/Makefile.am	2026-06-24 06:45:36.395179400 +0900
+--- origsrc/etsf_io-1.0.4/src/low_level/Makefile.am	2013-09-19 09:10:51.000000000 +0000
++++ src/etsf_io-1.0.4/src/low_level/Makefile.am	2026-11-28 19:12:42.729909900 +0000
 @@ -1,4 +1,4 @@
 -lib_LIBRARIES = libetsf_io_low_level.a
 +lib_LTLIBRARIES = libetsf_io_low_level.la
@@ -50,8 +50,8 @@
  
  CLEANFILES = $(module_DATA)
  
---- origsrc/etsf_io-1.0.4/src/utils/Makefile.am	2013-09-19 18:15:19.000000000 +0900
-+++ src/etsf_io-1.0.4/src/utils/Makefile.am	2026-06-24 06:45:36.399199700 +0900
+--- origsrc/etsf_io-1.0.4/src/utils/Makefile.am	2013-09-19 09:15:19.000000000 +0000
++++ src/etsf_io-1.0.4/src/utils/Makefile.am	2026-11-28 19:12:42.729909900 +0000
 @@ -2,7 +2,7 @@ vpath %.a $(top_builddir)/src/group_leve
  
  bin_PROGRAMS = etsf_io
@@ -69,13 +69,13 @@
 +libetsf_io_utils_la_SOURCES = etsf_io_file.f90 \
  	etsf_io_tools.f90
 +libetsf_io_utils_la_LDFLAGS = -no-undefined
-+libetsf_io_utils_la_LIBADD = $(top_builddir)/src/group_level/libetsf_io.la
++libetsf_io_utils_la_LIBADD = $(top_builddir)/src/group_level/libetsf_io.la $(top_builddir)/src/low_level/libetsf_io_low_level.la
  
  etsf_io_SOURCES = etsf_io.f90
 -etsf_io_LDFLAGS = -L$(top_builddir)/src/group_level -L.
 -etsf_io_LDADD = -letsf_io_utils -letsf_io
 +etsf_io_LDFLAGS =
-+etsf_io_LDADD = $(top_builddir)/src/utils/libetsf_io_utils.la $(top_builddir)/src/group_level/libetsf_io.la
++etsf_io_LDADD = libetsf_io_utils.la $(top_builddir)/src/group_level/libetsf_io.la $(top_builddir)/src/low_level/libetsf_io_low_level.la
  
  
  #dependencies
@@ -92,12 +92,12 @@
 +etsf_io_tools.o: $(top_builddir)/src/group_level/libetsf_io.la
  
 -etsf_io.o: libetsf_io_utils.a
-+etsf_io.o: $(top_builddir)/src/utils/libetsf_io_utils.la
++etsf_io.o: libetsf_io_utils.la
  
  ETSF_IO_FILE.@MODULE_EXT@ etsf_io_file.@MODULE_EXT@: \
  	etsf_io_file.o
---- origsrc/etsf_io-1.0.4/tests/group_level/Makefile.am	2013-09-19 18:14:59.000000000 +0900
-+++ src/etsf_io-1.0.4/tests/group_level/Makefile.am	2026-06-24 06:45:36.405206400 +0900
+--- origsrc/etsf_io-1.0.4/tests/group_level/Makefile.am	2013-09-19 09:14:59.000000000 +0000
++++ src/etsf_io-1.0.4/tests/group_level/Makefile.am	2026-11-28 19:12:42.731938400 +0000
 @@ -14,20 +14,20 @@ EXTRA_DIST = \
  check_PROGRAMS = tests_init tests_write tests_read tests_copy
  
@@ -127,7 +127,7 @@
  
  TESTS = run
  
-@@ -35,19 +35,19 @@ CLEANFILES = run tests_init.log tests_wr
+@@ -35,25 +35,25 @@ CLEANFILES = run tests_init.log tests_wr
  
  #dependencies
  tests_init.o: tests_init.f90 \
@@ -151,8 +151,27 @@
  
  tests_module.o: tests_module.f90
  
---- origsrc/etsf_io-1.0.4/tests/low_level/Makefile.am	2013-09-19 18:15:10.000000000 +0900
-+++ src/etsf_io-1.0.4/tests/low_level/Makefile.am	2026-06-24 06:45:36.406716800 +0900
+ #additional rules
+ run: $(srcdir)/tests_run.sh tests_init.log tests_write.log tests_read.log tests_copy.log
+-	\cp $(srcdir)/tests_run.sh run
++	cp $(srcdir)/tests_run.sh run
+ 
+ run-tests: tests_init.log tests_write.log tests_read.log tests_copy.log
+ 	cat *.log
+--- origsrc/etsf_io-1.0.4/tests/group_level/tests_module.f90	2010-03-29 16:09:37.000000000 +0000
++++ src/etsf_io-1.0.4/tests/group_level/tests_module.f90	2026-11-28 19:12:42.731938400 +0000
+@@ -370,8 +370,8 @@ contains
+   end subroutine allocate_str_1D
+ 
+   subroutine check_mem_str_0D(string, length, varname, lstat, error_data)
+-    character(len = length), intent(in) :: string
+     integer, intent(in) :: length
++    character(len = length), intent(in) :: string
+     character(len = *), intent(in) :: varname
+     logical, intent(out) :: lstat
+     type(etsf_io_low_error), intent(inout) :: error_data
+--- origsrc/etsf_io-1.0.4/tests/low_level/Makefile.am	2013-09-19 09:15:10.000000000 +0000
++++ src/etsf_io-1.0.4/tests/low_level/Makefile.am	2026-11-28 19:12:42.733964700 +0000
 @@ -27,16 +27,16 @@ check_PROGRAMS = tests_read \
  
  tests_read_SOURCES = tests_read.f90
@@ -174,3 +193,12 @@
  
  TESTS = run
  
+@@ -51,7 +51,7 @@ tests_write.o: tests_write.f90 \
+ 
+ #additional rules
+ run: $(srcdir)/tests_run.sh tests_read.log tests_write.log
+-	\cp $(srcdir)/tests_run.sh run
++	cp $(srcdir)/tests_run.sh run
+ 
+ run-tests: tests_read.log tests_write.log
+ 	cat *.log

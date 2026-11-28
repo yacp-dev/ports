@@ -1,0 +1,103 @@
+--- origsrc/ememoa-0.0.28/src/lib/ememoa/Makefile.am	2010-04-23 09:51:47.000000000 +0000
++++ src/ememoa-0.0.28/src/lib/ememoa/Makefile.am	2026-11-28 18:38:38.070977800 +0000
+@@ -10,7 +10,7 @@ libememoa_la_SOURCES 	=			\
+ 	mempool_struct.h
+ libememoa_la_CFLAGS	= $(PTHREAD_CFLAGS) @COVERAGE_CFLAGS@
+ libememoa_la_LIBADD     = @COVERAGE_LIBS@
+-libememoa_la_LDFLAGS	= $(PTHREAD_CFLAGS) $(PTHREAD_LIBS) -version-info 0:26:0
++libememoa_la_LDFLAGS	= -no-undefined $(PTHREAD_CFLAGS) $(PTHREAD_LIBS) -version-info 0:26:0
+ CC			= $(PTHREAD_CC)
+ INCLUDES		= -I$(top_srcdir)/include
+ 
+--- origsrc/ememoa-0.0.28/test/test06.c	2010-04-23 09:51:46.000000000 +0000
++++ src/ememoa-0.0.28/test/test06.c	2026-11-28 18:38:38.072991500 +0000
+@@ -3,6 +3,7 @@
+ #include <sys/mman.h>
+ 
+ #include "ememoa_mempool_fixed.h"
++#include "ememoa_memory_base.h"
+ 
+ unsigned int	test_zone;
+ 
+--- origsrc/ememoa-0.0.28/test/test07.c	2010-04-23 09:51:46.000000000 +0000
++++ src/ememoa-0.0.28/test/test07.c	2026-11-28 18:38:38.072991500 +0000
+@@ -3,6 +3,7 @@
+ #include <sys/mman.h>
+ 
+ #include "ememoa_mempool_fixed.h"
++#include "ememoa_memory_base.h"
+ 
+ unsigned int	test_zone;
+ 
+--- origsrc/ememoa-0.0.28/test/test08.c	2010-04-23 09:51:46.000000000 +0000
++++ src/ememoa-0.0.28/test/test08.c	2026-11-28 18:38:38.075004100 +0000
+@@ -3,6 +3,7 @@
+ #include <stdio.h>
+ 
+ #include "ememoa_mempool_fixed.h"
++#include "ememoa_memory_base.h"
+ 
+ unsigned int	test_zone;
+ 
+--- origsrc/ememoa-0.0.28/test/test09.c	2010-04-23 09:51:46.000000000 +0000
++++ src/ememoa-0.0.28/test/test09.c	2026-11-28 18:38:38.075004100 +0000
+@@ -3,6 +3,7 @@
+ #include <sys/mman.h>
+ 
+ #include "ememoa_mempool_unknown_size.h"
++#include "ememoa_memory_base.h"
+ 
+ static const char*	test_str = "Stupid test string";
+ static const char*	print_str = "Str: %s, Int: %i\n";
+--- origsrc/ememoa-0.0.28/test/test10.c	2010-04-23 09:51:46.000000000 +0000
++++ src/ememoa-0.0.28/test/test10.c	2026-11-28 18:38:38.077016800 +0000
+@@ -3,6 +3,7 @@
+ #include <sys/mman.h>
+ 
+ #include "ememoa_mempool_unknown_size.h"
++#include "ememoa_memory_base.h"
+ 
+ static const char*	test_str = "Stupid test string";
+ static const char*	print_str = "Str: %s, Int: %i\n";
+--- origsrc/ememoa-0.0.28/test/test14.c	2010-04-23 09:51:46.000000000 +0000
++++ src/ememoa-0.0.28/test/test14.c	2026-11-28 18:38:38.077016800 +0000
+@@ -3,6 +3,7 @@
+ #include <sys/mman.h>
+ 
+ #include "ememoa_mempool_unknown_size.h"
++#include "ememoa_memory_base.h"
+ 
+ unsigned int	test_zone;
+ 
+--- origsrc/ememoa-0.0.28/test/test15.c	2010-04-23 09:51:46.000000000 +0000
++++ src/ememoa-0.0.28/test/test15.c	2026-11-28 18:38:38.079031800 +0000
+@@ -6,6 +6,7 @@
+ #include <sys/mman.h>
+ 
+ #include "ememoa_mempool_unknown_size.h"
++#include "ememoa_memory_base.h"
+ 
+ unsigned long int random_seed()
+ {
+--- origsrc/ememoa-0.0.28/test/test16.c	2010-04-23 09:51:46.000000000 +0000
++++ src/ememoa-0.0.28/test/test16.c	2026-11-28 18:38:38.079031800 +0000
+@@ -5,7 +5,8 @@
+ #include <time.h>
+ #include <sys/mman.h>
+ 
+-#include "ememoa_mempool_unknown_size.h"
++#include "ememoa_mempool_fixed.h"
++#include "ememoa_memory_base.h"
+ 
+ unsigned long int random_seed()
+ {
+--- origsrc/ememoa-0.0.28/test/test17.c	2010-04-23 09:51:46.000000000 +0000
++++ src/ememoa-0.0.28/test/test17.c	2026-11-28 18:38:38.080795500 +0000
+@@ -6,6 +6,7 @@
+ #include <sys/mman.h>
+ 
+ #include "ememoa_mempool_unknown_size.h"
++#include "ememoa_memory_base.h"
+ 
+ #define MEMSIZE 1024 * 1024
+ #define MAX_POOL 10

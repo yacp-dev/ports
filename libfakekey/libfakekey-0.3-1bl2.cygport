@@ -1,15 +1,21 @@
 HOMEPAGE="https://git.yoctoproject.org/${PN}/"
-SRC_URI="https://git.yoctoproject.org/${PN}/snapshot/${P}.tar.gz"
+GIT_URI="https://git.yoctoproject.org/${PN}"
+GIT_TAG="${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Library for simulating key press events under X11"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="LGPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
-# LICENSE_URI=""
+LICENSE="LGPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
+LICENSE_URI="https://www.gnu.org/licenses/old-licenses/lgpl-2.0.txt"
 
-BUILD_REQUIRES="libX11-devel libXtst-devel"
+BUILD_REQUIRES="
+	libX11-devel
+	libXtst-devel
+"
+
+inherit git
 
 PKG_NAMES="
 	libfakekey

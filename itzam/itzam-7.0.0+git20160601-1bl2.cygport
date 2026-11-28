@@ -1,5 +1,6 @@
 HOMEPAGE="https://github.com/scottrobertladd/${PN}"
 GIT_URI="https://github.com/scottrobertladd/${PN}.git"
+GIT_REV=ba9195d2c6359e74c19c744e42686f536a71c3f7
 
 CATEGORY="Libs"
 SUMMARY="Deliberately Portable Embedded Database Engine"
@@ -8,15 +9,25 @@ manipulating keyed-access database files containing variable-length, random
 access records. Information is referenced by a user-defined key value; indexes
 may be combined with or remain separate from data."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="README"
 
 inherit git
 
 CYGCONF_ARGS="
 	--program-prefix=${PN}-
 "
+
+src_test() {
+	cd ${B}/test
+	PATH="${B}/src/.libs:${PATH}"
+	for p in befaft cursor overwrite strvar
+	do
+		verbose ./${p}.exe
+	done
+	rm -f *.itz
+}
 
 HTMLDOCS="
 	*.html

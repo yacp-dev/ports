@@ -1,0 +1,59 @@
+--- origsrc/replxx-release-0.0.4/CMakeLists.txt	2021-10-20 21:53:48.000000000 +0000
++++ src/replxx-release-0.0.4/CMakeLists.txt	2026-11-28 19:25:12.921393200 +0000
+@@ -112,9 +112,11 @@ else()
+ endif()
+ target_link_libraries(replxx PUBLIC Threads::Threads)
+ set_target_properties(replxx PROPERTIES VERSION ${PROJECT_VERSION})
++if (CYGWIN)
++	set_target_properties(replxx PROPERTIES SOVERSION ${SOVERSION})
++endif()
+ 
+ set_property(TARGET replxx PROPERTY DEBUG_POSTFIX -d)
+-set_property(TARGET replxx PROPERTY RELWITHDEBINFO_POSTFIX -rd)
+ set_property(TARGET replxx PROPERTY MINSIZEREL_POSTFIX)
+ if ( NOT BUILD_SHARED_LIBS AND MSVC )
+ 	set_property(TARGET replxx PROPERTY OUTPUT_NAME replxx-static)
+@@ -125,7 +127,7 @@ generate_export_header(replxx)
+ configure_package_config_file(
+ 	"${PROJECT_SOURCE_DIR}/replxx-config.cmake.in"
+ 	"${PROJECT_BINARY_DIR}/replxx-config.cmake"
+-	INSTALL_DESTINATION ${CMAKE_INSTALL_DATADIR}/cmake/replxx
++	INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/replxx
+ 	NO_CHECK_REQUIRED_COMPONENTS_MACRO
+ 	NO_SET_AND_CHECK_MACRO
+ )
+@@ -145,7 +147,7 @@ install(
+ install(
+ 	EXPORT replxx-targets
+ 	NAMESPACE replxx::
+-	DESTINATION ${CMAKE_INSTALL_DATADIR}/cmake/replxx
++	DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/replxx
+ )
+ 
+ install(
+@@ -153,7 +155,7 @@ install(
+ 		"${PROJECT_BINARY_DIR}/replxx-config-version.cmake"
+ 		"${PROJECT_BINARY_DIR}/replxx-config.cmake"
+ 	DESTINATION
+-		${CMAKE_INSTALL_DATADIR}/cmake/replxx
++		${CMAKE_INSTALL_LIBDIR}/cmake/replxx
+ )
+ 
+ # headers
+@@ -221,3 +223,16 @@ set(CPACK_STRIP_FILES "ON")
+ 
+ set(CPACK_DEBIAN_PACKAGE_SECTION "utilities")
+ 
++file(WRITE "${CMAKE_BINARY_DIR}/replxx.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: replxx
++Description: Readline and libedit replacement
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lreplxx
++Cflags: -I\${includedir}
++")
++install(FILES ${CMAKE_BINARY_DIR}/replxx.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

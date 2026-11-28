@@ -1,5 +1,5 @@
---- origsrc/libfixc-0.1.1/m4/sxe-compiler.m4	2013-03-21 16:28:58.000000000 +0900
-+++ src/libfixc-0.1.1/m4/sxe-compiler.m4	2024-10-29 11:52:50.664878000 +0900
+--- origsrc/libfixc-0.1.1/m4/sxe-compiler.m4	2013-03-21 07:28:58.000000000 +0000
++++ src/libfixc-0.1.1/m4/sxe-compiler.m4	2026-11-28 19:58:22.018903600 +0000
 @@ -233,9 +233,9 @@ AC_DEFUN([SXE_FEATFLAGS], [dnl
  	SXE_CHECK_COMPILER_FLAGS([-static-intel], [
  		cflags="${cflags} ${XFLAG} -static-intel"
@@ -22,8 +22,8 @@
  	SXE_WARNFLAGS
  	SXE_OPTIFLAGS
  	SXE_FEATFLAGS
---- origsrc/libfixc-0.1.1/m4/sxe-libtool.m4	2013-03-21 16:28:58.000000000 +0900
-+++ src/libfixc-0.1.1/m4/sxe-libtool.m4	2024-10-29 11:52:50.664878000 +0900
+--- origsrc/libfixc-0.1.1/m4/sxe-libtool.m4	2013-03-21 07:28:58.000000000 +0000
++++ src/libfixc-0.1.1/m4/sxe-libtool.m4	2026-11-28 19:58:22.018903600 +0000
 @@ -57,7 +57,7 @@ AC_DEFUN([_SXE_CHECK_LT2], [dnl
  	dnl for the `old' libtool2 stuff as this is available through
  	dnl cvs only and we stick with the latest
@@ -33,8 +33,8 @@
  ])dnl _SXE_CHECK_LT2
  
  AC_DEFUN([SXE_CHECK_LIBLTDL], [dnl
---- origsrc/libfixc-0.1.1/src/Makefile.am	2013-03-21 16:28:58.000000000 +0900
-+++ src/libfixc-0.1.1/src/Makefile.am	2024-10-29 11:52:50.664878000 +0900
+--- origsrc/libfixc-0.1.1/src/Makefile.am	2013-03-21 07:28:58.000000000 +0000
++++ src/libfixc-0.1.1/src/Makefile.am	2026-11-28 19:58:22.020930600 +0000
 @@ -1,7 +1,7 @@
  ### Makefile.am
  
@@ -59,8 +59,19 @@
  fix2fixml_LDADD = libfixc.la
  
  
---- origsrc/libfixc-0.1.1/test/Makefile.am	2013-03-21 16:28:58.000000000 +0900
-+++ src/libfixc-0.1.1/test/Makefile.am	2024-10-29 11:52:50.664878000 +0900
+--- origsrc/libfixc-0.1.1/src/fix.c	2013-03-21 07:28:58.000000000 +0000
++++ src/libfixc-0.1.1/src/fix.c	2026-11-28 19:58:22.020930600 +0000
+@@ -290,7 +290,7 @@ make_fixc_msg(fixc_ctxt_t ctx)
+ 
+ #if defined HAVE_ZLIB_H
+ /* forward for anal() */
+-static int __fixc_from_fixz();
++static int __fixc_from_fixz(fixc_msg_t res, char *msg, size_t msglen);
+ #endif	/* HAVE_ZLIB_H */
+ 
+ static kv_state_t
+--- origsrc/libfixc-0.1.1/test/Makefile.am	2013-03-21 07:28:58.000000000 +0000
++++ src/libfixc-0.1.1/test/Makefile.am	2026-11-28 19:58:22.022956700 +0000
 @@ -71,13 +71,13 @@ fixml_tests += fixc_to_fixml_01
  fixc_to_fixml_01_LDADD = $(top_builddir)/src/libfixc.la
  fixml_tests += fixc_to_fixml_02

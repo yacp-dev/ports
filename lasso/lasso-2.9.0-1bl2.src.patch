@@ -1,0 +1,273 @@
+--- origsrc/lasso-2.9.0/bindings/python/Makefile.am	2024-05-14 17:04:04.790964500 +0000
++++ src/lasso-2.9.0/bindings/python/Makefile.am	2026-11-28 21:26:08.991763300 +0000
+@@ -15,7 +15,7 @@ python_LTLIBRARIES = _lasso.la
+ 
+ nodist__lasso_la_SOURCES = _lasso.c
+ _lasso_la_CFLAGS = -fno-strict-aliasing $(LASSO_CORE_CFLAGS) $(PY_CFLAGS) $(AM_CFLAGS)
+-_lasso_la_LIBADD = $(top_builddir)/lasso/liblasso.la $(LASSO_LIBS)
++_lasso_la_LIBADD = $(top_builddir)/lasso/liblasso.la $(LASSO_LIBS) -lpython$(PYTHON_VERSION)
+ if DARWIN
+ _lasso_la_LDFLAGS = -no-undefined -module -avoid-version -Wl,-F. -Wl,-F. -bundle -framework Python 
+ else
+--- origsrc/lasso-2.9.0/lasso/xml/tools.c	2025-08-11 08:59:37.781407900 +0000
++++ src/lasso-2.9.0/lasso/xml/tools.c	2026-11-28 21:26:08.991763300 +0000
+@@ -48,6 +48,13 @@
+ 
+ #include <openssl/evp.h>
+ #include <openssl/pem.h>
++#include <openssl/x509.h>
++#include <openssl/err.h>
++#ifdef __CYGWIN__
++#include <dlfcn.h>
++__declspec(dllimport) void* __stdcall GetModuleHandleA(const char *lpModuleName);
++__declspec(dllimport) void* __stdcall GetProcAddress(void *hModule, const char *lpProcName);
++#endif
+ 
+ #include <xmlsec/base64.h>
+ #include <xmlsec/crypto.h>
+@@ -336,42 +343,89 @@ xmlSecKeyPtr lasso_get_public_key_from_p
+ xmlSecKeyPtr
+ lasso_get_public_key_from_pem_cert_file(const char *pem_cert_file)
+ {
+-	FILE *fd;
+-	X509 *pem_cert;
+-	xmlSecKeyDataPtr data;
+-	xmlSecKeyPtr key = NULL;
+-
+ 	g_return_val_if_fail(pem_cert_file != NULL, NULL);
+ 
+-	/* load pem certificate from file */
+-	fd = fopen(pem_cert_file, "r");
+-	if (fd == NULL) {
+-		message(G_LOG_LEVEL_CRITICAL, "Failed to open %s pem certificate file",
+-				pem_cert_file);
+-		return NULL;
+-	}
+-	/* read the pem X509 certificate */
+-	pem_cert = PEM_read_X509(fd, NULL, NULL, NULL);
+-	fclose(fd);
+-	if (pem_cert == NULL) {
+-		message(G_LOG_LEVEL_CRITICAL, "Failed to read X509 certificate");
+-		return NULL;
+-	}
++	return xmlSecCryptoAppKeyLoad(pem_cert_file,
++			xmlSecKeyDataFormatCertPem, NULL, NULL, NULL);
++}
+ 
+-	/* get public key value in certificate */
+-	data = xmlSecOpenSSLX509CertGetKey(pem_cert);
+-	if (data != NULL) {
+-		/* create key and set key value */
+-		key = xmlSecKeyCreate();
+-		xmlSecKeySetValue(key, data);
+-	} else {
+-		message(G_LOG_LEVEL_CRITICAL,
+-				"Failed to get the public key in the X509 certificate");
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++#include <openssl/provider.h>
++
++static void
++lasso_init_openssl3_providers(void)
++{
++	static int init_done = 0;
++	if (!init_done) {
++		init_done = 1;
++		setenv("OPENSSL_ENABLE_SHA1_SIGNATURES", "1", 1);
++		OSSL_PROVIDER_load(NULL, "legacy");
++		OSSL_PROVIDER_load(NULL, "default");
++		EVP_set_default_properties(NULL, "?fips=no");
+ 	}
+-	X509_free(pem_cert);
++}
++#endif
++
++#ifdef __CYGWIN__
++static EVP_PKEY*
++lasso_compat_convert_pkey_to_openssl3(void *old_pkey, gboolean is_private, gboolean *needs_free)
++{
++	static void *hOldCrypto = NULL;
++	static int tried_load = 0;
++	*needs_free = FALSE;
++
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++	lasso_init_openssl3_providers();
++#endif
+ 
+-	return key;
++	if (!tried_load) {
++		tried_load = 1;
++		hOldCrypto = GetModuleHandleA("cygcrypto-1.0.0.dll");
++		if (!hOldCrypto)
++			hOldCrypto = GetModuleHandleA("cygcrypto-1.1.dll");
++#ifdef RTLD_NOLOAD
++		if (!hOldCrypto)
++			hOldCrypto = dlopen("cygcrypto-1.0.0.dll", RTLD_LAZY | RTLD_NOLOAD);
++		if (!hOldCrypto)
++			hOldCrypto = dlopen("cygcrypto-1.1.dll", RTLD_LAZY | RTLD_NOLOAD);
++#endif
++		if (!hOldCrypto)
++			hOldCrypto = dlopen("cygcrypto-1.0.0.dll", RTLD_LAZY);
++		if (!hOldCrypto)
++			hOldCrypto = dlopen("/usr/bin/cygcrypto-1.0.0.dll", RTLD_LAZY);
++		if (!hOldCrypto)
++			hOldCrypto = dlopen("cygcrypto-1.1.dll", RTLD_LAZY);
++	}
++
++	if (hOldCrypto) {
++		typedef int (*i2d_fn_t)(const void *, unsigned char **);
++		const char *sym = is_private ? "i2d_PrivateKey" : "i2d_PUBKEY";
++		i2d_fn_t p_i2d = (i2d_fn_t)GetProcAddress(hOldCrypto, sym);
++		if (!p_i2d)
++			p_i2d = (i2d_fn_t)dlsym(hOldCrypto, sym);
++		if (p_i2d) {
++			int len = p_i2d(old_pkey, NULL);
++			if (len > 0) {
++				unsigned char *der = g_malloc(len);
++				unsigned char *p = der;
++				if (p_i2d(old_pkey, &p) == len) {
++					const unsigned char *cp = der;
++					EVP_PKEY *new_pkey = is_private
++						? d2i_AutoPrivateKey(NULL, &cp, len)
++						: d2i_PUBKEY(NULL, &cp, len);
++					g_free(der);
++					if (new_pkey) {
++						*needs_free = TRUE;
++						return new_pkey;
++					}
++				}
++				g_free(der);
++			}
++		}
++	}
++	return (EVP_PKEY*)old_pkey;
+ }
++#endif
+ 
+ /**
+  * lasso_get_public_key_from_private_key_file:
+@@ -508,6 +562,9 @@ lasso_query_sign(char *query, LassoSigna
+ 	EVP_MD_CTX *evp_md_ctx = NULL;
+ 	EVP_PKEY *pkey = NULL;
+ 	EVP_PKEY *hmac_pkey = NULL;
++#ifdef __CYGWIN__
++	gboolean free_pkey = FALSE;
++#endif
+ 
+ 	g_return_val_if_fail(query != NULL, NULL);
+ 	g_return_val_if_fail(lasso_ok_signature_method(context.signature_method), NULL);
+@@ -593,6 +650,13 @@ lasso_query_sign(char *query, LassoSigna
+ 				message(G_LOG_LEVEL_CRITICAL, "Failed to get assymetric key");
+ 				goto done;
+ 			}
++#ifdef __CYGWIN__
++			pkey = lasso_compat_convert_pkey_to_openssl3(pkey, TRUE, &free_pkey);
++			if (! pkey) {
++				message(G_LOG_LEVEL_CRITICAL, "Failed to convert assymetric key to OpenSSL 3");
++				goto done;
++			}
++#endif
+ 			break;
+ 		case LASSO_SIGNATURE_METHOD_HMAC_SHA1:
+ 		case LASSO_SIGNATURE_METHOD_HMAC_SHA256:
+@@ -626,6 +690,9 @@ lasso_query_sign(char *query, LassoSigna
+ 		case LASSO_SIGNATURE_METHOD_HMAC_SHA256:
+ 		case LASSO_SIGNATURE_METHOD_HMAC_SHA384:
+ 		case LASSO_SIGNATURE_METHOD_HMAC_SHA512:
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++			lasso_init_openssl3_providers();
++#endif
+ 			evp_md_ctx = EVP_MD_CTX_create();
+ 			if (EVP_DigestSignInit(evp_md_ctx, NULL, md, NULL, pkey) <= 0) {
+ 				message(G_LOG_LEVEL_CRITICAL, "EVP_DigestSignInit failed");
+@@ -695,6 +762,12 @@ done:
+ 		hmac_pkey = NULL;
+ 		pkey = NULL;
+ 	}
++#ifdef __CYGWIN__
++	if (free_pkey && pkey) {
++		EVP_PKEY_free(pkey);
++		pkey = NULL;
++	}
++#endif
+ 	return s_new_query;
+ }
+ 
+@@ -734,6 +807,9 @@ lasso_query_verify_helper(const char *si
+ 	EVP_PKEY *hmac_pkey = NULL;
+ 	unsigned char *new_signature = NULL;
+ 	EVP_MD_CTX *evp_md_ctx = NULL;
++#ifdef __CYGWIN__
++	EVP_PKEY *converted_pkey = NULL;
++#endif
+ 
+ 	if (lasso_strisequal(algorithm, (char*)xmlSecHrefRsaSha1)) {
+ 		goto_cleanup_if_fail_with_rc(key->value->id == xmlSecOpenSSLKeyDataRsaId,
+@@ -823,6 +899,22 @@ lasso_query_verify_helper(const char *si
+ 					message(G_LOG_LEVEL_CRITICAL, "Failed to get assymetric key");
+ 					goto_cleanup_with_rc(LASSO_DS_ERROR_INVALID_SIGNATURE);
+ 				}
++#ifdef __CYGWIN__
++				{
++					gboolean free_pkey = FALSE;
++					pkey = lasso_compat_convert_pkey_to_openssl3(pkey, FALSE, &free_pkey);
++					if (! pkey) {
++						message(G_LOG_LEVEL_CRITICAL, "Failed to convert public key to OpenSSL 3");
++						goto_cleanup_with_rc(LASSO_DS_ERROR_INVALID_SIGNATURE);
++					}
++					if (free_pkey) {
++						converted_pkey = pkey;
++					}
++				}
++#endif
++#if OPENSSL_VERSION_NUMBER >= 0x30000000L
++				lasso_init_openssl3_providers();
++#endif
+ 				if (1 != EVP_DigestVerifyInit(evp_md_ctx, NULL, md, NULL, pkey)) {
+ 					message(G_LOG_LEVEL_CRITICAL, "EVP_DigestVerifyInit failed");
+ 					goto_cleanup_with_rc(LASSO_DS_ERROR_INVALID_SIGNATURE);
+@@ -897,6 +989,12 @@ cleanup:
+ 		EVP_PKEY_free(hmac_pkey);
+ 		hmac_pkey = NULL;
+ 	}
++#ifdef __CYGWIN__
++	if (converted_pkey) {
++		EVP_PKEY_free(converted_pkey);
++		converted_pkey = NULL;
++	}
++#endif
+ 	return rc;
+ 
+ }
+@@ -2614,7 +2712,9 @@ lasso_xmlURIEscapeStr(const xmlChar *fro
+ 			len += 3;
+ 	}
+ 
+-	result = g_malloc0(len + 1);
++	result = (xmlChar*)xmlMalloc(len + 1);
++	if (result == NULL)
++		return NULL;
+ 	ri = 0;
+ 
+ 	for (fp = from; *fp; fp++) {
+--- origsrc/lasso-2.9.0/tests/Makefile.am	2024-05-14 17:04:04.802964600 +0000
++++ src/lasso-2.9.0/tests/Makefile.am	2026-11-28 21:26:08.993776200 +0000
+@@ -23,19 +23,16 @@ tests_LDADD = \
+ 	$(top_builddir)/lasso/liblasso.la \
+ 	$(LASSO_LIBS) \
+ 	$(CHECK_LIBS)
+-tests_LDFLAGS = -rpath `cd $(top_builddir)/lasso/.libs/; pwd` -static
+ 
+ tests2_SOURCES = tests2.c
+ tests2_LDADD = \
+ 	$(top_builddir)/lasso/liblasso.la \
+ 	$(LASSO_LIBS) \
+ 	$(CHECK_LIBS)
+-tests2_LDFLAGS = -rpath `cd $(top_builddir)/lasso/.libs/; pwd`
+ tests2_CFLAGS = $(AM_CFLAGS) -DSRCDIR=\"$(srcdir)\"
+ 
+ perfs_SOURCES = perfs.c
+ perfs_LDADD = $(top_builddir)/lasso/liblasso.la $(LASSO_LIBS)
+-perfs_LDFLAGS = -rpath `cd $(top_builddir)/lasso/.libs/; pwd`
+ 
+ .PHONY: valgrind
+ 

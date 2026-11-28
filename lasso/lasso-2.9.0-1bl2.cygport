@@ -1,7 +1,8 @@
 HOMEPAGE="https://${PN}.entrouvert.org/"
 SRC_URI="mirror://debian/pool/main/${PN:0:1}/${PN}/${PN}_${PV}.orig.tar.gz"
 PATCH_URI="
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-3/debian/patches/no-Werror-undef.diff
+	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-5/debian/patches/no-Werror-undef.diff
+	https://aur.archlinux.org/cgit/aur.git/plain/0001-include-xmlsec-dl.h-in-lasso.c.patch?h=lasso&id=af997b23afd898d33c466ea6132d4e97bc55c4c4
 "
 
 CATEGORY="Libs"
@@ -19,8 +20,9 @@ BUILD_REQUIRES="
 	libssl-devel
 	libxml2-devel
 	libxmlsec1-devel
+	libxmlsec1-openssl-devel
 	libxslt-devel
-	python39-devel
+	python3-devel
 	zlib-devel
 "
 
@@ -42,7 +44,7 @@ PKG_NAMES="
 	${PN}
 	lib${PN}3
 	lib${PN}-devel
-	python39-${PN}
+	python312-${PN}
 "
 lasso_CONTENTS="
 	usr/share
@@ -55,10 +57,18 @@ liblasso_devel_CONTENTS="
 	usr/lib/lib${PN}*
 	usr/lib/pkgconfig
 "
-python39_lasso_CONTENTS="
-	usr/lib/python3.9
+python312_lasso_CONTENTS="
+	usr/lib/python3.12
 "
 lasso_SUMMARY="${SUMMARY} (licensing & readmes)"
 liblasso3_SUMMARY="${SUMMARY} (runtime)"
 liblasso_devel_SUMMARY="${SUMMARY} (development)"
-python39_lasso_SUMMARY="${SUMMARY} (python39 bindings)"
+python312_lasso_SUMMARY="${SUMMARY} (python312 bindings)"
+
+src_test() {
+	cd ${B}
+	export PATH="${B}/lasso/.libs:${B}/bindings/python/.libs:${PATH}"
+	export PYTHONPATH="${B}/bindings/python:${B}/bindings/python/.libs"
+	export OPENSSL_ENABLE_SHA1_SIGNATURES=1
+	PYTHONFAULTHANDLER=1 cygtest
+}

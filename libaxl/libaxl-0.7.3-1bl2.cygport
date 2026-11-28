@@ -14,6 +14,15 @@ CYGCONF_ARGS="
 	--enable-maintainer-mode
 "
 
+# test_01 parses XML files from the current working directory, which an
+# out-of-tree build doesn't see.
+src_test() {
+	cd ${B}
+	cp -f ${S}/test/*.xml ${S}/test/*.xdl ${S}/test/*.dtd ${B}/test/
+	cygtest
+	rm -f ${B}/test/*.xml ${B}/test/*.xdl ${B}/test/*.dtd
+}
+
 PKG_NAMES="
 	libaxl
 	libaxl0

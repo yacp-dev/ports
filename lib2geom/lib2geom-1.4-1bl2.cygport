@@ -7,20 +7,27 @@ DESCRIPTION="2Geom is a C++ 2D geometry library geared towards processing data a
 with vector graphics. The primary design consideration is ease of use and
 clarity. It is dual-licensed under LGPL 2.1 and MPL 1.1."
 
-LICENSE="LGPL-2.1-only AND MPL-1.1"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-only AND MPL-1.1"
+LICENSE="LGPL-2.1-only AND MPL-1.1 AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-only AND MPL-1.1 AND BSD-3-Clause"
 LICENSE_URI="LICENSE.md"
 
-BUILD_REQUIRES="libcairo-devel libdouble-conversion-devel libglib2.0-devel libgsl-devel libgtest-devel python39-cython python39-devel ragel"
+BUILD_REQUIRES="
+	libboost-devel
+	libcairo-devel
+	libdouble-conversion-devel
+	libglib2.0-devel
+	libgsl-devel
+	libgtest-devel
+	ragel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
-	-D2GEOM_BOOST_PYTHON:BOOL=ON
 	-D2GEOM_BUILD_SHARED:BOOL=ON
-	-D2GEOM_CYTHON_BINDINGS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 src_test()
@@ -55,3 +62,4 @@ lib2geom_devel_CONTENTS="
 lib2geom_SUMMARY="${SUMMARY} (licensing & readmes)"
 lib2geom1_4_0_SUMMARY="${SUMMARY} (runtime)"
 lib2geom_devel_SUMMARY="${SUMMARY} (development)"
+lib2geom_devel_REQUIRES="libdouble-conversion-devel"

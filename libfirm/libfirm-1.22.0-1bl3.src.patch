@@ -1,0 +1,205 @@
+--- origsrc/libfirm-libfirm-1.22.0/CMakeLists.txt	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/CMakeLists.txt	2026-11-29 00:03:01.048206500 +0000
+@@ -3,7 +3,7 @@ if(POLICY CMP0042)
+ 	cmake_policy(SET CMP0042 NEW)
+ endif()
+ if(POLICY CMP0063)
+-	cmake_policy(SET CMP0063 OLD)
++	cmake_policy(SET CMP0063 NEW)
+ endif()
+ 
+ project(libfirm C)
+@@ -297,6 +297,8 @@ endif()
+ 
+ function(gen_ir target)
+ 	get_filename_component(basename "${target}" NAME)
++	get_filename_component(TARGETDIR "${target}" DIRECTORY)
++	file(MAKE_DIRECTORY "${TARGETDIR}")
+ 	add_custom_command (
+ 		OUTPUT ${target}
+ 		COMMAND ${PYTHON_EXECUTABLE} ${GEN_IR_DIR}/gen_ir.py ${IR_SPEC} ${GEN_TEMPLATEDIR}/${basename} > ${target}
+@@ -308,6 +310,7 @@ endfunction()
+ 
+ function(begen generator target spec)
+ 	get_filename_component(TARGETDIR "${target}" DIRECTORY)
++	file(MAKE_DIRECTORY "${TARGETDIR}")
+ 	set(GENERATOR ${PROJECT_SOURCE_DIR}/ir/be/scripts/${generator})
+ 	add_custom_command(
+ 		OUTPUT ${target}
+@@ -436,6 +439,42 @@ add_library(firm ${SOURCES})
+ if(UNIX)
+ 	target_link_libraries(firm LINK_PUBLIC m)
+ endif()
++if (DEFINED SOVERSION)
++	set_target_properties(firm PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
++enable_testing()
++add_custom_target(
++	check
++	${CMAKE_CTEST_COMMAND} -C $<CONFIG>
++	WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
++)
++
++add_library(firm_static STATIC ${SOURCES})
++if(UNIX)
++	target_link_libraries(firm_static LINK_PUBLIC m)
++endif()
++
++set(TESTS
++	unittests/globalmap
++	unittests/nan_payload
++	unittests/rbitset
++	unittests/sc_val_from_bits
++	unittests/snprintf
++	unittests/strcalc
++	unittests/tarval_calc
++	unittests/tarval_float
++	unittests/tarval_floatops
++	unittests/tarval_from_to
++	unittests/tarval_is_long
++)
++foreach(test ${TESTS})
++	string(REPLACE "/" "." test-id ${test})
++	add_executable(${test-id} ${test}.c)
++	target_link_libraries(${test-id} LINK_PRIVATE firm_static)
++	add_test(NAME ${test-id} COMMAND ${test-id})
++	add_dependencies(check ${test-id})
++endforeach(test)
+ 
+ # Create install target
+ set(INSTALL_HEADERS
+@@ -506,7 +545,8 @@ set(INSTALL_HEADERS
+ 
+ install(TARGETS firm
+ 	EXPORT libfirmTargets
+-	DESTINATION lib
++	RUNTIME DESTINATION bin
++	ARCHIVE DESTINATION lib
+ )
+ foreach(header ${INSTALL_HEADERS})
+ 	get_filename_component(DIR ${header} DIRECTORY)
+--- origsrc/libfirm-libfirm-1.22.0/scripts/gen_ir.py	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/scripts/gen_ir.py	2026-11-29 00:03:01.048206500 +0000
+@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
+ import argparse
+ from jinja2 import Environment
+ import filters
+-import imp
++import importlib.util
+ import jinjautil
+ 
+ def main(argv):
+@@ -35,7 +35,9 @@ def main(argv):
+ 	loader.includedirs += config.includedirs
+ 
+ 	# Load specfile
+-	imp.load_source('spec', config.specfile)
++	spec = importlib.util.spec_from_file_location('spec', config.specfile)
++	module = importlib.util.module_from_spec(spec)
++	spec.loader.exec_module(module)
+ 
+ 	env = Environment(loader=loader, keep_trailing_newline=True)
+ 	env.globals.update(jinjautil.exports)
+--- origsrc/libfirm-libfirm-1.22.0/scripts/irops.py	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/scripts/irops.py	2026-11-29 00:03:01.050220200 +0000
+@@ -1,7 +1,6 @@
+ from jinjautil import export_filter, export
+ from jinja2._compat import string_types
+ from filters import arguments
+-import imp
+ import sys
+ 
+ # Node base class
+--- origsrc/libfirm-libfirm-1.22.0/scripts/jinja2/filters.py	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/scripts/jinja2/filters.py	2026-11-29 00:03:01.050220200 +0000
+@@ -21,7 +21,7 @@ from jinja2.exceptions import FilterArgu
+ from jinja2._compat import imap, string_types, text_type, iteritems
+ 
+ 
+-_word_re = re.compile(r'\w+(?u)')
++_word_re = re.compile(r'(?u)\w+')
+ 
+ 
+ def contextfilter(f):
+--- origsrc/libfirm-libfirm-1.22.0/scripts/jinja2/runtime.py	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/scripts/jinja2/runtime.py	2026-11-29 00:03:01.052229200 +0000
+@@ -246,7 +246,10 @@ class Context(object):
+ 
+ # register the context as mapping if possible
+ try:
+-    from collections import Mapping
++    try:
++        from collections.abc import Mapping
++    except ImportError:
++        from collections import Mapping
+     Mapping.register(Context)
+ except ImportError:
+     pass
+--- origsrc/libfirm-libfirm-1.22.0/scripts/jinja2/sandbox.py	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/scripts/jinja2/sandbox.py	2026-11-29 00:03:01.052229200 +0000
+@@ -68,7 +68,10 @@ except ImportError:
+ 
+ #: register Python 2.6 abstract base classes
+ try:
+-    from collections import MutableSet, MutableMapping, MutableSequence
++    try:
++        from collections.abc import MutableSet, MutableMapping, MutableSequence
++    except ImportError:
++        from collections import MutableSet, MutableMapping, MutableSequence
+     _mutable_set_types += (MutableSet,)
+     _mutable_mapping_types += (MutableMapping,)
+     _mutable_sequence_types += (MutableSequence,)
+--- origsrc/libfirm-libfirm-1.22.0/scripts/jinja2/tests.py	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/scripts/jinja2/tests.py	2026-11-29 00:03:01.054238200 +0000
+@@ -9,7 +9,10 @@
+     :license: BSD, see LICENSE for more details.
+ """
+ import re
+-from collections import Mapping
++try:
++    from collections.abc import Mapping
++except ImportError:
++    from collections import Mapping
+ from jinja2.runtime import Undefined
+ from jinja2._compat import text_type, string_types
+ 
+--- origsrc/libfirm-libfirm-1.22.0/scripts/jinja2/utils.py	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/scripts/jinja2/utils.py	2026-11-29 00:03:01.054238200 +0000
+@@ -477,7 +477,10 @@ class LRUCache(object):
+ 
+ # register the LRU cache as mutable mapping if possible
+ try:
+-    from collections import MutableMapping
++    try:
++        from collections.abc import MutableMapping
++    except ImportError:
++        from collections import MutableMapping
+     MutableMapping.register(LRUCache)
+ except ImportError:
+     pass
+--- origsrc/libfirm-libfirm-1.22.0/scripts/markupsafe/__init__.py	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/scripts/markupsafe/__init__.py	2026-11-29 00:03:01.054238200 +0000
+@@ -10,7 +10,10 @@
+ """
+ import re
+ import string
+-from collections import Mapping
++try:
++    from collections.abc import Mapping
++except ImportError:
++    from collections import Mapping
+ from markupsafe._compat import text_type, string_types, int_types, \
+      unichr, iteritems, PY2
+ 
+--- origsrc/libfirm-libfirm-1.22.0/support/libfirm.pc.in	2015-12-31 09:39:56.000000000 +0000
++++ src/libfirm-libfirm-1.22.0/support/libfirm.pc.in	2026-11-29 00:03:01.056250100 +0000
+@@ -2,7 +2,7 @@ prefix=@CMAKE_INSTALL_PREFIX@
+ 
+ Name: @PROJECT_NAME@
+ Description: @PROJECT_DESCRIPTION@
+-Version: @PROJECT_VERSION@
++Version: @libfirm_VERSION@
+ Requires:
+ Libs: -L${prefix}/lib -lfirm -lm
+ Cflags: -I${prefix}/include

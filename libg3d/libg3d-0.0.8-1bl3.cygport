@@ -29,7 +29,33 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libgdk_pixbuf2.0-devel libglib2.0-devel libgsf1-devel libxml2-devel zlib-devel"
+BUILD_REQUIRES="
+	flex
+	libgdk_pixbuf2.0-devel
+	libglib2.0-devel
+	libgsf1-devel
+	libxml2-devel
+	zlib-devel
+"
+
+CYGCONF_ARGS="
+	--disable-gtk-doc
+"
+
+src_test() {
+	cd ${B}
+	local rc=0
+	verbose ./programs/g3d-stat.exe --help 2> usage.txt || rc=$?
+	[ ${rc} -eq 1 ] || return 1
+	verbose grep -q '^usage: g3d-stat' usage.txt
+}
+
+src_install() {
+	cd ${B}
+	cyginstall
+
+	verbose rm -rf ${D}/usr/share/gtk-doc
+}
 
 PKG_NAMES="
 	libg3d

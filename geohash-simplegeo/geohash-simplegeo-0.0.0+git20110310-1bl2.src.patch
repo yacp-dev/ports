@@ -1,0 +1,31 @@
+--- origsrc/libgeohash/geohash.c	2026-11-29 15:06:51.000000000 +0000
++++ src/libgeohash/geohash.c	2026-11-29 15:06:53.049927000 +0000
+@@ -105,21 +105,23 @@ char* get_neighbor(char *hash, int direc
+     char **border = is_odd ? odd_borders : even_borders;
+     char **neighbor = is_odd ? odd_neighbors : even_neighbors; 
+     
+-    char *base = malloc(sizeof(char) * 1);
++    char *base = malloc(hash_length + 1);
+     base[0] = '\0';
+     strncat(base, hash, hash_length - 1);
+     
+-	if(index_for_char(last_char, border[direction]) != -1)
+-		base = get_neighbor(base, direction);
++    if(index_for_char(last_char, border[direction]) != -1) {
++        char *newBase = get_neighbor(base, direction);
++        strcpy(base, newBase);
++        free(newBase);
++    }
+     
+     int neighbor_index = index_for_char(last_char, neighbor[direction]);
+     last_char = char_map[neighbor_index];
+         
+-    char *last_hash = malloc(sizeof(char) * 2);
++    char last_hash[2];
+     last_hash[0] = last_char;
+     last_hash[1] = '\0';
+     strcat(base, last_hash);
+-    free(last_hash);
+     
+ 	return base;
+ }

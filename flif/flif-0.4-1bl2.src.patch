@@ -1,0 +1,62 @@
+--- origsrc/FLIF-0.4/src/CMakeLists.txt	2021-11-21 13:31:43.000000000 +0000
++++ src/FLIF-0.4/src/CMakeLists.txt	2026-11-29 01:15:45.088015900 +0000
+@@ -243,18 +243,10 @@ if(GDK_FOUND AND (BUILD_SHARED_LIBS OR B
+     target_link_libraries(pixbufloader-flif ${GDK_LIBRARIES})
+     set_target_properties(pixbufloader-flif PROPERTIES OUTPUT_NAME pixbufloader-flif)
+ 
+-    add_library(pixbufloader-flif-static STATIC flif-pixbuf-loader.c)
+-    target_include_directories(pixbufloader-flif-static PRIVATE ${FLIF_SRC_DIR}/library ${GDK_INCLUDE_DIRS})
+-    target_compile_options(pixbufloader-flif-static PRIVATE ${GDK_CFLAGS})
+-    target_compile_definitions(pixbufloader-flif-static PRIVATE ${DEFINITIONS_FOR_ALL_TARGETS})
+-    target_link_libraries(pixbufloader-flif-static ${GDK_LIBRARIES})
+-    set_target_properties(pixbufloader-flif-static PROPERTIES OUTPUT_NAME pixbufloader-flif)
+     if (BUILD_SHARED_LIBS)
+        target_link_libraries(pixbufloader-flif flif_lib)
+-       target_link_libraries(pixbufloader-flif-static flif_lib) 
+     else()
+        target_link_libraries(pixbufloader-flif flif_lib_static)
+-       target_link_libraries(pixbufloader-flif-static flif_lib_static)
+     endif(BUILD_SHARED_LIBS)
+ #We have to be sure that the "-dont-define-prefix", otherwise, on mingw-w64, a complete path
+ #is given with pkg-config and that's not desirable for some packaging systems.
+@@ -266,10 +258,8 @@ if(GDK_FOUND AND (BUILD_SHARED_LIBS OR B
+            message(FATAL_ERROR "Error: ${RES_VAR}")
+     endif(("${RES_VAR}" STREQUAL "") OR ("${RES_VAR}" STREQUAL "0"))
+     if ("${GDK_RES_ERROR}" STREQUAL "")
+-    install(TARGETS pixbufloader-flif pixbufloader-flif-static 
+-      RUNTIME DESTINATION ${GDK_MODULES_DIR}
+-      LIBRARY DESTINATION ${GDK_MODULES_DIR}
+-      ARCHIVE DESTINATION ${GDK_MODULES_DIR}) 
++    install(TARGETS pixbufloader-flif
++      RUNTIME DESTINATION ${GDK_MODULES_DIR})
+     else()
+       message(FATAL_ERROR "Error: ${GDK_RES_ERROR}")
+     endif("${GDK_RES_ERROR}" STREQUAL "")
+@@ -343,10 +333,12 @@ install(FILES "${FLIF_SRC_DIR}/../LICENS
+ 
+ enable_testing()
+ add_test(NAME libtest COMMAND libtest dummy.flif)
++if(BUILD_STATIC_LIBS)
+ add_test(NAME libtest_static COMMAND libtest_static dummy.flif)
++endif()
+ 
+ if(UNIX)
+-    add_test(NAME roundtrip1 COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tools/test-roundtrip.sh ${CMAKE_CURRENT_SOURCE_DIR}/../tools/2_webp_ll.png 2_webp_ll.flif decoded_2_webp_ll.png)
+-    add_test(NAME roundtrip2 COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tools/test-roundtrip.sh ${CMAKE_CURRENT_SOURCE_DIR}/../tools/kodim01.png kodim01.flif decoded_kodim01.png)
+-    add_test(NAME roundtrip3 COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tools/test-roundtrip_anim.sh ${CMAKE_CURRENT_SOURCE_DIR}/../tools/endless_war.gif endless_war.flif)
++    add_test(NAME roundtrip1 COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tools/test-roundtrip.sh $<TARGET_FILE:flif_exe> ${CMAKE_CURRENT_SOURCE_DIR}/../tools/2_webp_ll.png 2_webp_ll.flif decoded_2_webp_ll.png)
++    add_test(NAME roundtrip2 COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tools/test-roundtrip.sh $<TARGET_FILE:flif_exe> ${CMAKE_CURRENT_SOURCE_DIR}/../tools/kodim01.png kodim01.flif decoded_kodim01.png)
++    add_test(NAME roundtrip3 COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/../tools/test-roundtrip_anim.sh $<TARGET_FILE:flif_exe> ${CMAKE_CURRENT_SOURCE_DIR}/../tools/endless_war.gif endless_war.flif)
+ endif()
+--- origsrc/FLIF-0.4/tools/test-roundtrip.sh	2021-11-21 13:31:43.000000000 +0000
++++ src/FLIF-0.4/tools/test-roundtrip.sh	2026-11-29 01:15:45.088015900 +0000
+@@ -14,7 +14,8 @@ runtest() {
+   rm -f ${OUTF} ${OUTP}
+   $FLIF $encArgs "${IN}" "${OUTF}"
+   $FLIF -d $decArgs ${OUTF} ${OUTP}
+-  test "`compare -metric AE ${IN} ${OUTP} null: 2>&1`" = "0"
++  DIFF=`compare -metric AE "${IN}" "${OUTP}" null: 2>&1`
++  test "$DIFF" = "0" -o "$DIFF" = "0 (0)"
+ }
+ 
+ runtest -I

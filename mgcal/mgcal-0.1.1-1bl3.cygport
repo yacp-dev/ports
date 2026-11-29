@@ -5,9 +5,27 @@ CATEGORY="Libs"
 SUMMARY="Support library for geomagnetic field calculation"
 DESCRIPTION="${SUMMARY}"
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
+LICENSE="NOASSERTION"
+LICENSE_SPDX="SPDX-License-Identifier: NOASSERTION"
 # LICENSE_URI=""
+
+# configure.ac adds -fopenmp only when $CC is exactly "gcc", which
+# "gcc -std=gnu23" (autoconf 2.73) is not
+export CFLAGS="${CFLAGS} -fopenmp"
+
+# upstream has no test suite: run its example program and compare what it
+# writes with the *.data files the source ships
+src_test()
+{
+	local f
+
+	cd ${B}/examples
+	verbose ./mgcal_examples.exe
+	for f in dipole prism dipole_irregular dipole_multi_sources kernel
+	do
+		verbose cmp ${f}.data ${S}/${f}.data
+	done
+}
 
 PKG_NAMES="
 	mgcal

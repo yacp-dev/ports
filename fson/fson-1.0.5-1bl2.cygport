@@ -5,20 +5,25 @@ CATEGORY="Libs"
 SUMMARY="Fortran 95 JSON Parser"
 DESCRIPTION="${SUMMARY}"
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="https://spdx.org/licenses/MIT.txt"
 
-BUILD_REQUIRES="libzofu-devel"
+BUILD_REQUIRES="
+	gcc-fortran
+	libzofu-devel
+	zofu
+"
 
 inherit meson
 
-PKG_IGNORE="
-	usr/include/cygfson-1.dll.symbols
-	usr/include/depscan.dd
-	usr/include/fson-deps.json
-	usr/include/fson.dat
-"
+src_install() {
+	cd ${S}
+	ninja_install -C _build.${CHOST}
+
+	cd ${D}/usr/include
+	verbose rm -f *.dat *.dd *.json *.o *.symbols
+}
 
 PKG_NAMES="
 	${PN}
@@ -32,7 +37,7 @@ libfson1_CONTENTS="
 	usr/bin/cyg*-1.dll
 "
 libfson_devel_CONTENTS="
-	usr/include/*.mod
+	usr/include
 	usr/lib
 "
 fson_SUMMARY="${SUMMARY} (licensing & readmes)"

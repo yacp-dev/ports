@@ -1,7 +1,9 @@
-PYTHON_WHEEL_VERSIONS="3.9"
+PYTHON_WHEEL_VERSIONS="3.12"
 inherit python-wheel
 
 HOMEPAGE="https://github.com/aradi/fypp"
+SRC_URI="https://github.com/aradi/fypp/archive/refs/tags/${PV}.tar.gz"
+SRC_DIR="fypp-${PV}"
 
 CATEGORY="Devel"
 SUMMARY="Python powered Fortran preprocessor"
@@ -15,12 +17,19 @@ emphasis on robustness and on neat integration into developing toolchains."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
-LICENSE_URI="LICENSE.txt"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	python312-hatchling
+	python312-pip
+	python312-trove_classifiers
+	python312-wheel
+"
 
 src_test()
 {
-    cd ${B}/test
-    ./runtests.sh
+	cd ${S}/test
+	./runtests.sh python3.12
 }
 
 DOCS="
@@ -29,12 +38,15 @@ DOCS="
 
 src_install()
 {
-    cd ${B}
-    python_wheel_install
+	cd ${B}
+	python_wheel_install
 
-    insinto /usr/share/doc/Cygwin
-    newins ${C}/README ${PN}.README
+	insinto /usr/share/doc/Cygwin
+	newins ${C}/README ${PN}.README
 }
 
-python39_fypp_CONTENTS+=" usr/bin usr/share/doc/Cygwin"
+python312_fypp_CONTENTS+="
+	usr/bin
+	usr/share/doc/Cygwin
+"
 PKG_NAMES=${PKG_NAMES//python3-fypp/}

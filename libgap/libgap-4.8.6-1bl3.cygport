@@ -1,7 +1,7 @@
 HOMEPAGE="https://bitbucket.org/vbraun/${PN}"
 SRC_URI="http://files.sagemath.org/spkg/upstream/${PN}/${P}.tar.gz"
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/${PN}/raw/f29/f/libgap-stat.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/2ba84c22575fcf9fccfe6b0562d12dc4db344aca/f/libgap-stat.patch
 "
 
 CATEGORY="Libs"
@@ -13,6 +13,14 @@ the spkg metadata is tracked."
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgmp-devel
+"
+
+# The source uses unprototyped function pointers (ObjFunc), invalid in C23,
+# and libgap.c calls FinishBags() without including gasman.h
+CFLAGS+=" -std=gnu17 -Wno-error=implicit-function-declaration"
 
 PKG_NAMES="
 	${PN}

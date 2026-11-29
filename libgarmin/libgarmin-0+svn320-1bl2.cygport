@@ -17,11 +17,13 @@ LICENSE_URI="COPYING"
 
 inherit git
 
-PKG_IGNORE="
-	usr/share/libgarmin/doc/COPYING
-	usr/share/libgarmin/doc/README
-	usr/share/libgarmin/doc/TODO
-"
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	rm -rf ${D}/usr/share/${PN}/doc
+}
 
 PKG_NAMES="
 	libgarmin

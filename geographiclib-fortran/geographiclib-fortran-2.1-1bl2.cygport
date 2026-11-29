@@ -9,6 +9,10 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE.txt"
 
+BUILD_REQUIRES="
+	gcc-fortran
+"
+
 inherit cmake
 
 CYGCMAKE_ARGS="
@@ -20,6 +24,12 @@ CYGCMAKE_ARGS="
 DOCS="
 	distrib-Fortran/00README.md
 "
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
 
 PKG_NAMES="
 	geographiclib-fortran

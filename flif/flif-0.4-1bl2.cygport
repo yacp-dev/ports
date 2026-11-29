@@ -1,5 +1,6 @@
-HOMEPAGE="https://github.com/FLIF-hub/${PN}"
-SRC_URI="https://github.com/FLIF-hub/${PN}/archive/refs/tags/v${PV}.tar.gz"
+HOMEPAGE="https://github.com/FLIF-hub/FLIF"
+SRC_URI="https://github.com/FLIF-hub/FLIF/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="FLIF-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Free Lossless Image Format"
@@ -8,17 +9,24 @@ DESCRIPTION="FLIF is a lossless image format based on MANIAC compression. MANIAC
 (context-adaptive binary arithmetic coding), where the contexts are nodes of
 decision trees which are dynamically learned at encode time."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
-LICENSE_URI="LICENSE_GPL"
+LICENSE="Apache-2.0 AND CC0-1.0 AND GPL-3.0-or-later AND LGPL-3.0-or-later AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND CC0-1.0 AND GPL-3.0-or-later AND LGPL-3.0-or-later AND Zlib"
+LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libgdk_pixbuf2.0-devel libglib2.0-devel libpng-devel libSDL2-devel"
+BUILD_REQUIRES="
+	ImageMagick
+	libgdk_pixbuf2.0-devel
+	libglib2.0-devel
+	libpng-devel
+	libSDL2-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM=3.5
 	-DBUILD_STATIC_LIBS:BOOL=OFF
 "
 
@@ -31,13 +39,33 @@ src_compile()
 	cygninja
 }
 
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} ctest
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	rm -rf ${D}/usr/share/licenses
+}
+
+DOCS="
+	LICENSE_Apache2
+	LICENSE_GPL
+	LICENSE_LGPL
+"
+
 PKG_NAMES="
-	FLIF
+	flif
 	libflif0
 	libflif-devel
 	gdk-pixbuf2.0-flif
 "
-FLIF_CONTENTS="
+flif_CONTENTS="
 	etc
 	usr/bin/*.exe
 	usr/bin/*2flif
@@ -53,7 +81,7 @@ libflif_devel_CONTENTS="
 gdk_pixbuf2_0_flif_CONTENTS="
 	usr/lib/gdk-pixbuf-2.0
 "
-FLIF_SUMMARY="${SUMMARY} (licensing & readmes)"
+flif_SUMMARY="${SUMMARY} (utilities)"
 libflif0_SUMMARY="${SUMMARY} (runtime)"
 libflif_devel_SUMMARY="${SUMMARY} (development)"
 gdk_pixbuf2_0_flif_SUMMARY="${SUMMARY} (gdk-pixbuf2.0 loader)"

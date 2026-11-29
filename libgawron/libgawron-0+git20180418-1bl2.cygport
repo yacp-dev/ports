@@ -6,17 +6,29 @@ CATEGORY="Libs"
 SUMMARY="Inflection aware translation library"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
 LICENSE_URI="COPYING"
 
 inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
+	-DBUILD_EXAMPLES:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=0
 	-DVERSION:STRING=0
 "
+
+DOCS="
+	thirdparty/nlohmann/LICENSE.MIT
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} verbose ./examples/arrive.exe ${S}/examples/data/arrive_pl.json
+}
 
 PKG_NAMES="
 	libgawron

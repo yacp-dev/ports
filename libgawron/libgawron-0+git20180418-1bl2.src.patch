@@ -1,0 +1,62 @@
+--- origsrc/libgawron/CMakeLists.txt	2026-11-29 21:41:08.000000000 +0000
++++ src/libgawron/CMakeLists.txt	2026-11-29 21:41:09.619117600 +0000
+@@ -27,6 +27,10 @@ include_directories(SYSTEM thirdparty)
+ add_library(${project_name} SHARED ${project_src})
+ set_property(TARGET ${project_name} PROPERTY CXX_STANDARD 11)
+ 
++if (DEFINED SOVERSION)
++	set_target_properties(${project_name} PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ set(external_headers
+ 	src/Loader.h
+ 	src/JsonLoader.h
+@@ -34,7 +38,25 @@ set(external_headers
+ 	src/Translator.h
+ )
+ 
+-install(TARGETS ${project_name} DESTINATION lib)
+-install(FILES ${external_headers} DESTINATION include)
++install(TARGETS ${project_name} RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++install(FILES ${external_headers} DESTINATION include/libgawron)
++
++if (BUILD_EXAMPLES)
++	add_subdirectory(examples)
++endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libgawron.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
+ 
+-add_subdirectory(examples)
++Name: libgawron
++Description: Inflection aware translation library
++Version: ${VERSION}
++Libs: -L\${libdir} -lgawron
++Cflags: -I\${includedir}/libgawron
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libgawron.pc"
++	DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libgawron/examples/animals.cpp	2026-11-29 21:41:08.000000000 +0000
++++ src/libgawron/examples/animals.cpp	2026-11-29 21:41:09.619117600 +0000
+@@ -17,6 +17,7 @@
+  * along with libgawron. If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
++#include <array>
+ #include <iostream>
+ #include <string>
+ 
+--- origsrc/libgawron/examples/vcmi.cpp	2026-11-29 21:41:08.000000000 +0000
++++ src/libgawron/examples/vcmi.cpp	2026-11-29 21:41:09.621130700 +0000
+@@ -17,6 +17,7 @@
+  * along with libgawron. If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
++#include <array>
+ #include <iostream>
+ 
+ #include "JsonLoader.h"

@@ -1,5 +1,5 @@
---- origsrc/libgeohash/CMakeLists.txt	2025-06-06 20:24:30.000000000 +0900
-+++ src/libgeohash/CMakeLists.txt	2025-06-06 20:35:51.112513300 +0900
+--- origsrc/libgeohash/CMakeLists.txt	2026-11-29 15:02:01.000000000 +0000
++++ src/libgeohash/CMakeLists.txt	2026-11-29 15:02:02.882287200 +0000
 @@ -39,7 +39,7 @@ ADD_CUSTOM_TARGET(quiet
  #
  # Include paths
@@ -27,8 +27,8 @@
 +set(includedir ${CMAKE_INSTALL_PREFIX}/include)
 +configure_file(${CMAKE_SOURCE_DIR}/geohash-lyokato.pc.in ${CMAKE_BINARY_DIR}/geohash-lyokato.pc @ONLY)
 +install(FILES ${CMAKE_BINARY_DIR}/geohash-lyokato.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libgeohash/geohash-lyokato.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libgeohash/geohash-lyokato.pc.in	2025-06-06 20:42:14.879572900 +0900
+--- origsrc/libgeohash/geohash-lyokato.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libgeohash/geohash-lyokato.pc.in	2026-11-29 15:02:02.882287200 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -40,8 +40,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lgeohash-lyokato
 +Cflags: -I${includedir}
---- origsrc/libgeohash/src/CMakeLists.txt	2025-06-06 20:24:30.000000000 +0900
-+++ src/libgeohash/src/CMakeLists.txt	2025-06-06 20:31:32.240485200 +0900
+--- origsrc/libgeohash/src/CMakeLists.txt	2026-11-29 15:02:01.000000000 +0000
++++ src/libgeohash/src/CMakeLists.txt	2026-11-29 15:02:02.884307200 +0000
 @@ -11,39 +11,28 @@ target_link_libraries( geohash_dynamic )
  
  set_target_properties(geohash_dynamic
@@ -93,8 +93,8 @@
 -   geohash_static
 +   geohash_dynamic
     )
---- origsrc/libgeohash/tests/CMakeLists.txt	2025-06-06 20:24:30.000000000 +0900
-+++ src/libgeohash/tests/CMakeLists.txt	2025-06-06 20:25:59.925567400 +0900
+--- origsrc/libgeohash/tests/CMakeLists.txt	2026-11-29 15:02:01.000000000 +0000
++++ src/libgeohash/tests/CMakeLists.txt	2026-11-29 15:02:02.884307200 +0000
 @@ -14,7 +14,7 @@ foreach(filename ${test_files})
  		)
  

@@ -1,0 +1,103 @@
+--- origsrc/libght-0.1.0/CMakeLists.txt	2013-07-11 17:41:23.000000000 +0000
++++ src/libght-0.1.0/CMakeLists.txt	2026-11-29 21:58:49.663614400 +0000
+@@ -87,3 +87,18 @@ add_subdirectory (src)
+ add_subdirectory (test) 
+ add_subdirectory (tools) 
+ 
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libght.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libght
++Description: Library for storing and accessing multi-dimensional point clouds
++Version: ${GHT_VERSION}
++Libs: -L\${libdir} -lght
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libght.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libght-0.1.0/src/CMakeLists.txt	2013-07-11 17:41:23.000000000 +0000
++++ src/libght-0.1.0/src/CMakeLists.txt	2026-11-29 21:58:49.663614400 +0000
+@@ -25,30 +25,19 @@ set (GHT_HEADERS
+ 	)
+ 
+ add_library (libght SHARED ${GHT_SOURCES} ${GHT_HEADERS})
+-add_library (libght-static STATIC ${GHT_SOURCES} ${GHT_HEADERS})
+ 
+ set_target_properties (libght 
+ 	PROPERTIES
+-		OUTPUT_NAME "ght"
+-		PREFIX "lib"
+-		CLEAN_DIRECT_OUTPUT 1
++		OUTPUT_NAME ght
+ 		DEFINE_SYMBOL GHT_DLL_EXPORT
+ 		VERSION ${GHT_VERSION}
+-		CLEAN_DIRECT_OUTPUT 1
+-	)
+-
+-set_target_properties (libght-static 
+-	PROPERTIES
+-		OUTPUT_NAME "ght"
+-		PREFIX "lib"
++		SOVERSION ${GHT_LIB_SOVERSION}
+ 		CLEAN_DIRECT_OUTPUT 1
+ 	)
+ 
+ target_link_libraries (libght xml2)
+-target_link_libraries (libght-static xml2)
+ 
+-install (TARGETS libght DESTINATION lib)
+-install (TARGETS libght-static DESTINATION lib)
++install (TARGETS libght RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+ 
+ install (FILES "${PROJECT_SOURCE_DIR}/src/ght.h" DESTINATION include)
+ 
+--- origsrc/libght-0.1.0/test/CMakeLists.txt	2013-07-11 17:41:23.000000000 +0000
++++ src/libght-0.1.0/test/CMakeLists.txt	2026-11-29 21:58:49.663614400 +0000
+@@ -23,7 +23,7 @@ include_directories ("${PROJECT_SOURCE_D
+ include_directories ("${CUNIT_INCLUDE_DIR}")
+ 
+ add_executable(cu_tester ${GHT_TEST_SOURCES} ${GHT_TEST_HEADERS})
+-target_link_libraries (cu_tester libght-static cunit)
++target_link_libraries (cu_tester libght cunit)
+ 
+ add_test(cu_tester cu_tester)
+ 
+--- origsrc/libght-0.1.0/test/cu_ght_attribute.c	2026-11-29 21:58:49.356692200 +0000
++++ src/libght-0.1.0/test/cu_ght_attribute.c	2026-11-29 21:58:49.663614400 +0000
+@@ -234,5 +234,5 @@ CU_TestInfo attribute_tests[] =
+     CU_TEST_INFO_NULL
+ };
+ 
+-CU_SuiteInfo attributes_suite = {"attributes", init_suite, clean_suite, attribute_tests};
++CU_SuiteInfo attributes_suite = {"attributes", init_suite, clean_suite, NULL, NULL, attribute_tests};
+ 
+--- origsrc/libght-0.1.0/test/cu_ght_core.c	2026-11-29 21:58:49.305283700 +0000
++++ src/libght-0.1.0/test/cu_ght_core.c	2026-11-29 21:58:49.665626800 +0000
+@@ -540,5 +540,5 @@ CU_TestInfo core_tests[] =
+     CU_TEST_INFO_NULL
+ };
+ 
+-CU_SuiteInfo core_suite = {"core", init_suite, clean_suite, core_tests};
++CU_SuiteInfo core_suite = {"core", init_suite, clean_suite, NULL, NULL, core_tests};
+ 
+--- origsrc/libght-0.1.0/test/cu_ght_schema.c	2013-07-11 17:41:23.000000000 +0000
++++ src/libght-0.1.0/test/cu_ght_schema.c	2026-11-29 21:58:49.665626800 +0000
+@@ -83,4 +83,4 @@ CU_TestInfo schema_tests[] =
+     CU_TEST_INFO_NULL
+ };
+ 
+-CU_SuiteInfo schema_suite = {"schema", init_suite, clean_suite, schema_tests};
++CU_SuiteInfo schema_suite = {"schema", init_suite, clean_suite, NULL, NULL, schema_tests};
+--- origsrc/libght-0.1.0/test/cu_ght_tree.c	2013-07-11 17:41:23.000000000 +0000
++++ src/libght-0.1.0/test/cu_ght_tree.c	2026-11-29 21:58:49.665626800 +0000
+@@ -186,5 +186,5 @@ CU_TestInfo tree_tests[] =
+     CU_TEST_INFO_NULL
+ };
+ 
+-CU_SuiteInfo tree_suite = {"tree", init_suite, clean_suite, tree_tests};
++CU_SuiteInfo tree_suite = {"tree", init_suite, clean_suite, NULL, NULL, tree_tests};
+ 

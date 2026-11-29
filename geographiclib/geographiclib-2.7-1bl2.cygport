@@ -8,11 +8,26 @@ geographic, UTM, UPS, MGRS, geocentric, and local cartesian coordinates, for
 gravity (e.g., EGM2008), geoid height, and geomagnetic field (e.g., WMM2010)
 calculations, and for solving geodesic problems."
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="MIT AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-3-Clause"
 LICENSE_URI="LICENSE.txt"
 
 inherit cmake
+
+src_test()
+{
+	cd ${B}
+	cygninja testprograms
+	PATH=${B}/src:${PATH} ninja_test
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	rm -f ${D}/usr/share/doc/GeographicLib/html/LICENSE.txt
+}
 
 PKG_NAMES="
 	${PN}

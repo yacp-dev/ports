@@ -7,17 +7,21 @@ DESCRIPTION="Libgenerics is a c++ library that provides object services to analy
 type at runtime sharing the definitions between dynamic modules. It provides
 serialization services abstraction too. It's an absolute generic library."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libxml2-devel"
+BUILD_REQUIRES="
+	libxml2-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
 	cd ${origsrcdir}/${SRC_DIR}
 	make distclean
+	rm -f config.guess config.sub ltmain.sh COPYING
+	cp -f GPL COPYING
 }
 
 CYGCONF_ARGS="

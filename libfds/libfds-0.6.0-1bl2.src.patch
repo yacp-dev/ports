@@ -1,0 +1,182 @@
+--- origsrc/libfds-0.6.0/CMakeLists.txt	2024-08-05 12:02:42.000000000 +0000
++++ src/libfds-0.6.0/CMakeLists.txt	2026-11-29 00:13:19.757167200 +0000
+@@ -32,7 +32,7 @@ if (NOT COMPILER_SUPPORT_GNU11)
+ 	message(FATAL_ERROR "Compiler does NOT support C11 with GNU extension")
+ endif()
+ 
+-CHECK_CXX_COMPILER_FLAG(-std=gnu++11 COMPILER_SUPPORT_GNUXX11)
++CHECK_CXX_COMPILER_FLAG(-std=gnu++17 COMPILER_SUPPORT_GNUXX11)
+ if (NOT COMPILER_SUPPORT_GNUXX11)
+ 	message(FATAL_ERROR "Compiler does NOT support C++11 with GNU extension")
+ endif()
+@@ -74,7 +74,7 @@ endif()
+ set(CMAKE_C_FLAGS            "${CMAKE_C_FLAGS} -std=gnu11")
+ set(CMAKE_C_FLAGS_RELEASE    "-O2 -DNDEBUG")
+ set(CMAKE_C_FLAGS_DEBUG      "-g -O0 -Wall -Wextra -pedantic")
+-set(CMAKE_CXX_FLAGS          "${CMAKE_CXX_FLAGS} -std=gnu++11")
++set(CMAKE_CXX_FLAGS          "${CMAKE_CXX_FLAGS} -std=gnu++17")
+ set(CMAKE_CXX_FLAGS_RELEASE  "-O2 -DNDEBUG")
+ set(CMAKE_CXX_FLAGS_DEBUG    "-g -O0 -Wall -Wextra -pedantic")
+ 
+--- origsrc/libfds-0.6.0/CMakeModules/git_info.cmake	2024-08-05 12:02:42.000000000 +0000
++++ src/libfds-0.6.0/CMakeModules/git_info.cmake	2026-11-29 00:13:19.758425500 +0000
+@@ -10,7 +10,7 @@ unset(GIT_USER_NAME)
+ unset(GIT_USER_EMAIL)
+ 
+ find_package(Git QUIET)
+-if (GIT_FOUND)
++if (GIT_FOUND AND EXISTS "${CMAKE_SOURCE_DIR}/.git")
+ 	# Get an abbreviated commit hash of the latest commit
+ 	execute_process(
+ 		COMMAND ${GIT_EXECUTABLE} "log" "-1" "--format=%h"
+--- origsrc/libfds-0.6.0/CMakeModules/unit_tests.cmake	2024-08-05 12:02:42.000000000 +0000
++++ src/libfds-0.6.0/CMakeModules/unit_tests.cmake	2026-11-29 00:13:19.759179200 +0000
+@@ -1,65 +1,24 @@
+ # ------------------------------------------------------------------------------
+-# Download GTest
+-
+-# Source: https://gist.github.com/ClintLiddick/51deffb768a7319e715071aa7bd3a3ab
++# System GTest and GMock
+ 
+ find_package(Threads REQUIRED)
++find_package(GTest REQUIRED)
+ 
+-include(ExternalProject)
+-ExternalProject_Add(
+-  googletest
+-  GIT_REPOSITORY   https://github.com/google/googletest.git
+-  GIT_TAG          "release-1.8.0"
+-  UPDATE_COMMAND   ""
+-  INSTALL_COMMAND  ""
+-  LOG_DOWNLOAD     ON
+-  LOG_CONFIGURE    ON
+-  LOG_BUILD        ON
+-)
+-
+-ExternalProject_Get_Property(googletest source_dir)
+-set(GTEST_INCLUDE_DIRS ${source_dir}/googletest/include)
+-set(GMOCK_INCLUDE_DIRS ${source_dir}/googlemock/include)
+-
+-ExternalProject_Get_Property(googletest binary_dir)
+-set(GTEST_LIBRARY_PATH ${binary_dir}/googlemock/gtest/${CMAKE_FIND_LIBRARY_PREFIXES}gtest.a)
+-set(GTEST_LIBRARY gtest)
+-add_library(${GTEST_LIBRARY} UNKNOWN IMPORTED)
+-set_target_properties("${GTEST_LIBRARY}" PROPERTIES
+-  IMPORTED_LOCATION "${GTEST_LIBRARY_PATH}"
+-  IMPORTED_LINK_INTERFACE_LIBRARIES "${CMAKE_THREAD_LIBS_INIT}")
+-add_dependencies(${GTEST_LIBRARY} googletest)
+-
+-set(GTEST_MAIN_LIBRARY_PATH ${binary_dir}/googlemock/gtest/${CMAKE_FIND_LIBRARY_PREFIXES}gtest_main.a)
+-set(GTEST_MAIN_LIBRARY gtest_main)
+-add_library(${GTEST_MAIN_LIBRARY} UNKNOWN IMPORTED)
+-set_target_properties("${GTEST_MAIN_LIBRARY}" PROPERTIES
+-  IMPORTED_LOCATION "${GTEST_MAIN_LIBRARY_PATH}"
+-  IMPORTED_LINK_INTERFACE_LIBRARIES "${CMAKE_THREAD_LIBS_INIT}")
+-add_dependencies(${GTEST_MAIN_LIBRARY} googletest)
+-
+-set(GMOCK_LIBRARY_PATH ${binary_dir}/googlemock/${CMAKE_FIND_LIBRARY_PREFIXES}gmock.a)
+-set(GMOCK_LIBRARY gmock)
+-add_library(${GMOCK_LIBRARY} UNKNOWN IMPORTED)
+-set_target_properties("${GMOCK_LIBRARY}" PROPERTIES
+-  IMPORTED_LOCATION "${GMOCK_LIBRARY_PATH}"
+-  IMPORTED_LINK_INTERFACE_LIBRARIES "${CMAKE_THREAD_LIBS_INIT}")
+-add_dependencies(${GMOCK_LIBRARY} googletest)
+-
+-set(GMOCK_MAIN_LIBRARY_PATH ${binary_dir}/googlemock/${CMAKE_FIND_LIBRARY_PREFIXES}gmock_main.a)
+-set(GMOCK_MAIN_LIBRARY gmock_main)
+-add_library(${GMOCK_MAIN_LIBRARY} UNKNOWN IMPORTED)
+-set_target_properties("${GMOCK_MAIN_LIBRARY}" PROPERTIES
+-  IMPORTED_LOCATION "${GMOCK_MAIN_LIBRARY_PATH}"
+-  IMPORTED_LINK_INTERFACE_LIBRARIES "${CMAKE_THREAD_LIBS_INIT}")
+-add_dependencies(${GMOCK_MAIN_LIBRARY} ${GTEST_LIBRARY})
+-
+-include_directories(
+-    ${GTEST_INCLUDE_DIRS}
+-    ${GMOCK_INCLUDE_DIRS}
+-)
+-
+-message (STATUS "Include dirs: " ${GTEST_INCLUDE_DIRS} ${GMOCK_INCLUDE_DIRS})
++if (TARGET GTest::gtest)
++	set(GTEST_LIBRARY GTest::gtest)
++else()
++	set(GTEST_LIBRARY ${GTEST_LIBRARIES})
++endif()
++
++if (TARGET GTest::gmock)
++	set(GMOCK_LIBRARY GTest::gmock)
++else()
++	set(GMOCK_LIBRARY "")
++endif()
++
++if (DEFINED GTEST_INCLUDE_DIRS)
++	include_directories(${GTEST_INCLUDE_DIRS})
++endif()
+ 
+ # ------------------------------------------------------------------------------
+ # Valgrind
+--- origsrc/libfds-0.6.0/src/CMakeLists.txt	2024-08-05 12:02:42.000000000 +0000
++++ src/libfds-0.6.0/src/CMakeLists.txt	2026-11-29 00:13:19.760439600 +0000
+@@ -87,6 +87,7 @@ set_target_properties(fds PROPERTIES
+ 
+ # Installation targets
+ install(
+-	TARGETS fds LIBRARY
+-	DESTINATION ${INSTALL_DIR_LIB}
++	TARGETS fds
++	RUNTIME DESTINATION bin
++	ARCHIVE DESTINATION ${INSTALL_DIR_LIB}
+ )
+--- origsrc/libfds-0.6.0/src/file/Io_request.cpp	2024-08-05 12:02:42.000000000 +0000
++++ src/libfds-0.6.0/src/file/Io_request.cpp	2026-11-29 00:13:19.761189200 +0000
+@@ -43,6 +43,9 @@ Io_factory::new_request(int fd, void *bu
+ {
+     switch (io_type) {
+     case Type::IO_DEFAULT:  // By default, create a asynchronous I/O
++#if defined(__CYGWIN__)
++        return std::unique_ptr<Io_request>(new Io_sync(fd, buffer, buffer_size));
++#endif
+     case Type::IO_ASYNC:
+         return std::unique_ptr<Io_request>(new Io_async(fd, buffer, buffer_size));
+     case Type::IO_SYNC:
+--- origsrc/libfds-0.6.0/tests/unit_tests/filter/filter.cpp	2024-08-05 12:02:42.000000000 +0000
++++ src/libfds-0.6.0/tests/unit_tests/filter/filter.cpp	2026-11-29 00:13:19.761189200 +0000
+@@ -36,6 +36,7 @@ public:
+     bool evaluate(const char *expr) {
+         int ret = compile(expr);
+         assert(ret == FDS_OK);
++        (void) ret;
+         return fds_filter_eval(filter, nullptr);
+     }
+ 
+@@ -462,6 +463,7 @@ TEST_F(Filter, vars) {
+             return FDS_OK;
+         }
+         assert(false);
++        return FDS_ERR_NOTFOUND;
+     });
+     fds_filter_opts_set_const_cb(opts,
+     [](void *user_ctx, int id, fds_filter_value_u *out_value) -> void
+@@ -501,6 +503,7 @@ TEST_F(Filter, vars) {
+                 (*n)++;
+                 return FDS_OK_MORE;
+             case 2:
++            default:
+                 return FDS_ERR_NOTFOUND;
+             }
+         } else if (id == 2) { // port
+@@ -514,6 +517,7 @@ TEST_F(Filter, vars) {
+                 (*n)++;
+                 return FDS_OK_MORE;
+             case 2:
++            default:
+                 return FDS_ERR_NOTFOUND;
+             }
+         } else if (id == 3) { // bytes
+@@ -536,6 +540,7 @@ TEST_F(Filter, vars) {
+         } else {
+             assert(false);
+         }
++        return FDS_ERR_NOTFOUND;
+     });
+     EXPECT_EQ(evaluate("ip 127.0.0.1"), true);
+     EXPECT_EQ(evaluate("not ip 127.0.0.0"), true);

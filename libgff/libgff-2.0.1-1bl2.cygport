@@ -22,6 +22,19 @@ DOCS="
 	Readme.md
 "
 
+src_test()
+{
+	cd ${B}
+	printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+		chr1 test gene 1 1000 . + . ID=gene1 \
+		chr1 test mRNA 1 1000 . + . ID=tx1\;Parent=gene1 \
+		chr1 test exon 1 1000 . + . ID=ex1\;Parent=tx1 \
+		> ${T}/test.gff3
+	verbose ./TestGFFParse.exe ${T}/test.gff3 > ${T}/test.out
+	cat ${T}/test.out
+	grep -q '^tx1' ${T}/test.out || error "TestGFFParse did not report tx1"
+}
+
 PKG_NAMES="
 	libgff
 	libgff${PV[1]}

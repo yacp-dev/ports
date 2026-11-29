@@ -1,5 +1,11 @@
 HOMEPAGE="https://github.com/pramsey/${PN}"
 SRC_URI="https://github.com/pramsey/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://github.com/pramsey/${PN}/commit/e8bb996c8c8f11c81871f6d99dfcab01545e756e.patch
+	https://github.com/pramsey/${PN}/commit/e9cec3e38798ac10600d3080139722a92489521e.patch
+	https://github.com/pramsey/${PN}/commit/fab28d7062907564bb601c723eb09e243cd7b6fe.patch
+	https://github.com/pramsey/${PN}/commit/31108dfc3a0d0ca9229146da18bf0cfe35ba5b41.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Library for storing and accessing multi-dimensional point clouds"
@@ -21,6 +27,9 @@ CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
 	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
+
+# gcc 14 made implicit function declarations an error; the source relies on them
+export CFLAGS="${CFLAGS} -Wno-error=implicit-function-declaration"
 
 src_test()
 {

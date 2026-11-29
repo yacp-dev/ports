@@ -1,5 +1,10 @@
 HOMEPAGE="https://github.com/${PN}/${PN}"
 SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/f/fuzzylite/6.0+dfsg-9/debian/patches/0001-fuzzylite-src-main.cpp-support-building-with-gcc-12.patch
+	https://aur.archlinux.org/cgit/aur.git/plain/remove-werror.patch?h=fuzzylite&id=c2f22b0e1a5b099bf5765f26bdd7b037797b244d
+	https://aur.archlinux.org/cgit/aur.git/plain/fix-catch-glibc-compatibility.patch?h=fuzzylite&id=c2f22b0e1a5b099bf5765f26bdd7b037797b244d
+"
 
 CATEGORY="Libs"
 SUMMARY="Fuzzy logic control library in C++"
@@ -14,6 +19,7 @@ export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DFL_BACKTRACE:BOOL=OFF
 	-DFL_BUILD_STATIC:BOOL=OFF
 	-DFL_VERSION:STRING=${PV}
@@ -32,7 +38,7 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	ninja_test
+	CTEST_OUTPUT_ON_FAILURE=1 ninja_test
 }
 
 PKG_NAMES="

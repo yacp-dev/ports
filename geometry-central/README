@@ -4,27 +4,29 @@ Geometry-central is a modern C++ library of data structures and algorithms for
 geometry processing, with a particular focus on surface meshes.
 
 Runtime requirements:
-  cygwin-3.6.5-1
+  cygwin-3.6.12-1
+  eigen3-3.4.0-1
   libcholmod5-5.3.0-1
-  libgcc1-13.4.0-1
-  libgeometry-central-devel-1.0.0-1bl1
-  libgeometry-central1-1.0.0-1bl1
+  libgcc1-14.4.0-1
+  libgeometry-central-devel-1.1.0-1bl1
+  libgeometry-central1-1.1.0-1bl1
   libspqr4-4.3.4-1
-  libstdc++6-13.4.0-1
+  libstdc++6-14.4.0-1
   libumfpack6-6.5.3-1
-  pkg-config-2.5.1-1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
-  binutils-2.45-1
-  cmake-3.31.3-1
-  cygport-0.37.3-1
-  gcc-core-13.4.0-1
-  gcc-g++-13.4.0-1
+  binutils-2.47-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
+  eigen3-3.4.0-1
+  gcc-g++-14.4.0-1
   libcholmod-devel-5.3.0-1
+  liblapack-devel-3.12.0-1
   libspqr-devel-4.3.4-1
   libumfpack-devel-6.5.3-1
-  ninja-1.13.1-1
+  ninja-1.13.2-1
 
 Canonical website:
   https://github.com/nmwsharp/geometry-central
@@ -35,17 +37,17 @@ Canonical download:
 -------------------------------------------
 
 Build instructions:
-  1. unpack geometry-central-1.0.0-X-src.tar.xz
+  1. unpack geometry-central-1.1.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./geometry-central-1.0.0-X.cygport all
+        % cygport ./geometry-central-1.1.0-X.cygport all
 
 This will create:
-  /usr/src/geometry-central-1.0.0-X-src.tar.xz
-  /usr/src/geometry-central-1.0.0-X.tar.xz
-  /usr/src/libgeometry-central1-1.0.0-X.tar.xz
-  /usr/src/libgeometry-central-devel-1.0.0-X.tar.xz
+  /usr/src/geometry-central-1.1.0-X-src.tar.xz
+  /usr/src/geometry-central-1.1.0-X.tar.xz
+  /usr/src/libgeometry-central1-1.1.0-X.tar.xz
+  /usr/src/libgeometry-central-devel-1.1.0-X.tar.xz
 
 -------------------------------------------
 
@@ -86,7 +88,6 @@ Files included in the binary package:
   /usr/include/geometrycentral/surface/boundary_first_flattening.h
   /usr/include/geometrycentral/surface/common_subdivision.h
   /usr/include/geometrycentral/surface/common_subdivision.ipp
-  /usr/include/geometrycentral/surface/detect_symmetry.h
   /usr/include/geometrycentral/surface/direction_fields.h
   /usr/include/geometrycentral/surface/edge_length_geometry.h
   /usr/include/geometrycentral/surface/edge_length_geometry.ipp
@@ -116,6 +117,7 @@ Files included in the binary package:
   /usr/include/geometrycentral/surface/intrinsic_triangulation.ipp
   /usr/include/geometrycentral/surface/manifold_surface_mesh.h
   /usr/include/geometrycentral/surface/manifold_surface_mesh.ipp
+  /usr/include/geometrycentral/surface/marching_triangles.h
   /usr/include/geometrycentral/surface/mesh_graph_algorithms.h
   /usr/include/geometrycentral/surface/mesh_ray_tracer.h
   /usr/include/geometrycentral/surface/meshio.h
@@ -124,6 +126,7 @@ Files included in the binary package:
   /usr/include/geometrycentral/surface/normal_coordinates.h
   /usr/include/geometrycentral/surface/parameterize.h
   /usr/include/geometrycentral/surface/poisson_disk_sampler.h
+  /usr/include/geometrycentral/surface/polygon_mesh_heat_solver.h
   /usr/include/geometrycentral/surface/polygon_soup_mesh.h
   /usr/include/geometrycentral/surface/quadric_error_simplification.h
   /usr/include/geometrycentral/surface/remeshing.h
@@ -174,12 +177,19 @@ Files included in the binary package:
   /usr/include/geometrycentral/utilities/vector2.ipp
   /usr/include/geometrycentral/utilities/vector3.h
   /usr/include/geometrycentral/utilities/vector3.ipp
+  /usr/include/happly.h
+  /usr/lib/cmake/GeometryCentral/GeometryCentralConfig.cmake
+  /usr/lib/cmake/GeometryCentral/GeometryCentralTargets-relwithdebinfo.cmake
+  /usr/lib/cmake/GeometryCentral/GeometryCentralTargets.cmake
   /usr/lib/libgeometry-central.dll.a
   /usr/lib/pkgconfig/geometry-central.pc
 
 ------------------
 
 Port Notes:
+
+----- version 1.1.0-1bl1 -----
+Version bump.
 
 ----- version 1.0.0-1bl1 -----
 Version bump.

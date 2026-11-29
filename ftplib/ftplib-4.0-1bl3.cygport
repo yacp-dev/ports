@@ -1,5 +1,11 @@
-HOMEPAGE="http://nbpfaus.net/~pfau/${PN}/"
-SRC_URI="http://nbpfaus.net/~pfau/${PN}/${P}.tar.gz"
+HOMEPAGE="https://www.mbpfaus.net/~pfau/${PN}/"
+SRC_URI="
+	https://www.mbpfaus.net/~pfau/${PN}/${P}.tar.gz
+	CMakeLists.txt
+"
+LICENSE="Artistic-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Artistic-2.0"
+LICENSE_URI="LICENSE"
 
 CATEGORY="Net"
 SUMMARY="Set of routines that implement the FTP protocol"
@@ -7,10 +13,12 @@ DESCRIPTION="ftplib is a set of routines that implement the FTP protocol. They a
 applications to create and access remote files through function calls instead
 of needing to fork and exec an interactive ftp client program."
 
+inherit cmake
+
 src_install()
 {
 	cd ${B}
-	cyginstall
+	ninja_install
 
 	cd ${D}/usr/bin
 	for exe in ftpdir ftpget ftplist ftprm ftpsend
@@ -20,6 +28,7 @@ src_install()
 }
 
 DOCS="
+	LICENSE
 	src/README
 	README.*
 	RFC959.txt
@@ -27,10 +36,6 @@ DOCS="
 "
 HTMLDOCS="
 	html/*
-"
-
-DIFF_EXCLUDES="
-	Makefile
 "
 
 PKG_NAMES="
@@ -45,7 +50,7 @@ ftplib_CONTENTS="
 	usr/share/doc/${PN}/[CLNRTa]*
 "
 libftp4_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-4.dll
 "
 libftp_devel_CONTENTS="
 	usr/include

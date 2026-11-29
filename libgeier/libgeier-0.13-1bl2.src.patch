@@ -1,0 +1,384 @@
+--- origsrc/libgeier-0.13/include/geier.h	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/include/geier.h	2026-11-29 09:24:43.250228900 +0000
+@@ -29,6 +29,7 @@
+ #endif
+ 
+ #include <libxml/tree.h>
++#include <stdlib.h>
+ 
+ #define GEIER_ERROR_BASE   8000
+ 
+--- origsrc/libgeier-0.13/include/geierversion.h	2011-11-20 13:33:46.000000000 +0000
++++ src/libgeier-0.13/include/geierversion.h	2026-11-29 09:25:19.710115700 +0000
+@@ -33,7 +33,7 @@
+  * The crypto module the GEIER library is linked against.  Currently
+  * this is either "nss" or "openssl".
+  */
+-#define LIBGEIER_CRYPTO_MODULE "nss"
++#define LIBGEIER_CRYPTO_MODULE "openssl"
+ 
+ /**
+  * LIBGEIER_TEST_CRYPTO_MODULE
+--- origsrc/libgeier-0.13/src/Makefile.am	2008-11-07 13:23:17.000000000 +0000
++++ src/libgeier-0.13/src/Makefile.am	2026-11-29 09:24:43.252249500 +0000
+@@ -33,7 +33,7 @@ libgeier_la_SOURCES = \
+ 	dsig-rewrite-vorgang.c \
+ 	dsig-rewrite-datenlieferant.c
+ 
+-libgeier_la_LDFLAGS = -version-info 0
++libgeier_la_LDFLAGS = -version-info 0 -no-undefined
+ libgeier_la_LIBADD = $(top_builddir)/src/@crypto_module@/libgeier_@crypto_module@.la
+ 
+ noinst_HEADERS = \
+@@ -66,5 +66,5 @@ CLEANFILES = *~
+ bin_PROGRAMS = geier
+ 
+ geier_SOURCES = geier.c
+-geier_LDADD = libgeier.la
++geier_LDADD = libgeier.la -largp
+ 
+--- origsrc/libgeier-0.13/src/node_contents_to_text.c	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/src/node_contents_to_text.c	2026-11-29 09:24:43.252249500 +0000
+@@ -21,6 +21,10 @@
+ 
+ #include "config.h"
+ 
++#ifndef HAVE_XMLOUTPUTBUFFERCREATEBUFFER
++#define HAVE_XMLOUTPUTBUFFERCREATEBUFFER 1
++#endif
++
+ #include <string.h>
+ #include <assert.h>
+ 
+--- origsrc/libgeier-0.13/src/openssl/dsig-get-attr.c	2010-09-04 14:03:52.000000000 +0000
++++ src/libgeier-0.13/src/openssl/dsig-get-attr.c	2026-11-29 09:24:43.254270200 +0000
+@@ -29,7 +29,7 @@
+ #include "dsig.h"
+ 
+ char *
+-geier_dsig_get_attr(STACK_OF(X509_ATTRIBUTE) *attrs, const char *want)
++geier_dsig_get_attr(const STACK_OF(X509_ATTRIBUTE) *attrs, const char *want)
+ {
+ 	if(! attrs) return NULL;
+ 	
+@@ -37,14 +37,23 @@ geier_dsig_get_attr(STACK_OF(X509_ATTRIB
+ 	for(i = 0; i < sk_X509_ATTRIBUTE_num(attrs); i ++) {
+ 		X509_ATTRIBUTE *attr = sk_X509_ATTRIBUTE_value(attrs, i);
+ 		
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++		int id = OBJ_obj2nid(X509_ATTRIBUTE_get0_object(attr));
++#else
+ 		int id = OBJ_obj2nid(attr->object);
++#endif
+ 		if(id == NID_undef)
+ 			continue; /* unnamed attribute */
+ 
+ 		if(strcmp(OBJ_nid2ln(id), want) == 0) {
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++			ASN1_TYPE *val = X509_ATTRIBUTE_get0_type(attr, 0);
++			if (!val) return NULL;
++#else
+ 			if(! sk_ASN1_TYPE_num(attr->value.set)) return NULL;
+ 
+ 			ASN1_TYPE *val = sk_ASN1_TYPE_value(attr->value.set,0);
++#endif
+ 
+ 			if(val->type == V_ASN1_BMPSTRING)
+ 				#if OPENSSL_VERSION_NUMBER >= 0x10000000L
+--- origsrc/libgeier-0.13/src/openssl/dsig-get-cert.c	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/src/openssl/dsig-get-cert.c	2026-11-29 09:24:43.254270200 +0000
+@@ -29,6 +29,12 @@
+ 
+ #include "dsig.h"
+ 
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++#define GET_BAG_ATTRS(bag) PKCS12_SAFEBAG_get0_attrs(bag)
++#else
++#define GET_BAG_ATTRS(bag) ((bag)->attrib)
++#endif
++
+ static X509 *
+ geier_dsig_get_cert(geier_context *context, 
+ 		    const char *filename, 
+@@ -55,7 +61,7 @@ geier_dsig_get_cert(geier_context *conte
+ 		PKCS7 *p7 = sk_PKCS7_value(safes, i);
+ 		assert(p7);
+ 
+-		STACK_OF(PKCS12_SAFEBAGS) *bags = NULL;
++		STACK_OF(PKCS12_SAFEBAG) *bags = NULL;
+ 
+ 		int id = OBJ_obj2nid(p7->type);
+ 		if(id == NID_pkcs7_data)
+@@ -79,27 +85,27 @@ geier_dsig_get_cert(geier_context *conte
+ 			
+ 			if(M_PKCS12_bag_type(bag) == NID_pkcs8ShroudedKeyBag) {
+ 				char *friendlyname = 
+-					geier_dsig_get_attr(bag->attrib, 
++					geier_dsig_get_attr(GET_BAG_ATTRS(bag), 
+ 							    "friendlyName");
+ 
+ 				if(strcmp(friendlyname, certname) == 0) {
+ 					/* got the key we look for */
+ 					keyid = geier_dsig_get_attr
+-						(bag->attrib, "localKeyID");
++						(GET_BAG_ATTRS(bag), "localKeyID");
+ 				}
+ 			}
+ 			else if(M_PKCS12_bag_type(bag) == NID_certBag
+ 				&& M_PKCS12_cert_bag_type(bag)
+ 				== NID_x509Certificate) {
+ 				char *localKeyID =
+-					geier_dsig_get_attr(bag->attrib, 
++					geier_dsig_get_attr(GET_BAG_ATTRS(bag), 
+ 							    "localKeyID");
+ 
+ 				if(localKeyID && keyid &&
+ 				   memcmp(localKeyID, keyid, 18) == 0) {
+ 					if(fn)
+ 						*fn = geier_dsig_get_attr
+-							(bag->attrib,
++							(GET_BAG_ATTRS(bag),
+ 							 "friendlyName");
+ 
+ 					result = PKCS12_certbag2x509(bag);
+--- origsrc/libgeier-0.13/src/openssl/dsig-get-key.c	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/src/openssl/dsig-get-key.c	2026-11-29 09:24:43.256289900 +0000
+@@ -30,6 +30,12 @@
+ #include "dsig.h"
+ 
+ 
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++#define GET_BAG_ATTRS(bag) PKCS12_SAFEBAG_get0_attrs(bag)
++#else
++#define GET_BAG_ATTRS(bag) ((bag)->attrib)
++#endif
++
+ static EVP_PKEY *
+ geier_dsig_get_key(geier_context *context, 
+ 		   const char *filename, 
+@@ -53,7 +59,7 @@ geier_dsig_get_key(geier_context *contex
+ 		PKCS7 *p7 = sk_PKCS7_value(safes, i);
+ 		assert(p7);
+ 
+-		STACK_OF(PKCS12_SAFEBAGS) *bags = NULL;
++		STACK_OF(PKCS12_SAFEBAG) *bags = NULL;
+ 
+ 		int id = OBJ_obj2nid(p7->type);
+ 		if(id == NID_pkcs7_data)
+@@ -77,7 +83,7 @@ geier_dsig_get_key(geier_context *contex
+ 			
+ 			if(M_PKCS12_bag_type(bag) == NID_pkcs8ShroudedKeyBag) {
+ 				char *friendlyname = 
+-					geier_dsig_get_attr(bag->attrib, 
++					geier_dsig_get_attr(GET_BAG_ATTRS(bag), 
+ 							    "friendlyName");
+ 
+ 				if(strcmp(friendlyname, keyname) == 0) {
+--- origsrc/libgeier-0.13/src/openssl/dsig-sign.c	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/src/openssl/dsig-sign.c	2026-11-29 09:24:43.256289900 +0000
+@@ -315,7 +315,11 @@ geier_dsig_sign_cruft_opensc(geier_conte
+ 		return 1;
+ 	}
+ 
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++	if(EVP_PKEY_base_id(pKey) != EVP_PKEY_RSA) {
++#else
+ 	if(pKey->type != EVP_PKEY_RSA) {
++#endif
+ 		fprintf(stderr, PACKAGE_NAME ": private key is not an "
+ 		        "rsa key.\n");
+ 		return 1;
+@@ -328,7 +332,11 @@ geier_dsig_sign_cruft_opensc(geier_conte
+ 	 * This is quite a hack, maybe see [xmlsec]/src/openssl/evp.c
+ 	 * for details
+ 	 */
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++	EVP_PKEY_set1_engine(pKey, e);
++#else
+ 	pKey->pkey.rsa->engine = e;
++#endif
+ 
+ 	/* get certificate */
+ 	struct {
+--- origsrc/libgeier-0.13/src/openssl/dsig.h	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/src/openssl/dsig.h	2026-11-29 09:24:43.258056700 +0000
+@@ -56,7 +56,7 @@ int geier_dsig_sign_cruft_opensc(geier_c
+  * You need to free the returned memory (if not NULL, which means
+  * that there is no attribute with that name)
+  */
+-char *geier_dsig_get_attr(STACK_OF(X509_ATTRIBUTE) *attrs, const char *want);
++char *geier_dsig_get_attr(const STACK_OF(X509_ATTRIBUTE) *attrs, const char *want);
+ 
+ /* just verify pkcs#12 file's mac, i.e. check whether pin is okay */
+ int geier_dsig_verify_mac(geier_context *context, 
+--- origsrc/libgeier-0.13/src/openssl/pkcs7_decrypt.c	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/src/openssl/pkcs7_decrypt.c	2026-11-29 09:24:43.258056700 +0000
+@@ -43,7 +43,12 @@ int geier_pkcs7_decrypt(geier_context *c
+ {
+ 	PKCS7 *p7;
+ 	PKCS7_ENC_CONTENT *enc_data; 
+-	EVP_CIPHER_CTX ctx;
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++	EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
++#else
++	EVP_CIPHER_CTX ctx_var;
++	EVP_CIPHER_CTX *ctx = &ctx_var;
++#endif
+ 	const EVP_CIPHER *ciph;
+ 	const unsigned char *iv;
+ 	int len;
+@@ -54,6 +59,12 @@ int geier_pkcs7_decrypt(geier_context *c
+ 		retval = -1;
+ 		goto exit0;
+ 	}
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++	if (!ctx) {
++		retval = -ENOMEM;
++		goto exit0;
++	}
++#endif
+ 
+ 	p7 = d2i_PKCS7(NULL, (const unsigned char **) &p, inlen);
+ 	if(! p7) {
+@@ -67,11 +78,17 @@ int geier_pkcs7_decrypt(geier_context *c
+ 	}
+ 
+ 	ciph = EVP_des_ede3_cbc();
+-	EVP_CIPHER_CTX_init(&ctx);
++#if OPENSSL_VERSION_NUMBER < 0x10100000L
++	EVP_CIPHER_CTX_init(ctx);
++#endif
+ 
+ 	enc_data = p7->d.encrypted->enc_data;
+ 	iv = enc_data->algorithm->parameter->value.asn1_string->data;
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++	len = enc_data->enc_data->length + EVP_CIPHER_block_size(ciph);
++#else
+ 	len = enc_data->enc_data->length + ciph->block_size;
++#endif
+ 	*output = p = malloc(len);
+ 
+ 	if(! *output) {
+@@ -79,12 +96,12 @@ int geier_pkcs7_decrypt(geier_context *c
+ 		goto exit4;
+ 	}
+ 
+-	if(! EVP_DecryptInit(&ctx, ciph, context->session_key, iv)) {
++	if(! EVP_DecryptInit(ctx, ciph, context->session_key, iv)) {
+ 		retval = -1;
+ 		goto exit5;
+ 	}
+ 
+-	if(! EVP_DecryptUpdate(&ctx, p, &len, enc_data->enc_data->data,
++	if(! EVP_DecryptUpdate(ctx, p, &len, enc_data->enc_data->data,
+ 			       enc_data->enc_data->length)) {
+ 		retval = -1;
+ 		goto exit6;
+@@ -92,7 +109,7 @@ int geier_pkcs7_decrypt(geier_context *c
+ 
+ 	p += len;
+ 
+-	if(! EVP_DecryptFinal(&ctx, p, &len)) {
++	if(! EVP_DecryptFinal(ctx, p, &len)) {
+ 		retval = -1;
+ 		goto exit7;
+ 	}
+@@ -112,6 +129,9 @@ int geier_pkcs7_decrypt(geier_context *c
+  exit1:
+ 	PKCS7_free(p7);
+  exit0:
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++	if (ctx) EVP_CIPHER_CTX_free(ctx);
++#endif
+ 	if(retval) {
+ 		ERR_load_PKCS7_strings();
+ 		ERR_print_errors_fp(stderr);
+--- origsrc/libgeier-0.13/src/openssl/pkcs7_encrypt.c	2011-11-20 13:23:57.000000000 +0000
++++ src/libgeier-0.13/src/openssl/pkcs7_encrypt.c	2026-11-29 09:24:43.260076800 +0000
+@@ -161,11 +161,17 @@ static PKCS7 *p7_build(geier_context *co
+ {
+ 	PKCS7 *p7 = NULL;
+ 	const EVP_CIPHER *cipher = EVP_des_ede3_cbc();
+-	EVP_CIPHER_CTX cipher_context;
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++	EVP_CIPHER_CTX *cipher_context = EVP_CIPHER_CTX_new();
++	if (!cipher_context) { return NULL; }
++#else
++	EVP_CIPHER_CTX cipher_context_var;
++	EVP_CIPHER_CTX *cipher_context = &cipher_context_var;
++#endif
+ 
+ 	/* initialize cipher context */
+ 	
+-	if (p7_init_cipher_context(context, cipher, &cipher_context)) {
++	if (p7_init_cipher_context(context, cipher, cipher_context)) {
+ 		goto exit0;
+ 	}
+ 	/* create PKCS7 object now */
+@@ -189,12 +195,15 @@ static PKCS7 *p7_build(geier_context *co
+ 	}
+ 	/* store IV in PKCS#7 structure
+ 	 * shalt be done before any encryption!!! */
+-	if (p7_set_iv(&cipher_context, p7)) { goto exit7; }
++	if (p7_set_iv(cipher_context, p7)) { goto exit7; }
+ 
+ 	/* now simply *lol* encrypt the data (3DES) ...
+ 	 *  -- can somebody serve my a cup of coffee in the meantime ?? */
+-	if (p7_set_enc_data(&cipher_context, input, inlen, p7)) { goto exit8; }
++	if (p7_set_enc_data(cipher_context, input, inlen, p7)) { goto exit8; }
+ 
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++	EVP_CIPHER_CTX_free(cipher_context);
++#endif
+ 	return p7;
+ 
+  exit8:
+@@ -207,6 +216,9 @@ static PKCS7 *p7_build(geier_context *co
+ 	PKCS7_free(p7);
+  exit1:
+  exit0:
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++	EVP_CIPHER_CTX_free(cipher_context);
++#endif
+ 	return NULL;
+ }
+ 
+@@ -329,7 +341,7 @@ static int p7_set_enc_data(EVP_CIPHER_CT
+ 	}
+ 	p += outlen;
+ 
+-	p7->d.enveloped->enc_data->enc_data = M_ASN1_OCTET_STRING_new();
++	p7->d.enveloped->enc_data->enc_data = ASN1_OCTET_STRING_new();
+ 	ASN1_STRING_set(p7->d.enveloped->enc_data->enc_data, buf, p - buf);
+ 
+  exit2:
+--- origsrc/libgeier-0.13/src/send_encrypted_text.c	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/src/send_encrypted_text.c	2026-11-29 09:24:43.260076800 +0000
+@@ -27,6 +27,7 @@
+ #include <string.h>
+ #include <limits.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ 
+ 
+ static char *clearing_uri_list[] = {
+--- origsrc/libgeier-0.13/tests/test_base64.c	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/tests/test_base64.c	2026-11-29 09:24:43.262097100 +0000
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ 
+ #include <base64.h>
+--- origsrc/libgeier-0.13/tests/test_pkcs7_decrypt.c	2008-11-07 14:03:49.000000000 +0000
++++ src/libgeier-0.13/tests/test_pkcs7_decrypt.c	2026-11-29 09:24:43.262097100 +0000
+@@ -20,6 +20,7 @@
+ #include <config.h>
+ 
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <fcntl.h>
+ #include <unistd.h>

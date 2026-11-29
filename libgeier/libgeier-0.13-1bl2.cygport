@@ -1,0 +1,55 @@
+HOMEPAGE="https://web.archive.org/web/20150515121847/http://www.taxbird.de:80/"
+SRC_URI="https://archive.debian.org/debian/pool/main/libg/${PN}/${PN}_${PV}.orig.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library to access the german digital tax project ELSTER"
+DESCRIPTION="Library to access the german digital tax project ELSTER"
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gtk-doc
+	libargp-devel
+	libssl-devel
+	libxml2-devel
+	libxmlsec1-devel
+	libxmlsec1-openssl-devel
+	libxslt-devel
+	zlib-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	cp /usr/share/gtk-doc/data/gtk-doc.make .
+}
+
+CYGCONF_ARGS="
+	--disable-static
+	--with-openssl=yes
+"
+
+DOCS="
+	COPYING.OpenSSL_exception
+	README.dsig
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libgeier_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libgeier0_CONTENTS="
+	usr/bin/cyggeier-0.dll
+"
+libgeier_devel_CONTENTS="
+	usr/include
+	usr/lib
+"

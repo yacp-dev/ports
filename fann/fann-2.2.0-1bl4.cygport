@@ -3,6 +3,7 @@ SRC_URI="https://github.com/libfann/${PN}/archive/refs/tags/${PV}.tar.gz"
 PATCH_URI="
 	https://sources.debian.org/data/main/libf/libfann/${PV}%2Bds-8/debian/patches/Portable-handling-for-va_list.patch
 	https://sources.debian.org/data/main/libf/libfann/${PV}%2Bds-8/debian/patches/cmake-Configurable-pkgconfig-install-destination.patch
+	https://src.fedoraproject.org/rpms/fann/raw/6336df832615589b7bfdbcb360cc0aead678d779/f/fann-memcorruption.patch
 "
 
 CATEGORY="Libs"
@@ -23,6 +24,10 @@ LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING.txt"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 PKG_NAMES="
 	fann

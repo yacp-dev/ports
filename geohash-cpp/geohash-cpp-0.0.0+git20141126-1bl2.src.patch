@@ -1,0 +1,47 @@
+--- origsrc/geohash-cpp/CMakeLists.txt	2026-11-29 12:37:09.000000000 +0000
++++ src/geohash-cpp/CMakeLists.txt	2026-11-29 12:37:10.270193800 +0000
+@@ -1,10 +1,31 @@
+ cmake_minimum_required(VERSION 2.8)
+ project(geohash)
+ 
+-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
++add_library(geohash-cpp SHARED geohash.cpp)
++if (DEFINED SOVERSION)
++    set_target_properties(geohash-cpp PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
++install(TARGETS geohash-cpp RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++
++install(FILES geohash.hpp DESTINATION include RENAME geohash.hpp)
+ 
+ enable_testing()
+ 
+-add_executable(test_geohash geohash.cpp test_geohash.cpp)
++add_executable(test_geohash test_geohash.cpp)
++target_link_libraries(test_geohash geohash-cpp)
++add_test(NAME test_geohash COMMAND test_geohash)
++
++file(WRITE "${CMAKE_BINARY_DIR}/geohash-cpp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
+ 
+-add_test(geohash test_geohash)
++Name: geohash-cpp
++Description: GeoHash library
++Version: ${VERSION}
++Libs: -L\${libdir} -lgeohash-cpp
++Cflags: -I\${includedir}
++")
++install(FILES ${CMAKE_BINARY_DIR}/geohash-cpp.pc DESTINATION lib/pkgconfig)
+--- origsrc/geohash-cpp/geohash.cpp	2026-11-29 12:37:09.000000000 +0000
++++ src/geohash-cpp/geohash.cpp	2026-11-29 12:37:10.270193800 +0000
+@@ -7,6 +7,7 @@
+ 
+ #include <cmath>
+ #include <algorithm>
++#include <stdexcept>
+ #include "geohash.hpp"
+ 
+ ////////////////////////////////////////////////////////////////////////////////

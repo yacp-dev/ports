@@ -1,6 +1,6 @@
---- origsrc/geohash-int/CMakeLists.txt	1970-01-01 09:00:00.000000000 +0900
-+++ src/geohash-int/CMakeLists.txt	2025-06-05 21:06:01.517350300 +0900
-@@ -0,0 +1,28 @@
+--- origsrc/geohash-int/CMakeLists.txt	1970-01-01 00:00:00.000000000 +0000
++++ src/geohash-int/CMakeLists.txt	2026-11-29 14:50:07.683825100 +0000
+@@ -0,0 +1,36 @@
 +cmake_minimum_required(VERSION 3.28)
 +project(geohash-int
 +  VERSION 0.0.0
@@ -23,27 +23,22 @@
 +
 +install(FILES geohash.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} RENAME geohash-int.h)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/geohash-int.pc.in ${CMAKE_BINARY_DIR}/geohash-int.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/geohash-int.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/geohash-int/geohash-int.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/geohash-int/geohash-int.pc.in	2025-06-05 21:06:13.378056000 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/geohash-int.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: geohash-int
 +Description: Fast C99 GeoHash library
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -lgeohash-int
-+Cflags: -I${includedir}
---- origsrc/geohash-int/test-geohash.c	2025-06-05 20:54:31.000000000 +0900
-+++ src/geohash-int/test-geohash.c	2025-06-05 21:00:02.212915500 +0900
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lgeohash-int
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/geohash-int.pc"
++  DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/geohash-int/test-geohash.c	2026-11-29 14:50:06.000000000 +0000
++++ src/geohash-int/test-geohash.c	2026-11-29 14:50:07.685318400 +0000
 @@ -34,7 +34,7 @@ int test_1()
      }
  

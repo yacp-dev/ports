@@ -1,0 +1,62 @@
+HOMEPAGE="https://github.com/fortran-lang/stdlib"
+SRC_URI="https://github.com/fortran-lang/stdlib/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="stdlib-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Fortran Standard Library"
+DESCRIPTION="The Fortran Standard Library (stdlib) is a community-driven project to
+provide a comprehensive collection of general-purpose procedures and data
+structures for Fortran, covering areas such as mathematical algorithms,
+string manipulation, and input/output."
+
+LICENSE="MIT AND Apache-2.0 AND BSD-2-Clause AND Unlicense"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND Apache-2.0 AND BSD-2-Clause AND Unlicense"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	liblapack-devel
+	libtest-drive-devel
+	python312-fypp
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_INSTALL_MODULEDIR:STRING=include
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=$(find ${B}/src -name "*.dll" -exec dirname {} + | sort -u | tr '\n' ':')${PATH} ninja_test
+}
+
+DOCS="
+	*.md
+"
+
+DIFF_EXCLUDES="
+	*.bin
+	*.txt
+"
+
+PKG_NAMES="
+	fortran-stdlib
+	libfortran_stdlib0
+	libfortran_stdlib-devel
+"
+fortran_stdlib_CONTENTS="
+	usr/share
+"
+libfortran_stdlib0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libfortran_stdlib_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+fortran_stdlib_SUMMARY="${SUMMARY} (licensing & readmes)"
+libfortran_stdlib0_SUMMARY="${SUMMARY} (runtime)"
+libfortran_stdlib_devel_SUMMARY="${SUMMARY} (development)"

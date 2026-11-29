@@ -1,0 +1,75 @@
+--- origsrc/lib2geom-1.4/src/toys/conic-section-toy.cpp	2024-06-08 17:06:42.000000000 +0000
++++ src/lib2geom-1.4/src/toys/conic-section-toy.cpp	2026-11-29 23:23:49.523741900 +0000
+@@ -120,7 +120,7 @@ class ConicSectionToy : public Toy
+ 
+         if (!parabola_toggle.on )
+         {
+-            if (focus2.pos == Point(infinity(),infinity()))
++            if (focus2.pos == Point(Geom::infinity(),Geom::infinity()))
+                 focus2.pos = Point(m_width/2, m_height/2);
+             double df1f2 = distance (focus1.pos, focus2.pos);
+             if (df1f2 > 20 )
+@@ -141,7 +141,7 @@ class ConicSectionToy : public Toy
+         }
+         else
+         {
+-            focus2.pos = Point(infinity(),infinity());
++            focus2.pos = Point(Geom::infinity(),Geom::infinity());
+         }
+ 
+         cs.set (vertex.pos, focus1.pos, focus2.pos);
+--- origsrc/lib2geom-1.4/src/toys/sweeper.cpp	2024-06-08 17:06:42.000000000 +0000
++++ src/lib2geom-1.4/src/toys/sweeper.cpp	2026-11-29 23:23:49.525759400 +0000
+@@ -3,6 +3,7 @@
+ #include <2geom/basic-intersection.h>
+ #include <2geom/pathvector.h>
+ #include <2geom/exception.h>
++#include <2geom/coord.h>
+ 
+ #include <cstdlib>
+ #include <cstdio>
+@@ -841,7 +842,7 @@ public:
+     //returns an (infinite) rect around "a" separating it from "b". Nota: 3 sides are infinite!
+     //TODO: place the cut where there is most space...
+     OptRect separate(Rect const &a, Rect const &b){
+-        Rect ret ( Interval( -infinity(), infinity() ) , Interval(-infinity(), infinity() ) );
++        Rect ret ( Interval( -Geom::infinity(), Geom::infinity() ) , Interval(-Geom::infinity(), Geom::infinity() ) );
+         double gap = 0;
+         unsigned dir = 4;
+         if (b[X].min() - a[X].max() > gap){
+@@ -872,7 +873,7 @@ public:
+ 
+     //Find 4 lines (returned as a Rect sides) that cut all the rays (=edges). *!* some side might be infinite.
+     OptRect isolateVertex(Rect const &box){
+-        OptRect sep ( Interval( -infinity(), infinity() ) , Interval(-infinity(), infinity() ) );
++        OptRect sep ( Interval( -Geom::infinity(), Geom::infinity() ) , Interval(-Geom::infinity(), Geom::infinity() ) );
+         //separate this vertex from the others. Find a better way.
+         for (auto & vtxboxe : vtxboxes){
+             if ( Point::LexLessRt(dim)( sep->max(), vtxboxe.min() ) ){
+@@ -950,7 +951,7 @@ public:
+ 
+             for (unsigned side=0; side<4; side++){//scan X or Y direction, on level min or max...
+                 double level = sep->corner( side )[1-side%2];
+-                if (level != infinity() && level != -infinity() ){
++                if (level != ::infinity() && level != -::infinity() ){
+                     std::vector<double> times = roots(c[1-side%2]-level);
+                     if ( times.size() > 0 ) {
+                         double t;
+--- origsrc/lib2geom-1.4/tests/polynomial-test.cpp	2024-06-08 17:06:42.000000000 +0000
++++ src/lib2geom-1.4/tests/polynomial-test.cpp	2026-11-29 23:23:49.527258800 +0000
+@@ -274,7 +274,7 @@ TEST(PolynomialTest, SolveQuartic_Double
+         // Try to recover roots from the coefficients of the polynomial
+         auto const recovered = solve_quartic(a, -a * sym1, a * sym2, -a * sym3, a * sym4);
+         for (Coord found : recovered) {
+-            double best_relative_error = infinity();
++            double best_relative_error = ::infinity();
+             for (Coord root : roots) {
+                 best_relative_error = std::min(best_relative_error, std::abs((found - root) / root));
+             }
+@@ -342,4 +342,4 @@ TEST(PolynomialTest, SolveQuartic_degene
+         std::sort(quad_and_zero.begin(), quad_and_zero.end());
+         EXPECT_EQ(degen4, quad_and_zero);
+     }
+-}
+\ No newline at end of file
++}

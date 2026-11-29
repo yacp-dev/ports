@@ -1,0 +1,1113 @@
+--- origsrc/kokkos-fortran-interop-0.99.0/CMakeLists.txt	2021-09-02 22:09:31.000000000 +0000
++++ src/kokkos-fortran-interop-0.99.0/CMakeLists.txt	2026-11-29 01:50:16.469797700 +0000
+@@ -1,9 +1,8 @@
+ cmake_minimum_required(VERSION 3.19)
+ set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
+-project(flcl VERSION 0.5.0 LANGUAGES Fortran C CXX)
++project(flcl VERSION 0.99.0 LANGUAGES Fortran C CXX)
+ 
+ set(default_build_type "RelWithDebInfo")
+-set(BUILD_SHARED_LIBS OFF)
+ 
+ include(CMakeDetermineFortranCompiler)
+ include(CMakeDetermineCCompiler)
+@@ -19,7 +18,9 @@ include(GNUInstallDirs)
+ 
+ include(CTest)
+ 
+-add_link_options(LINKER:--disable-new-dtags)
++if (NOT CYGWIN)
++    add_link_options(LINKER:--disable-new-dtags)
++endif()
+ 
+ #flcl-fortran library
+ add_library(flcl-fortran
+@@ -75,20 +76,24 @@ target_link_libraries(flcl-cxx
+ )
+ 
+ add_library(flcl
+-    STATIC
+         $<TARGET_OBJECTS:flcl-fortran>
+         $<TARGET_OBJECTS:flcl-cxx>
+ )
+ set_target_properties(flcl PROPERTIES PUBLIC_HEADER "${flcl-cxx-public-headers}")
+ target_include_directories(flcl
++    PUBLIC
++        /usr/include/kokkos
+     INTERFACE
+         $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/mod>
+         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+ )
+ target_link_libraries(flcl
+-    INTERFACE
+-    Kokkos::kokkos
++    PUBLIC
++        Kokkos::kokkos
+ )
++if (DEFINED SOVERSION)
++    set_target_properties(flcl PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ 
+ # add parallelism library link flags in kokkos > 3.1
+ if (Kokkos_VERSION VERSION_GREATER 3.1)
+@@ -137,6 +142,7 @@ install(
+ # install flcl library and headers
+ install(
+     TARGETS flcl
++    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+     PUBLIC_HEADER DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+ )
+@@ -152,3 +158,18 @@ endif()
+ if(BUILD_EXAMPLES)
+   add_subdirectory(examples)
+ endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/flcl.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: flcl
++Description: Fortran Language Compatibility Layer
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lflcl
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/flcl.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/kokkos-fortran-interop-0.99.0/examples/02-axpy-dualview/axpy-dualview-cxx.cc	2021-09-02 22:09:31.000000000 +0000
++++ src/kokkos-fortran-interop-0.99.0/examples/02-axpy-dualview/axpy-dualview-cxx.cc	2026-11-29 01:50:16.471823700 +0000
+@@ -55,7 +55,7 @@ extern "C" {
+ 
+     Kokkos::parallel_for( "axpy", y.extent(0), KOKKOS_LAMBDA( const size_t idx)
+     {
+-      y.d_view(idx) += *alpha * x.d_view(idx);
++      y.view_device()(idx) += *alpha * x.view_device()(idx);
+     });
+   
+     y.template modify<typename view_type::execution_space>();
+--- origsrc/kokkos-fortran-interop-0.99.0/src/flcl-cxx.cpp	2021-09-02 22:09:31.000000000 +0000
++++ src/kokkos-fortran-interop-0.99.0/src/flcl-cxx.cpp	2026-11-29 01:50:16.473843800 +0000
+@@ -406,37 +406,37 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e0t = std::max(*e0, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_l_1d_t(c_label, e0t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i32_1d(flcl::flcl_dualview_i32_c_t** A, flcl::dualview_i32_1d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0) {
+     const flcl::flcl_dualview_index_c_t e0t = std::max(*e0, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i32_1d_t(c_label, e0t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i64_1d(flcl::flcl_dualview_i64_c_t** A, flcl::dualview_i64_1d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0) {
+     const flcl::flcl_dualview_index_c_t e0t = std::max(*e0, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i64_1d_t(c_label, e0t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r32_1d(flcl::flcl_dualview_r32_c_t** A, flcl::dualview_r32_1d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0) {
+     const flcl::flcl_dualview_index_c_t e0t = std::max(*e0, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r32_1d_t(c_label, e0t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r64_1d(flcl::flcl_dualview_r64_c_t** A, flcl::dualview_r64_1d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0) {
+     const flcl::flcl_dualview_index_c_t e0t = std::max(*e0, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r64_1d_t(c_label, e0t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+     // below is a reminder of how to print the label
+-    // std::cout << "allocated view with label: " << ((*v_A)->h_view.label()) << std::endl;
++    // std::cout << "allocated view with label: " << ((*v_A)->view_host().label()) << std::endl;
+   }
+ 
+   // 2D flcl dualview allocation routines
+@@ -445,7 +445,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e1t = std::max(*e1, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_l_2d_t(c_label, e0t, e1t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i32_2d(flcl::flcl_dualview_i32_c_t** A, flcl::dualview_i32_2d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1) {
+@@ -453,7 +453,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e1t = std::max(*e1, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i32_2d_t(c_label, e0t, e1t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i64_2d(flcl::flcl_dualview_i64_c_t** A, flcl::dualview_i64_2d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1) {
+@@ -461,7 +461,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e1t = std::max(*e1, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i64_2d_t(c_label, e0t, e1t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r32_2d(flcl::flcl_dualview_r32_c_t** A, flcl::dualview_r32_2d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1) {
+@@ -469,7 +469,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e1t = std::max(*e1, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r32_2d_t(c_label, e0t, e1t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r64_2d(flcl::flcl_dualview_r64_c_t** A, flcl::dualview_r64_2d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1) {
+@@ -477,7 +477,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e1t = std::max(*e1, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r64_2d_t(c_label, e0t, e1t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+ // 3D flcl dualview allocation routines
+@@ -487,7 +487,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e2t = std::max(*e2, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_l_3d_t(c_label, e0t, e1t, e2t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i32_3d(flcl::flcl_dualview_i32_c_t** A, flcl::dualview_i32_3d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2) {
+@@ -496,7 +496,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e2t = std::max(*e2, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i32_3d_t(c_label, e0t, e1t, e2t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i64_3d(flcl::flcl_dualview_i64_c_t** A, flcl::dualview_i64_3d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2) {
+@@ -505,7 +505,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e2t = std::max(*e2, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i64_3d_t(c_label, e0t, e1t, e2t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r32_3d(flcl::flcl_dualview_r32_c_t** A, flcl::dualview_r32_3d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2) {
+@@ -514,7 +514,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e2t = std::max(*e2, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r32_3d_t(c_label, e0t, e1t, e2t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r64_3d(flcl::flcl_dualview_r64_c_t** A, flcl::dualview_r64_3d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2) {
+@@ -523,7 +523,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e2t = std::max(*e2, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r64_3d_t(c_label, e0t, e1t, e2t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+ // 4D flcl dualview allocation routines
+@@ -534,7 +534,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e3t = std::max(*e3, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_l_4d_t(c_label, e0t, e1t, e2t, e3t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i32_4d(flcl::flcl_dualview_i32_c_t** A, flcl::dualview_i32_4d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3) {
+@@ -544,7 +544,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e3t = std::max(*e3, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i32_4d_t(c_label, e0t, e1t, e2t, e3t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i64_4d(flcl::flcl_dualview_i64_c_t** A, flcl::dualview_i64_4d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3) {
+@@ -554,7 +554,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e3t = std::max(*e3, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i64_4d_t(c_label, e0t, e1t, e2t, e3t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r32_4d(flcl::flcl_dualview_r32_c_t** A, flcl::dualview_r32_4d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3) {
+@@ -564,7 +564,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e3t = std::max(*e3, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r32_4d_t(c_label, e0t, e1t, e2t, e3t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r64_4d(flcl::flcl_dualview_r64_c_t** A, flcl::dualview_r64_4d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3) {
+@@ -574,7 +574,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e3t = std::max(*e3, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r64_4d_t(c_label, e0t, e1t, e2t, e3t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+ // 5D flcl dualview allocation routines
+@@ -586,7 +586,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e4t = std::max(*e4, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_l_5d_t(c_label, e0t, e1t, e2t, e3t, e4t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i32_5d(flcl::flcl_dualview_i32_c_t** A, flcl::dualview_i32_5d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4) {
+@@ -597,7 +597,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e4t = std::max(*e4, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i32_5d_t(c_label, e0t, e1t, e2t, e3t, e4t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i64_5d(flcl::flcl_dualview_i64_c_t** A, flcl::dualview_i64_5d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4) {
+@@ -608,7 +608,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e4t = std::max(*e4, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i64_5d_t(c_label, e0t, e1t, e2t, e3t, e4t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r32_5d(flcl::flcl_dualview_r32_c_t** A, flcl::dualview_r32_5d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4) {
+@@ -619,7 +619,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e4t = std::max(*e4, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r32_5d_t(c_label, e0t, e1t, e2t, e3t, e4t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r64_5d(flcl::flcl_dualview_r64_c_t** A, flcl::dualview_r64_5d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4) {
+@@ -630,7 +630,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e4t = std::max(*e4, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r64_5d_t(c_label, e0t, e1t, e2t, e3t, e4t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+ // 6D flcl dualview allocation routines
+@@ -643,7 +643,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e5t = std::max(*e5, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_l_6d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i32_6d(flcl::flcl_dualview_i32_c_t** A, flcl::dualview_i32_6d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4, const flcl::flcl_dualview_index_c_t* e5) {
+@@ -655,7 +655,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e5t = std::max(*e5, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i32_6d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i64_6d(flcl::flcl_dualview_i64_c_t** A, flcl::dualview_i64_6d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4, const flcl::flcl_dualview_index_c_t* e5) {
+@@ -667,7 +667,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e5t = std::max(*e5, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i64_6d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r32_6d(flcl::flcl_dualview_r32_c_t** A, flcl::dualview_r32_6d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4, const flcl::flcl_dualview_index_c_t* e5) {
+@@ -679,7 +679,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e5t = std::max(*e5, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r32_6d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r64_6d(flcl::flcl_dualview_r64_c_t** A, flcl::dualview_r64_6d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4, const flcl::flcl_dualview_index_c_t* e5) {
+@@ -691,7 +691,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e5t = std::max(*e5, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r64_6d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+ // 7D flcl dualview allocation routines
+@@ -705,7 +705,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e6t = std::max(*e6, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_l_7d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t, e6t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i32_7d(flcl::flcl_dualview_i32_c_t** A, flcl::dualview_i32_7d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4, const flcl::flcl_dualview_index_c_t* e5, const flcl::flcl_dualview_index_c_t* e6) {
+@@ -718,7 +718,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e6t = std::max(*e6, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i32_7d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t, e6t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_i64_7d(flcl::flcl_dualview_i64_c_t** A, flcl::dualview_i64_7d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4, const flcl::flcl_dualview_index_c_t* e5, const flcl::flcl_dualview_index_c_t* e6) {
+@@ -731,7 +731,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e6t = std::max(*e6, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_i64_7d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t, e6t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r32_7d(flcl::flcl_dualview_r32_c_t** A, flcl::dualview_r32_7d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4, const flcl::flcl_dualview_index_c_t* e5, const flcl::flcl_dualview_index_c_t* e6) {
+@@ -744,7 +744,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e6t = std::max(*e6, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r32_7d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t, e6t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   void c_kokkos_allocate_dv_r64_7d(flcl::flcl_dualview_r64_c_t** A, flcl::dualview_r64_7d_t** v_A, const char* f_label, const flcl::flcl_dualview_index_c_t* e0, const flcl::flcl_dualview_index_c_t* e1, const flcl::flcl_dualview_index_c_t* e2, const flcl::flcl_dualview_index_c_t* e3, const flcl::flcl_dualview_index_c_t* e4, const flcl::flcl_dualview_index_c_t* e5, const flcl::flcl_dualview_index_c_t* e6) {
+@@ -757,7 +757,7 @@ extern "C" {
+     const flcl::flcl_dualview_index_c_t e6t = std::max(*e6, dualview_index_one);
+     std::string c_label( f_label );
+     *v_A = (new flcl::dualview_r64_7d_t(c_label, e0t, e1t, e2t, e3t, e4t, e5t, e6t));
+-    *A = (*v_A)->h_view.data();
++    *A = (*v_A)->view_host().data();
+   }
+ 
+   // 1D flcl view deallocation routines
+--- origsrc/kokkos-fortran-interop-0.99.0/src/flcl-cxx.hpp	2021-09-02 22:09:31.000000000 +0000
++++ src/kokkos-fortran-interop-0.99.0/src/flcl-cxx.hpp	2026-11-29 01:50:16.473843800 +0000
+@@ -43,7 +43,9 @@
+ #include <iostream>
+ #include <type_traits>
+ #include <Kokkos_Core.hpp>
++#if defined(KOKKOS_IMPL_PUBLIC_INCLUDE)
+ #include <Kokkos_View.hpp>
++#endif
+ #include <Kokkos_DualView.hpp>
+ #include "flcl-types-cxx.hpp"
+ 
+@@ -216,4 +218,4 @@ namespace flcl {
+   
+ } // namespace flcl
+ 
+-#endif // FLCL_CXX_HPP
+\ No newline at end of file
++#endif // FLCL_CXX_HPP
+--- origsrc/kokkos-fortran-interop-0.99.0/test/flcl-test-cxx.cpp	2021-09-02 22:09:31.000000000 +0000
++++ src/kokkos-fortran-interop-0.99.0/test/flcl-test-cxx.cpp	2026-11-29 01:50:16.477638900 +0000
+@@ -3077,7 +3077,7 @@ extern "C" {
+     array_l_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_l_1d_get", array_l_1d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_index_c_t& temp_sum)
+     {
+-      if (array_l_1d.d_view(idx)) temp_sum++;
++      if (array_l_1d.view_device()(idx)) temp_sum++;
+     }, *c_sum );
+     array_l_1d.template modify<typename view_type::execution_space>();
+     array_l_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3091,7 +3091,7 @@ extern "C" {
+     array_l_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_for( "c_test_kokkos_allocate_dualview_l_1d_set", array_l_1d.extent(0), KOKKOS_LAMBDA( const size_t idx)
+     {
+-      array_l_1d.d_view(idx) = logical_post;
++      array_l_1d.view_device()(idx) = logical_post;
+     });
+     array_l_1d.template modify<typename view_type::execution_space>();
+     array_l_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3107,7 +3107,7 @@ extern "C" {
+     array_i32_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_i32_1d_get", array_i32_1d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_i32_c_t& temp_sum)
+     {
+-      temp_sum += array_i32_1d.d_view(idx);
++      temp_sum += array_i32_1d.view_device()(idx);
+     }, *c_sum );
+     array_i32_1d.template modify<typename view_type::execution_space>();
+     array_i32_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3122,8 +3122,8 @@ extern "C" {
+     array_i32_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_i32_1d_set", array_i32_1d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_i32_c_t& temp_sum)
+     {
+-      array_i32_1d.d_view(idx) = idx;
+-      temp_sum += array_i32_1d.d_view(idx);
++      array_i32_1d.view_device()(idx) = idx;
++      temp_sum += array_i32_1d.view_device()(idx);
+     }, *c_sum );
+     array_i32_1d.template modify<typename view_type::execution_space>();
+     array_i32_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3139,7 +3139,7 @@ extern "C" {
+     array_i64_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_i64_1d_get", array_i64_1d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_i64_c_t& temp_sum)
+     {
+-      temp_sum += array_i64_1d.d_view(idx);
++      temp_sum += array_i64_1d.view_device()(idx);
+     }, *c_sum );
+     array_i64_1d.template modify<typename view_type::execution_space>();
+     array_i64_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3154,8 +3154,8 @@ extern "C" {
+     array_i64_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_i64_1d_set", array_i64_1d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_i64_c_t& temp_sum)
+     {
+-      array_i64_1d.d_view(idx) = idx;
+-      temp_sum += array_i64_1d.d_view(idx);
++      array_i64_1d.view_device()(idx) = idx;
++      temp_sum += array_i64_1d.view_device()(idx);
+     }, *c_sum );
+     array_i64_1d.template modify<typename view_type::execution_space>();
+     array_i64_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3171,7 +3171,7 @@ extern "C" {
+     array_r32_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_r32_1d_get", array_r32_1d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_r32_c_t& temp_sum)
+     {
+-      temp_sum += array_r32_1d.d_view(idx);
++      temp_sum += array_r32_1d.view_device()(idx);
+     }, *c_sum );
+     array_r32_1d.template modify<typename view_type::execution_space>();
+     array_r32_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3186,8 +3186,8 @@ extern "C" {
+     array_r32_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_r32_1d_set", array_r32_1d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_r32_c_t& temp_sum)
+     {
+-      array_r32_1d.d_view(idx) = idx;
+-      temp_sum += array_r32_1d.d_view(idx);
++      array_r32_1d.view_device()(idx) = idx;
++      temp_sum += array_r32_1d.view_device()(idx);
+     }, *c_sum );
+     array_r32_1d.template modify<typename view_type::execution_space>();
+     array_r32_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3203,7 +3203,7 @@ extern "C" {
+     array_r64_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_r64_1d_get", array_r64_1d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_r64_c_t& temp_sum)
+     {
+-      temp_sum += array_r64_1d.d_view(idx);
++      temp_sum += array_r64_1d.view_device()(idx);
+     }, *c_sum );
+     array_r64_1d.template modify<typename view_type::execution_space>();
+     array_r64_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3218,8 +3218,8 @@ extern "C" {
+     array_r64_1d.template sync<typename view_type::execution_space>();
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_r64_1d_set", array_r64_1d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_r64_c_t& temp_sum)
+     {
+-      array_r64_1d.d_view(idx) = idx;
+-      temp_sum += array_r64_1d.d_view(idx);
++      array_r64_1d.view_device()(idx) = idx;
++      temp_sum += array_r64_1d.view_device()(idx);
+     }, *c_sum );
+     array_r64_1d.template modify<typename view_type::execution_space>();
+     array_r64_1d.template sync<typename view_type::host_mirror_space>();
+@@ -3236,7 +3236,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_l_2d_get", array_l_2d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_index_c_t& temp_sum)
+     {
+       for (size_t jj = 0; jj < array_l_2d.extent(1); jj++) { 
+-        if (array_l_2d.d_view(idx,jj)) temp_sum++;
++        if (array_l_2d.view_device()(idx,jj)) temp_sum++;
+       }
+     }, *c_sum );
+     
+@@ -3253,7 +3253,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_for( "c_test_kokkos_allocate_dualview_l_2d_set", array_l_2d.extent(0), KOKKOS_LAMBDA( const size_t idx)
+     {
+       for (size_t jj = 0; jj < array_l_2d.extent(1); jj++) {
+-        array_l_2d.d_view(idx,jj) = logical_post;
++        array_l_2d.view_device()(idx,jj) = logical_post;
+       }
+     });
+     array_l_2d.template modify<typename view_type::execution_space>();
+@@ -3271,7 +3271,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_i32_2d_get", array_i32_2d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_i32_c_t& temp_sum)
+     {
+       for (size_t jj = 0; jj < array_i32_2d.extent(1); jj++) {
+-        temp_sum += array_i32_2d.d_view(idx,jj);
++        temp_sum += array_i32_2d.view_device()(idx,jj);
+       }
+     }, *c_sum );
+     array_i32_2d.template modify<typename view_type::execution_space>();
+@@ -3288,8 +3288,8 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_i32_2d_set", array_i32_2d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_i32_c_t& temp_sum)
+     {
+       for (size_t jj = 0; jj < array_i32_2d.extent(1); jj++) {
+-        array_i32_2d.d_view(idx,jj) = idx+jj;
+-        temp_sum += array_i32_2d.d_view(idx,jj);
++        array_i32_2d.view_device()(idx,jj) = idx+jj;
++        temp_sum += array_i32_2d.view_device()(idx,jj);
+       }
+     }, *c_sum );
+     array_i32_2d.template modify<typename view_type::execution_space>();
+@@ -3307,7 +3307,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_i64_2d_get", array_i64_2d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_i64_c_t& temp_sum)
+     {
+       for (size_t jj = 0; jj < array_i64_2d.extent(1); jj++) {
+-        temp_sum += array_i64_2d.d_view(idx,jj);
++        temp_sum += array_i64_2d.view_device()(idx,jj);
+       }
+     }, *c_sum );
+     array_i64_2d.template modify<typename view_type::execution_space>();
+@@ -3324,8 +3324,8 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_i64_2d_set", array_i64_2d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_i64_c_t& temp_sum)
+     {
+       for (size_t jj = 0; jj < array_i64_2d.extent(1); jj++) {
+-        array_i64_2d.d_view(idx,jj) = idx+jj;
+-        temp_sum += array_i64_2d.d_view(idx,jj);
++        array_i64_2d.view_device()(idx,jj) = idx+jj;
++        temp_sum += array_i64_2d.view_device()(idx,jj);
+       }
+     }, *c_sum );
+     array_i64_2d.template modify<typename view_type::execution_space>();
+@@ -3343,7 +3343,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_r32_2d_get", array_r32_2d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_r32_c_t& temp_sum)
+     {
+       for (size_t jj = 0; jj < array_r32_2d.extent(1); jj++) {
+-        temp_sum += array_r32_2d.d_view(idx,jj);
++        temp_sum += array_r32_2d.view_device()(idx,jj);
+       }
+     }, *c_sum );
+     array_r32_2d.template modify<typename view_type::execution_space>();
+@@ -3360,8 +3360,8 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_r32_2d_set", array_r32_2d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_r32_c_t& temp_sum)
+     {
+       for (size_t jj = 0; jj < array_r32_2d.extent(1); jj++) {
+-        array_r32_2d.d_view(idx,jj) = idx+jj;
+-        temp_sum += array_r32_2d.d_view(idx,jj);
++        array_r32_2d.view_device()(idx,jj) = idx+jj;
++        temp_sum += array_r32_2d.view_device()(idx,jj);
+       }
+     }, *c_sum );
+     array_r32_2d.template modify<typename view_type::execution_space>();
+@@ -3379,7 +3379,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_r64_2d_get", array_r64_2d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_r64_c_t& temp_sum)
+     {
+       for (size_t jj = 0; jj < array_r64_2d.extent(1); jj++) {
+-        temp_sum += array_r64_2d.d_view(idx,jj);
++        temp_sum += array_r64_2d.view_device()(idx,jj);
+       }
+     }, *c_sum );
+     array_r64_2d.template modify<typename view_type::execution_space>();
+@@ -3396,8 +3396,8 @@ flcl_test_error_t c_test_kokkos_allocate
+     Kokkos::parallel_reduce( "c_test_kokkos_allocate_dualview_r64_2d_set", array_r64_2d.extent(0), KOKKOS_LAMBDA( const size_t&idx, flcl::flcl_dualview_r64_c_t& temp_sum)
+     {
+       for (size_t jj = 0; jj < array_r64_2d.extent(1); jj++) {
+-        array_r64_2d.d_view(idx,jj) = idx+jj;
+-        temp_sum += array_r64_2d.d_view(idx,jj);
++        array_r64_2d.view_device()(idx,jj) = idx+jj;
++        temp_sum += array_r64_2d.view_device()(idx,jj);
+       }
+     }, *c_sum );
+     array_r64_2d.template modify<typename view_type::execution_space>();
+@@ -3416,7 +3416,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_l_3d.extent(1); jj++) { 
+         for (size_t kk = 0; kk < array_l_3d.extent(2); kk++) {
+-          if (array_l_3d.d_view(idx,jj,kk)) temp_sum++;
++          if (array_l_3d.view_device()(idx,jj,kk)) temp_sum++;
+         }
+       }
+     }, *c_sum );
+@@ -3435,7 +3435,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_l_3d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_l_3d.extent(2); kk++) {
+-          array_l_3d.d_view(idx,jj,kk) = logical_post;
++          array_l_3d.view_device()(idx,jj,kk) = logical_post;
+         }
+       }
+     });
+@@ -3455,7 +3455,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_i32_3d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_i32_3d.extent(2); kk++) {
+-          temp_sum += array_i32_3d.d_view(idx,jj,kk);
++          temp_sum += array_i32_3d.view_device()(idx,jj,kk);
+         }
+       }
+     }, *c_sum );
+@@ -3474,8 +3474,8 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_i32_3d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_i32_3d.extent(2); kk++) {
+-          array_i32_3d.d_view(idx,jj,kk) = idx+jj+kk;
+-          temp_sum += array_i32_3d.d_view(idx,jj,kk);
++          array_i32_3d.view_device()(idx,jj,kk) = idx+jj+kk;
++          temp_sum += array_i32_3d.view_device()(idx,jj,kk);
+         }
+       }
+     }, *c_sum );
+@@ -3495,7 +3495,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_i64_3d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_i64_3d.extent(2); kk++) {
+-          temp_sum += array_i64_3d.d_view(idx,jj,kk);
++          temp_sum += array_i64_3d.view_device()(idx,jj,kk);
+         }
+       }
+     }, *c_sum );
+@@ -3514,8 +3514,8 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_i64_3d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_i64_3d.extent(2); kk++) {
+-          array_i64_3d.d_view(idx,jj,kk) = idx+jj+kk;
+-          temp_sum += array_i64_3d.d_view(idx,jj,kk);
++          array_i64_3d.view_device()(idx,jj,kk) = idx+jj+kk;
++          temp_sum += array_i64_3d.view_device()(idx,jj,kk);
+         }
+       }
+     }, *c_sum );
+@@ -3535,7 +3535,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_r32_3d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_r32_3d.extent(2); kk++) {
+-          temp_sum += array_r32_3d.d_view(idx,jj,kk);
++          temp_sum += array_r32_3d.view_device()(idx,jj,kk);
+         }
+       }
+     }, *c_sum );
+@@ -3554,8 +3554,8 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_r32_3d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_r32_3d.extent(2); kk++) {
+-          array_r32_3d.d_view(idx,jj,kk) = idx+jj+kk;
+-          temp_sum += array_r32_3d.d_view(idx,jj,kk);
++          array_r32_3d.view_device()(idx,jj,kk) = idx+jj+kk;
++          temp_sum += array_r32_3d.view_device()(idx,jj,kk);
+         }
+       }
+     }, *c_sum );
+@@ -3575,7 +3575,7 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_r64_3d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_r64_3d.extent(2); kk++) {
+-          temp_sum += array_r64_3d.d_view(idx,jj,kk);
++          temp_sum += array_r64_3d.view_device()(idx,jj,kk);
+         }
+       }
+     }, *c_sum );
+@@ -3594,8 +3594,8 @@ flcl_test_error_t c_test_kokkos_allocate
+     {
+       for (size_t jj = 0; jj < array_r64_3d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_r64_3d.extent(2); kk++) {
+-          array_r64_3d.d_view(idx,jj,kk) = idx+jj+kk;
+-          temp_sum += array_r64_3d.d_view(idx,jj,kk);
++          array_r64_3d.view_device()(idx,jj,kk) = idx+jj+kk;
++          temp_sum += array_r64_3d.view_device()(idx,jj,kk);
+         }
+       }
+     }, *c_sum );
+@@ -3616,7 +3616,7 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_l_4d.extent(1); jj++) { 
+         for (size_t kk = 0; kk < array_l_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_l_4d.extent(3); ll++) {
+-            if (array_l_4d.d_view(idx,jj,kk,ll)) temp_sum++;
++            if (array_l_4d.view_device()(idx,jj,kk,ll)) temp_sum++;
+           }
+         }
+       }
+@@ -3637,7 +3637,7 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_l_4d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_l_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_l_4d.extent(3); ll++) {
+-            array_l_4d.d_view(idx,jj,kk,ll) = logical_post;
++            array_l_4d.view_device()(idx,jj,kk,ll) = logical_post;
+           }
+         }
+       }
+@@ -3659,7 +3659,7 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_i32_4d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_i32_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_i32_4d.extent(3); ll++) {
+-            temp_sum += array_i32_4d.d_view(idx,jj,kk,ll);
++            temp_sum += array_i32_4d.view_device()(idx,jj,kk,ll);
+           }
+         }
+       }
+@@ -3680,8 +3680,8 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_i32_4d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_i32_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_i32_4d.extent(3); ll++) {
+-            array_i32_4d.d_view(idx,jj,kk,ll) = idx+jj+kk+ll;
+-            temp_sum += array_i32_4d.d_view(idx,jj,kk,ll);
++            array_i32_4d.view_device()(idx,jj,kk,ll) = idx+jj+kk+ll;
++            temp_sum += array_i32_4d.view_device()(idx,jj,kk,ll);
+           }
+         }
+       }
+@@ -3703,7 +3703,7 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_i64_4d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_i64_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_i64_4d.extent(3); ll++) {
+-            temp_sum += array_i64_4d.d_view(idx,jj,kk,ll);
++            temp_sum += array_i64_4d.view_device()(idx,jj,kk,ll);
+           }
+         }
+       }
+@@ -3724,8 +3724,8 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_i64_4d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_i64_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_i64_4d.extent(3); ll++) {
+-            array_i64_4d.d_view(idx,jj,kk,ll) = idx+jj+kk+ll;
+-            temp_sum += array_i64_4d.d_view(idx,jj,kk,ll);
++            array_i64_4d.view_device()(idx,jj,kk,ll) = idx+jj+kk+ll;
++            temp_sum += array_i64_4d.view_device()(idx,jj,kk,ll);
+           }
+         }
+       }
+@@ -3747,7 +3747,7 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_r32_4d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_r32_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_r32_4d.extent(3); ll++) {
+-            temp_sum += array_r32_4d.d_view(idx,jj,kk,ll);
++            temp_sum += array_r32_4d.view_device()(idx,jj,kk,ll);
+           }
+         }
+       }
+@@ -3768,8 +3768,8 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_r32_4d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_r32_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_r32_4d.extent(3); ll++) {
+-            array_r32_4d.d_view(idx,jj,kk,ll) = idx+jj+kk+ll;
+-            temp_sum += array_r32_4d.d_view(idx,jj,kk,ll);
++            array_r32_4d.view_device()(idx,jj,kk,ll) = idx+jj+kk+ll;
++            temp_sum += array_r32_4d.view_device()(idx,jj,kk,ll);
+           }
+         }
+       }
+@@ -3791,7 +3791,7 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_r64_4d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_r64_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_r64_4d.extent(3); ll++) {
+-            temp_sum += array_r64_4d.d_view(idx,jj,kk,ll);
++            temp_sum += array_r64_4d.view_device()(idx,jj,kk,ll);
+           }
+         }
+       }
+@@ -3812,8 +3812,8 @@ flcl_test_error_t c_test_kokkos_allocate
+       for (size_t jj = 0; jj < array_r64_4d.extent(1); jj++) {
+         for (size_t kk = 0; kk < array_r64_4d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_r64_4d.extent(3); ll++) {
+-            array_r64_4d.d_view(idx,jj,kk,ll) = idx+jj+kk+ll;
+-            temp_sum += array_r64_4d.d_view(idx,jj,kk,ll);
++            array_r64_4d.view_device()(idx,jj,kk,ll) = idx+jj+kk+ll;
++            temp_sum += array_r64_4d.view_device()(idx,jj,kk,ll);
+           }
+         }
+       }
+@@ -3836,7 +3836,7 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_l_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_l_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_l_5d.extent(4); mm++) {
+-              if (array_l_5d.d_view(idx,jj,kk,ll,mm)) temp_sum++;
++              if (array_l_5d.view_device()(idx,jj,kk,ll,mm)) temp_sum++;
+             }
+           }
+         }
+@@ -3859,7 +3859,7 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_l_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_l_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_l_5d.extent(4); mm++) {
+-              array_l_5d.d_view(idx,jj,kk,ll,mm) = logical_post;
++              array_l_5d.view_device()(idx,jj,kk,ll,mm) = logical_post;
+             }
+           }
+         }
+@@ -3883,7 +3883,7 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_i32_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_i32_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_i32_5d.extent(4); mm++) {
+-              temp_sum += array_i32_5d.d_view(idx,jj,kk,ll,mm);
++              temp_sum += array_i32_5d.view_device()(idx,jj,kk,ll,mm);
+             }
+           }
+         }
+@@ -3906,8 +3906,8 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_i32_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_i32_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_i32_5d.extent(4); mm++) {
+-              array_i32_5d.d_view(idx,jj,kk,ll,mm) = idx+jj+kk+ll+mm;
+-              temp_sum += array_i32_5d.d_view(idx,jj,kk,ll,mm);
++              array_i32_5d.view_device()(idx,jj,kk,ll,mm) = idx+jj+kk+ll+mm;
++              temp_sum += array_i32_5d.view_device()(idx,jj,kk,ll,mm);
+             }
+           }
+         }
+@@ -3931,7 +3931,7 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_i64_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_i64_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_i64_5d.extent(4); mm++) {
+-              temp_sum += array_i64_5d.d_view(idx,jj,kk,ll,mm);
++              temp_sum += array_i64_5d.view_device()(idx,jj,kk,ll,mm);
+             }
+           }
+         }
+@@ -3954,8 +3954,8 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_i64_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_i64_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_i64_5d.extent(4); mm++) {
+-              array_i64_5d.d_view(idx,jj,kk,ll,mm) = idx+jj+kk+ll+mm;
+-              temp_sum += array_i64_5d.d_view(idx,jj,kk,ll,mm);
++              array_i64_5d.view_device()(idx,jj,kk,ll,mm) = idx+jj+kk+ll+mm;
++              temp_sum += array_i64_5d.view_device()(idx,jj,kk,ll,mm);
+             }
+           }
+         }
+@@ -3979,7 +3979,7 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_r32_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_r32_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_r32_5d.extent(4); mm++) {
+-              temp_sum += array_r32_5d.d_view(idx,jj,kk,ll,mm);
++              temp_sum += array_r32_5d.view_device()(idx,jj,kk,ll,mm);
+             }
+           }
+         }
+@@ -4002,8 +4002,8 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_r32_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_r32_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_r32_5d.extent(4); mm++) {
+-              array_r32_5d.d_view(idx,jj,kk,ll,mm) = idx+jj+kk+ll+mm;
+-              temp_sum += array_r32_5d.d_view(idx,jj,kk,ll,mm);
++              array_r32_5d.view_device()(idx,jj,kk,ll,mm) = idx+jj+kk+ll+mm;
++              temp_sum += array_r32_5d.view_device()(idx,jj,kk,ll,mm);
+             }
+           }
+         }
+@@ -4027,7 +4027,7 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_r64_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_r64_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_r64_5d.extent(4); mm++) {
+-              temp_sum += array_r64_5d.d_view(idx,jj,kk,ll,mm);
++              temp_sum += array_r64_5d.view_device()(idx,jj,kk,ll,mm);
+             }
+           }
+         }
+@@ -4050,8 +4050,8 @@ flcl_test_error_t c_test_kokkos_allocate
+         for (size_t kk = 0; kk < array_r64_5d.extent(2); kk++) {
+           for (size_t ll = 0; ll < array_r64_5d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_r64_5d.extent(4); mm++) {
+-              array_r64_5d.d_view(idx,jj,kk,ll,mm) = idx+jj+kk+ll+mm;
+-              temp_sum += array_r64_5d.d_view(idx,jj,kk,ll,mm);
++              array_r64_5d.view_device()(idx,jj,kk,ll,mm) = idx+jj+kk+ll+mm;
++              temp_sum += array_r64_5d.view_device()(idx,jj,kk,ll,mm);
+             }
+           }
+         }
+@@ -4076,7 +4076,7 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_l_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_l_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_l_6d.extent(5); nn++) {
+-                if (array_l_6d.d_view(idx,jj,kk,ll,mm,nn)) temp_sum++;
++                if (array_l_6d.view_device()(idx,jj,kk,ll,mm,nn)) temp_sum++;
+               }
+             }
+           }
+@@ -4101,7 +4101,7 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_l_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_l_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_l_6d.extent(5); nn++) {
+-                array_l_6d.d_view(idx,jj,kk,ll,mm,nn) = logical_post;
++                array_l_6d.view_device()(idx,jj,kk,ll,mm,nn) = logical_post;
+               }
+             }
+           }
+@@ -4127,7 +4127,7 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_i32_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_i32_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_i32_6d.extent(5); nn++) {
+-                temp_sum += array_i32_6d.d_view(idx,jj,kk,ll,mm,nn);
++                temp_sum += array_i32_6d.view_device()(idx,jj,kk,ll,mm,nn);
+               }
+             }
+           }
+@@ -4152,8 +4152,8 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_i32_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_i32_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_i32_6d.extent(5); nn++) {
+-                array_i32_6d.d_view(idx,jj,kk,ll,mm,nn) = idx+jj+kk+ll+mm+nn;
+-                temp_sum += array_i32_6d.d_view(idx,jj,kk,ll,mm,nn);
++                array_i32_6d.view_device()(idx,jj,kk,ll,mm,nn) = idx+jj+kk+ll+mm+nn;
++                temp_sum += array_i32_6d.view_device()(idx,jj,kk,ll,mm,nn);
+               }
+             }
+           }
+@@ -4179,7 +4179,7 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_i64_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_i64_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_i64_6d.extent(5); nn++) {
+-                temp_sum += array_i64_6d.d_view(idx,jj,kk,ll,mm,nn);
++                temp_sum += array_i64_6d.view_device()(idx,jj,kk,ll,mm,nn);
+               }
+             }
+           }
+@@ -4204,8 +4204,8 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_i64_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_i64_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_i64_6d.extent(5); nn++) {
+-                array_i64_6d.d_view(idx,jj,kk,ll,mm,nn) = idx+jj+kk+ll+mm+nn;
+-                temp_sum += array_i64_6d.d_view(idx,jj,kk,ll,mm,nn);
++                array_i64_6d.view_device()(idx,jj,kk,ll,mm,nn) = idx+jj+kk+ll+mm+nn;
++                temp_sum += array_i64_6d.view_device()(idx,jj,kk,ll,mm,nn);
+               }
+             }
+           }
+@@ -4231,7 +4231,7 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_r32_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_r32_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_r32_6d.extent(5); nn++) {
+-                temp_sum += array_r32_6d.d_view(idx,jj,kk,ll,mm,nn);
++                temp_sum += array_r32_6d.view_device()(idx,jj,kk,ll,mm,nn);
+               }
+             }
+           }
+@@ -4256,8 +4256,8 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_r32_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_r32_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_r32_6d.extent(5); nn++) {
+-                array_r32_6d.d_view(idx,jj,kk,ll,mm,nn) = idx+jj+kk+ll+mm+nn;
+-                temp_sum += array_r32_6d.d_view(idx,jj,kk,ll,mm,nn);
++                array_r32_6d.view_device()(idx,jj,kk,ll,mm,nn) = idx+jj+kk+ll+mm+nn;
++                temp_sum += array_r32_6d.view_device()(idx,jj,kk,ll,mm,nn);
+               }
+             }
+           }
+@@ -4283,7 +4283,7 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_r64_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_r64_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_r64_6d.extent(5); nn++) {
+-                temp_sum += array_r64_6d.d_view(idx,jj,kk,ll,mm,nn);
++                temp_sum += array_r64_6d.view_device()(idx,jj,kk,ll,mm,nn);
+               }
+             }
+           }
+@@ -4308,8 +4308,8 @@ flcl_test_error_t c_test_kokkos_allocate
+           for (size_t ll = 0; ll < array_r64_6d.extent(3); ll++) {
+             for (size_t mm = 0; mm < array_r64_6d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_r64_6d.extent(5); nn++) {
+-                array_r64_6d.d_view(idx,jj,kk,ll,mm,nn) = idx+jj+kk+ll+mm+nn;
+-                temp_sum += array_r64_6d.d_view(idx,jj,kk,ll,mm,nn);
++                array_r64_6d.view_device()(idx,jj,kk,ll,mm,nn) = idx+jj+kk+ll+mm+nn;
++                temp_sum += array_r64_6d.view_device()(idx,jj,kk,ll,mm,nn);
+               }
+             }
+           }
+@@ -4336,7 +4336,7 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_l_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_l_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_l_7d.extent(6); oo++) {
+-                  if (array_l_7d.d_view(idx,jj,kk,ll,mm,nn,oo)) temp_sum++;
++                  if (array_l_7d.view_device()(idx,jj,kk,ll,mm,nn,oo)) temp_sum++;
+                 }
+               }
+             }
+@@ -4363,7 +4363,7 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_l_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_l_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_l_7d.extent(6); oo++) {
+-                  array_l_7d.d_view(idx,jj,kk,ll,mm,nn,oo) = logical_post;
++                  array_l_7d.view_device()(idx,jj,kk,ll,mm,nn,oo) = logical_post;
+                 }
+               }
+             }
+@@ -4391,7 +4391,7 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_i32_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_i32_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_i32_7d.extent(6); oo++) {
+-                  temp_sum += array_i32_7d.d_view(idx,jj,kk,ll,mm,nn,oo);
++                  temp_sum += array_i32_7d.view_device()(idx,jj,kk,ll,mm,nn,oo);
+                 }
+               }
+             }
+@@ -4418,8 +4418,8 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_i32_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_i32_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_i32_7d.extent(6); oo++) {
+-                  array_i32_7d.d_view(idx,jj,kk,ll,mm,nn,oo) = idx+jj+kk+ll+mm+nn+oo;
+-                  temp_sum += array_i32_7d.d_view(idx,jj,kk,ll,mm,nn,oo);
++                  array_i32_7d.view_device()(idx,jj,kk,ll,mm,nn,oo) = idx+jj+kk+ll+mm+nn+oo;
++                  temp_sum += array_i32_7d.view_device()(idx,jj,kk,ll,mm,nn,oo);
+                 }
+               }
+             }
+@@ -4447,7 +4447,7 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_i64_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_i64_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_i64_7d.extent(6); oo++) {
+-                  temp_sum += array_i64_7d.d_view(idx,jj,kk,ll,mm,nn,oo);
++                  temp_sum += array_i64_7d.view_device()(idx,jj,kk,ll,mm,nn,oo);
+                 }
+               }
+             }
+@@ -4474,8 +4474,8 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_i64_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_i64_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_i64_7d.extent(6); oo++) {
+-                  array_i64_7d.d_view(idx,jj,kk,ll,mm,nn,oo) = idx+jj+kk+ll+mm+nn+oo;
+-                  temp_sum += array_i64_7d.d_view(idx,jj,kk,ll,mm,nn,oo);
++                  array_i64_7d.view_device()(idx,jj,kk,ll,mm,nn,oo) = idx+jj+kk+ll+mm+nn+oo;
++                  temp_sum += array_i64_7d.view_device()(idx,jj,kk,ll,mm,nn,oo);
+                 }
+               }
+             }
+@@ -4503,7 +4503,7 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_r32_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_r32_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_r32_7d.extent(6); oo++) {
+-                  temp_sum += array_r32_7d.d_view(idx,jj,kk,ll,mm,nn,oo);
++                  temp_sum += array_r32_7d.view_device()(idx,jj,kk,ll,mm,nn,oo);
+                 }
+               }
+             }
+@@ -4530,8 +4530,8 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_r32_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_r32_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_r32_7d.extent(6); oo++) {
+-                  array_r32_7d.d_view(idx,jj,kk,ll,mm,nn,oo) = idx+jj+kk+ll+mm+nn+oo;
+-                  temp_sum += array_r32_7d.d_view(idx,jj,kk,ll,mm,nn,oo);
++                  array_r32_7d.view_device()(idx,jj,kk,ll,mm,nn,oo) = idx+jj+kk+ll+mm+nn+oo;
++                  temp_sum += array_r32_7d.view_device()(idx,jj,kk,ll,mm,nn,oo);
+                 }
+               }
+             }
+@@ -4559,7 +4559,7 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_r64_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_r64_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_r64_7d.extent(6); oo++) {
+-                  temp_sum += array_r64_7d.d_view(idx,jj,kk,ll,mm,nn,oo);
++                  temp_sum += array_r64_7d.view_device()(idx,jj,kk,ll,mm,nn,oo);
+                 }
+               }
+             }
+@@ -4586,8 +4586,8 @@ flcl_test_error_t c_test_kokkos_allocate
+             for (size_t mm = 0; mm < array_r64_7d.extent(4); mm++) {
+               for (size_t nn = 0; nn < array_r64_7d.extent(5); nn++) {
+                 for (size_t oo = 0; oo < array_r64_7d.extent(6); oo++) {
+-                  array_r64_7d.d_view(idx,jj,kk,ll,mm,nn,oo) = idx+jj+kk+ll+mm+nn+oo;
+-                  temp_sum += array_r64_7d.d_view(idx,jj,kk,ll,mm,nn,oo);
++                  array_r64_7d.view_device()(idx,jj,kk,ll,mm,nn,oo) = idx+jj+kk+ll+mm+nn+oo;
++                  temp_sum += array_r64_7d.view_device()(idx,jj,kk,ll,mm,nn,oo);
+                 }
+               }
+             }

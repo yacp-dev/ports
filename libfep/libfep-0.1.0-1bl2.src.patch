@@ -1,0 +1,42 @@
+--- origsrc/libfep-0.1.0/lib/sys_select.in.h	2014-06-04 09:20:33.000000000 +0000
++++ src/libfep-0.1.0/lib/sys_select.in.h	2026-11-29 01:08:33.716653800 +0000
+@@ -81,7 +81,7 @@
+    Also, Mac OS X, AIX, HP-UX, IRIX, Solaris, Interix declare select()
+    in <sys/time.h>.
+    But avoid namespace pollution on glibc systems.  */
+-# ifndef __GLIBC__
++# if !(defined __GLIBC__ || defined __CYGWIN__)
+ #  include <sys/time.h>
+ # endif
+ 
+@@ -102,7 +102,7 @@
+    But avoid namespace pollution on glibc systems.
+    Do this after the include_next (for the sake of OpenBSD 5.0) but before
+    the split double-inclusion guard (for the sake of Solaris).  */
+-#if !(defined __GLIBC__ && !defined __UCLIBC__)
++#if !((defined __GLIBC__ || defined __CYGWIN__) && !defined __UCLIBC__)
+ # include <signal.h>
+ #endif
+ 
+--- origsrc/libfep-0.1.0/libfep/Makefile.am	2014-06-04 09:03:37.000000000 +0000
++++ src/libfep-0.1.0/libfep/Makefile.am	2026-11-29 01:08:33.718668700 +0000
+@@ -17,7 +17,7 @@
+ AM_CPPFLAGS = -I$(top_srcdir) -I$(top_srcdir)/lib
+ 
+ lib_LTLIBRARIES = libfep.la
+-libfep_la_LDFLAGS =							\
++libfep_la_LDFLAGS = -no-undefined					\
+ 	-version-info "$(LT_CURRENT)":"$(LT_REVISION)":"$(LT_AGE)"	\
+         -export-dynamic							\
+         -export-symbols-regex "^(fep|_fep)"				\
+--- origsrc/libfep-0.1.0/libfep-glib/Makefile.am	2013-01-11 06:51:57.000000000 +0000
++++ src/libfep-0.1.0/libfep-glib/Makefile.am	2026-11-29 01:08:33.720680400 +0000
+@@ -21,7 +21,7 @@ libfep_glib_la_SOURCES = fepgmarshalers.
+ libfep_glib_la_CFLAGS = $(GIO_CFLAGS) -I$(top_srcdir)
+ libfep_glib_la_LIBADD = $(GIO_LIBS) $(top_builddir)/libfep/libfep.la
+ 
+-libfep_glib_la_LDFLAGS =						\
++libfep_glib_la_LDFLAGS = -no-undefined					\
+ 	-version-info "$(LT_CURRENT)":"$(LT_REVISION)":"$(LT_AGE)"	\
+         -export-dynamic							\
+         -export-symbols-regex "^fep_g"				\

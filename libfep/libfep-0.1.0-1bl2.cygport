@@ -7,9 +7,26 @@ DESCRIPTION="The libfep project aims to provide a server and a library to implem
 input method FEP (front end processor), running on ANSI compliant
 terminals."
 
+LICENSE="GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gobject-introspection
+	libglib2.0-devel
+	libncurses-devel
+	vala
+"
+
 CYGCONF_ARGS="
 	--enable-maintainer-mode
 "
+
+src_test() {
+	cd ${B}
+	PATH="${B}/libfep/.libs:${PATH}"
+	verbose ./fep/fep.exe --help
+}
 
 DIFF_EXCLUDES="
 	.gitignore

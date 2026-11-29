@@ -10,7 +10,10 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE.md"
 
-BUILD_REQUIRES="libkokkos-devel"
+BUILD_REQUIRES="
+	gcc-fortran
+	libkokkos-devel
+"
 
 inherit cmake
 
@@ -19,6 +22,11 @@ CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
 	-DSOVERSION:STRING=${PV[1]}
 "
+
+src_test() {
+	cd ${B}
+	PATH=${B}:${B}/test:${PATH} ninja_test
+}
 
 PKG_NAMES="
 	kokkos-fortran-interop

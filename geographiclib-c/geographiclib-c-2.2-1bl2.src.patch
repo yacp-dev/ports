@@ -1,0 +1,34 @@
+--- origsrc/geographiclib-c-2.2/CMakeLists.txt	2025-08-19 15:39:32.000000000 +0000
++++ src/geographiclib-c-2.2/CMakeLists.txt	2026-11-29 12:40:05.437181700 +0000
+@@ -208,3 +208,18 @@ if (IS_DIRECTORY ${PROJECT_SOURCE_DIR}/.
+       COMMENT "Exporting source to ${PROJDIR}")
+   endif ()
+ endif ()
++
++include(GNUInstallDirs)
++file(WRITE ${CMAKE_BINARY_DIR}/libgeodc.pc
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: geographiclib-c
++Description: C implementation of geodesic routines
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lgeodc
++Cflags: -I\${includedir}
++")
++install(FILES ${CMAKE_BINARY_DIR}/libgeodc.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/geographiclib-c-2.2/src/CMakeLists.txt	2025-08-19 15:39:32.000000000 +0000
++++ src/geographiclib-c-2.2/src/CMakeLists.txt	2026-11-29 12:40:05.437181700 +0000
+@@ -3,3 +3,10 @@ add_library (${LIBNAME} geodesic.c geode
+ target_include_directories (${LIBNAME} PUBLIC
+   $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src>
+   $<INSTALL_INTERFACE:include>)
++
++if (DEFINED SOVERSION)
++  set_target_properties(${LIBNAME} PROPERTIES SOVERSION ${SOVERSION})
++endif()
++
++install(TARGETS ${LIBNAME} RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++install(FILES geodesic.h DESTINATION include)

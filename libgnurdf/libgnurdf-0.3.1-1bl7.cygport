@@ -1,4 +1,4 @@
-HOMEPAGE="https://gnupdate.sourceforge.net/components/${PN}/"
+HOMEPAGE="https://sourceforge.net/projects/gnupdate/"
 SRC_URI="mirror://sourceforge/gnupdate/${P}.tar.gz"
 
 CATEGORY="Libs"
@@ -10,7 +10,10 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libleakbug-devel libxml2-devel"
+BUILD_REQUIRES="
+	libleakbug-devel
+	libxml2-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -27,6 +30,12 @@ CYGCONF_ARGS="
 DIFF_EXCLUDES="
 	${PN}.info
 "
+
+src_test()
+{
+	cd ${B}
+	verbose ./tests/rdftest ${S}/tests/test.rdf
+}
 
 PKG_NAMES="
 	${PN}

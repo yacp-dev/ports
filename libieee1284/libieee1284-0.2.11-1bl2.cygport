@@ -1,19 +1,39 @@
 HOMEPAGE="https://github.com/twaugh/${PN}"
 SRC_URI="https://github.com/twaugh/${PN}/archive/refs/tags/V${PV//./_}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libi/libieee1284/0.2.11-15/debian/patches/release_on_close.patch
+"
 SRC_DIR="${PN}-${PV//./_}"
 
 CATEGORY="Libs"
 SUMMARY="Parallel port communication library"
-DESCRIPTION="This library is intended to be used by applications that need to communicate
-with (or at least identify) devices that are attached via a parallel port."
+DESCRIPTION="This library is intended to be used by applications that need to
+communicate with (or at least identify) devices that are attached via a
+parallel port."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
-LICENSE_URI=""
+LICENSE_URI="https://spdx.org/licenses/GPL-2.0-or-later.html"
+
+BUILD_REQUIRES="
+	xmlto
+"
 
 CYGCONF_ARGS="
 	--without-python
 "
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	cygconf
+	# One xmlto run writes every man3 page, but make starts one per page and
+	# parallel runs clobber each other
+	cygmake -j1 doc/libieee1284.3
+	cygmake
+}
 
 src_test()
 {
@@ -32,14 +52,15 @@ PKG_NAMES="
 "
 libieee1284_CONTENTS="
 	usr/bin/*.exe
-	usr/share
+	usr/share/doc
 "
 libieee1284_3_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygieee1284-3.dll
 "
 libieee1284_devel_CONTENTS="
 	usr/include
 	usr/lib
+	usr/share/man/man3
 "
 libieee1284_SUMMARY="${SUMMARY} (utilities)"
 libieee1284_3_SUMMARY="${SUMMARY} (runtime)"

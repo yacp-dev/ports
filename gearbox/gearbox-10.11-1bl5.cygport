@@ -1,11 +1,11 @@
 HOMEPAGE="https://sourceforge.net/projects/${PN}/"
 SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${PN}-9.11.fixinstallpaths.patch
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${PN}-9.11.fixdso.patch
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${PN}-9.11.gcc47.patch
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${PN}-64bit.patch
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${PN}-10.11-gcc10.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b2c403b0fce1e9a706d29c30a1ea1f99949a3b73/f/${PN}-9.11.fixinstallpaths.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b2c403b0fce1e9a706d29c30a1ea1f99949a3b73/f/${PN}-9.11.fixdso.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b2c403b0fce1e9a706d29c30a1ea1f99949a3b73/f/${PN}-9.11.gcc47.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b2c403b0fce1e9a706d29c30a1ea1f99949a3b73/f/${PN}-64bit.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b2c403b0fce1e9a706d29c30a1ea1f99949a3b73/f/${PN}-10.11-gcc10.patch
 "
 
 CATEGORY="Libs"
@@ -17,8 +17,8 @@ existing frameworks.  Gearbox includes cross-platform libraries to communicate
 over TCP, UDP, and serial, and implements the communication protocols of many
 popular sensors."
 
-LICENSE="EPL-1.0 AND GPL-2.0-or-later AND LGPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: EPL-1.0 AND GPL-2.0-or-later AND LGPL-2.0-or-later"
+LICENSE="EPL-1.0 AND LGPL-2.0-or-later AND LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: EPL-1.0 AND LGPL-2.0-or-later AND LGPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
 export CPPFLAGS="${CPPFLAGS} -DFIONREAD=TIOCINQ"
@@ -26,6 +26,7 @@ export CPPFLAGS="${CPPFLAGS} -DFIONREAD=TIOCINQ"
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DBoost_USE_MULTITHREAD:BOOL=OFF
 	-DHOKUYO_AIST_BUILD_BINDINGS:BOOL=OFF
 "
@@ -83,3 +84,4 @@ libflexiport1_0_0_SUMMARY="${SUMMARY} (runtime / FlexiPort generic comms library
 libflexiport_devel_SUMMARY="${SUMMARY} (develop / FlexiPort generic comms library)"
 libhokuyo_aist2_0_0_SUMMARY="${SUMMARY} (runtime / Hokuyo laser scanner driver)"
 libhokuyo_aist_devel_SUMMARY="${SUMMARY} (develop / Hokuyo laser scanner driver)"
+libGbxUtilAcfr_devel_REQUIRES="libhokuyo_aist-devel"

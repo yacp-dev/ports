@@ -1,5 +1,5 @@
---- origsrc/libicuid-1.4.1/CMakeLists.txt	2016-04-29 21:52:31.000000000 +0900
-+++ src/libicuid-1.4.1/CMakeLists.txt	2023-10-05 15:37:55.987160900 +0900
+--- origsrc/libicuid-1.4.1/CMakeLists.txt	2016-04-29 12:52:31.000000000 +0000
++++ src/libicuid-1.4.1/CMakeLists.txt	2026-11-30 13:19:05.462091000 +0000
 @@ -5,8 +5,10 @@ include(CTest)
  include(cmake/ConfigureChecks.cmake)
  
@@ -13,32 +13,28 @@
  elseif(MSVC)
      set(CMAKE_C_FLAGS "/W3 /WX")
      set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS} /MT /Ox /O2 /Ob2")
-@@ -20,3 +22,10 @@ install(DIRECTORY include/icuid DESTINAT
+@@ -20,3 +22,19 @@ install(DIRECTORY include/icuid DESTINAT
  add_subdirectory(src)
  add_subdirectory(tool)
  add_subdirectory(tests)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libicuid.pc.in ${CMAKE_BINARY_DIR}/libicuid.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libicuid.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libicuid-1.4.1/libicuid.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libicuid-1.4.1/libicuid.pc.in	2023-10-05 15:35:38.103520300 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libicuid.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libicuid
 +Description: Modern library that provides a C interface for the CPUID opcode
-+Version: @VERSION@
-+Libs: -L${libdir} -licuid
-+Cflags: -I${includedir}
---- origsrc/libicuid-1.4.1/src/CMakeLists.txt	2016-04-29 21:52:31.000000000 +0900
-+++ src/libicuid-1.4.1/src/CMakeLists.txt	2023-10-05 15:25:34.517267200 +0900
++Version: ${VERSION}
++Libs: -L\${libdir} -licuid
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libicuid.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libicuid-1.4.1/src/CMakeLists.txt	2016-04-29 12:52:31.000000000 +0000
++++ src/libicuid-1.4.1/src/CMakeLists.txt	2026-11-30 13:19:05.463851600 +0000
 @@ -17,13 +17,13 @@ add_library(
      match.c
  

@@ -1,5 +1,5 @@
---- origsrc/http_fetcher-1.1.0/Makefile.am	2004-03-09 10:57:49.000000000 +0900
-+++ src/http_fetcher-1.1.0/Makefile.am	2021-11-12 16:18:26.202923900 +0900
+--- origsrc/http_fetcher-1.1.0/Makefile.am	2004-03-09 01:57:49.000000000 +0000
++++ src/http_fetcher-1.1.0/Makefile.am	2026-11-30 13:19:12.702460500 +0000
 @@ -1,6 +1,6 @@
  # $Id: Makefile.am,v 1.1.1.1 2003/10/14 21:44:46 lhanson Exp $
  
@@ -18,16 +18,8 @@
  # Grab the test directory for the distribution
  dist-hook:
  	if test -f testfetch/Makefile; then (cd testfetch; make distclean); fi
---- origsrc/http_fetcher-1.1.0/configure.ac	2004-03-09 06:06:17.000000000 +0900
-+++ src/http_fetcher-1.1.0/configure.ac	2021-11-12 16:18:26.212916700 +0900
-@@ -1,6 +1,6 @@
- # Process this file with autoconf to produce a configure script.
- # $Id: configure.ac,v 1.1 2004/03/03 15:41:57 lhanson Exp $
--AC_INIT(README)
-+AC_INIT([http_fetcher], [1.1.0])
- 
- # This version silliness is strict libtool versioning.  The project version
- #	goes up a patchlevel but the libtool version goes up a "revision".
+--- origsrc/http_fetcher-1.1.0/configure.ac	2026-11-30 13:19:12.353213900 +0000
++++ src/http_fetcher-1.1.0/configure.ac	2026-11-30 13:19:12.702986100 +0000
 @@ -19,7 +19,7 @@ AC_SUBST(VERSION_MICRO)
  # Setup for automake
  PROJ_NAME=http_fetcher
@@ -44,19 +36,8 @@
 +testfetch/Makefile
 +http-fetcher.pc
  )
---- origsrc/http_fetcher-1.1.0/http-fetcher.m4	2004-03-09 06:06:17.000000000 +0900
-+++ src/http_fetcher-1.1.0/http-fetcher.m4	2021-11-12 16:18:26.218972200 +0900
-@@ -10,7 +10,7 @@ dnl  understanding is that this should o
- dnl  The macro also adds the appropriate -L and -I values to CFLAGS so that
- dnl  headers are found and libraries are linked.
- dnl
--AC_DEFUN(AC_PATH_HFETCHER,
-+AC_DEFUN([AC_PATH_HFETCHER],
- [dnl
- 
- darwin=no;
---- origsrc/http_fetcher-1.1.0/http-fetcher.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/http_fetcher-1.1.0/http-fetcher.pc.in	2021-11-12 16:18:26.228952300 +0900
+--- origsrc/http_fetcher-1.1.0/http-fetcher.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/http_fetcher-1.1.0/http-fetcher.pc.in	2026-11-30 13:19:12.702986100 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -68,8 +49,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lhttp_fetcher
 +Cflags: -I${includedir}
---- origsrc/http_fetcher-1.1.0/src/Makefile.am	2004-03-09 06:06:17.000000000 +0900
-+++ src/http_fetcher-1.1.0/src/Makefile.am	2021-11-12 16:18:26.248940300 +0900
+--- origsrc/http_fetcher-1.1.0/src/Makefile.am	2004-03-08 21:06:17.000000000 +0000
++++ src/http_fetcher-1.1.0/src/Makefile.am	2026-11-30 13:19:12.704998000 +0000
 @@ -6,6 +6,6 @@ lib_LTLIBRARIES = libhttp_fetcher.la
  
  libhttp_fetcher_la_SOURCES = http_fetcher.c http_error_codes.c
@@ -79,8 +60,8 @@
  
 -libhttp_fetcher_la_LDFLAGS = -version-info @VERSION_MAJOR@:@VERSION_MINOR@:@VERSION_MICRO@
 +libhttp_fetcher_la_LDFLAGS = -no-undefined -version-info @VERSION_MAJOR@:@VERSION_MINOR@:@VERSION_MICRO@
---- origsrc/http_fetcher-1.1.0/src/http_fetcher.c	2004-03-09 06:06:17.000000000 +0900
-+++ src/http_fetcher-1.1.0/src/http_fetcher.c	2021-11-12 16:23:32.724053300 +0900
+--- origsrc/http_fetcher-1.1.0/src/http_fetcher.c	2004-03-08 21:06:17.000000000 +0000
++++ src/http_fetcher-1.1.0/src/http_fetcher.c	2026-11-30 13:19:12.704998000 +0000
 @@ -29,6 +29,7 @@
  #include <sys/types.h>
  #include <sys/socket.h>
@@ -89,8 +70,8 @@
  #include "http_fetcher.h"
  
  /* Globals */
---- origsrc/http_fetcher-1.1.0/testfetch/Makefile.am	2004-03-09 06:06:18.000000000 +0900
-+++ src/http_fetcher-1.1.0/testfetch/Makefile.am	2021-11-12 16:18:26.261945400 +0900
+--- origsrc/http_fetcher-1.1.0/testfetch/Makefile.am	2004-03-08 21:06:18.000000000 +0000
++++ src/http_fetcher-1.1.0/testfetch/Makefile.am	2026-11-30 13:19:12.706494200 +0000
 @@ -1,7 +1,11 @@
  noinst_PROGRAMS = testfetch
  

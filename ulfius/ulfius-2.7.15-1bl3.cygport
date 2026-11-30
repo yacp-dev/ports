@@ -6,11 +6,22 @@ SUMMARY="HTTP Framework for REST Applications in C"
 DESCRIPTION="HTTP Framework for REST API in C, using JSON or not, with websockets or not,
 with streaming data or not."
 
-LICENSE="LGPL-2.1-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE="LGPL-2.1-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="gnutls libcurl-devel libgnutls-devel libjansson-devel libmicrohttpd-devel liborcania-devel libsubunit-devel libyder-devel zlib-devel"
+BUILD_REQUIRES="
+	check
+	gnutls
+	libcurl-devel
+	libgnutls-devel
+	libjansson-devel
+	libmicrohttpd-devel
+	liborcania-devel
+	libsubunit-devel
+	libyder-devel
+	zlib-devel
+"
 
 inherit cmake
 
@@ -21,11 +32,15 @@ CYGCMAKE_ARGS="
 
 src_test()
 {
-	cd ${B}
-	rm -rf cert
-	cp -R ${S}/test/cert .
+	local status=0
+	# ctest runs the tests in ${S}/test (WORKING_DIRECTORY), which read cert/*
+	cd ${S}/test
 	./cert/create-cert.sh
-	ninja_test
+	cd ${B}
+	ninja_test || status=$?
+	verbose rm -f ${S}/test/cert/{server,root,client}*.{crt,key} \
+		${S}/test/cert/certtool.log
+	return ${status}
 }
 
 DOCS="

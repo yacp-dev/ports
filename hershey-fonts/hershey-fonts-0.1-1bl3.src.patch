@@ -1,0 +1,35 @@
+--- origsrc/hershey-fonts/CMakeLists.txt	2026-11-30 12:26:56.978173200 +0000
++++ src/hershey-fonts/CMakeLists.txt	2026-11-30 12:26:57.290662900 +0000
+@@ -24,3 +24,18 @@ foreach(jhf ${jhf_files})
+     add_test("${jhf}" ${CMAKE_BINARY_DIR}/tools/hershey-font-check "${jhf}")
+ endforeach(jhf)
+ 
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/hershey-fonts.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: hershey-fonts
++Description: Hershey vector fonts library, tools, and glyphs
++Version: ${hershey-fonts_VERSION_MAJOR}.${hershey-fonts_VERSION_MINOR}
++Libs: -L\${libdir} -lhersheyfont
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/hershey-fonts.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/hershey-fonts/libhersheyfont/CMakeLists.txt	2026-11-30 12:26:56.980188200 +0000
++++ src/hershey-fonts/libhersheyfont/CMakeLists.txt	2026-11-30 12:26:57.290662900 +0000
+@@ -12,10 +12,7 @@ add_definitions(-DHERSHEY_FONTS_DIR="${H
+ 
+ add_library(hersheyfont			SHARED hersheyfont.c)
+ set_target_properties(hersheyfont	PROPERTIES VERSION 0 SOVERSION 0)
+-install(TARGETS hersheyfont		LIBRARY DESTINATION lib)
+-add_library(hersheyfontStatic		STATIC hersheyfont.c)
+-set_target_properties(hersheyfontStatic	PROPERTIES OUTPUT_NAME hersheyfont)
+-install(TARGETS hersheyfontStatic	ARCHIVE DESTINATION lib)
++install(TARGETS hersheyfont		RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+ install(FILES hersheyfont.h		DESTINATION include)
+ 
+ 

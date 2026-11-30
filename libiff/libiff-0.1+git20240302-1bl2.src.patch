@@ -1,7 +1,8 @@
---- origsrc/libiff/src/iffjoin/Makefile.am	2024-11-20 08:49:03.000000000 +0900
-+++ src/libiff/src/iffjoin/Makefile.am	2024-11-20 10:00:22.609720900 +0900
+--- origsrc/libiff/src/iffjoin/Makefile.am	2026-11-30 19:40:19.000000000 +0000
++++ src/libiff/src/iffjoin/Makefile.am	2026-11-30 19:40:20.718926300 +0000
 @@ -1,7 +1,7 @@
- iffjoin.1: main.c
+-iffjoin.1: main.c
++iffjoin.1: main.c iffjoin$(EXEEXT)
  	$(HELP2MAN) --output=$@ --no-info --name 'Joins an arbitrary number of IFF files into a single concatenation IFF file' --libtool ./iffjoin
  
 -AM_CPPFLAGS = -DHAVE_GETOPT_H=$(HAVE_GETOPT_H)
@@ -9,10 +10,11 @@
  
  bin_PROGRAMS = iffjoin
  noinst_HEADERS = join.h
---- origsrc/libiff/src/iffpp/Makefile.am	2024-11-20 08:49:03.000000000 +0900
-+++ src/libiff/src/iffpp/Makefile.am	2024-11-20 10:00:45.703343900 +0900
+--- origsrc/libiff/src/iffpp/Makefile.am	2026-11-30 19:40:19.000000000 +0000
++++ src/libiff/src/iffpp/Makefile.am	2026-11-30 19:40:20.718926300 +0000
 @@ -1,7 +1,7 @@
- iffpp.1: main.c
+-iffpp.1: main.c
++iffpp.1: main.c iffpp$(EXEEXT)
  	$(HELP2MAN) --output=$@ --no-info --name 'IFF pretty printer' --libtool ./iffpp
  
 -AM_CPPFLAGS = -DHAVE_GETOPT_H=$(HAVE_GETOPT_H)
@@ -20,15 +22,15 @@
  
  bin_PROGRAMS = iffpp
  noinst_HEADERS = pp.h
---- origsrc/libiff/src/libiff/Makefile.am	2024-11-20 08:49:03.000000000 +0900
-+++ src/libiff/src/libiff/Makefile.am	2024-11-20 09:57:07.936396000 +0900
+--- origsrc/libiff/src/libiff/Makefile.am	2026-11-30 19:40:19.000000000 +0000
++++ src/libiff/src/libiff/Makefile.am	2026-11-30 19:40:20.720937600 +0000
 @@ -1,3 +1,4 @@
  lib_LTLIBRARIES = libiff.la
  pkginclude_HEADERS = io.h id.h chunkregistry.h chunk.h group.h cat.h form.h list.h prop.h rawchunk.h field.h util.h error.h iff.h defaultregistry.h ifftypes.h
  libiff_la_SOURCES = io.c id.c chunkregistry.c chunk.c group.c cat.c form.c list.c prop.c rawchunk.c field.c util.c error.c iff.c defaultregistry.c
 +libiff_la_LDFLAGS = -no-undefined
---- origsrc/libiff/tests/Makefile.am	2024-11-20 08:49:03.000000000 +0900
-+++ src/libiff/tests/Makefile.am	2024-11-20 10:01:54.875348800 +0900
+--- origsrc/libiff/tests/Makefile.am	2026-11-30 19:40:19.000000000 +0000
++++ src/libiff/tests/Makefile.am	2026-11-30 19:40:20.721715900 +0000
 @@ -147,3 +147,5 @@ EXTRA_DIST = invalidcat-contentstype.sh
      invalidid1.TEST invalidid2.TEST invalidlist-contentstype.TEST invalidlist-raw.TEST invalidlist-size.TEST invalidprop-size.TEST invalidprop.TEST \
      lookupproperty-nested.TEST lookupproperty-override.TEST pp-text.TEST validcat-wildcard.TEST validlist-wildcard.TEST \

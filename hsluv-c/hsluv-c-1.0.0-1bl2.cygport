@@ -5,12 +5,16 @@ CATEGORY="Libs"
 SUMMARY="C99 implementation of HSLuv"
 DESCRIPTION="This is C implementation of HSLuv (revision 4)."
 
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE.md"
+
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DBUILD_SHARED_LIBS:BOOL=ON
 	-DSOVERSION:STRING=${PV[1]}
-	-DVERSION:STRING=${PV}
 "
 
 src_test()
@@ -28,7 +32,7 @@ hsluv_c_CONTENTS="
 	usr/share
 "
 libhsluv_c1_CONTENTS="
-	usr/bin
+	usr/bin/cyghsluv-c-1.dll
 "
 libhsluv_c_devel_CONTENTS="
 	usr/include

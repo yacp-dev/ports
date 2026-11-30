@@ -1,0 +1,48 @@
+--- origsrc/hsluv-c-1.0.0/CMakeLists.txt	2020-05-02 09:19:05.000000000 +0000
++++ src/hsluv-c-1.0.0/CMakeLists.txt	2026-11-30 19:11:37.343667900 +0000
+@@ -1,6 +1,6 @@
+ 
+ cmake_minimum_required(VERSION 3.1)
+-project(hsluv-c C)
++project(hsluv-c VERSION 1.0.0 LANGUAGES C)
+ 
+ 
+ set(CMAKE_CONFIGURATION_TYPES Debug Release RelWithDebInfo MinSizeRel)
+@@ -35,3 +35,19 @@ if(HSLUV_C_TESTS)
+     enable_testing()
+     add_subdirectory(tests)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/hsluv-c.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: hsluv-c
++Description: C99 implementation of HSLuv
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lhsluv-c
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/hsluv-c.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/hsluv-c-1.0.0/src/CMakeLists.txt	2020-05-02 09:19:05.000000000 +0000
++++ src/hsluv-c-1.0.0/src/CMakeLists.txt	2026-11-30 19:11:37.343667900 +0000
+@@ -1,7 +1,14 @@
+ 
+-add_library(hsluv-c STATIC hsluv.h hsluv.c)
++add_library(hsluv-c hsluv.h hsluv.c)
+ 
+ # In Windows SDK, math functions are part of C runtime lib.
+ if(NOT "${CMAKE_C_COMPILER_ID}" STREQUAL "MSVC")
+     target_link_libraries(hsluv-c m)
+ endif()
++
++if (DEFINED SOVERSION)
++    set_target_properties(hsluv-c PROPERTIES SOVERSION ${SOVERSION})
++endif()
++
++install(TARGETS hsluv-c RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++install(FILES hsluv.h DESTINATION include)

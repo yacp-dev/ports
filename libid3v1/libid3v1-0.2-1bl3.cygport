@@ -1,15 +1,25 @@
 HOMEPAGE="https://github.com/dottedmag/${PN}"
-SRC_URI="https://github.com/dottedmag/${PN}/archive/refs/tags/${PV}.tar.gz"
+SRC_URI="
+	https://github.com/dottedmag/${PN}/archive/refs/tags/${PV}.tar.gz
+	CMakeLists.txt
+"
 
 CATEGORY="Libs"
 SUMMARY="Library for parsing ID3v1 and ID3v1.1 tags"
 DESCRIPTION="libid3v1 is the C library for parsing ID3v1 and ID3v1.1 tags."
 
-# LICENSE="BSD"
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="https://spdx.org/licenses/MIT.txt"
 
 inherit cmake
+
+src_test()
+{
+	cd ${B}
+	printf 'TAG%-30s%-30s%-30s%-4s%-30s\0' Title Artist Album 2007 Comment > smoke.mp3
+	verbose ./showtag.exe smoke.mp3 | grep 'artist: Artist'
+}
 
 PKG_NAMES="
 	${PN}

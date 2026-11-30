@@ -1,5 +1,8 @@
 HOMEPAGE="http://www.whence.com/${PN}/"
 SRC_URI="http://www.whence.com/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/h/hershey-fonts/0.1-2/debian/patches/cmake-4.patch
+"
 SRC_DIR="${PN}"
 
 CATEGORY="Libs"
@@ -15,7 +18,7 @@ inherit cmake
 src_test()
 {
 	cd ${B}
-	PATH=${B}/libhersheyfont:${PATH} cygtest
+	PATH=${B}/libhersheyfont:${PATH} ninja_test
 }
 
 PKG_NAMES="

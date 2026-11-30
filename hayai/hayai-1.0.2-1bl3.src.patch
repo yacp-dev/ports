@@ -1,5 +1,5 @@
---- origsrc/hayai-1.0.2/CMakeLists.txt	2018-03-02 03:34:23.000000000 +0900
-+++ src/hayai-1.0.2/CMakeLists.txt	2025-02-21 21:20:54.191320200 +0900
+--- origsrc/hayai-1.0.2/CMakeLists.txt	2018-03-01 18:34:23.000000000 +0000
++++ src/hayai-1.0.2/CMakeLists.txt	2026-11-30 11:30:42.084609900 +0000
 @@ -48,8 +48,10 @@ add_subdirectory(sample)
  # Include tests if requested by the user passing -DTEST=true.
  if (${TEST})
@@ -13,32 +13,27 @@
    add_subdirectory(tests)
  endif (${TEST})
  
-@@ -93,3 +95,10 @@ install(
+@@ -93,3 +95,18 @@ install(
    DESTINATION "${INSTALL_CMAKE_DIR}"
    COMPONENT dev
  )
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/hayai.pc.in ${CMAKE_BINARY_DIR}/hayai.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/hayai.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/hayai-1.0.2/hayai.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/hayai-1.0.2/hayai.pc.in	2025-02-21 21:21:05.942237800 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/hayai.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
 +
 +Name: hayai
 +Description: C++ benchmarking framework inspired by the googletest framework
-+Version: @VERSION@
-+Libs: -L${libdir} -lhayai_main
-+Cflags: -I${includedir}
---- origsrc/hayai-1.0.2/src/CMakeLists.txt	2018-03-02 03:34:23.000000000 +0900
-+++ src/hayai-1.0.2/src/CMakeLists.txt	2025-02-21 21:12:01.762588200 +0900
++Version: ${VERSION}
++Libs: -L\${libdir} -lhayai_main
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/hayai.pc"
++        DESTINATION "${INSTALL_LIB_DIR}/pkgconfig")
+--- origsrc/hayai-1.0.2/src/CMakeLists.txt	2018-03-01 18:34:23.000000000 +0000
++++ src/hayai-1.0.2/src/CMakeLists.txt	2026-11-30 11:30:42.084609900 +0000
 @@ -25,6 +25,12 @@ set_target_properties(hayai_main PROPERT
    PUBLIC_HEADER "${hayai_headers}"
  )
@@ -52,8 +47,8 @@
  install(
    TARGETS hayai_main
    EXPORT hayai-targets
---- origsrc/hayai-1.0.2/src/hayai.hpp	2018-03-02 03:34:23.000000000 +0900
-+++ src/hayai-1.0.2/src/hayai.hpp	2025-02-21 21:12:41.417850300 +0900
+--- origsrc/hayai-1.0.2/src/hayai.hpp	2018-03-01 18:34:23.000000000 +0000
++++ src/hayai-1.0.2/src/hayai.hpp	2026-11-30 11:30:42.086376300 +0000
 @@ -10,7 +10,7 @@
  #include "hayai_junit_xml_outputter.hpp"
  
@@ -63,8 +58,8 @@
  
  
  #define BENCHMARK_CLASS_NAME_(fixture_name, benchmark_name) \
---- origsrc/hayai-1.0.2/tests/CMakeLists.txt	2018-03-02 03:34:23.000000000 +0900
-+++ src/hayai-1.0.2/tests/CMakeLists.txt	2025-02-21 21:14:04.650452200 +0900
+--- origsrc/hayai-1.0.2/tests/CMakeLists.txt	2018-03-01 18:34:23.000000000 +0000
++++ src/hayai-1.0.2/tests/CMakeLists.txt	2026-11-30 11:30:42.088393800 +0000
 @@ -9,9 +9,12 @@ include_directories(
  
  include_directories(

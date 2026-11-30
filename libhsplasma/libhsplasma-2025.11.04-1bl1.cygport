@@ -5,11 +5,19 @@ CATEGORY="Libs"
 SUMMARY="Cross-platform Plasma data and network library"
 DESCRIPTION="libHSPlasma, the universal Plasma Game Engine library!"
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libjpeg-devel libpng-devel libssl-devel python39-devel zlib-devel"
+BUILD_REQUIRES="
+	libCatch2-devel
+	libjpeg-devel
+	libpng-devel
+	libssl-devel
+	python3-devel
+	string_theory
+	zlib-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
@@ -18,11 +26,25 @@ inherit cmake
 CYGCMAKE_ARGS="
 	-DCMAKE_INSTALL_CMAKEDIR:PATH=lib/cmake
 	-DSOVERSION:STRING=0
+	-DCMAKE_CATCH_DISCOVER_TESTS_DISCOVERY_MODE:STRING=PRE_TEST
 "
 
 DOCS="
 	docs/index.md
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/^Version: 0\.1$/Version: ${PV}/" -e "s/^Requires: libhsplasma >= 0\.1$/Requires: libhsplasma >= ${PV}/" core/libhsplasma.pc.in.cmake net/libhsplasmanet.pc.in.cmake
+}
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/core:${B}/net:${PATH} ninja_test
+}
 
 PKG_NAMES="
 	${PN}
@@ -30,7 +52,7 @@ PKG_NAMES="
 	libHSPlasma-devel
 	libHSPlasmaNet0
 	libHSPlasmaNet-devel
-	python39-${PN}
+	python312-${PN}
 "
 libhsplasma_CONTENTS="
 	usr/bin/[Pepu]*
@@ -54,12 +76,14 @@ libHSPlasmaNet_devel_CONTENTS="
 	usr/lib/libHSPlasmaNet.dll.a
 	usr/lib/pkgconfig/libhsplasmanet.pc
 "
-python39_libhsplasma_CONTENTS="
-	usr/lib/python3.9
+python312_libhsplasma_CONTENTS="
+	usr/lib/python3.12
 "
 libhsplasma_SUMMARY="${SUMMARY} (utilities)"
 libHSPlasma0_SUMMARY="${SUMMARY} (runtime)"
 libHSPlasma_devel_SUMMARY="${SUMMARY} (development)"
 libHSPlasmaNet0_SUMMARY="${SUMMARY} (runtime / net)"
 libHSPlasmaNet_devel_SUMMARY="${SUMMARY} (development / net)"
-python39_libhsplasma_SUMMARY="${SUMMARY} (python39 bindings)"
+python312_libhsplasma_SUMMARY="${SUMMARY} (python312 bindings)"
+libHSPlasma_devel_REQUIRES="string_theory"
+libHSPlasmaNet_devel_REQUIRES="string_theory"

@@ -1,8 +1,8 @@
---- origsrc/libhydrogen/CMakeLists.txt	2024-09-18 07:14:41.000000000 +0900
-+++ src/libhydrogen/CMakeLists.txt	2024-09-18 07:20:24.360694900 +0900
-@@ -100,20 +100,24 @@ target_include_directories("${PROJECT_NA
- 
- target_compile_options("${PROJECT_NAME}" PRIVATE ${compile_options})
+--- origsrc/libhydrogen/CMakeLists.txt	2026-11-30 11:09:43.000000000 +0000
++++ src/libhydrogen/CMakeLists.txt	2026-11-30 11:09:44.679015700 +0000
+@@ -113,20 +113,24 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Generic"
+   endif()
+ endif()
  
 +if (DEFINED SOVERSION)
 +    set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION "${SOVERSION}")
@@ -27,27 +27,22 @@
  
  set(targets_export_file_name "${targets_export_name}.cmake")
  set(targets_export_file "${PROJECT_BINARY_DIR}/${targets_export_file_name}")
-@@ -191,3 +195,10 @@ add_custom_command(OUTPUT "${arduino_pac
+@@ -204,3 +208,18 @@ add_custom_command(OUTPUT "${arduino_pac
                     VERBATIM)
  
  add_custom_target("${PROJECT_NAME}-arduino-package" DEPENDS "${arduino_package_file}" VERBATIM)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libhydrogen.pc.in ${CMAKE_BINARY_DIR}/libhydrogen.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libhydrogen.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libhydrogen/libhydrogen.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libhydrogen/libhydrogen.pc.in	2024-09-18 07:20:03.856563900 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libhydrogen.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libhydrogen
 +Description: Small, easy-to-use, hard-to-misuse cryptographic library
-+Version: @VERSION@
-+Libs: -L${libdir} -lhydrogen
-+Cflags: -I${includedir}
++Version: ${VERSION}
++Libs: -L\${libdir} -lhydrogen
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libhydrogen.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

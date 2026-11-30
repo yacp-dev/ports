@@ -1,0 +1,40 @@
+HOMEPAGE="https://www.hashcollision.org/hkn/pyHnj/"
+SRC_URI="https://www.hashcollision.org/hkn/pyHnj/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/libhnj/953323b23b0e53565b58ae2583ede7c29f6de8f8/libhnj-const-error.patch
+	https://raw.githubusercontent.com/pld-linux/libhnj/953323b23b0e53565b58ae2583ede7c29f6de8f8/libhnj-am18.patch
+	https://raw.githubusercontent.com/pld-linux/libhnj/953323b23b0e53565b58ae2583ede7c29f6de8f8/libhnj-c99.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Libhnj Library"
+DESCRIPTION="Libhnj is a library for high quality hyphenation and justification."
+
+LICENSE="(LGPL-2.0-or-later OR MPL-1.0) AND Afmparse"
+LICENSE_SPDX="SPDX-License-Identifier: (LGPL-2.0-or-later OR MPL-1.0) AND Afmparse"
+LICENSE_URI="https://spdx.org/licenses/LGPL-2.0-or-later.html"
+
+CYGCONF_ARGS="
+	--enable-maintainer-mode
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libhnj_CONTENTS="
+	usr/share/doc
+"
+libhnj0_CONTENTS="
+	usr/bin/cyghnj-0.dll
+"
+libhnj_devel_CONTENTS="
+	usr/bin/${PN}-config
+	usr/include
+	usr/lib
+	usr/share/aclocal
+"
+libhnj_SUMMARY="${SUMMARY} (licensing & readmes)"
+libhnj0_SUMMARY="${SUMMARY} (runtime)"
+libhnj_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,39 @@
+--- origsrc/libhocr-0.10.18/examples/hocr/Makefile.am	2013-12-04 08:26:50.000000000 +0000
++++ src/libhocr-0.10.18/examples/hocr/Makefile.am	2026-11-30 11:07:00.233250700 +0000
+@@ -24,6 +24,7 @@ hocr_LDADD= \
+         $(tiff_LIBS) \
+         $(fftw_LIBS) \
+         $(libhocr_la_LIBADD) \
+-        $(top_builddir)/src/*.o -lm
++	$(top_builddir)/src/libhocr.la \
++	$(top_builddir)/src/libhocrgtk.la -lm
+ 
+ endif
+--- origsrc/libhocr-0.10.18/libhocr.pc.in	2013-12-04 06:45:42.000000000 +0000
++++ src/libhocr-0.10.18/libhocr.pc.in	2026-11-30 11:07:00.235263800 +0000
+@@ -9,4 +9,4 @@ Version: @VERSION@
+ 
+ Requires:
+ Libs: -lhocr @ld_hspell@ @ld_tiff@ -lm
+-Cflags: -I@pkgincludedir@
++Cflags: -I@includedir@
+--- origsrc/libhocr-0.10.18/src/Makefile.am	2013-12-04 09:47:32.000000000 +0000
++++ src/libhocr-0.10.18/src/Makefile.am	2026-11-30 11:07:00.235263800 +0000
+@@ -34,7 +34,7 @@ libhocr_la_SOURCES = \
+         ho_linguistics.c \
+         ho_layout.c
+      
+-libhocr_la_LDFLAGS = -version-info 0:0:0
++libhocr_la_LDFLAGS = -no-undefined -version-info 0:0:0
+ 
+ libhocr_la_LIBADD = \
+         $(hspell_LIBS) \
+@@ -82,7 +82,7 @@ libhocrgtk_la_CFLAGS = \
+ libhocrgtk_la_LIBADD = \
+         $(gtk_LIBS) \
+         $(libhocr_la_LIBADD) \
+-        -L. -lhocr
++        libhocr.la
+         
+ libhocrgtk_la_LDFLAGS = $(libhocr_la_LDFLAGS)
+ 

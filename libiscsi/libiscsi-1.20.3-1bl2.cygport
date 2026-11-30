@@ -11,6 +11,7 @@ LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
+	CUnit
 	libgcrypt-devel
 "
 
@@ -21,6 +22,12 @@ CYGCONF_ARGS="
 DOCS="
 	LICENCE-*.txt
 "
+
+# tests/ needs tgtd/tgtadm (Linux SCSI target daemon)
+src_test() {
+	cd ${B}
+	verbose ./utils/iscsi-ls --help
+}
 
 PKG_NAMES="
 	${PN}

@@ -1,0 +1,67 @@
+HOMEPAGE="https://github.com/gentryx/libgeodecomp"
+SRC_URI="https://github.com/gentryx/libgeodecomp/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Auto-parallelizing library to speed up computer simulations"
+DESCRIPTION="LibGeoDecomp is an auto-parallelizing library to speed up your
+stencil code based computer simulations. It runs on virtually all current
+architectures, be it multi-cores, GPUs, or large scale MPI clusters."
+
+LICENSE="BSL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: BSL-1.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libboost_mpi-devel
+	libevent-devel
+	libhwloc-devel
+	libopenmpi-devel
+	libQtCore4-devel
+	libQtGui4-devel
+	libQtOpenGL4-devel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DMPI_CXX_LIB_NAMES:STRING=mpi
+	-DSUPPORTS_MARCH_NATIVE:BOOL=OFF
+"
+
+src_test()
+{
+	cd ${B}
+	# parallel_mpi_N tests start N ranks, more than the runner has cores
+	export OMPI_MCA_rmaps_base_oversubscribe=1
+	PATH=${B}/src:${PATH} cygninja -k 0 check
+}
+
+DIFF_EXCLUDES="
+	*.cmake
+	libflatarray
+	libgeodecomp
+	test
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libgeodecomp_CONTENTS="
+	usr/share
+"
+libgeodecomp0_CONTENTS="
+	usr/bin/cyggeodecomp-0.dll
+"
+libgeodecomp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+
+libgeodecomp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libgeodecomp0_SUMMARY="${SUMMARY} (runtime)"
+libgeodecomp_devel_SUMMARY="${SUMMARY} (development)"

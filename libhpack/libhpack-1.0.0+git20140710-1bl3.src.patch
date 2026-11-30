@@ -1,0 +1,332 @@
+--- origsrc/libhpack/CMakeLists.txt	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/CMakeLists.txt	2026-11-30 11:06:24.536647600 +0000
+@@ -20,6 +20,9 @@ math(EXPR hpack_SOVERSION_PATCH "${hpack
+ set(hpack_VERSION ${hpack_SOVERSION_MAJOR}.${hpack_SOVERSION_MINOR}.${hpack_SOVERSION_PATCH})
+ set(hpack_SOVERSION ${hpack_SOVERSION_MAJOR})
+ 
++set(chula_VERSION ${hpack_VERSION})
++set(chula_SOVERSION ${hpack_SOVERSION})
++
+ # Standard replacements
+ set(prefix      ${CMAKE_INSTALL_PREFIX})
+ set(exec_prefix ${CMAKE_INSTALL_PREFIX})
+--- origsrc/libhpack/libchula/CMakeLists.txt	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/libchula/CMakeLists.txt	2026-11-30 11:06:24.536647600 +0000
+@@ -17,7 +17,7 @@ list(REMOVE_ITEM chula_HDRS_wo chula-ret
+ 
+ add_library (
+     ${LIB_NAME}
+-    STATIC
++    SHARED
+     ${chula_SRCS}
+ )
+ 
+@@ -41,6 +41,7 @@ add_custom_command (
+ # Installation
+ install (
+   TARGETS ${LIB_NAME}
++  RUNTIME DESTINATION bin
+   ARCHIVE DESTINATION lib COMPONENT Development
+   LIBRARY DESTINATION lib COMPONENT RuntimeLibraries
+ )
+--- origsrc/libhpack/libchula/buffer.c	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/libchula/buffer.c	2026-11-30 11:06:24.538657400 +0000
+@@ -115,6 +115,8 @@ chula_estimate_va_length (const char *fm
+             }
+             LEN_NUM(ul,10);
+             break;
++        case '.':
++            goto reswitch;
+         case '0':
+             padc = '0';
+             goto reswitch;
+--- origsrc/libhpack/libchula/test/OOM/CMakeLists.txt	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/libchula/test/OOM/CMakeLists.txt	2026-11-30 11:06:24.538657400 +0000
+@@ -7,7 +7,7 @@ add_dependencies (oom_libchula chula chu
+ include_directories (${CMAKE_SOURCE_DIR})
+ target_link_libraries(oom_libchula chula chula-qa)
+ 
+-if (UNIX AND NOT APPLE)
++if (UNIX AND NOT APPLE AND NOT CYGWIN)
+     set_target_properties (
+         oom_libchula
+         PROPERTIES
+--- origsrc/libhpack/libchula/test/buffer_test.c	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/libchula/test/buffer_test.c	2026-11-30 11:06:24.540233300 +0000
+@@ -458,7 +458,7 @@ START_TEST (add_va)
+     ch_assert_str_eq (b.buf, "1 - 2.1 - foo");
+ 
+     chula_buffer_clean (&b);
+-    ret = chula_buffer_add_va (&b, "%d %lu %llu %c %o %f %p %x", -99, 123, 456, 'z', 8, 0.123456, (void*)0x4040, 0xff);
++    ret = chula_buffer_add_va (&b, "%d %lu %llu %c %o %f %p %x", -99, 123UL, 456ULL, 'z', 8, 0.123456, (void*)0x4040, 0xff);
+     ch_assert (ret == ret_ok);
+     ch_assert_str_eq (b.buf, "-99 123 456 z 10 0.123456 0x4040 ff");
+ 
+--- origsrc/libhpack/libchula/test/util_test.c	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/libchula/test/util_test.c	2026-11-30 11:06:24.540233300 +0000
+@@ -51,7 +51,7 @@
+ # define LOG_INFO 6
+ #endif
+ 
+-START_TEST (_strerror_r)
++START_TEST (_strerror_r_)
+ {
+     char *s;
+     char  tmp[256];
+@@ -74,6 +74,7 @@ START_TEST (_strerror_r)
+     s = chula_strerror_r (0, tmp, sizeof(tmp));
+     ch_assert (s != NULL);
+     ch_assert ((strstr((const char*)s, "Success") != NULL) ||
++               (strstr((const char*)s, "No error") != NULL) ||
+                (strstr((const char*)s, "Undefined") != NULL));
+ 
+     /* 13: Permission denied */
+@@ -402,13 +403,24 @@ START_TEST (_fdlimit)
+ }
+ END_TEST
+ 
++/* Cygwin has no root account: use SYSTEM (uid 18) */
++#ifdef __CYGWIN__
++# define ROOT_NAME   "SYSTEM"
++# define ROOT_ID     18
++# define ROOT_ID_STR "18"
++#else
++# define ROOT_NAME   "root"
++# define ROOT_ID     0
++# define ROOT_ID_STR "0"
++#endif
++
+ START_TEST (_getpwnam)
+ {
+     ret_t         ret;
+     struct passwd pwd;
+     char          buffer[1024];
+ 
+-    ret = chula_getpwnam ("root", &pwd, buffer, sizeof(buffer));
++    ret = chula_getpwnam (ROOT_NAME, &pwd, buffer, sizeof(buffer));
+     ch_assert (ret == ret_ok);
+     ch_assert (pwd.pw_dir != NULL);
+ }
+@@ -420,7 +432,7 @@ START_TEST (_getpwuid)
+     struct passwd pwd;
+     char          buffer[1024];
+ 
+-    ret = chula_getpwuid (0, &pwd, buffer, sizeof(buffer));
++    ret = chula_getpwuid (ROOT_ID, &pwd, buffer, sizeof(buffer));
+     ch_assert (ret == ret_ok);
+     ch_assert (pwd.pw_dir != NULL);
+ }
+@@ -434,13 +446,13 @@ START_TEST (_getpwnam_uid)
+ 
+     /* Feed it a name */
+     memset (&pwd, 0, sizeof(pwd));
+-    ret = chula_getpwnam_uid ("root", &pwd, buffer, sizeof(buffer));
++    ret = chula_getpwnam_uid (ROOT_NAME, &pwd, buffer, sizeof(buffer));
+     ch_assert (ret == ret_ok);
+     ch_assert (pwd.pw_dir != NULL);
+ 
+     /* Feed it an ID */
+     memset (&pwd, 0, sizeof(pwd));
+-    ret = chula_getpwnam_uid ("0", &pwd, buffer, sizeof(buffer));
++    ret = chula_getpwnam_uid (ROOT_ID_STR, &pwd, buffer, sizeof(buffer));
+     ch_assert (ret == ret_ok);
+     ch_assert (pwd.pw_dir != NULL);
+ }
+@@ -455,6 +467,8 @@ START_TEST (_getgrnam)
+ 
+ #ifdef OSX
+     group_name = "staff";
++#elif defined(__CYGWIN__)
++    group_name = "SYSTEM";
+ #else
+     group_name = "root";
+ #endif
+@@ -476,6 +490,9 @@ START_TEST (_getgrgid)
+ #ifdef OSX
+     /* staff */
+     group_id = 20;
++#elif defined(__CYGWIN__)
++    /* SYSTEM */
++    group_id = 18;
+ #else
+     group_id = 0;
+ #endif
+@@ -496,6 +513,8 @@ START_TEST (_getgrnam_gid)
+     /* Feed it a name */
+ #ifdef OSX
+     group_name = "staff";
++#elif defined(__CYGWIN__)
++    group_name = "SYSTEM";
+ #else
+     group_name = "root";
+ #endif
+@@ -509,6 +528,8 @@ START_TEST (_getgrnam_gid)
+     /* Feed it an ID as string */
+ #ifdef OSX
+     group_name = "20";
++#elif defined(__CYGWIN__)
++    group_name = "18";
+ #else
+     group_name = "0";
+ #endif
+@@ -549,7 +570,7 @@ START_TEST (_localtime)
+ }
+ END_TEST
+ 
+-START_TEST (_timezone)
++START_TEST (_timezone_)
+ {
+     const int  _12h1s = (12*60*60) + 1;
+     long      *tz     = NULL;
+@@ -713,6 +734,12 @@ START_TEST (_backtrace)
+     chula_buffer_t s    = CHULA_BUF_INIT;
+ 
+     ret = chula_buf_add_backtrace (&s, 0, "\n", "");
++#ifdef __CYGWIN__
++    /* No backtrace() on Cygwin */
++    ch_assert (ret == ret_no_sys);
++    chula_buffer_mrproper (&s);
++    return;
++#endif
+     ch_assert (ret == ret_ok);
+     ch_assert (s.len > 0);
+     ch_assert (strstr((const char*)s.buf, "main") != NULL);
+@@ -927,7 +954,7 @@ util_tests (void)
+ {
+     Suite *s1 = suite_create("Utility Functions");
+ 
+-    check_add (s1, _strerror_r);
++    check_add (s1, _strerror_r_);
+     check_add (s1, min_str);
+     check_add (s1, max_str);
+     check_add (s1, _atoi);
+@@ -952,7 +979,7 @@ util_tests (void)
+     check_add (s1, _getgrnam_gid);
+     check_add (s1, _gmtime);
+     check_add (s1, _localtime);
+-    check_add (s1, _timezone);
++    check_add (s1, _timezone_);
+     check_add (s1, path_short);
+     check_add (s1, find_exec);
+     check_add (s1, _gethostbyname);
+--- origsrc/libhpack/libchula-qa/CMakeLists.txt	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/libchula-qa/CMakeLists.txt	2026-11-30 11:06:24.542240900 +0000
+@@ -8,7 +8,7 @@ file(GLOB chula_qa_HDRS *.h)
+ 
+ add_library (
+     ${LIB_NAME}
+-    STATIC
++    SHARED
+     ${chula_qa_SRCS}
+ )
+ 
+@@ -20,7 +20,7 @@ set_target_properties (
+     COMPILE_FLAGS -DCHULA_QA_COMPILATION
+ )
+ 
+-add_dependencies(${LIB_NAME} libchula)
++add_dependencies(${LIB_NAME} chula)
+ 
+ if (UNIX AND NOT APPLE)
+     set_target_properties (
+@@ -37,6 +37,7 @@ target_link_libraries (${LIB_NAME} ${CHE
+ # Installation
+ install (
+   TARGETS ${LIB_NAME}
++  RUNTIME DESTINATION bin
+   ARCHIVE DESTINATION lib COMPONENT Development
+   LIBRARY DESTINATION lib COMPONENT RuntimeLibraries
+ )
+--- origsrc/libhpack/libchula-qa/mem_mgr.c	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/libchula-qa/mem_mgr.c	2026-11-30 11:06:24.542240900 +0000
+@@ -133,7 +133,7 @@ chula_mem_mgr_thaw (chula_mem_mgr_t *mgr
+ /* Guts
+  */
+ 
+-#ifdef LINUX
++#if defined(LINUX) || defined(__CYGWIN__)
+ # define FUNC_MALLOC(name)  static void *_ ## name ## _malloc  (size_t size)
+ # define FUNC_REALLOC(name) static void *_ ## name ## _realloc (void *ptr, size_t size)
+ # define FUNC_FREE(name)    static void  _ ## name ## _free    (void *ptr)
+--- origsrc/libhpack/libhpack/CMakeLists.txt	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/libhpack/CMakeLists.txt	2026-11-30 11:06:24.543697000 +0000
+@@ -11,10 +11,12 @@ list(REMOVE_ITEM hpack_HDRS_wo hpack-ret
+ 
+ add_library (
+     ${LIB_NAME}
+-    STATIC
++    SHARED
+     ${hpack_SRCS}
+ )
+ 
++target_link_libraries(${LIB_NAME} chula)
++
+ set_target_properties (
+     ${LIB_NAME}
+     PROPERTIES
+@@ -44,6 +46,7 @@ target_link_libraries (${LIB_NAME} ${LIB
+ # Installation
+ install (
+   TARGETS ${LIB_NAME}
++  RUNTIME DESTINATION bin
+   ARCHIVE DESTINATION lib COMPONENT Development
+   LIBRARY DESTINATION lib COMPONENT RuntimeLibraries
+ )
+--- origsrc/libhpack/libhpack/header_field.h	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/libhpack/header_field.h	2026-11-30 11:06:24.544704000 +0000
+@@ -80,7 +80,7 @@ typedef enum {
+  * String representation of the different header field types we may encounter as
+  * enumerated in [hpack_header_field_type_t](@ref hpack_header_field_type_t).
+  */
+-chula_buffer_t hpack_header_field_field_type_repr[4];
++extern chula_buffer_t hpack_header_field_field_type_repr[4];
+ 
+ 
+ /**
+@@ -100,7 +100,7 @@ typedef enum {
+  * String representation of the different header field representations we may
+  * encounter as enumerated in [hpack_header_field_representation_t](@ref hpack_header_field_representation_t).
+  */
+-chula_buffer_t hpack_header_field_representations_repr[6];
++extern chula_buffer_t hpack_header_field_representations_repr[6];
+ 
+ /**
+  * Flags representing how this field was encoded.
+--- origsrc/libhpack/tools/auto-ret.py	2026-11-30 11:06:17.000000000 +0000
++++ src/libhpack/tools/auto-ret.py	2026-11-30 11:06:24.544704000 +0000
+@@ -39,7 +39,7 @@ def parse_file (fullpath_h, replacement_
+ 		# Parse it
+ 		tmp = (re.findall (r'ret_t (.+?)\s*(\(.+\));', func) or [()])[0]
+ 		if not tmp:
+-			print func
++			print(func)
+ 			raise SystemExit
+ 		func_orig = tmp[0]
+ 		func_name = func_orig.replace(replacement_pair[0], replacement_pair[1])
+@@ -50,7 +50,7 @@ def parse_file (fullpath_h, replacement_
+ 		for arg in func_args:
+ 			if arg == '(void)':
+ 				break
+-			args += [filter(lambda x: len(x), re.split(' |\*|\&|\)', arg))[-1]]
++			args += [list(filter(lambda x: len(x), re.split(' |\*|\&|\)', arg)))[-1]]
+ 		macro_args = '(%s)' %(','.join(args))
+ 
+ 		output += MACRO %(locals())
+@@ -64,7 +64,7 @@ def parse_dir (path_dir, path_header, re
+ 		for filename in fnmatch.filter(filenames, "*.h"):
+ 			fp = os.path.abspath (os.path.join (root, filename))
+ 			if fp == path_header:
+-				print "Ignoring %s" %(fp)
++				print("Ignoring %s" %(fp))
+ 				continue
+ 			header += parse_file(fp, replacement_pair, func_suffix)
+ 
+@@ -72,7 +72,7 @@ def parse_dir (path_dir, path_header, re
+ 	with open(path_header, 'w+') as f:
+ 		f.write(header)
+ 
+-	print '%s: %s definitions' %(path_header, header.count('#define'))
++	print('%s: %s definitions' %(path_header, header.count('#define')))
+ 
+ 
+ def main():

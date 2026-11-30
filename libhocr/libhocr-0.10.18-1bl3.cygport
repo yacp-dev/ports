@@ -12,9 +12,23 @@ LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
+BUILD_REQUIRES="
+	libfftw3-devel
+	libglib2.0-devel
+	libgtk2.0-devel
+	libtiff-devel
+	pkg-config
+"
+
 CYGCONF_ARGS="
 	--disable-python
 "
+
+src_test()
+{
+	cd ${B}
+	verbose ./examples/hocr/hocr.exe --version
+}
 
 PKG_NAMES="
 	${PN}

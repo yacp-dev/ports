@@ -1,5 +1,9 @@
 HOMEPAGE="https://github.com/babelouest/${PN}"
 SRC_URI="https://github.com/babelouest/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/h/hoel/1.4.29-3/debian/patches/glibc-2.43.patch
+	https://sources.debian.org/data/main/h/hoel/1.4.29-3/debian/patches/gcc-16.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="C Database abstraction library with json based language"
@@ -11,7 +15,18 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libjansson-devel libmariadb-devel liborcania-devel libpq-devel libsqlite3-devel libyder-devel"
+BUILD_REQUIRES="
+	check
+	libjansson-devel
+	libmariadb-devel
+	liborcania-devel
+	libpq-devel
+	libpq5
+	libsqlite3-devel
+	libsubunit-devel
+	libyder-devel
+	sqlite3
+"
 
 inherit cmake
 
@@ -22,8 +37,16 @@ CYGCMAKE_ARGS="
 
 src_test()
 {
+	local status=0
+
+	# the tests open /tmp/test.db, which upstream's test/Makefile creates
+	verbose rm -f /tmp/test.db
+	sqlite3 /tmp/test.db < ${S}/test/test.sqlite3.sql
+
 	cd ${B}
-	ninja_test
+	ninja_test || status=$?
+	verbose rm -f /tmp/test.db
+	return ${status}
 }
 
 DOCS="
@@ -50,3 +73,4 @@ libhoel_devel_CONTENTS="
 hoel_SUMMARY="${SUMMARY} (licensing & readmes)"
 libhoel1_4_SUMMARY="${SUMMARY} (runtime)"
 libhoel_devel_SUMMARY="${SUMMARY} (development)"
+libhoel_devel_REQUIRES="libjansson-devel"

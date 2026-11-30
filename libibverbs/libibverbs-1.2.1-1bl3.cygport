@@ -8,13 +8,19 @@ described in the InfiniBand Architecture Specification and the RDMA Protocol
 Verbs Specification. This includes direct hardware access from userspace to
 InfiniBand/iWARP adapters (kernel bypass) for fast path operations."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause OR GPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause OR GPL-2.0-only"
 LICENSE_URI="COPYING"
 
 CYGCONF_ARGS="
 	--with-resolve-neigh=no
 "
+
+src_test()
+{
+	cd ${B}
+	verbose ./examples/ibv_asyncwatch --help
+}
 
 PKG_NAMES="
 	${PN}

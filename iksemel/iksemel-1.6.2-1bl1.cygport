@@ -1,0 +1,69 @@
+HOMEPAGE="https://github.com/Zaryob/${PN}"
+SRC_URI="https://github.com/Zaryob/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://github.com/Zaryob/${PN}/commit/6a850e55b7e3e386faed5477757d0bab9aa93aaa.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Fast and portable XML parser and Jabber protocol library"
+DESCRIPTION="An XML parser library designed for Jabber applications. It provides
+SAX and DOM APIs and is coded in ANSI C, thus highly portable."
+
+LICENSE="LGPL-2.1-or-later AND GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	python3-devel
+"
+
+inherit meson
+
+CYGMESON_ARGS="
+	-Dversion=${PV}
+	-Dwith_python=true
+	-Dwith_tools=true
+"
+
+src_test()
+{
+	cd ${S}
+	PATH=${S}/_build.${CHOST}/src:${PATH} meson_test
+}
+
+src_install()
+{
+	cd ${S}
+	meson_install
+	verbose rm -f ${D}/usr/lib/python3.12/site-packages/*.dll.a
+}
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}4
+	lib${PN}-devel
+	python312-${PN}
+"
+iksemel_CONTENTS="
+	usr/bin/*.exe
+	usr/share/doc
+"
+libiksemel4_CONTENTS="
+	usr/bin/cyg*-4.dll
+"
+libiksemel_devel_CONTENTS="
+	usr/include
+	usr/lib/lib${PN}*
+	usr/lib/pkgconfig
+"
+python312_iksemel_CONTENTS="
+	usr/lib/python3.12
+"
+iksemel_SUMMARY="${SUMMARY} (utilities)"
+libiksemel4_SUMMARY="${SUMMARY} (runtime)"
+libiksemel_devel_SUMMARY="${SUMMARY} (development)"
+python312_iksemel_SUMMARY="${SUMMARY} (python bindings)"

@@ -3,8 +3,25 @@ SRC_URI="https://github.com/aizvorski/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Library to read and write H.264 video bitstreams"
-DESCRIPTION="A library to read and write H.264 video bitstreams, in particular to examine
-or modify headers."
+DESCRIPTION="A library to read and write H.264 video bitstreams, in particular to
+examine or modify headers."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="LICENSE"
+
+src_test()
+{
+	cd ${B}
+	local t=$(mktemp -d)
+	local f
+	for f in JM_cqm_cabac x264_test
+	do
+		./h264_analyze.exe ${S}/samples/${f}.264 > ${t}/${f}.out
+		verbose diff -u ${S}/samples/${f}.out ${t}/${f}.out
+	done
+	verbose rm -rf ${t}
+}
 
 PKG_NAMES="
 	h264bitstream
@@ -16,7 +33,7 @@ h264bitstream_CONTENTS="
 	usr/share
 "
 libh264bitstream0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygh264bitstream-0.dll
 "
 libh264bitstream_devel_CONTENTS="
 	usr/include

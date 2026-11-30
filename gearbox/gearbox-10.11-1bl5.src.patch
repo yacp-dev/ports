@@ -1,5 +1,5 @@
---- origsrc/gearbox-10.11/cmake/SetupDirectories.cmake	2025-03-14 12:11:25.425246100 +0900
-+++ src/gearbox-10.11/cmake/SetupDirectories.cmake	2025-03-14 13:57:10.604213400 +0900
+--- origsrc/gearbox-10.11/cmake/SetupDirectories.cmake	2026-11-30 11:27:27.580930800 +0000
++++ src/gearbox-10.11/cmake/SetupDirectories.cmake	2026-11-30 11:27:28.376528800 +0000
 @@ -72,7 +72,6 @@ message( STATUS "Installation directory
  set( GBX_BIN_INSTALL_SUFFIX bin )
  set( GBX_INCLUDE_INSTALL_SUFFIX include/${PROJECT_NAME} )
@@ -20,8 +20,24 @@
  
  # now the acutal install directories
  set( GBX_BIN_INSTALL_DIR ${CMAKE_INSTALL_PREFIX}/${GBX_BIN_INSTALL_SUFFIX} )
---- origsrc/gearbox-10.11/cmake/TargetUtils.cmake	2010-02-01 12:55:11.000000000 +0900
-+++ src/gearbox-10.11/cmake/TargetUtils.cmake	2025-03-14 12:13:51.341979600 +0900
+--- origsrc/gearbox-10.11/cmake/SetupVersion.cmake	2009-04-06 02:08:34.000000000 +0000
++++ src/gearbox-10.11/cmake/SetupVersion.cmake	2026-11-30 11:27:28.377334900 +0000
+@@ -2,11 +2,5 @@
+ # define the project version so we can have access to it from the code
+ #
+ 
+-if(COMMAND cmake_policy)
+-    cmake_policy(SET CMP0005 OLD)
+-endif(COMMAND cmake_policy)
+-
+-# alexm: for gcc need to produce this in the Makefile: -DGEARBOX_VERSION=\"X.Y.Z\", 
+-#        without escaping the quotes the compiler will strip them off.
+-# alexb: it seems that you also need to escape the quotes for windoze??
+-add_definitions( "-DGEARBOX_VERSION=\\\"${GBX_PROJECT_VERSION}\\\"" )
++# CMP0005 NEW (required by CMake 4) escapes the definition value itself.
++add_definitions( "-DGEARBOX_VERSION=\"${GBX_PROJECT_VERSION}\"" )
+--- origsrc/gearbox-10.11/cmake/TargetUtils.cmake	2010-02-01 03:55:11.000000000 +0000
++++ src/gearbox-10.11/cmake/TargetUtils.cmake	2026-11-30 11:27:28.378541300 +0000
 @@ -95,8 +95,9 @@ macro( GBX_ADD_LIBRARY name type soversi
  #         BUILD_WITH_INSTALL_RPATH TRUE )
  
@@ -34,8 +50,8 @@
  
      set( templist ${LIB_LIST} )
      list( APPEND templist ${name}-${soversion} )
---- origsrc/gearbox-10.11/src/flexiport/python/CMakeLists.txt	2010-05-13 17:08:36.000000000 +0900
-+++ src/gearbox-10.11/src/flexiport/python/CMakeLists.txt	2025-03-14 12:21:47.121092500 +0900
+--- origsrc/gearbox-10.11/src/flexiport/python/CMakeLists.txt	2010-05-13 08:08:36.000000000 +0000
++++ src/gearbox-10.11/src/flexiport/python/CMakeLists.txt	2026-11-30 11:27:28.379347100 +0000
 @@ -1,8 +1,13 @@
  # Find the Python libraries and headers
 -FIND_PACKAGE (PythonLibs)
@@ -69,8 +85,8 @@
  
  	ADD_SUBDIRECTORY (test)
  ELSEIF(NOT GBX_DEFAULT_LIB_TYPE STREQUAL SHARED)
---- origsrc/gearbox-10.11/src/gbxutilacfr/tracer.cpp	2010-09-05 14:23:13.000000000 +0900
-+++ src/gearbox-10.11/src/gbxutilacfr/tracer.cpp	2025-03-14 12:26:07.676378600 +0900
+--- origsrc/gearbox-10.11/src/gbxutilacfr/tracer.cpp	2010-09-05 05:23:13.000000000 +0000
++++ src/gearbox-10.11/src/gbxutilacfr/tracer.cpp	2026-11-30 11:27:28.380554500 +0000
 @@ -31,6 +31,7 @@ std::string toString( TraceType type )
          return "number_of_trace_types";
      default:
@@ -79,8 +95,8 @@
      }
  }
  
---- origsrc/gearbox-10.11/src/hokuyo_aist/getid/getid.cpp	2010-08-16 11:22:54.000000000 +0900
-+++ src/gearbox-10.11/src/hokuyo_aist/getid/getid.cpp	2025-03-14 13:39:44.966819300 +0900
+--- origsrc/gearbox-10.11/src/hokuyo_aist/getid/getid.cpp	2010-08-16 02:22:54.000000000 +0000
++++ src/gearbox-10.11/src/hokuyo_aist/getid/getid.cpp	2026-11-30 11:27:28.381359900 +0000
 @@ -21,6 +21,8 @@
  #include <cmath>
  #include <iostream>
@@ -90,8 +106,8 @@
  #include <hokuyo_aist/hokuyo_aist.h>
  #include <hokuyo_aist/hokuyo_errors.h>
  
---- origsrc/gearbox-10.11/src/hokuyo_aist/python/CMakeLists.txt	2010-05-13 17:08:36.000000000 +0900
-+++ src/gearbox-10.11/src/hokuyo_aist/python/CMakeLists.txt	2025-03-14 12:21:38.192941600 +0900
+--- origsrc/gearbox-10.11/src/hokuyo_aist/python/CMakeLists.txt	2010-05-13 08:08:36.000000000 +0000
++++ src/gearbox-10.11/src/hokuyo_aist/python/CMakeLists.txt	2026-11-30 11:27:28.382567300 +0000
 @@ -1,8 +1,13 @@
  # Find the Python libraries and headers
 -FIND_PACKAGE (PythonLibs)
@@ -116,8 +132,8 @@
  
  	ADD_SUBDIRECTORY (test)
  ELSEIF(NOT GBX_DEFAULT_LIB_TYPE STREQUAL SHARED)
---- origsrc/gearbox-10.11/src/hokuyo_aist/test/example.cpp	2010-09-24 15:13:23.000000000 +0900
-+++ src/gearbox-10.11/src/hokuyo_aist/test/example.cpp	2025-03-14 13:39:19.930780000 +0900
+--- origsrc/gearbox-10.11/src/hokuyo_aist/test/example.cpp	2010-09-24 06:13:23.000000000 +0000
++++ src/gearbox-10.11/src/hokuyo_aist/test/example.cpp	2026-11-30 11:27:28.383372800 +0000
 @@ -21,6 +21,8 @@
  #include <math.h>
  #include <iostream>

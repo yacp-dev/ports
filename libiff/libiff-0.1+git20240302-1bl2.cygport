@@ -1,16 +1,29 @@
 HOMEPAGE="https://github.com/svanderburg/${PN}"
 GIT_URI="https://github.com/svanderburg/${PN}.git"
+GIT_REV="b5f542a83c824f26e0816770c9a17c22bd388606"
 
 CATEGORY="Libs"
 SUMMARY="Portable, extensible parser for the Interchange File Format (IFF)"
-DESCRIPTION="libiff is a portable, extensible parser library implemented in ANSI C, for
-EA-IFF 85: Electronic Arts' Interchange File Format (IFF)."
+DESCRIPTION="libiff is a portable, extensible parser library implemented in
+ANSI C, for EA-IFF 85: Electronic Arts' Interchange File Format (IFF)."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="COPYING"
 
+BUILD_REQUIRES="
+	help2man
+"
+
 inherit git
+
+src_test()
+{
+	# The tests read their data from the current directory, the build tree.
+	cd ${B}
+	verbose cp ${S}/tests/*.TEST ${S}/tests/*.IFF ${S}/tests/join.HELO ${S}/tests/join.BYE tests/
+	cygtest
+}
 
 PKG_NAMES="
 	${PN}

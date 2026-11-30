@@ -1,0 +1,58 @@
+--- origsrc/libhnj-0.1.1/Makefile.am	1999-02-11 15:52:28.000000000 +0000
++++ src/libhnj-0.1.1/Makefile.am	2026-11-30 09:52:51.664630500 +0000
+@@ -16,6 +16,8 @@ libhnj_la_SOURCES = \
+ 	parseAFM.h \
+ 	z_misc.h
+ 
++libhnj_la_LDFLAGS = -no-undefined
++
+ libhnjincdir = $(includedir)/libhnj
+ libhnjinc_HEADERS = \
+ 	hyphen.h \
+@@ -38,3 +40,6 @@ tests: psset
+ 
+ m4datadir = $(datadir)/aclocal
+ m4data_DATA = libhnj.m4
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc
+--- origsrc/libhnj-0.1.1/configure.in	1999-02-13 02:41:42.000000000 +0000
++++ src/libhnj-0.1.1/configure.in	2026-11-30 09:52:51.665399000 +0000
+@@ -1,6 +1,6 @@
+ dnl Initialize the autoconf settings
+ 
+-AC_INIT(hyphen.h)
++AC_INIT([libhnj], [0.1.1])
+ 
+ LIBHNJ_MAJOR_VERSION=0
+ LIBHNJ_MINOR_VERSION=1
+@@ -19,7 +19,7 @@ AC_SUBST(LIBHNJ_VERSION_INFO)
+ VERSION=$LIBHNJ_VERSION
+ PACKAGE=libhnj
+ 
+-AM_INIT_AUTOMAKE($PACKAGE, $VERSION)
++AM_INIT_AUTOMAKE
+ 
+ AM_CONFIG_HEADER(config.h)
+ 
+@@ -29,6 +29,6 @@ AM_PROG_LIBTOOL
+ 
+ AM_MAINTAINER_MODE
+ 
+-AC_OUTPUT([Makefile
++AC_OUTPUT([libhnj.pc Makefile
+ libhnj-config
+ libhnj.spec])
+--- origsrc/libhnj-0.1.1/libhnj.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libhnj-0.1.1/libhnj.pc.in	2026-11-30 09:52:51.666241700 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: libhnj
++Description: Libhnj Library
++Version: @VERSION@
++Libs: -L${libdir} -lhnj
++Cflags: -I${includedir}

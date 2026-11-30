@@ -1,0 +1,23 @@
+--- origsrc/libhttpseverywhere-0.8.3/meson.build	2018-04-13 20:53:47.000000000 +0000
++++ src/libhttpseverywhere-0.8.3/meson.build	2026-11-30 11:04:10.146168800 +0000
+@@ -49,8 +49,7 @@ pkgconfig.generate(libraries : httpsever
+                    filebase : meson.current_build_dir()+'/httpseverywhere-'+api,
+                    requires : 'glib-2.0 gobject-2.0 gio-2.0 json-glib-1.0 libsoup-2.4 gee-0.8 libarchive',
+                    subdirs: 'httpseverywhere-'+api,
+-                   description : 'A library to rewrite HTTP URLs to HTTPS URLs.',
+-                   install: true)
++                   description : 'A library to rewrite HTTP URLs to HTTPS URLs.')
+ 
+ install_data('data/default.rulesets', install_dir: get_option('datadir') + '/libhttpseverywhere')
+ install_data('httpseverywhere-'+api+'.deps', install_dir: get_option('datadir') + '/vala/vapi')
+--- origsrc/libhttpseverywhere-0.8.3/src/meson.build	2018-04-13 20:53:47.000000000 +0000
++++ src/libhttpseverywhere-0.8.3/src/meson.build	2026-11-30 11:04:10.146691000 +0000
+@@ -37,7 +37,7 @@ httpseverywhere_lib = shared_library('ht
+ 
+ g_ir_compiler = find_program('g-ir-compiler')
+ custom_target('httpseverywhere-typelib',
+-               command: [g_ir_compiler, '--output', '@OUTPUT@', 'src/'+valagir, '--shared-library', 'libhttpseverywhere-' + api + '.so'],
++               command: [g_ir_compiler, '--output', '@OUTPUT@', 'src/'+valagir, '--shared-library', 'cyghttpseverywhere-' + api + '-' + libhttpseverywhere_version.split('.')[0] + '.dll'],
+                output: 'HTTPSEverywhere-' + api + '.typelib',
+                depends: httpseverywhere_lib,
+                install: true,

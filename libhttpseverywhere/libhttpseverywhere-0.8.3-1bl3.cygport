@@ -1,4 +1,8 @@
-inherit gnome2
+HOMEPAGE="https://gitlab.gnome.org/GNOME/${PN}"
+SRC_URI="https://download.gnome.org/sources/${PN}/${PV%.*}/${P}.tar.xz"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/libhttpseverywhere/e5a48a95ae7d590143aac1b4967e9dd2f74e31d3/libhttpseverywhere-vala0.42.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Leverage the power of HTTPS Everywhere"
@@ -10,9 +14,27 @@ LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libarchive-devel libgee0.8-devel libglib2.0-devel libjson-glib1.0-devel libsoup2.4-devel"
+BUILD_REQUIRES="
+	gobject-introspection
+	libarchive-devel
+	libgee0.8-devel
+	libglib2.0-devel
+	libjson-glib1.0-devel
+	libsoup2.4-devel
+	vala
+"
 
 inherit meson
+
+# upstream builds the test program without registering it with meson test()
+src_test()
+{
+	cd ${S}/_build.${CHOST}
+	verbose mkdir -p ${T}/share/${PN}
+	verbose cp ${S}/data/default.rulesets ${T}/share/${PN}/
+	XDG_DATA_DIRS=${T}/share PATH=${S}/_build.${CHOST}/src:${PATH} \
+		verbose ./test/httpseverywhere_test.exe
+}
 
 PKG_NAMES="
 	${PN}

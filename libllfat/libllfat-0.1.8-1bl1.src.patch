@@ -1,0 +1,39 @@
+--- origsrc/libllfat-0.1.8/lib/boot.c	2021-03-01 19:20:23.000000000 +0000
++++ src/libllfat-0.1.8/lib/boot.c	2026-12-01 12:19:29.506520100 +0000
+@@ -34,7 +34,9 @@
+ #include <endian.h>
+ #include <search.h>
+ #include <ctype.h>
++#if defined(__linux__)
+ #include <linux/fs.h>
++#endif
+ #include "boot.h"
+ #include "table.h"
+ 
+--- origsrc/libllfat-0.1.8/tools/fattool.c	2021-03-01 19:20:23.000000000 +0000
++++ src/libllfat-0.1.8/tools/fattool.c	2026-12-01 12:19:29.508539800 +0000
+@@ -37,7 +37,9 @@
+ #include <ctype.h>
+ #include <wctype.h>
+ #include <malloc.h>
++#if defined(__linux__)
+ #include <linux/fs.h>
++#endif
+ #include <llfat.h>
+ 
+ #define MAX(a,b) (((a) > (b)) ? (a) : (b))
+@@ -921,12 +923,14 @@ uint32_t filesize(char *file) {
+ 	}
+ 	if (S_ISREG(ss.st_mode))
+ 		return ss.st_size / sectorsize;
++#if defined(BLKGETSIZE)
+ 	else if (S_ISBLK(ss.st_mode)) {
+ 		fd = open(file, O_RDONLY);
+ 		ioctl(fd, BLKGETSIZE, &sectors);
+ 		close(fd);
+ 		return sectors;
+ 	}
++#endif
+ 	printf("unsupported file type\n");
+ 	return 0;
+ }

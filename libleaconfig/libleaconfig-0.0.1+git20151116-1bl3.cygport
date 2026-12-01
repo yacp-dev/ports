@@ -1,0 +1,60 @@
+HOMEPAGE="https://github.com/Learath2/${PN}"
+GIT_URI="https://github.com/Learath2/${PN}.git"
+GIT_REV="713d55c33c9897f9e1ff1bded68c31207e8bd9a1"
+
+CATEGORY="Libs"
+SUMMARY="Library that provides basic configuration capabilities"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+inherit git
+
+# upstream has no test suite: run its demo program, which sets, writes
+# and reads back entries (testconf.conf, tmp.conf in the cwd)
+src_test()
+{
+	local t=${T}/smoke
+
+	verbose rm -rf ${t}
+	verbose mkdir -p ${t}
+	verbose cp ${S}/src/testconf.conf ${t}/
+	cd ${t}
+	# no verbose: it would echo the command into out.txt
+	${B}/src/conftest.exe > out.txt || error "conftest.exe failed"
+	printf '%s\n' test=155 kek=toast test=0.100000 ur_an_fagit=1 \
+		'potatoes_are_nice=are they tho' test=0.100000 kek=toast \
+		> expected.txt
+	verbose diff -u expected.txt out.txt
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	# upstream's demo program, under a name of its own in /usr/bin
+	verbose mv ${D}/usr/bin/conftest.exe ${D}/usr/bin/leaconfig-conftest.exe
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libleaconfig_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libleaconfig0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libleaconfig_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libleaconfig_SUMMARY="${SUMMARY} (utilities)"
+libleaconfig0_SUMMARY="${SUMMARY} (runtime)"
+libleaconfig_devel_SUMMARY="${SUMMARY} (development)"

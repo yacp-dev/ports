@@ -1,5 +1,6 @@
 HOMEPAGE="https://github.com/rmind/${PN}"
 GIT_URI="https://github.com/rmind/${PN}.git"
+GIT_REV="dc9a021e746c7a66168a2129cb80177d75e39324"
 
 CATEGORY="Libs"
 SUMMARY="Longest Prefix Match (LPM) library"
@@ -28,6 +29,21 @@ src_install()
 {
 	cd ${B}
 	cyginstall -C src INCDIR=/usr/include LIBDIR=/usr/lib
+
+	cat > ${T}/${PN}.pc <<EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: ${PN}
+Description: ${SUMMARY}
+Version: ${PV%%+*}
+Libs: -L\${libdir} -llpm
+Cflags: -I\${includedir}
+EOF
+	insinto /usr/lib/pkgconfig
+	doins ${T}/${PN}.pc
 }
 
 PKG_IGNORE="
@@ -43,11 +59,12 @@ liblpm_CONTENTS="
 	usr/share
 "
 liblpm1_CONTENTS="
-	usr/bin
+	usr/bin/cyglpm-1.dll
 "
 liblpm_devel_CONTENTS="
 	usr/include
 	usr/lib/liblpm.dll.a
+	usr/lib/pkgconfig
 "
 liblpm_SUMMARY="${SUMMARY} (licensing & readmes)"
 liblpm1_SUMMARY="${SUMMARY} (runtime)"

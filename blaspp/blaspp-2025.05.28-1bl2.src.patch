@@ -1,0 +1,21 @@
+--- origsrc/blaspp-2025.05.28/CMakeLists.txt	2025-05-28 07:41:15.000000000 +0000
++++ src/blaspp-2025.05.28/CMakeLists.txt	2026-12-01 20:51:11.203339500 +0000
+@@ -656,3 +656,18 @@ install(
+           "${CMAKE_CURRENT_BINARY_DIR}/blasppConfigVersion.cmake"
+     DESTINATION "${install_configdir}"
+ )
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/blaspp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: BLAS++
++Description: C++ API to BLAS (basic linear algebra subroutines)
++Version: ${PROJECT_VERSION}
++Cflags: -I\${includedir}
++Libs: -L\${libdir} -Wl,-rpath,\${libdir} -lblaspp
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/blaspp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

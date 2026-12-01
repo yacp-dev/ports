@@ -1,5 +1,8 @@
 HOMEPAGE="https://github.com/icl-utk-edu/${PN}"
 SRC_URI="https://github.com/icl-utk-edu/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://aur.archlinux.org/cgit/aur.git/plain/lapack-libraries.patch?h=blaspp&id=965e0db0987605f65be0322460147903e26149ea
+"
 
 CATEGORY="Libs"
 SUMMARY="C++ API for the Basic Linear Algebra Subroutines"
@@ -9,7 +12,10 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="liblapack-devel libtestsweeper-devel"
+BUILD_REQUIRES="
+	liblapack-devel
+	libtestsweeper-devel
+"
 
 export CXXFLAGS="${CXXFLAGS//-Werror=format-security/}"
 
@@ -17,8 +23,6 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DLAPACK_LIBRARIES:STRING=lapack
-	-DSOVERSION:STRING=0
-	-Dinstall_configdir:STRING=lib/cmake/${PN}
 "
 
 src_test()
@@ -33,19 +37,19 @@ DOCS="
 
 PKG_NAMES="
 	blaspp
-	libblaspp0
+	libblaspp2
 	libblaspp-devel
 "
 blaspp_CONTENTS="
 	usr/share
 "
-libblaspp0_CONTENTS="
-	usr/bin/cyg*-0.dll
+libblaspp2_CONTENTS="
+	usr/bin/cyg*-2.dll
 "
 libblaspp_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 blaspp_SUMMARY="${SUMMARY} (licensing & readmes)"
-libblaspp0_SUMMARY="${SUMMARY} (runtime)"
+libblaspp2_SUMMARY="${SUMMARY} (runtime)"
 libblaspp_devel_SUMMARY="${SUMMARY} (development)"

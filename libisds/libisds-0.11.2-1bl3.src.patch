@@ -1,5 +1,5 @@
---- origsrc/libisds-0.11.2/configure.ac	2026-01-16 21:24:28.844452700 +0900
-+++ src/libisds-0.11.2/configure.ac	2026-01-16 22:35:52.552242500 +0900
+--- origsrc/libisds-0.11.2/configure.ac	2026-12-01 01:39:13.458626500 +0000
++++ src/libisds-0.11.2/configure.ac	2026-12-01 01:39:14.191335500 +0000
 @@ -139,6 +139,11 @@ AS_IF([test "x${enable_openssl_backend}"
    AC_SYS_LARGEFILE
    #TODO: Determine minimal version
@@ -12,8 +12,8 @@
  ])
  AM_CONDITIONAL([USE_OPENSSL_BACKEND], [test "x${enable_openssl_backend}" = "xyes"])
  
---- origsrc/libisds-0.11.2/m4/gpgme.m4	2010-01-25 22:53:40.000000000 +0900
-+++ src/libisds-0.11.2/m4/gpgme.m4	2026-01-16 22:35:52.552242500 +0900
+--- origsrc/libisds-0.11.2/m4/gpgme.m4	2010-01-25 13:53:40.000000000 +0000
++++ src/libisds-0.11.2/m4/gpgme.m4	2026-12-01 01:39:14.193343300 +0000
 @@ -20,9 +20,14 @@ AC_DEFUN([_AM_PATH_GPGME_CONFIG],
    fi
    AC_PATH_PROG(GPGME_CONFIG, gpgme-config, no)
@@ -65,8 +65,8 @@
      AC_MSG_RESULT(yes)
      ifelse([$2], , :, [$2])
    else
---- origsrc/libisds-0.11.2/m4/libgcrypt.m4	2012-06-04 14:42:51.000000000 +0900
-+++ src/libisds-0.11.2/m4/libgcrypt.m4	2026-01-16 22:35:52.550225000 +0900
+--- origsrc/libisds-0.11.2/m4/libgcrypt.m4	2012-06-04 05:42:51.000000000 +0000
++++ src/libisds-0.11.2/m4/libgcrypt.m4	2026-12-01 01:39:14.193343300 +0000
 @@ -43,7 +43,16 @@ AC_DEFUN([AM_PATH_LIBGCRYPT],
  
    AC_MSG_CHECKING(for LIBGCRYPT - version >= $min_libgcrypt_version)
@@ -124,8 +124,8 @@
      ifelse([$3], , :, [$3])
    fi
    AC_SUBST(LIBGCRYPT_CFLAGS)
---- origsrc/libisds-0.11.2/src/Makefile.am	2022-04-04 00:00:44.000000000 +0900
-+++ src/libisds-0.11.2/src/Makefile.am	2026-01-16 22:35:52.559174400 +0900
+--- origsrc/libisds-0.11.2/src/Makefile.am	2022-04-03 15:00:44.000000000 +0000
++++ src/libisds-0.11.2/src/Makefile.am	2026-12-01 01:39:14.193343300 +0000
 @@ -47,6 +47,6 @@ endif
  libisds_la_HEADERS = isds.h
  libisds_la_CPPFLAGS = @XML_CPPFLAGS@ @LIBCURL_CPPFLAGS@ \
@@ -136,8 +136,8 @@
 +libisds_la_CFLAGS = @LIBGCRYPT_CFLAGS@ @GPGME_CFLAGS@ @LIBGPG_ERROR_CFLAGS@
 +libisds_la_LDFLAGS = -no-undefined -version-info 9:0:4 @XML_LIBS@ @LIBCURL@ @LIBGCRYPT_LIBS@ \
 +	@GPGME_LIBS@ @LIBGPG_ERROR_LIBS@ @EXPAT_LIBS@ @LTLIBINTL@
---- origsrc/libisds-0.11.2/test/offline/Makefile.am	2019-09-05 04:26:55.000000000 +0900
-+++ src/libisds-0.11.2/test/offline/Makefile.am	2026-01-16 22:35:52.560872500 +0900
+--- origsrc/libisds-0.11.2/test/offline/Makefile.am	2019-09-04 19:26:55.000000000 +0000
++++ src/libisds-0.11.2/test/offline/Makefile.am	2026-12-01 01:39:14.195350000 +0000
 @@ -10,8 +10,8 @@ AM_CPPFLAGS = -I$(LIBDIR) -I$(top_buildd
  # Large files needed by GPGME
  AM_CPPFLAGS += @XML_CPPFLAGS@ @LIBCURL_CPPFLAGS@ \

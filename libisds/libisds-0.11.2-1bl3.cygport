@@ -1,0 +1,66 @@
+HOMEPAGE="http://xpisar.wz.cz:8080/${PN}/"
+SRC_URI="http://xpisar.wz.cz:8080/${PN}/dist/${P}.tar.xz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/b257cc3e9077b5e509cc64eaee63e158cf1ec472/f/${P}-tests-Do-not-send-multi-line-HTTP-headers-by-server.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b257cc3e9077b5e509cc64eaee63e158cf1ec472/f/${P}-Use-CURLOPT_XFERINFOFUNCTION-curl-option-if-availabl.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b257cc3e9077b5e509cc64eaee63e158cf1ec472/f/${P}-client-sendxmldoc-Fix-a-use-after-free-on-two-places.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b257cc3e9077b5e509cc64eaee63e158cf1ec472/f/${P}-Fix-building-with-libxml2-2.12.0.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b257cc3e9077b5e509cc64eaee63e158cf1ec472/f/${P}-Fix-using-CURLOPT_XFERINFOFUNCTION-curl-option.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b257cc3e9077b5e509cc64eaee63e158cf1ec472/f/${P}-Fix-passing-integers-to-curl_easy_setopt.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b257cc3e9077b5e509cc64eaee63e158cf1ec472/f/${P}-Do-not-use-interface-deprecated-in-libxml2-2.14.0.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/b257cc3e9077b5e509cc64eaee63e158cf1ec472/f/${P}-Do-not-use-interface-deprecated-in-expat-2.9.0.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Client library for accessing ISDS Soap services"
+DESCRIPTION="This is library for accessing ISDS (Data Box Information System) SOAP services
+as defined in Czech ISDS Act (300/2008 Coll.)"
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	docbook-xsl
+	gettext-devel
+	libcurl-devel
+	libexpat-devel
+	libgnutls-devel
+	libiconv-devel
+	libintl-devel
+	libssl-devel
+	libxml2-devel
+	libxslt
+"
+
+# isds_priv.h defines _POSIX_SOURCE next to _XOPEN_SOURCE 700, which keeps
+# newlib from deriving _POSIX_C_SOURCE and hides strndup() and setenv()
+export CPPFLAGS="${CPPFLAGS} -D_POSIX_C_SOURCE=200809L"
+
+CYGCONF_ARGS="
+	--enable-example
+	--enable-test
+	--enable-openssl-backend
+	--disable-fatalwarnings
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}5
+	${PN}-devel
+"
+libisds_CONTENTS="
+	usr/share/doc
+"
+libisds5_CONTENTS="
+	usr/bin/cyg*-5.dll
+	usr/share/locale
+"
+libisds_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man
+"
+libisds_SUMMARY="${SUMMARY} (licensing & readmes)"
+libisds5_SUMMARY="${SUMMARY} (runtime)"
+libisds_devel_SUMMARY="${SUMMARY} (development)"

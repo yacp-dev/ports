@@ -1,0 +1,53 @@
+--- origsrc/ldapxx-0.1.5/CMakeLists.txt	2018-10-15 18:37:22.000000000 +0000
++++ src/ldapxx-0.1.5/CMakeLists.txt	2026-12-01 20:53:48.672651000 +0000
+@@ -36,6 +36,9 @@ if (BUILD_SHARED_LIBRARIES)
+ 	target_include_directories(ldapxx_shared
+ 		SYSTEM INTERFACE ${Boost_INCLUDE_DIRECTORIES}
+ 	)
++	if (DEFINED SOVERSION)
++		set_target_properties(ldapxx_shared PROPERTIES SOVERSION ${SOVERSION})
++	endif()
+ endif()
+ 
+ if (BUILD_STATIC_LIBRARIES)
+@@ -72,7 +75,7 @@ configure_package_config_file(cmake/Conf
+ write_basic_package_version_file("${PROJECT_NAME}ConfigVersion.cmake" COMPATIBILITY SameMajorVersion)
+ 
+ install(TARGETS ${ldapxx_install_targets} EXPORT "${PROJECT_NAME}Targets"
+-	LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
++	RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+ 	ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+ )
+ 
+@@ -84,3 +87,20 @@ install(FILES
+ 	"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
+ 	DESTINATION "${CMAKE_INSTALL_CMAKEDIR}"
+ )
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ldapxx
++Description: C++ interface to ldap.h
++Version: ${PROJECT_VERSION}
++Requires: ldap lber
++Libs: -L\${libdir} -lldapxx
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++	DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
++)
+--- origsrc/ldapxx-0.1.5/include/ldapxx/util.hpp	2018-10-15 18:37:22.000000000 +0000
++++ src/ldapxx-0.1.5/include/ldapxx/util.hpp	2026-12-01 20:53:48.672651000 +0000
+@@ -33,6 +33,8 @@
+ #include <utility>
+ #include <vector>
+ 
++#include <sys/time.h>
++
+ namespace ldapxx {
+ 
+ /// A scope guard.

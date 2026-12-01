@@ -1,5 +1,14 @@
---- origsrc/kfr-7.0.1/cmake/add_kfr_library.cmake	2025-11-14 19:06:46.000000000 +0900
-+++ src/kfr-7.0.1/cmake/add_kfr_library.cmake	2026-01-13 18:07:13.842503500 +0900
+--- origsrc/kfr-7.2.0/CMakeLists.txt	2026-10-12 05:44:01.000000000 +0000
++++ src/kfr-7.2.0/CMakeLists.txt	2026-12-01 10:47:49.471618600 +0000
+@@ -606,5 +606,4 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR
+ 
+ install(
+     EXPORT KFRTargets
+-    DESTINATION "${KFR_INSTALL_CMAKEDIR}"
+-    CONFIGURATIONS Debug Release)
++    DESTINATION "${KFR_INSTALL_CMAKEDIR}")
+--- origsrc/kfr-7.2.0/cmake/add_kfr_library.cmake	2026-10-12 05:44:01.000000000 +0000
++++ src/kfr-7.2.0/cmake/add_kfr_library.cmake	2026-12-01 10:47:49.473633300 +0000
 @@ -13,7 +13,7 @@ function (add_kfr_library)
          add_library(${LIB_NAME} INTERFACE)
          list(GET KFR_ARCHS 0 BASE_ARCH)
@@ -27,9 +36,23 @@
      foreach (LIB IN LISTS ${LIB_NAME}_LIBS)
          target_link_libraries(${LIB} PUBLIC kfr)
          target_link_libraries(${LIB} PRIVATE ${LIB_LIBRARIES})
---- origsrc/kfr-7.0.1/src/audio/CMakeLists.txt	2025-11-14 19:06:46.000000000 +0900
-+++ src/kfr-7.0.1/src/audio/CMakeLists.txt	2026-01-13 21:07:06.467730400 +0900
-@@ -14,12 +14,12 @@ find_package(Ogg CONFIG CMAKE_FIND_ROOT_
+--- origsrc/kfr-7.2.0/include/kfr/runtime/time.hpp	2026-10-12 05:44:01.000000000 +0000
++++ src/kfr-7.2.0/include/kfr/runtime/time.hpp	2026-12-01 10:47:49.475648900 +0000
+@@ -300,7 +300,11 @@ inline uint64_t clock_now() noexcept
+     // CLOCK_MONOTONIC_RAW is preferred for benchmarking as it is not
+     // subject to NTP adjustments or slewing.
+     struct timespec ts;
++#ifdef CLOCK_MONOTONIC_RAW
+     clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
++#else
++    clock_gettime(CLOCK_MONOTONIC, &ts);
++#endif
+     return static_cast<uint64_t>(ts.tv_sec) * 1'000'000'000ULL + static_cast<uint64_t>(ts.tv_nsec);
+ #endif
+ }
+--- origsrc/kfr-7.2.0/src/audio/CMakeLists.txt	2026-10-12 05:44:01.000000000 +0000
++++ src/kfr-7.2.0/src/audio/CMakeLists.txt	2026-12-01 10:47:49.475648900 +0000
+@@ -18,12 +18,12 @@ find_package(Ogg CONFIG CMAKE_FIND_ROOT_
  find_package(FLAC CONFIG CMAKE_FIND_ROOT_PATH_BOTH)
  if (TARGET FLAC::FLAC)
      get_target_property(_type FLAC::FLAC TYPE)
@@ -48,7 +71,7 @@
          message(STATUS "FLAC found, enabling FLAC support in kfr_audio")
          target_link_libraries(kfr_audio PUBLIC $<BUILD_INTERFACE:FLAC::FLAC>)
          target_compile_definitions(kfr_audio
-@@ -27,7 +27,7 @@ if (TARGET FLAC::FLAC)
+@@ -31,7 +31,7 @@ if (TARGET FLAC::FLAC)
          set(KFR_AUDIO_FLAC
              TRUE
              CACHE BOOL "FLAC support enabled in kfr_audio" FORCE)
@@ -57,7 +80,7 @@
  else ()
      message(STATUS "FLAC not found, FLAC support in kfr_audio disabled")
      message(
-@@ -40,24 +40,22 @@ if (TARGET Ogg::ogg)
+@@ -44,24 +44,22 @@ if (TARGET Ogg::ogg)
      message(STATUS "Ogg found")
  endif ()
  
@@ -97,7 +120,7 @@
      target_compile_definitions(kfr_audio
                                 PUBLIC $<BUILD_INTERFACE:KFR_AUDIO_ALAC=1>)
      set(KFR_AUDIO_ALAC
-@@ -95,11 +93,4 @@ if (KFR_INSTALL_LIBRARIES)
+@@ -104,11 +102,4 @@ if (KFR_INSTALL_LIBRARIES)
                  DESTINATION lib$<$<CONFIG:Debug>:${KFR_DEBUG_INSTALL_SUFFIX}>)
          endif ()
      endif ()
@@ -109,8 +132,8 @@
 -        endif ()
 -    endif ()
  endif ()
---- origsrc/kfr-7.0.1/src/capi/CMakeLists.txt	2025-11-14 19:06:46.000000000 +0900
-+++ src/kfr-7.0.1/src/capi/CMakeLists.txt	2026-01-13 18:07:45.401333900 +0900
+--- origsrc/kfr-7.2.0/src/capi/CMakeLists.txt	2026-10-12 05:44:01.000000000 +0000
++++ src/kfr-7.2.0/src/capi/CMakeLists.txt	2026-12-01 10:47:49.477662600 +0000
 @@ -30,6 +30,10 @@ target_link_libraries(kfr_capi PRIVATE k
  
  target_compile_definitions(kfr_capi PRIVATE KFR_BUILDING_DLL=1)

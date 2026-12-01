@@ -3,42 +3,42 @@ kfr
 Fast, modern C++ DSP framework
 
 Runtime requirements:
-  cygwin-3.6.6-1
-  libalac0-0+git20160511-1bl3
-  libgcc1-13.4.0-1
-  libkfr7-7.0.1-1bl1
-  libstdc++6-13.4.0-1
+  cygwin-3.6.12-1
+  libalac-devel-0+git20160511-1bl4
+  libalac0-0+git20160511-1bl4
+  libgcc1-14.4.0-1
+  libkfr7-7.2.0-1bl1
+  libstdc++6-14.4.0-1
 
 Build requirements:
 (besides corresponding -devel packages)
-  binutils-2.45.1-1
-  cmake-4.1.3-1
-  cygport-0.37.6-1
-  gcc-core-13.4.0-1
-  gcc-g++-13.4.0-1
-  libalac-devel-0+git20160511-1bl3
+  binutils-2.47-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
+  gcc-g++-14.4.0-1
+  libalac-devel-0+git20160511-1bl4
   ninja-1.13.2-1
 
 Canonical website:
   https://github.com/kfrlib/kfr
 
 Canonical download:
-  https://github.com/kfrlib/kfr/archive/refs/tags/7.0.1.tar.gz
+  https://github.com/kfrlib/kfr/archive/refs/tags/7.2.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack kfr-7.0.1-X-src.tar.xz
+  1. unpack kfr-7.2.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./kfr-7.0.1-X.cygport all
+        % cygport ./kfr-7.2.0-X.cygport all
 
 This will create:
-  /usr/src/kfr-7.0.1-X-src.tar.xz
-  /usr/src/kfr-7.0.1-X.tar.xz
-  /usr/src/libkfr7-7.0.1-X.tar.xz
-  /usr/src/libkfr-devel-7.0.1-X.tar.xz
+  /usr/src/kfr-7.2.0-X-src.tar.xz
+  /usr/src/kfr-7.2.0-X.tar.xz
+  /usr/src/libkfr7-7.2.0-X.tar.xz
+  /usr/src/libkfr-devel-7.2.0-X.tar.xz
 
 -------------------------------------------
 
@@ -64,6 +64,7 @@ Files included in the binary package:
   /usr/include/kfr/audio/data.hpp
   /usr/include/kfr/audio/decoder.hpp
   /usr/include/kfr/audio/encoder.hpp
+  /usr/include/kfr/audio/filter.hpp
   /usr/include/kfr/audio/io.hpp
   /usr/include/kfr/base.hpp
   /usr/include/kfr/base/basic_expressions.hpp
@@ -95,6 +96,7 @@ Files included in the binary package:
   /usr/include/kfr/dft.hpp
   /usr/include/kfr/dft/cache.hpp
   /usr/include/kfr/dft/convolution.hpp
+  /usr/include/kfr/dft/dft_resampler.hpp
   /usr/include/kfr/dft/fft.hpp
   /usr/include/kfr/dft/reference_dft.hpp
   /usr/include/kfr/dsp.hpp
@@ -162,8 +164,10 @@ Files included in the binary package:
   /usr/include/kfr/runtime.hpp
   /usr/include/kfr/runtime/cpuid.hpp
   /usr/include/kfr/runtime/cpuid_auto.hpp
+  /usr/include/kfr/runtime/time.hpp
   /usr/include/kfr/simd.hpp
   /usr/include/kfr/simd/abs.hpp
+  /usr/include/kfr/simd/bitshuffle.hpp
   /usr/include/kfr/simd/clamp.hpp
   /usr/include/kfr/simd/comparison.hpp
   /usr/include/kfr/simd/complex.hpp
@@ -178,6 +182,8 @@ Files included in the binary package:
   /usr/include/kfr/simd/impl/basicoperators_clang.hpp
   /usr/include/kfr/simd/impl/basicoperators_complex.hpp
   /usr/include/kfr/simd/impl/basicoperators_generic.hpp
+  /usr/include/kfr/simd/impl/bitindex.hpp
+  /usr/include/kfr/simd/impl/bitshuffle.hpp
   /usr/include/kfr/simd/impl/clamp.hpp
   /usr/include/kfr/simd/impl/function.hpp
   /usr/include/kfr/simd/impl/intrinsics.h
@@ -207,6 +213,8 @@ Files included in the binary package:
   /usr/include/kfr/test/assert.hpp
   /usr/include/kfr/test/comparison.hpp
   /usr/include/kfr/test/double_double.hpp
+  /usr/include/kfr/test/mini_catch.c
+  /usr/include/kfr/test/mini_catch.h
   /usr/include/kfr/test/test.hpp
   /usr/include/kfr/thirdparty/catch/LICENSE.txt
   /usr/include/kfr/thirdparty/catch/catch_amalgamated.hpp
@@ -215,7 +223,7 @@ Files included in the binary package:
   /usr/include/kfr/version.hpp
   /usr/lib/cmake/kfr/KFRConfig.cmake
   /usr/lib/cmake/kfr/KFRConfigVersion.cmake
-  /usr/lib/cmake/kfr/KFRTargets-release.cmake
+  /usr/lib/cmake/kfr/KFRTargets-relwithdebinfo.cmake
   /usr/lib/cmake/kfr/KFRTargets.cmake
   /usr/lib/libkfr_audio.dll.a
   /usr/lib/libkfr_capi.dll.a
@@ -226,6 +234,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 7.2.0-1bl1 -----
+Version bump.
 
 ----- version 7.0.1-1bl1 -----
 Version bump.

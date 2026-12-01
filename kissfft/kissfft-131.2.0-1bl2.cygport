@@ -1,0 +1,116 @@
+HOMEPAGE="https://github.com/mborgerding/${PN}"
+SRC_URI="https://github.com/mborgerding/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0001-loongarch-add-lsx-simd-opt.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0002-loongarch-add-lasx-simd-opt.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0003-check-for-overflow-on-32-bit-platform-closes-120.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0004-std-acosl-was-introduced-in-c-11-std-acos-long-doubl.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0005-was-unintentionally-using-abs-int.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0006-FIx-python-binary-detection-119.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0011-Remove-Python-2-mentions.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0012-GNUInstallDirs-is-not-supposed-to-be-used-conditiona.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0013-Allow-building-on-BSD-Solaris-etc-with-CMake-64.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0016-kiss_fftndr_alloc-check-for-overflow-and-_perhaps_-l.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0017-Fix-High-severity-coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0018-Fix-high-severity-Coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0019-Fix-High-severity-coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0020-Fix-Medium-Coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0021-Fix-Medium-Severity-Coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0022-Fix-Medium-Severity-Coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0023-Fix-Medium-Severity-Coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0024-Fix-Medium-Severity-Coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0025-Fix-Medium-Severity-Coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0026-Fix-Medium-Severity-Coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0027-Fix-Medium-Severity-Coverity-finding.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0030-Fix-infinite-loop-in-kiss_fft_next_fast_size-for-n-0.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0031-kiss_fft-validate-sizes-in-the-alloc-functions-and-n.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0032-kiss_fftndr-fix-allocation-size-check-odd-sizes-and-.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0033-kiss_fftnd-kiss_fftndr-align-every-object-packed-int.patch
+	https://sources.debian.org/data/main/k/kissfft/131.2.0-2/debian/patches/0034-allocators-route-all-library-allocations-through-KIS.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/d96daa14997bb40a10d0143fffebaf8c6a5693dd/sci-libs/kissfft/files/kissfft-131.1.0-cmake.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Fast Fourier Transform library that tries to Keep it Simple, Stupid"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSES/BSD-3-Clause"
+
+BUILD_REQUIRES="
+	libfftw3-devel
+	libpng-devel
+	python312-numpy
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DKISSFFT_OPENMP:BOOL=ON
+"
+
+BUILD_TYPES="double float int16_t int32_t simd"
+
+src_compile()
+{
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	for b in ${BUILD_TYPES}
+	do
+		mkdir -p build-${b}
+		pushd build-${b}
+			cygcmake -DKISSFFT_DATATYPE=${b}
+			cygninja
+		popd
+	done
+}
+
+src_test()
+{
+	cd ${B}
+	for b in ${BUILD_TYPES}
+	do
+		pushd build-${b}
+			PATH=${B}/build-${b}:${PATH} ninja_test
+		popd
+	done
+}
+
+src_install()
+{
+	cd ${B}
+	for b in ${BUILD_TYPES}
+	do
+		pushd build-${b}
+			ninja_install
+		popd
+	done
+}
+
+DOCS="
+	CHANGELOG
+	LICENSES/BSD-3-Clause
+	README.simd
+	TIPS
+"
+
+PKG_NAMES="
+	kissfft
+	libkissfft${PV[1]}
+	libkissfft-devel
+"
+kissfft_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libkissfft131_CONTENTS="
+	usr/bin/cyg*-131.dll
+"
+libkissfft_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+kissfft_SUMMARY="${SUMMARY} (utilities)"
+libkissfft131_SUMMARY="${SUMMARY} (runtime)"
+libkissfft_devel_SUMMARY="${SUMMARY} (development)"

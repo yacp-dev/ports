@@ -1,0 +1,22 @@
+--- origsrc/lapackpp-2025.05.28/CMakeLists.txt	2025-05-28 12:26:20.000000000 +0000
++++ src/lapackpp-2025.05.28/CMakeLists.txt	2026-12-01 22:24:47.484494900 +0000
+@@ -850,3 +850,19 @@ install(
+           "${CMAKE_CURRENT_BINARY_DIR}/lapackppConfigVersion.cmake"
+     DESTINATION "${install_configdir}"
+ )
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/lapackpp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: lapackpp
++Description: C++ API for the Linear Algebra PACKage
++Version: ${PROJECT_VERSION}
++Requires: blaspp
++Libs: -L\${libdir} -llapackpp
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/lapackpp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

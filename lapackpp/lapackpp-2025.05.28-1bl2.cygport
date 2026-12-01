@@ -9,33 +9,36 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="liblapack-devel libtestsweeper-devel"
+BUILD_REQUIRES="
+	libblaspp-devel
+	liblapack-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -DLAPACK_FORTRAN_ADD_"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
-	-DSOVERSION:STRING=0
-	-DVERSION:STRING=${PV}
 	-Duse_cmake_find_lapack:BOOL=ON
 "
 
 PKG_NAMES="
 	${PN}
-	lib${PN}0
+	lib${PN}2
 	lib${PN}-devel
 "
 lapackpp_CONTENTS="
 	usr/share
 "
-liblapackpp0_CONTENTS="
-	usr/bin/cyg*-0.dll
+liblapackpp2_CONTENTS="
+	usr/bin/cyg*-2.dll
 "
 liblapackpp_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 lapackpp_SUMMARY="${SUMMARY} (licensing & readmes)"
-liblapackpp0_SUMMARY="${SUMMARY} (runtime)"
+liblapackpp2_SUMMARY="${SUMMARY} (runtime)"
 liblapackpp_devel_SUMMARY="${SUMMARY} (development)"
+# lapackppConfig.cmake needs libblas.dll.a for find_package( LAPACK )
+liblapackpp_devel_REQUIRES="liblapack-devel"

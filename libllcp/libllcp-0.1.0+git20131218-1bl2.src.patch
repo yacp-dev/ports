@@ -1,0 +1,92 @@
+--- origsrc/libllcp/Makefile.am	2026-12-01 22:07:57.000000000 +0000
++++ src/libllcp/Makefile.am	2026-12-01 22:07:58.820311600 +0000
+@@ -4,6 +4,9 @@ ACLOCAL_AMFLAGS = -I m4
+ 
+ SUBDIRS = doc libllcp test tools examples
+ 
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = libllcp.pc
++
+ dist-hook:
+ 	@if ! grep -qi "$$(LC_ALL=C date +'%d %b %Y')" NEWS; then \
+ 	    printf "\033[31;1mBEWARE!  The first line from the NEWS file does not contain the current date!\033[0m\n"; \
+--- origsrc/libllcp/configure.ac	2026-12-01 22:07:57.000000000 +0000
++++ src/libllcp/configure.ac	2026-12-01 22:07:58.820311600 +0000
+@@ -101,5 +101,6 @@ AC_CONFIG_FILES([
+ 	   tools/llcp-pdu-explain/Makefile
+ 	   tools/llcp-test-client/Makefile
+ 	   tools/llcp-test-server/Makefile
++	   libllcp.pc
+ 	   ])
+ AC_OUTPUT
+--- origsrc/libllcp/doc/data-link-connection-status.dot	2026-12-01 22:07:57.000000000 +0000
++++ src/libllcp/doc/data-link-connection-status.dot	2026-12-01 22:07:58.822591400 +0000
+@@ -16,4 +16,4 @@ digraph data_link_connection {
+     c -> d [constraint=false];
+     r -> d;
+     d -> t [label="llc_send(DM)"];
+-};
++}
+--- origsrc/libllcp/libllcp/Makefile.am	2026-12-01 22:07:57.000000000 +0000
++++ src/libllcp/libllcp/Makefile.am	2026-12-01 22:07:58.822591400 +0000
+@@ -29,6 +29,9 @@ if WITH_DEBUG
+ libllcp_la_SOURCES += llcp_log.c
+ endif
+ 
++libllcp_la_LDFLAGS = -no-undefined
++libllcp_la_LIBADD = $(AM_LDFLAGS)
++
+ EXTRA_DIST = \
+ 	     llcp_log.h \
+ 	     llcp_parameters.h \
+--- origsrc/libllcp/libllcp/llc_link.h	2026-12-01 22:07:57.000000000 +0000
++++ src/libllcp/libllcp/llc_link.h	2026-12-01 22:07:58.822591400 +0000
+@@ -24,6 +24,7 @@
+ 
+ #include <mqueue.h>
+ #include <stdint.h>
++#include <sys/time.h>
+ 
+ #include "llcp_pdu.h"
+ #include "llcp.h"
+--- origsrc/libllcp/libllcp.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libllcp/libllcp.pc.in	2026-12-01 22:07:58.824088500 +0000
+@@ -0,0 +1,11 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: libllcp
++Description: LLCP layer for libnfc
++Version: @VERSION@
++Requires: libnfc
++Libs: -L${libdir} -lllcp
++Cflags: -I${includedir}
+--- origsrc/libllcp/test/Makefile.am	2026-12-01 22:07:57.000000000 +0000
++++ src/libllcp/test/Makefile.am	2026-12-01 22:07:58.824609100 +0000
+@@ -26,7 +26,7 @@ endif
+ AM_LDFLAGS = -module -rpath $(libdir) -avoid-version -no-undefined
+ 
+ test_llc_connection_la_SOURCES = test_llc_connection.c
+-test_llc_connection_la_LIBADD = $(top_builddir)/libllcp/libllcp.la
++test_llc_connection_la_LIBADD = $(top_builddir)/libllcp/libllcp.la $(LIBNFC_LIBS)
+ test_llc_connection_la_CFLAGS = $(LIBNFC_CFLAGS)
+ 
+ test_llc_link_la_SOURCES = test_llc_link.c
+@@ -42,13 +42,12 @@ test_llc_service_la_SOURCES = test_llc_s
+ test_llc_service_la_LIBADD = $(top_builddir)/libllcp/libllcp.la
+ 
+ test_dummy_mac_link_la_SOURCES = test_dummy_mac_link.c
+-test_dummy_mac_link_la_LIBADD = $(top_builddir)/libllcp/libllcp.la
++test_dummy_mac_link_la_LIBADD = $(top_builddir)/libllcp/libllcp.la $(LIBNFC_LIBS)
+ test_dummy_mac_link_la_CFLAGS = $(LIBNFC_CFLAGS)
+ 
+ test_mac_link_la_SOURCES = test_mac_link.c
+-test_mac_link_la_LIBADD = $(top_builddir)/libllcp/libllcp.la
++test_mac_link_la_LIBADD = $(top_builddir)/libllcp/libllcp.la $(LIBNFC_LIBS)
+ test_mac_link_la_CFLAGS = $(LIBNFC_CFLAGS)
+-test_mac_link_la_LIBS = $(LIBNFC_LIBS)
+ 
+ echo-cutter:
+ 	@echo $(CUTTER)

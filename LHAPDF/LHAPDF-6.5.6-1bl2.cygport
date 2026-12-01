@@ -1,8 +1,14 @@
 HOMEPAGE="https://www.lhapdf.org/"
-SRC_URI="https://www.hepforge.org/archive/lhapdf/${P}.tar.gz"
+SRC_URI="
+	https://lhapdf.hepforge.org/downloads/${P}.tar.gz
+	https://lhapdfsets.web.cern.ch/current/CT10nlo.tar.gz
+	https://lhapdfsets.web.cern.ch/current/MSTW2008nlo68cl.tar.gz
+	https://lhapdfsets.web.cern.ch/current/NNPDF31_lo_as_0130.tar.gz
+"
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/lhapdf/raw/rawhide/f/0001-Correct-the-lhapdf-config-help-message-to-use-includ.patch
-	https://src.fedoraproject.org/rpms/lhapdf/raw/rawhide/f/0001-Fix-double-I-in-lhapdf-config-cflags-output.patch
+	https://src.fedoraproject.org/rpms/lhapdf/raw/867c8c4ed011daa79192c8b45cdde1b1c4c3cefe/f/0001-Correct-the-lhapdf-config-help-message-to-use-includ.patch
+	https://src.fedoraproject.org/rpms/lhapdf/raw/867c8c4ed011daa79192c8b45cdde1b1c4c3cefe/f/0001-Fix-double-I-in-lhapdf-config-cflags-output.patch
+	LHAPDF-6.5.6-python-ext-suffix.patch
 "
 
 CATEGORY="Libs"
@@ -23,11 +29,13 @@ LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
 	libyaml-cpp-devel
+	python3-devel
 "
+
+export PYTHON=python3
 
 CYGCONF_ARGS="
 	--disable-doxygen
-	--disable-python
 	--with-yaml-cpp
 "
 
@@ -35,10 +43,26 @@ DIFF_EXCLUDES="
 	lhapdf.pc
 "
 
+# The tests need these PDF sets; upstream's TESTS_ENVIRONMENT downloads them
+# with wget, so they are taken from SRC_URI and put where it looks for them
+# (with the config files, as it points LHAPDF_DATA_PATH at SETS/ only).
+src_test()
+{
+	cd ${B}
+	export PATH=${B}/src/.libs:${PATH}
+	export PYTHONPATH=${B}/wrappers/python/build
+	verbose mkdir -p tests/SETS
+	verbose cp -a ${origsrcdir}/CT10nlo ${origsrcdir}/MSTW2008nlo68cl \
+		${origsrcdir}/NNPDF31_lo_as_0130 tests/SETS/
+	verbose cp ${S}/lhapdf.conf ${S}/pdfsets.index tests/SETS/
+	cygtest
+}
+
 PKG_NAMES="
 	${PN}
 	lib${PN}0
 	lib${PN}-devel
+	python312-${PN}
 "
 LHAPDF_CONTENTS="
 	usr/bin/lhapdf
@@ -52,9 +76,14 @@ libLHAPDF0_CONTENTS="
 libLHAPDF_devel_CONTENTS="
 	usr/bin/lhapdf-config
 	usr/include
-	usr/lib
+	usr/lib/*.dll.a
+	usr/lib/pkgconfig
 	usr/share/doc/${PN}/examples
+"
+python312_LHAPDF_CONTENTS="
+	usr/lib/python3.12
 "
 LHAPDF_SUMMARY="${SUMMARY} (utilities)"
 libLHAPDF0_SUMMARY="${SUMMARY} (runtime)"
 libLHAPDF_devel_SUMMARY="${SUMMARY} (development)"
+python312_LHAPDF_SUMMARY="${SUMMARY} (python312 bindings)"

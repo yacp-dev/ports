@@ -1,0 +1,25 @@
+Name the extension module with the interpreter's EXT_SUFFIX: Cygwin's Python
+only imports extension modules named *.cpython-312*.dll (or *.dll), never *.so.
+Also search the source directory, as lhapdf.cpp is copied to the build directory
+in an out-of-tree build but includes ../../include/LHAPDF/Paths.h relative to
+the source directory.
+
+--- a/wrappers/python/build.py.in
++++ b/wrappers/python/build.py.in
+@@ -20,6 +20,7 @@
+ ## Include args
+ incargs = " ".join("-I{}".format(d) for d in incdirs)
+ incargs += " -I@prefix@/include"
++incargs += " -I@abs_srcdir@"
+ incargs += " @CPPFLAGS@"
+ 
+ ## Compile args
+@@ -56,7 +57,7 @@
+ 
+ ## Assemble the compile & link command
+ compile_cmd = "  ".join([os.environ.get("CXX", "g++"), "-shared -fPIC",
+-                         "-o", srcname.replace(".cpp", ".so"),
++                         "-o", srcname.replace(".cpp", sysconfig.get_config_var("EXT_SUFFIX")),
+                          srcpath, incargs, cmpargs, linkargs, libargs, pyargs])
+ print("Build command =", compile_cmd)
+ 

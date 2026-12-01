@@ -1,0 +1,64 @@
+HOMEPAGE="https://${PN}.org/"
+SRC_URI="https://github.com/${PN}/${PN}/releases/download/${PV}/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Creating and manipulating undirected and directed graphs"
+DESCRIPTION="igraph is a free software package for creating and manipulating
+undirected and directed graphs. It includes implementations for classic graph
+theory problems like minimum spanning trees and network flow, and also
+implements algorithms for some recent network analysis methods, like community
+structure search."
+
+LICENSE="GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-only AND CECILL-B AND BSD-2-Clause AND BSD-3-Clause AND MIT AND (Apache-2.0 OR MIT) AND Qhull"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-or-later AND LGPL-3.0-only AND CECILL-B AND BSD-2-Clause AND BSD-3-Clause AND MIT AND (Apache-2.0 OR MIT) AND Qhull"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libarpack-devel
+	libglpk-devel
+	libgmp-devel
+	liblapack-devel
+	libxml2-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} cygninja check
+}
+
+DOCS="
+	*.md
+	ONEWS
+	doc/licenses/gpl-3.0.txt
+	doc/licenses/lgpl-2.1.txt
+	doc/licenses/lgpl-3.0.txt
+	doc/licenses/Licence_CeCILL-B_V1-en.txt
+	vendor/pcg/LICENSE.txt
+	vendor/qhull/COPYING.txt
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}4
+	lib${PN}-devel
+"
+igraph_CONTENTS="
+	usr/share
+"
+libigraph4_CONTENTS="
+	usr/bin/cyg*-4.dll
+"
+libigraph_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+igraph_SUMMARY="${SUMMARY} (licensing & readmes)"
+libigraph4_SUMMARY="${SUMMARY} (runtime)"
+libigraph_devel_SUMMARY="${SUMMARY} (development)"

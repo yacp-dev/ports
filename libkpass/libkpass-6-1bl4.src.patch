@@ -1,0 +1,164 @@
+--- origsrc/libkpass-6/Makefile.am	2013-08-23 18:06:59.000000000 +0000
++++ src/libkpass-6/Makefile.am	2026-12-01 04:58:42.455792600 +0000
+@@ -2,7 +2,8 @@ TESTS=test1
+ check_PROGRAMS = test1 test2 test3
+ lib_LTLIBRARIES = libkpass.la
+ libkpass_la_SOURCES = src/kpass.c
+-libkpass_la_LDFLAGS = -version-info 1:0:0
++libkpass_la_LDFLAGS = -no-undefined -version-info 1:0:0
++libkpass_la_LIBADD = $(LTLIBINTL)
+ include_HEADERS = src/kpass.h
+ test1_SOURCES  = src/test1.c
+ test1_LDFLAGS = $(LTLIBINTL)
+@@ -23,3 +24,6 @@ AM_CPPFLAGS = -DLOCALEDIR=\"$(localedir)
+ EXTRA_DIST = build-aux/config.rpath DbFormat.txt TODO
+ 
+ EXTRA_DIST += test/block0.kdb test/block1.kdb test/block2.kdb test/block3.kdb test/block4.kdb test/block5.kdb test/block6.kdb test/block7.kdb test/block8.kdb test/block9.kdb test/block10.kdb test/block11.kdb test/block12.kdb test/block13.kdb test/block14.kdb test/block15.kdb test/keyfile.keyfile test/keyfile.kdb
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc
+--- origsrc/libkpass-6/configure.ac	2013-08-23 18:06:59.000000000 +0000
++++ src/libkpass-6/configure.ac	2026-12-01 04:58:42.453780400 +0000
+@@ -45,5 +45,5 @@ AM_GNU_GETTEXT([external])
+ # Let's make gcc noisy
+ CFLAGS="$CFLAGS -Wall"
+ 
+-AC_CONFIG_FILES([Makefile po/Makefile.in])
++AC_CONFIG_FILES([libkpass.pc Makefile po/Makefile.in])
+ AC_OUTPUT
+--- origsrc/libkpass-6/libkpass.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libkpass-6/libkpass.pc.in	2026-12-01 04:58:42.455792600 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: libkpass
++Description: C implementation of reading and writing KeePass 1.x format password databases
++Version: @VERSION@
++Libs: -L${libdir} -lkpass
++Cflags: -I${includedir}
+--- origsrc/libkpass-6/src/kpass.c	2013-08-23 18:06:59.000000000 +0000
++++ src/libkpass-6/src/kpass.c	2026-12-01 04:58:42.457801000 +0000
+@@ -21,7 +21,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <nettle/aes.h>
+-#include <nettle/sha.h>
++#include <nettle/sha2.h>
+ #include <nettle/cbc.h>
+ #include <time.h>
+ #ifdef HAVE_BYTESWAP_H
+@@ -172,7 +172,7 @@ char *kpass_strerror(kpass_retval retval
+ }
+ 
+ static kpass_retval kpass_decrypt_data(kpass_db *db, const uint8_t *pw_hash, uint8_t * data, int * data_len) {
+-	struct CBC_CTX(struct aes_ctx, AES_BLOCK_SIZE) aes_ctx;
++	struct CBC_CTX(struct aes256_ctx, AES_BLOCK_SIZE) aes_ctx;
+ 	struct sha256_ctx sha256_ctx;
+ 	uint8_t hash[32];
+ 
+@@ -182,16 +182,16 @@ static kpass_retval kpass_decrypt_data(k
+ 	memcpy(hash, pw_hash, 32);
+ 	kpass_prepare_key(db, hash);
+ 
+-	aes_set_decrypt_key(&aes_ctx.ctx, AES_KEY_SIZE, hash);
++	aes256_set_decrypt_key(&aes_ctx.ctx, hash);
+ 	CBC_SET_IV(&aes_ctx, db->encryption_init_vector);
+-	CBC_DECRYPT(&aes_ctx, aes_decrypt, *data_len, data, data);
++	CBC_DECRYPT(&aes_ctx, aes256_decrypt, *data_len, data, data);
+ 
+ 	/* Really hokey PKCS7 padding */
+ 	*data_len = *data_len - data[*data_len - 1];
+ 
+ 	sha256_init(&sha256_ctx);
+ 	sha256_update(&sha256_ctx, *data_len, data);
+-	sha256_digest(&sha256_ctx, SHA256_DIGEST_SIZE, hash);
++	sha256_digest(&sha256_ctx, hash);
+ 
+ 	if(memcmp(hash, db->contents_hash, 32))
+ 		return kpass_decrypt_data_fail;
+@@ -225,7 +225,7 @@ void kpass_hash_pw(const char *pw, uint8
+ 	 * encryption rather than the plain text which is gross!!! */
+ 	sha256_init(&sha256_ctx);
+ 	sha256_update(&sha256_ctx, strlen(pw), (uint8_t*) pw);
+-	sha256_digest(&sha256_ctx, SHA256_DIGEST_SIZE, pw_hash);
++	sha256_digest(&sha256_ctx, pw_hash);
+ }
+ 
+ void kpass_hash_pw_keyfile(const char *pw, const uint8_t *data, const int len, uint8_t *pw_hash) {
+@@ -238,36 +238,36 @@ void kpass_hash_pw_keyfile(const char *p
+ 	/* Hash the file contents */
+ 	sha256_init(&sha256_ctx);
+ 	sha256_update(&sha256_ctx, len, data);
+-	sha256_digest(&sha256_ctx, SHA256_DIGEST_SIZE, keyfile_hash);
++	sha256_digest(&sha256_ctx, keyfile_hash);
+ 
+ 	/* Now hash password+file hash */
+ 	sha256_update(&sha256_ctx, SHA256_DIGEST_SIZE, justpw_hash);
+ 	sha256_update(&sha256_ctx, SHA256_DIGEST_SIZE, keyfile_hash);
+-	sha256_digest(&sha256_ctx, SHA256_DIGEST_SIZE, pw_hash);
++	sha256_digest(&sha256_ctx, pw_hash);
+ }
+ 
+ 
+ static void kpass_prepare_key(const kpass_db *db, uint8_t *pw_hash) {
+ 	struct sha256_ctx sha256_ctx;
+-	struct aes_ctx aes_ctx;
++	struct aes256_ctx aes_ctx;
+ 	int x;
+ 
+ 	/* Now we hammer it with AES a specified ridiculous number of times */
+-	aes_set_encrypt_key(&aes_ctx, AES_KEY_SIZE, db->master_seed_extra);
++	aes256_set_encrypt_key(&aes_ctx, db->master_seed_extra);
+ 
+ 	for(x = 0; x < db->key_rounds; x++) {
+-		aes_encrypt(&aes_ctx, SHA256_DIGEST_SIZE, pw_hash, pw_hash);
++		aes256_encrypt(&aes_ctx, SHA256_DIGEST_SIZE, pw_hash, pw_hash);
+ 	}
+ 
+ 	/* Now we SHA256 the result from the AES hammering */
+ 	sha256_init(&sha256_ctx);
+ 	sha256_update(&sha256_ctx, SHA256_DIGEST_SIZE, pw_hash);
+-	sha256_digest(&sha256_ctx, SHA256_DIGEST_SIZE, pw_hash);
++	sha256_digest(&sha256_ctx, pw_hash);
+ 
+ 	/* Now we SHA256 that result with the salt */
+ 	sha256_update(&sha256_ctx, 16, db->master_seed);
+ 	sha256_update(&sha256_ctx, SHA256_DIGEST_SIZE, pw_hash);
+-	sha256_digest(&sha256_ctx, SHA256_DIGEST_SIZE, pw_hash);
++	sha256_digest(&sha256_ctx, pw_hash);
+ }
+ 
+ 
+@@ -553,7 +553,7 @@ static void kpass_write_header(const kpa
+ }
+ 
+ static kpass_retval kpass_encrypt_data(kpass_db *db, const uint8_t *pw_hash, uint8_t * data, int len, int pack_len) {
+-	struct CBC_CTX(struct aes_ctx, AES_BLOCK_SIZE) aes_ctx;
++	struct CBC_CTX(struct aes256_ctx, AES_BLOCK_SIZE) aes_ctx;
+ 	struct sha256_ctx sha256_ctx;
+ 	uint8_t hash[32];
+ 	int x;
+@@ -564,7 +564,7 @@ static kpass_retval kpass_encrypt_data(k
+ 	/* Let's calculate the new contents_hash value */
+ 	sha256_init(&sha256_ctx);
+ 	sha256_update(&sha256_ctx, pack_len, data);
+-	sha256_digest(&sha256_ctx, SHA256_DIGEST_SIZE, hash);
++	sha256_digest(&sha256_ctx, hash);
+ 
+ 	memcpy(db->contents_hash, hash, 32);
+ 
+@@ -578,9 +578,9 @@ static kpass_retval kpass_encrypt_data(k
+ 	}
+ 
+ 	/* Begin AES encryption of data */
+-	aes_set_encrypt_key(&aes_ctx.ctx, AES_KEY_SIZE, hash);
++	aes256_set_encrypt_key(&aes_ctx.ctx, hash);
+ 	CBC_SET_IV(&aes_ctx, db->encryption_init_vector);
+-	CBC_ENCRYPT(&aes_ctx, aes_encrypt, len, data, data);
++	CBC_ENCRYPT(&aes_ctx, aes256_encrypt, len, data, data);
+ 
+ 	return kpass_success;
+ }

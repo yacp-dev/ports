@@ -13,11 +13,25 @@ LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="COPYING"
 
+BUILD_REQUIRES="
+	python312-docutils
+"
+
 CYGCONF_ARGS="
 	--enable-rfc3195
 	--enable-stdlog
 	--disable-journal
 "
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./stdlog/stdlogctl.exe --version
+}
 
 PKG_NAMES="
 	${PN}

@@ -1,0 +1,14 @@
+--- origsrc/LASzip-3.5.0/dll/laszip_api.c	2025-12-08 16:36:04.000000000 +0000
++++ src/LASzip-3.5.0/dll/laszip_api.c	2026-12-01 11:57:12.971560000 +0000
+@@ -1046,8 +1046,10 @@ laszip_I32 laszip_load_dll()
+ #else
+   laszip_HINSTANCE = LoadLibrary(TEXT("LASzip.dll"));
+ #endif // _WIN64
+-#elif __APPLE__
++#elif defined(__APPLE__)
+   laszip_HINSTANCE = LoadLibrary("liblaszip.dylib", RTLD_NOW);
++#elif defined(__CYGWIN__)
++  laszip_HINSTANCE = LoadLibrary("cyglaszip-8.dll", RTLD_NOW);
+ #else
+   laszip_HINSTANCE = LoadLibrary("liblaszip.so", RTLD_NOW);
+ #endif

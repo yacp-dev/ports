@@ -3,15 +3,20 @@ SRC_URI="https://github.com/nullptrT/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Intuitive and highly customizable LGPL library for logging with C++"
-DESCRIPTION="This library aims to be simple, but highly usable and customizable without
-having a bunch of other unused dependencies, libraries or code. It is a simple
-and intuitive frontend to libstdc++ turning it into a fully featured and easy
-to use general purpose logger."
+DESCRIPTION="This library aims to be simple, but highly usable and customizable
+without having a bunch of other unused dependencies, libraries or code. It is a
+simple and intuitive frontend to libstdc++ turning it into a fully featured and
+easy to use general purpose logger."
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="LICENSE"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_LOGCPP_TEST:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DLOGCPP_INSTALL_LIBS:BOOL=ON
 	-DLOGCPP_SHARED:BOOL=ON
 	-DSOVERSION:STRING=${PV[1]}
@@ -19,8 +24,13 @@ CYGCMAKE_ARGS="
 
 src_test()
 {
+	local status=0
+
 	cd ${B}
-	./logcpp_test.exe
+	# main.cpp ends by setting std::abort as the critical log function and
+	# logging a critical message, so the demo is expected to exit by SIGABRT.
+	./logcpp_test.exe || status=$?
+	test ${status} -eq 134
 }
 
 PKG_NAMES="
@@ -32,7 +42,7 @@ liblogcpp_CONTENTS="
 	usr/share
 "
 liblogcpp1_CONTENTS="
-	usr/bin
+	usr/bin/cyglogcpp-1.dll
 "
 liblogcpp_devel_CONTENTS="
 	usr/include

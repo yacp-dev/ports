@@ -1,10 +1,10 @@
---- origsrc/liblscp-1.0.1/CMakeLists.txt	2025-03-27 23:20:36.298889600 +0900
-+++ src/liblscp-1.0.1/CMakeLists.txt	2025-04-15 09:25:40.341060500 +0900
+--- origsrc/liblscp-1.0.1/CMakeLists.txt	2025-03-27 14:20:36.298889600 +0000
++++ src/liblscp-1.0.1/CMakeLists.txt	2026-12-01 13:40:41.210315500 +0000
 @@ -9,6 +9,7 @@ project (liblscp
  set (PROJECT_COPYRIGHT "Copyright (C) 2004-2025, rncbc aka Rui Nuno Capela. All rights reserved.")
  set (PROJECT_DOMAIN    "linuxsampler.org")
  
-+if (EXISTS "${CMAME_SOURCE_DIR}/.git")
++if (EXISTS "${CMAKE_SOURCE_DIR}/.git")
  execute_process (
    COMMAND git describe --tags --dirty --abbrev=6
    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
@@ -17,8 +17,8 @@
  
  set (CONFIG_PREFIX "${CMAKE_INSTALL_PREFIX}")
  
---- origsrc/liblscp-1.0.1/doc/CMakeLists.txt	2025-03-27 23:20:36.301157000 +0900
-+++ src/liblscp-1.0.1/doc/CMakeLists.txt	2025-04-15 09:25:40.341060500 +0900
+--- origsrc/liblscp-1.0.1/doc/CMakeLists.txt	2025-03-27 14:20:36.301157000 +0000
++++ src/liblscp-1.0.1/doc/CMakeLists.txt	2026-12-01 13:40:41.212344100 +0000
 @@ -2,7 +2,7 @@
  
  find_package (Doxygen)
@@ -28,8 +28,8 @@
    set (top_srcdir "${CMAKE_CURRENT_SOURCE_DIR}/..")
    configure_file (liblscp.doxygen.in liblscp.doxygen IMMEDIATE @ONLY)
    add_custom_target (doxygen ALL
---- origsrc/liblscp-1.0.1/src/CMakeLists.txt	2025-03-27 23:20:36.308889500 +0900
-+++ src/liblscp-1.0.1/src/CMakeLists.txt	2025-04-15 09:25:40.341060500 +0900
+--- origsrc/liblscp-1.0.1/src/CMakeLists.txt	2025-03-27 14:20:36.308889500 +0000
++++ src/liblscp-1.0.1/src/CMakeLists.txt	2026-12-01 13:40:41.212344100 +0000
 @@ -57,7 +57,6 @@ endif()
  
  set_target_properties (${PROJECT_NAME} PROPERTIES

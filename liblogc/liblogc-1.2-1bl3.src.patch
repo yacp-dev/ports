@@ -1,5 +1,5 @@
---- origsrc/liblogc-1.2/Makefile.am	2013-08-21 00:47:19.000000000 +0900
-+++ src/liblogc-1.2/Makefile.am	2024-11-27 17:45:34.025529100 +0900
+--- origsrc/liblogc-1.2/Makefile.am	2013-08-20 15:47:19.000000000 +0000
++++ src/liblogc-1.2/Makefile.am	2026-12-01 13:03:03.075163100 +0000
 @@ -14,4 +14,7 @@ all: doxygen-doc
  
  endif
@@ -10,8 +10,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/liblogc-1.2/configure.ac	2013-08-21 00:47:19.000000000 +0900
-+++ src/liblogc-1.2/configure.ac	2024-11-27 17:45:34.025529100 +0900
+--- origsrc/liblogc-1.2/configure.ac	2013-08-20 15:47:19.000000000 +0000
++++ src/liblogc-1.2/configure.ac	2026-12-01 13:03:03.073152400 +0000
 @@ -42,13 +42,13 @@ DX_INIT_DOXYGEN([$PACKAGE_NAME],[liblogc
  
  AC_CONFIG_SUBDIRS( liblogc )
@@ -29,8 +29,17 @@
  Makefile
  src/Makefile
  include/Makefile
---- origsrc/liblogc-1.2/liblogc.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/liblogc-1.2/liblogc.pc.in	2024-11-27 17:45:34.025529100 +0900
+--- origsrc/liblogc-1.2/include/logc/Makefile.am	2013-08-20 15:47:19.000000000 +0000
++++ src/liblogc-1.2/include/logc/Makefile.am	2026-12-01 13:03:03.074353400 +0000
+@@ -1,4 +1,5 @@
+-pkginclude_HEADERS = \
++logcincludedir = $(includedir)/logc
++logcinclude_HEADERS = \
+ 	deprecated.h \
+ 	logc.h \
+ 	logcver.h \
+--- origsrc/liblogc-1.2/liblogc.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/liblogc-1.2/liblogc.pc.in	2026-12-01 13:03:03.074353400 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -42,10 +51,11 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -llogc
 +Cflags: -I${includedir}
---- origsrc/liblogc-1.2/src/Makefile.am	2013-08-21 00:47:19.000000000 +0900
-+++ src/liblogc-1.2/src/Makefile.am	2024-11-27 17:45:34.025529100 +0900
+--- origsrc/liblogc-1.2/src/Makefile.am	2013-08-20 15:47:19.000000000 +0000
++++ src/liblogc-1.2/src/Makefile.am	2026-12-01 13:03:03.076363600 +0000
 @@ -1,16 +1,16 @@
- pkginclude_HEADERS = \
+-pkginclude_HEADERS = \
++noinst_HEADERS = \
  	functions.h
  
 -noinst_LIBRARIES = liblogc.a

@@ -1,5 +1,5 @@
---- origsrc/levmar-2.6/CMakeLists.txt	2025-02-10 22:34:38.235070700 +0900
-+++ src/levmar-2.6/CMakeLists.txt	2025-02-10 22:43:30.047075500 +0900
+--- origsrc/levmar-2.6/CMakeLists.txt	2026-12-01 14:08:27.924024800 +0000
++++ src/levmar-2.6/CMakeLists.txt	2026-12-01 14:08:28.150079900 +0000
 @@ -8,7 +8,7 @@ SET(PROJECT_VERSION 2.6)
  SET(HAVE_LAPACK 1 CACHE BOOL "Do we have LAPACK/BLAS?")
  # the directory where the lapack/blas/f2c libraries reside
@@ -22,7 +22,7 @@
  # demo program
  IF(BUILD_DEMO)
    SET(LIBS levmar)
-@@ -95,6 +101,17 @@ IF(BUILD_DEMO)
+@@ -95,6 +101,26 @@ IF(BUILD_DEMO)
  
  # make sure that the library is built before the demo
    ADD_DEPENDENCIES(lmdemo levmar)
@@ -34,22 +34,18 @@
 +
  #SUBDIRS(matlab)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/levmar.pc.in ${CMAKE_BINARY_DIR}/levmar.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/levmar.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/levmar-2.6/levmar.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/levmar-2.6/levmar.pc.in	2025-02-10 22:43:33.461939200 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/levmar.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: levmar
 +Description: Levenberg-Marquardt nonlinear least squares algorithms
-+Version: @VERSION@
-+Libs: -L${libdir} -llevmar
-+Cflags: -I${includedir}
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -llevmar
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/levmar.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

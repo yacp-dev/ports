@@ -11,6 +11,8 @@ LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="README"
 
 BUILD_REQUIRES="
+	gtk-doc
+	intltool
 	libcairo-devel
 	libgdk_pixbuf2.0-devel
 	libglib2.0-devel
@@ -21,12 +23,12 @@ BUILD_REQUIRES="
 	libsoup2.4-devel
 "
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+# compiling and running the test suite takes 7-8 minutes, over 10 on a slow runner
+YACP_CHECK_TIMEOUT_MINUTES=20
 
 DOCS="
 	FEATURES*
+	NEWS.md
 	NEWS.ja
 	TUTORIAL*
 	USERS*

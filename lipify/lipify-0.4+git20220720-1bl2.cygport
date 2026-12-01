@@ -4,9 +4,9 @@ GIT_REV="fe2a15ba26623667f5597a52439d91b02d2214a3"
 
 CATEGORY="Libs"
 SUMMARY="C library for https://api.ipify.org"
-DESCRIPTION="lipify connects to https://api.ipify.org to query your current IP address. Both
-IPv4 and IPv6 is supported, for connecting to the ipify server and returning
-your address."
+DESCRIPTION="lipify connects to https://api.ipify.org to query your current IP
+address. Both IPv4 and IPv6 is supported, for connecting to the ipify server and
+returning your address."
 
 LICENSE="ISC"
 LICENSE_SPDX="SPDX-License-Identifier: ISC"
@@ -14,6 +14,18 @@ LICENSE_URI="LICENSE"
 
 inherit cmake
 inherit git
+
+SRC_URI+="
+	CMakeLists.txt
+"
+
+# Upstream has no test suite; any argument other than -h queries
+# api.ipify.org, so only the usage output is checked.
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} verbose ./ipify.exe -h | grep -F 'ipify [-46h] [HOST]'
+}
 
 PKG_NAMES="
 	lipify

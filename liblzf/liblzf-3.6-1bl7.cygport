@@ -1,11 +1,8 @@
 HOMEPAGE="https://oldhome.schmorp.de/marc/${PN}.html"
-SRC_URI="
-	https://dist.schmorp.de/${PN}/${P}.tar.gz
-	https://cvs.schmorp.de/${PN}/bench.c?revision=1.16
-"
+SRC_URI="https://dist.schmorp.de/${PN}/${P}.tar.gz"
 PATCH_URI="
 	https://sources.debian.org/data/main/${PN:0:4}/${PN}/${PV}-4/debian/patches/0001-Make-sure-that-the-library-is-linked-with-C-symbols.patch
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${P}-autoconf-20140314.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/ebe0f027d0058e65ac3c84fb4c1e24c674d2c3a8/f/${P}-autoconf-20140314.patch
 "
 
 CATEGORY="Libs"
@@ -14,9 +11,17 @@ DESCRIPTION="LibLZF is a very small data compression library. It consists of onl
 and two .h files and is very easy to incorporate into your own programs. The
 compression algorithm is very, very fast, yet still written in portable C."
 
-LICENSE="LGPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE="BSD-2-Clause OR GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause OR GPL-2.0-or-later"
 LICENSE_URI="LICENSE"
+
+src_test()
+{
+	cd ${B}
+	verbose sh -c "./lzf.exe -c < ${S}/lzf.c > ${T}/lzf.c.lzf"
+	verbose sh -c "./lzf.exe -d < ${T}/lzf.c.lzf > ${T}/lzf.c.out"
+	verbose cmp ${S}/lzf.c ${T}/lzf.c.out
+}
 
 PKG_NAMES="
 	${PN}

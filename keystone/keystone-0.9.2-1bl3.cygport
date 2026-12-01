@@ -1,8 +1,8 @@
 HOMEPAGE="https://github.com/${PN}-engine/${PN}"
 SRC_URI="https://github.com/${PN}-engine/${PN}/archive/refs/tags/${PV}.tar.gz"
 PATCH_URI="
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/dev-libs/${PN}/files/${P}-strict-prototypes.patch
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/dev-libs/${PN}/files/${P}-modern-c.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/578daf3796eefa3981d9e97374cf0c529b4c7fcc/dev-libs/${PN}/files/${P}-strict-prototypes.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/ad4249e5cec98b45e858a17e3e6071d1126350ec/dev-libs/${PN}/files/${P}-modern-c.patch
 "
 
 CATEGORY="Libs"
@@ -10,8 +10,8 @@ SUMMARY="Keystone assembler framework"
 DESCRIPTION="Keystone is a lightweight multi-platform, multi-architecture assembler
 framework."
 
-LICENSE="GPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE="GPL-2.0-only AND LicenseRef-keystone-FOSS-exception AND NCSA AND BSD-3-Clause AND Spencer-94 AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-only AND LicenseRef-keystone-FOSS-exception AND NCSA AND BSD-3-Clause AND Spencer-94 AND ISC"
 LICENSE_URI="COPYING"
 
 inherit cmake
@@ -26,9 +26,18 @@ DOCS="
 	CREDITS.TXT
 	EXCEPTIONS-CLIENT
 	LICENSE-COM.TXT
+	llvm/LICENSE.TXT
+	llvm/lib/Support/COPYRIGHT.regex
 	RELEASE_NOTES
 	SPONSORS.TXT
 "
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/llvm/bin:${PATH} verbose ./kstool/kstool.exe x64 "inc rcx; dec rdx" \
+		| verbose grep -F 'inc rcx; dec rdx = [ 48 ff c1 48 ff ca ]'
+}
 
 PKG_NAMES="
 	keystone

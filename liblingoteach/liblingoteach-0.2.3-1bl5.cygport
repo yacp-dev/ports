@@ -14,7 +14,9 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libxml2-devel"
+BUILD_REQUIRES="
+	libxml2-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -28,6 +30,15 @@ CYGCONF_ARGS="
 	--enable-maintainer-mode
 	--enable-compression
 "
+
+# Upstream builds test programs but registers no TESTS; run the ones that
+# check themselves against the bundled language file and DTDs.
+src_test()
+{
+	cd ${B}/test
+	verbose ./tconf test ${S}/test/language.xml ${S}/test/language.dtd ${S}/test/lingoteach.dtd
+	verbose ./tlanguage test ${S}/test/language.xml ${S}/test/language.dtd ${S}/test/lingoteach.dtd
+}
 
 PKG_NAMES="
 	${PN}

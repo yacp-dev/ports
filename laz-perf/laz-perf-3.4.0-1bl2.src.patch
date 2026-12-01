@@ -1,18 +1,27 @@
---- origsrc/laz-perf-3.4.0/CMakeLists.txt	2023-08-23 21:53:21.000000000 +0900
-+++ src/laz-perf-3.4.0/CMakeLists.txt	2024-03-17 11:38:03.452146100 +0900
-@@ -43,3 +43,10 @@ if(NOT CMAKE_CONFIGURATION_TYPES)
+--- origsrc/laz-perf-3.4.0/CMakeLists.txt	2023-08-23 12:53:21.000000000 +0000
++++ src/laz-perf-3.4.0/CMakeLists.txt	2026-12-01 13:50:28.810315200 +0000
+@@ -43,3 +43,19 @@ if(NOT CMAKE_CONFIGURATION_TYPES)
  endif()
  
  add_subdirectory(cpp)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/laz-perf.pc.in ${CMAKE_BINARY_DIR}/laz-perf.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/laz-perf.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/laz-perf-3.4.0/cmake/install.cmake	2023-08-23 21:53:21.000000000 +0900
-+++ src/laz-perf-3.4.0/cmake/install.cmake	2024-03-17 11:37:40.538246700 +0900
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/laz-perf.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: laz-perf
++Description: Alternative LAZ implementation for C++ and JavaScript
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -llazperf
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/laz-perf.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/laz-perf-3.4.0/cmake/install.cmake	2023-08-23 12:53:21.000000000 +0000
++++ src/laz-perf-3.4.0/cmake/install.cmake	2026-12-01 13:50:28.811544200 +0000
 @@ -14,7 +14,8 @@ function(lazperf_install_library _target
              ${_target}
          EXPORT
@@ -23,8 +32,8 @@
      )
      target_include_directories(${_target} INTERFACE $<INSTALL_INTERFACE:include>)
  endfunction()
---- origsrc/laz-perf-3.4.0/cmake/unix_compiler_options.cmake	2023-08-23 21:53:21.000000000 +0900
-+++ src/laz-perf-3.4.0/cmake/unix_compiler_options.cmake	2024-03-17 11:38:52.161127000 +0900
+--- origsrc/laz-perf-3.4.0/cmake/unix_compiler_options.cmake	2023-08-23 12:53:21.000000000 +0000
++++ src/laz-perf-3.4.0/cmake/unix_compiler_options.cmake	2026-12-01 13:50:28.815576900 +0000
 @@ -1,5 +1,7 @@
  function(lazperf_target_compile_settings target)
 -    set_property(TARGET ${target} PROPERTY CXX_STANDARD 11)
@@ -34,8 +43,8 @@
      set_property(TARGET ${target} PROPERTY CXX_STANDARD_REQUIRED TRUE)
      if (${CMAKE_CXX_COMPILER_ID} MATCHES "GNU")
          #
---- origsrc/laz-perf-3.4.0/cpp/CMakeLists.txt	2023-08-23 21:53:21.000000000 +0900
-+++ src/laz-perf-3.4.0/cpp/CMakeLists.txt	2024-03-17 11:37:40.538246700 +0900
+--- origsrc/laz-perf-3.4.0/cpp/CMakeLists.txt	2023-08-23 12:53:21.000000000 +0000
++++ src/laz-perf-3.4.0/cpp/CMakeLists.txt	2026-12-01 13:50:28.821389500 +0000
 @@ -9,8 +9,13 @@ set (LAZPERF_STATIC_LIB lazperf_s)
  
  if (NOT EMSCRIPTEN)
@@ -51,8 +60,8 @@
  
  install(
      FILES
---- origsrc/laz-perf-3.4.0/cpp/examples/CMakeLists.txt	2023-08-23 21:53:21.000000000 +0900
-+++ src/laz-perf-3.4.0/cpp/examples/CMakeLists.txt	2024-03-17 11:37:40.538246700 +0900
+--- origsrc/laz-perf-3.4.0/cpp/examples/CMakeLists.txt	2023-08-23 12:53:21.000000000 +0000
++++ src/laz-perf-3.4.0/cpp/examples/CMakeLists.txt	2026-12-01 13:50:28.825425800 +0000
 @@ -5,7 +5,7 @@ target_include_directories(point10
  )
  target_link_libraries(point10
@@ -71,8 +80,8 @@
  )
  lazperf_target_compile_settings(readlaz)
  
---- origsrc/laz-perf-3.4.0/cpp/test/CMakeLists.txt	2023-08-23 21:53:21.000000000 +0900
-+++ src/laz-perf-3.4.0/cpp/test/CMakeLists.txt	2024-03-17 11:37:40.538246700 +0900
+--- origsrc/laz-perf-3.4.0/cpp/test/CMakeLists.txt	2023-08-23 12:53:21.000000000 +0000
++++ src/laz-perf-3.4.0/cpp/test/CMakeLists.txt	2026-12-01 13:50:28.827444000 +0000
 @@ -4,7 +4,7 @@ set(INSTALL_GTEST OFF CACHE BOOL "" FORC
  
  macro(LAZPERF_ADD_TEST _name)
@@ -95,8 +104,8 @@
  
  LAZPERF_ADD_TEST(io_tests)
  LAZPERF_ADD_TEST(lazperf_tests)
---- origsrc/laz-perf-3.4.0/cpp/tools/CMakeLists.txt	2023-08-23 21:53:21.000000000 +0900
-+++ src/laz-perf-3.4.0/cpp/tools/CMakeLists.txt	2024-03-17 11:37:40.538246700 +0900
+--- origsrc/laz-perf-3.4.0/cpp/tools/CMakeLists.txt	2023-08-23 12:53:21.000000000 +0000
++++ src/laz-perf-3.4.0/cpp/tools/CMakeLists.txt	2026-12-01 13:50:28.829461200 +0000
 @@ -3,5 +3,5 @@ add_executable(random random.cpp)
  
  target_include_directories(random PRIVATE ../lazperf)
@@ -104,16 +113,3 @@
 -target_link_libraries(random PRIVATE ${LAZPERF_STATIC_LIB})
 +target_link_libraries(random PRIVATE ${LAZPERF_SHARED_LIB})
  
---- origsrc/laz-perf-3.4.0/laz-perf.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/laz-perf-3.4.0/laz-perf.pc.in	2024-03-17 11:37:40.538246700 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
-+
-+Name: laz-perf
-+Description: Alternative LAZ implementation for C++ and JavaScript
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -llazperf
-+Cflags: -I${includedir}

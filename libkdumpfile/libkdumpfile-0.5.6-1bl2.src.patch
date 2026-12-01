@@ -1,0 +1,193 @@
+--- origsrc/libkdumpfile-0.5.6/src/addrxlat/Makefile.am	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/addrxlat/Makefile.am	2026-12-01 05:04:58.556629700 +0000
+@@ -36,7 +36,7 @@ libaddrxlat_la_SOURCES = \
+ 	s390x.c \
+ 	x86_64.c
+ 
+-libaddrxlat_la_LDFLAGS = -version-info 4:4:1
++libaddrxlat_la_LDFLAGS = -no-undefined -version-info 4:4:1
+ 
+ if HAVE_LD_VERSION_SCRIPT
+ libaddrxlat_la_LDFLAGS += -Wl,--version-script=$(srcdir)/libaddrxlat.map
+--- origsrc/libkdumpfile-0.5.6/src/addrxlat/aarch64.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/addrxlat/aarch64.c	2026-12-01 05:04:58.554596300 +0000
+@@ -33,7 +33,12 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
++#if defined(__linux__)
+ #include <linux/version.h>
++#endif
++#ifndef KERNEL_VERSION
++#define KERNEL_VERSION(a, b, c) (((a) << 16) + ((b) << 8) + ((c) > 255 ? 255 : (c)))
++#endif
+ 
+ /** Maximum virtual address bits (architectural limit). */
+ #define VA_MAX_BITS	52
+--- origsrc/libkdumpfile-0.5.6/src/addrxlat/riscv64.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/addrxlat/riscv64.c	2026-12-01 05:04:58.556629700 +0000
+@@ -33,7 +33,9 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
++#if defined(__linux__)
+ #include <linux/version.h>
++#endif
+ 
+ /** Maximum physical address bits (architectural limit) */
+ #define PHYSADDR_BITS_MAX	56
+--- origsrc/libkdumpfile-0.5.6/src/kdumpfile/Makefile.am	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/kdumpfile/Makefile.am	2026-12-01 05:04:58.560424000 +0000
+@@ -64,7 +64,7 @@ libkdumpfile_la_LIBADD = \
+ 	$(SNAPPY_LIBS)	\
+ 	$(ZSTD_LIBS)
+ 
+-libkdumpfile_la_LDFLAGS = -version-info 12:0:0
++libkdumpfile_la_LDFLAGS = -no-undefined -version-info 12:0:0
+ 
+ if HAVE_LD_VERSION_SCRIPT
+ libkdumpfile_la_LDFLAGS += -Wl,--version-script=$(srcdir)/libkdumpfile.map
+--- origsrc/libkdumpfile-0.5.6/src/kdumpfile/elfdump.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/kdumpfile/elfdump.c	2026-12-01 05:04:58.558396900 +0000
+@@ -38,7 +38,10 @@
+ #include <elf.h>
+ 
+ #include <sys/statfs.h>
++
++#if defined(__linux__)
+ #include <linux/magic.h>
++#endif
+ 
+ /* This definition is missing from older version of <elf.h> */
+ #ifndef EM_AARCH64
+@@ -1579,10 +1582,12 @@ open_common(kdump_ctx_t *ctx)
+ 		if (fstatfs(ctx->shared->fcache->info[0].fd, &stfs) < 0)
+ 			return set_error(ctx, KDUMP_ERR_SYSTEM,
+ 					 "Cannot determine filesystem");
++#if defined(PROC_SUPER_MAGIC)
+ 		if (stfs.f_type == PROC_SUPER_MAGIC) {
+ 			read_current_vmcoreinfo(ctx);
+ 			clear_error(ctx);
+ 		}
++#endif
+ 	}
+ 
+ 	return KDUMP_OK;
+--- origsrc/libkdumpfile-0.5.6/src/kdumpfile/ia32.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/kdumpfile/ia32.c	2026-12-01 05:04:58.558396900 +0000
+@@ -36,7 +36,10 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <stdio.h>
++
++#if defined(__linux__)
+ #include <linux/version.h>
++#endif
+ 
+ #define ELF_NGREG 17
+ 
+--- origsrc/libkdumpfile-0.5.6/src/kdumpfile/test-blob.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/kdumpfile/test-blob.c	2026-12-01 05:04:58.560424000 +0000
+@@ -64,8 +64,10 @@ main(int argc, char **argv)
+ 
+ 	ret = TEST_OK;
+ 
++#if defined(M_PERTURB)
+ 	/* Make sure freed regions are overwritten */
+ 	mallopt(M_PERTURB, 1);
++#endif
+ 
+ 	ctx = kdump_new();
+ 	if (!ctx) {
+--- origsrc/libkdumpfile-0.5.6/src/kdumpfile/test-clone-attr.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/kdumpfile/test-clone-attr.c	2026-12-01 05:04:58.560424000 +0000
+@@ -116,8 +116,10 @@ main(int argc, char **argv)
+ 
+ 	ret = TEST_OK;
+ 
++#if defined(M_PERTURB)
+ 	/* Make sure freed regions are overwritten */
+ 	mallopt(M_PERTURB, 1);
++#endif
+ 
+ 	/* Set up a dictionary with these attributes:
+ 	 *  a = 1
+--- origsrc/libkdumpfile-0.5.6/src/kdumpfile/test-fcache.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/kdumpfile/test-fcache.c	2026-12-01 05:04:58.562436300 +0000
+@@ -456,7 +456,11 @@ main(int argc, char **argv)
+ 		return TEST_ERR;
+ 	}
+ 
++#if defined(RTLD_NEXT)
+ 	orig_mmap = dlsym(RTLD_NEXT, STR_MMAP);
++#else
++	orig_mmap = NULL;
++#endif
+ 	if (!orig_mmap) {
+ 		fprintf(stderr, "Cannot get original mmap() address: %s\n",
+ 			dlerror());
+--- origsrc/libkdumpfile-0.5.6/src/kdumpfile/util.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/kdumpfile/util.c	2026-12-01 05:04:58.562436300 +0000
+@@ -32,7 +32,13 @@
+ 
+ #include "kdumpfile-priv.h"
+ 
++#if defined(__linux__)
+ #include <linux/version.h>
++#endif
++#ifndef KERNEL_VERSION
++#define KERNEL_VERSION(a, b, c) (((a) << 16) + ((b) << 8) + ((c) > 255 ? 255 : (c)))
++#endif
++
+ #include <string.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+--- origsrc/libkdumpfile-0.5.6/src/kdumpfile/x86_64.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/src/kdumpfile/x86_64.c	2026-12-01 05:04:58.562436300 +0000
+@@ -36,7 +36,10 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <stdio.h>
++
++#if defined(__linux__)
+ #include <linux/version.h>
++#endif
+ 
+ #define ELF_NGREG 27
+ 
+--- origsrc/libkdumpfile-0.5.6/tests/elf-vmcoreinfo	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/tests/elf-vmcoreinfo	2026-12-01 05:04:58.564448400 +0000
+@@ -23,7 +23,7 @@ if [ $rc -ne 0 ]; then
+ fi
+ echo "Created ELF dump: $dumpfile"
+ 
+-./dumpdata "$dumpfile" -o linux KVADDR:0 8 >"$resultfile"
++./dumpdata -o linux "$dumpfile" KVADDR:0 8 >"$resultfile"
+ rc=$?
+ if [ $rc -ne 0 ]; then
+     echo "Cannot dump ELF data" >&2
+--- origsrc/libkdumpfile-0.5.6/tests/elf-xen_prstatus	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/tests/elf-xen_prstatus	2026-12-01 05:04:58.564448400 +0000
+@@ -413,7 +413,7 @@ else
+     echo "Attribute check PASSED"
+ fi
+ 
+-./dumpdata "$dumpfile" -o linux KVADDR:0xffffffff93c00120 8 >"$resultfile"
++./dumpdata -o linux "$dumpfile" KVADDR:0xffffffff93c00120 8 >"$resultfile"
+ rc=$?
+ if [ $rc -ne 0 ]; then
+     echo "Cannot dump ELF data" >&2
+--- origsrc/libkdumpfile-0.5.6/tests/xlatmap.c	2025-08-11 18:40:40.000000000 +0000
++++ src/libkdumpfile-0.5.6/tests/xlatmap.c	2026-12-01 05:04:58.566470600 +0000
+@@ -160,7 +160,11 @@ main(int argc, char **argv)
+ 
+ 	result = TEST_OK;
+ 
++#if defined(RTLD_NEXT)
+ 	orig_realloc = dlsym(RTLD_NEXT, "realloc");
++#else
++	orig_realloc = NULL;
++#endif
+ 	if (!orig_realloc) {
+ 		fprintf(stderr, "Cannot get original realloc() address: %s\n",
+ 			dlerror());

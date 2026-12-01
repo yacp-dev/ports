@@ -1,5 +1,5 @@
---- origsrc/juman-7.01/Makefile.am	2012-01-12 16:51:42.000000000 +0900
-+++ src/juman-7.01/Makefile.am	2024-12-05 08:33:09.193191500 +0900
+--- origsrc/juman-7.01/Makefile.am	2012-01-12 07:51:42.000000000 +0000
++++ src/juman-7.01/Makefile.am	2026-12-01 00:33:29.517924000 +0000
 @@ -10,3 +10,6 @@ jumanrc: jumanrc.in config.status
  	rm -f $@ $@.tmp
  	LANG=C sed 's,@pkgdatadir\@,$(pkgdatadir),g' $< > $@.tmp
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/juman-7.01/autodic/Makefile.am	2011-05-20 11:27:06.000000000 +0900
-+++ src/juman-7.01/autodic/Makefile.am	2024-12-05 07:53:38.333233400 +0900
+--- origsrc/juman-7.01/autodic/Makefile.am	2011-05-20 02:27:06.000000000 +0000
++++ src/juman-7.01/autodic/Makefile.am	2026-12-01 00:33:29.519484700 +0000
 @@ -6,7 +6,7 @@ DICSORT = ../makepat/dicsort
  
  GRM_FILES = ../dic/JUMAN.grammar ../dic/JUMAN.kankei ../dic/JUMAN.katuyou
@@ -18,8 +18,8 @@
  
  dicdir = $(pkgdatadir)/autodic
  nodist_dic_DATA = jumandic.dat jumandic.pat
---- origsrc/juman-7.01/configure.ac	2014-12-15 09:49:34.000000000 +0900
-+++ src/juman-7.01/configure.ac	2024-12-05 08:33:09.208817400 +0900
+--- origsrc/juman-7.01/configure.ac	2014-12-15 00:49:34.000000000 +0000
++++ src/juman-7.01/configure.ac	2026-12-01 00:33:29.519937200 +0000
 @@ -23,9 +23,12 @@ AC_SUBST(NET_LIBS)
  # Checks for header files.
  AC_HEADER_STDC
@@ -42,8 +42,8 @@
  AC_CONFIG_FILES([Makefile lib/Makefile makemat/Makefile makeint/Makefile makepat/Makefile juman/Makefile dic/Makefile autodic/Makefile wikipediadic/Makefile doc/Makefile])
 +AC_CONFIG_FILES([juman.pc])
  AC_OUTPUT
---- origsrc/juman-7.01/dic/Makefile.am	2012-01-12 16:51:20.000000000 +0900
-+++ src/juman-7.01/dic/Makefile.am	2024-12-05 07:53:38.348853400 +0900
+--- origsrc/juman-7.01/dic/Makefile.am	2012-01-12 07:51:20.000000000 +0000
++++ src/juman-7.01/dic/Makefile.am	2026-12-01 00:33:29.519937200 +0000
 @@ -6,7 +6,7 @@ DICSORT = ../makepat/dicsort
  
  GRM_FILES = JUMAN.grammar JUMAN.kankei JUMAN.katuyou
@@ -67,8 +67,8 @@
  
  jumandic.mat: jumandic.tab
  
---- origsrc/juman-7.01/juman/Makefile.am	2005-06-28 13:25:15.000000000 +0900
-+++ src/juman-7.01/juman/Makefile.am	2024-12-05 07:53:38.348853400 +0900
+--- origsrc/juman-7.01/juman/Makefile.am	2005-06-28 04:25:15.000000000 +0000
++++ src/juman-7.01/juman/Makefile.am	2026-12-01 00:33:29.521947300 +0000
 @@ -1,6 +1,6 @@
  bin_PROGRAMS = juman
  
@@ -77,8 +77,8 @@
  
  juman_SOURCES = client.c juman.c server.c
  juman_LDADD = $(top_builddir)/lib/libjuman.la @NET_LIBS@
---- origsrc/juman-7.01/juman.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/juman-7.01/juman.pc.in	2024-12-05 08:33:22.161853400 +0900
+--- origsrc/juman-7.01/juman.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/juman-7.01/juman.pc.in	2026-12-01 00:33:29.521947300 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -90,16 +90,16 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -ljuman
 +Cflags: -I${includedir}
---- origsrc/juman-7.01/lib/Makefile.am	2007-09-03 09:28:52.000000000 +0900
-+++ src/juman-7.01/lib/Makefile.am	2024-12-05 07:53:38.348853400 +0900
+--- origsrc/juman-7.01/lib/Makefile.am	2007-09-03 00:28:52.000000000 +0000
++++ src/juman-7.01/lib/Makefile.am	2026-12-01 00:33:29.521947300 +0000
 @@ -3,4 +3,4 @@ include_HEADERS = juman.h juman_pat.h
  lib_LTLIBRARIES = libjuman.la
  
  libjuman_la_SOURCES = connect.c const.h getid.c grammar.c iotool.c katuyou.c lisp.c pat.c patfile.c zentohan.c juman.h juman_lib.c juman_pat.h japanese.c
 -libjuman_la_LDFLAGS = -version-info @LIBJUMAN_VERSION_INFO@
 +libjuman_la_LDFLAGS = -no-undefined -version-info @LIBJUMAN_VERSION_INFO@
---- origsrc/juman-7.01/makeint/Makefile.am	2005-06-28 13:25:15.000000000 +0900
-+++ src/juman-7.01/makeint/Makefile.am	2024-12-05 07:53:38.348853400 +0900
+--- origsrc/juman-7.01/makeint/Makefile.am	2005-06-28 04:25:15.000000000 +0000
++++ src/juman-7.01/makeint/Makefile.am	2026-12-01 00:33:29.523958700 +0000
 @@ -1,7 +1,7 @@
  pkglibexecdir = $(libexecdir)/juman
  pkglibexec_PROGRAMS = makeint
@@ -109,8 +109,8 @@
  
  makeint_SOURCES = makeint.c trans.c makeint.h
  makeint_LDADD = $(top_builddir)/lib/libjuman.la
---- origsrc/juman-7.01/makemat/Makefile.am	2005-06-28 13:25:15.000000000 +0900
-+++ src/juman-7.01/makemat/Makefile.am	2024-12-05 07:53:38.348853400 +0900
+--- origsrc/juman-7.01/makemat/Makefile.am	2005-06-28 04:25:15.000000000 +0000
++++ src/juman-7.01/makemat/Makefile.am	2026-12-01 00:33:29.523958700 +0000
 @@ -1,7 +1,7 @@
  pkglibexecdir = $(libexecdir)/juman
  pkglibexec_PROGRAMS = makemat
@@ -120,8 +120,8 @@
  
  makemat_SOURCES = makemat.c makemat.h
  makemat_LDADD = $(top_builddir)/lib/libjuman.la
---- origsrc/juman-7.01/makepat/Makefile.am	2005-06-28 13:25:15.000000000 +0900
-+++ src/juman-7.01/makepat/Makefile.am	2024-12-05 07:53:38.348853400 +0900
+--- origsrc/juman-7.01/makepat/Makefile.am	2005-06-28 04:25:15.000000000 +0000
++++ src/juman-7.01/makepat/Makefile.am	2026-12-01 00:33:29.523958700 +0000
 @@ -1,7 +1,7 @@
  pkglibexecdir = $(libexecdir)/juman
  pkglibexec_PROGRAMS = makepat dicsort
@@ -131,8 +131,8 @@
  LDADD = $(top_builddir)/lib/libjuman.la
  
  makepat_SOURCES = makepat.c
---- origsrc/juman-7.01/wikipediadic/Makefile.am	2011-05-20 11:27:14.000000000 +0900
-+++ src/juman-7.01/wikipediadic/Makefile.am	2024-12-05 07:53:38.348853400 +0900
+--- origsrc/juman-7.01/wikipediadic/Makefile.am	2011-05-20 02:27:14.000000000 +0000
++++ src/juman-7.01/wikipediadic/Makefile.am	2026-12-01 00:33:29.525969400 +0000
 @@ -6,7 +6,7 @@ DICSORT = ../makepat/dicsort
  
  GRM_FILES = ../dic/JUMAN.grammar ../dic/JUMAN.kankei ../dic/JUMAN.katuyou

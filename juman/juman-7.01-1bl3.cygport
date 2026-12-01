@@ -6,6 +6,7 @@ PATCH_URI="
 	https://sources.debian.org/data/main/j/${PN}/7.0-3.9/debian/patches/perl-destdir.patch
 	https://sources.debian.org/data/main/j/${PN}/7.0-3.9/debian/patches/missing-prototypes.patch
 	https://sources.debian.org/data/main/j/${PN}/7.0-3.9/debian/patches/time_t.patch
+	https://sources.debian.org/data/main/j/${PN}/7.0-3.10/debian/patches/gcc-15.patch
 "
 
 CATEGORY="Libs"
@@ -20,6 +21,12 @@ DIFF_EXCLUDES="
 	*.int
 "
 
+src_test()
+{
+	cd ${B}
+	verbose ./juman/juman --version
+}
+
 PKG_NAMES="
 	${PN}
 	lib${PN}4
@@ -32,7 +39,7 @@ juman_CONTENTS="
 	usr/share
 "
 libjuman4_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygjuman-4.dll
 "
 libjuman_devel_CONTENTS="
 	usr/include

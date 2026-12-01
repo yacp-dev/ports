@@ -1,5 +1,8 @@
 HOMEPAGE="https://codeberg.org/maandree/${PN}"
-SRC_URI="https://codeberg.org/maandree/${PN}/archive/${PV}.tar.gz"
+SRC_URI="
+	https://codeberg.org/maandree/${PN}/archive/${PV}.tar.gz
+	CMakeLists.txt
+"
 SRC_DIR="${PN}"
 
 CATEGORY="Libs"
@@ -13,6 +16,10 @@ LICENSE_SPDX="SPDX-License-Identifier: ISC"
 LICENSE_URI="LICENSE"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DLIBKECCAK_VERSION:STRING=${PV}
+"
 
 PKG_NAMES="
 	libkeccak

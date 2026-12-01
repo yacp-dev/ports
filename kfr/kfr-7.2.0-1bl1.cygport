@@ -1,12 +1,17 @@
 HOMEPAGE="https://github.com/kfrlib/${PN}"
-SRC_URI="https://github.com/kfrlib/${PN}/archive/refs/tags/${PV}.tar.gz"
+# Boost.Math as src/dsp/CMakeLists.txt fetches it with git (GIT_TAG boost-1.89.0)
+BOOST_MATH_TAG="boost-1.89.0"
+SRC_URI="
+	https://github.com/kfrlib/${PN}/archive/refs/tags/${PV}.tar.gz
+	https://github.com/boostorg/math/archive/refs/tags/${BOOST_MATH_TAG}.tar.gz#/math-${BOOST_MATH_TAG}.tar.gz
+"
 
 CATEGORY="Libs"
 SUMMARY="Fast, modern C++ DSP framework"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="GPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE="GPL-2.0-or-later AND BSL-1.0 AND CC0-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND BSL-1.0 AND CC0-1.0"
 LICENSE_URI="LICENSE.txt"
 
 BUILD_REQUIRES="
@@ -24,6 +29,14 @@ CYGCMAKE_ARGS="
 	-DKFR_ENABLE_MULTIARCH:BOOL=OFF
 	-DSOVERSION:STRING=${PV[1]}
 "
+
+src_compile()
+{
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	cygcmake -DFETCHCONTENT_SOURCE_DIR_BOOST_MATH:PATH=${srcdir}/math-${BOOST_MATH_TAG}
+	cygninja
+}
 
 src_test()
 {
@@ -53,3 +66,4 @@ libkfr_devel_CONTENTS="
 kfr_SUMMARY="${SUMMARY} (licensing & readmes)"
 libkfr7_SUMMARY="${SUMMARY} (runtime)"
 libkfr_devel_SUMMARY="${SUMMARY} (development)"
+libkfr_devel_REQUIRES="libalac-devel"

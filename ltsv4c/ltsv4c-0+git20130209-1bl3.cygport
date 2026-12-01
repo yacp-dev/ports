@@ -1,27 +1,28 @@
 HOMEPAGE="https://github.com/9re/${PN}"
 GIT_URI="https://github.com/9re/${PN}.git"
+GIT_REV="47f904be467dbc9acb1f7586eb754dff7f61c5af"
 
 CATEGORY="Libs"
 SUMMARY="Ltsv parser in C89"
 DESCRIPTION="ltsv (http://ltsv.org/) parser in C89."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="https://spdx.org/licenses/MIT.txt"
 
+inherit cmake
 inherit git
+
+SRC_URI+="
+	CMakeLists.txt
+"
 
 src_test()
 {
 	cd ${B}
-	ln -sf ${S}/tests .
-	cygtest
-	./test.exe
+	verbose ln -sf ${S}/tests .
+	verbose ./test.exe
 }
-
-DIFF_EXCLUDES="
-	Makefile
-"
 
 PKG_NAMES="
 	${PN}

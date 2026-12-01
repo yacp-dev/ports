@@ -5,10 +5,22 @@ CATEGORY="Libs"
 SUMMARY="LightStep distributed tracing library for C++"
 DESCRIPTION="${SUMMARY}"
 
+LICENSE="MIT AND Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libcares-devel
+	libevent-devel
+	libopentracing-devel
+	libprotobuf-devel
+"
+
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_STATIC_LIBS:BOOL=OFF
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DWITH_CARES:BOOL=ON
 	-DWITH_GRPC:BOOL=OFF
 	-DWITH_LIBEVENT:BOOL=ON
@@ -32,7 +44,7 @@ lightstep_tracer_cpp_CONTENTS="
 	usr/share
 "
 liblightstep_tracer0_CONTENTS="
-	usr/bin
+	usr/bin/cyglightstep_tracer-0.dll
 "
 liblightstep_tracer_devel_CONTENTS="
 	usr/include/*/*.h

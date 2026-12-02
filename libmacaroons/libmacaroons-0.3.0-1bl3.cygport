@@ -1,10 +1,10 @@
 HOMEPAGE="https://github.com/rescrv/${PN}"
 SRC_URI="https://github.com/rescrv/${PN}/archive/refs/tags/releases/${PV}.tar.gz"
-SRC_DIR="${PN}-releases-${PV}"
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${PN}-deserialize-memleak.patch
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${PN}-hex-encoding.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/57e5d0367a520edc3a2475f99d2afdbe77fc5aa5/f/${PN}-deserialize-memleak.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/57e5d0367a520edc3a2475f99d2afdbe77fc5aa5/f/${PN}-hex-encoding.patch
 "
+SRC_DIR="${PN}-releases-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="C library supporting generation and use of macaroons"
@@ -13,11 +13,14 @@ authorization tokens that work great in distributed systems. Like cookies,
 macaroons are bearer tokens that enable applications to ascertain whether
 their holders' actions are authorized.  But macaroons are better than cookies!"
 
-LICENSE="BSD-3-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE="BSD-3-Clause AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND ISC"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libjson-c-devel libsodium-devel"
+BUILD_REQUIRES="
+	libjson-c-devel
+	libsodium-devel
+"
 
 export PYTHON=python3
 
@@ -29,6 +32,13 @@ CYGCONF_ARGS="
 DIFF_EXCLUDES="
 	bindings
 "
+
+# The only test runs python2 -m doctest against the Python bindings, which are
+# disabled here (--disable-python_bindings), and Cygwin has no python2.
+src_test()
+{
+	:
+}
 
 PKG_NAMES="
 	libmacaroons

@@ -1,5 +1,5 @@
---- origsrc/libmacaroons-releases-0.3.0/Makefile.am	2015-05-27 00:39:34.000000000 +0900
-+++ src/libmacaroons-releases-0.3.0/Makefile.am	2024-05-08 15:47:21.025923200 +0900
+--- origsrc/libmacaroons-releases-0.3.0/Makefile.am	2015-05-26 15:39:34.000000000 +0000
++++ src/libmacaroons-releases-0.3.0/Makefile.am	2026-12-02 11:01:37.048529700 +0000
 @@ -53,7 +53,7 @@ libmacaroons_la_LIBADD += $(SODIUM_LIBS)
  if ENABLE_JSON_SUPPORT
  libmacaroons_la_LIBADD += $(JSON_LIBS)
@@ -18,8 +18,8 @@
  bindings/python/macaroons.c: bindings/python/macaroons.pyx
 -	$(pyx_verbose)cython bindings/python/macaroons.pyx
 +	$(pyx_verbose)cython $(top_srcdir)/bindings/python/macaroons.pyx
---- origsrc/libmacaroons-releases-0.3.0/configure.ac	2015-05-27 00:39:34.000000000 +0900
-+++ src/libmacaroons-releases-0.3.0/configure.ac	2024-05-08 15:47:21.025923200 +0900
+--- origsrc/libmacaroons-releases-0.3.0/configure.ac	2015-05-26 15:39:34.000000000 +0000
++++ src/libmacaroons-releases-0.3.0/configure.ac	2026-12-02 11:01:37.048529700 +0000
 @@ -52,8 +52,19 @@ if test x"${json_support}" = xyes; then
  
      if test x"${needs_json}" = xyes; then
@@ -53,8 +53,8 @@
  fi
  
  AM_CONDITIONAL([ENABLE_PYTHON_BINDINGS], [test x"${python_bindings}" = xyes])
---- origsrc/libmacaroons-releases-0.3.0/macaroons.c	2024-05-08 15:47:20.354052200 +0900
-+++ src/libmacaroons-releases-0.3.0/macaroons.c	2024-05-08 16:00:23.045883500 +0900
+--- origsrc/libmacaroons-releases-0.3.0/macaroons.c	2026-12-02 11:01:36.633621300 +0000
++++ src/libmacaroons-releases-0.3.0/macaroons.c	2026-12-02 11:01:37.050543400 +0000
 @@ -37,8 +37,12 @@
  
  /* json */

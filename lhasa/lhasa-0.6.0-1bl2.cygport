@@ -1,5 +1,10 @@
 HOMEPAGE="https://github.com/fragglet/${PN}/"
 SRC_URI="https://github.com/fragglet/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	lhasa-0.6.0-test-posix-paths.patch
+	lhasa-0.6.0-cygwin-no-chown.patch
+	lhasa-0.6.0-test-chmod-dangling-symlink.patch
+"
 
 CATEGORY="Archive"
 SUMMARY="Free Software LHA implementation"
@@ -12,7 +17,7 @@ as a drop-in free replacement."
 
 LICENSE="ISC"
 LICENSE_SPDX="SPDX-License-Identifier: ISC"
-LICENSE_URI="COPYING"
+LICENSE_URI="COPYING.md"
 
 DIFF_EXCLUDES="
 	config.hin
@@ -26,10 +31,13 @@ src_test()
 		verbose ln -s ${S}/test/compressed .
 		verbose ln -s ${S}/test/output .
 	popd
-	cygmake check
+	# the test scripts source test_common.sh etc. through PATH
+	status=0
+	( PATH=${S}/test:${PATH} cygmake check ) || status=$?
 	pushd test
 		verbose rm archives compressed output
 	popd
+	return ${status}
 }
 
 PKG_NAMES="

@@ -1,0 +1,40 @@
+Don't change ownership on Cygwin.
+
+Cygwin's chown()/fchown() succeed for any uid, even one that maps to no user
+(an archive made on Unix says uid 1000). The caller is then no longer the
+owner of the file, and the fchmod() that follows fails with EACCES, so
+extracting any archive that carries Unix uid/gid headers fails with "Failure"
+and the file is removed. On Unix only root can change ownership, and lhasa
+ignores the failure there; do the same on Cygwin by not trying.
+
+--- a/lib/lha_arch_unix.c
++++ b/lib/lha_arch_unix.c
+@@ -58,7 +58,14 @@
+ 
+ int lha_arch_chown(char *filename, int unix_uid, int unix_gid)
+ {
++#ifdef __CYGWIN__
++	// Cygwin accepts a chown() to any uid, even one that is not mapped
++	// to a user, and the caller is then no longer the owner. Treat it
++	// like a Unix system on which only root can change ownership.
++	return 0;
++#else
+ 	return chown(filename, unix_uid, unix_gid) == 0;
++#endif
+ }
+ 
+ int lha_arch_chmod(char *filename, int unix_perms)
+@@ -102,7 +109,13 @@
+ 
+ 	// Set owner and group.
+ 
++#ifdef __CYGWIN__
++	// Cygwin's fchown() succeeds for any uid, after which the following
++	// fchmod() fails with EACCES. Do not change ownership here.
++	if (0) {
++#else
+ 	if (unix_uid >= 0) {
++#endif
+ 		if (fchown(fileno, unix_uid, unix_gid) != 0) {
+ 			// On most Unix systems, only root can change
+ 			// ownership. But if we can't change ownership,

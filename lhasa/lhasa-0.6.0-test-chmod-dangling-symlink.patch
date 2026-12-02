@@ -1,0 +1,30 @@
+Don't stop the extract tests when chmod -R fails on a dangling symlink.
+
+remove_sandboxes() runs "chmod -R +wx" so that rm -rf can delete read-only
+extracted files. On Cygwin it exits non-zero for a sandbox holding a symlink
+whose target doesn't exist (the symlink archives), and with "set -e" the
+script then stops silently, leaving the sandbox behind, so test-extract-unix
+fails in its EXIT trap ("rmdir: Directory not empty"). The rm -rf that
+follows still reports a real failure, so ignore the status of chmod.
+
+--- a/test/test_extract.sh	2026-12-02 10:35:31.264463109 +0900
++++ b/test/test_extract.sh	2026-12-02 10:35:31.280150317 +0900
+@@ -28,15 +28,15 @@
+ 
+ remove_sandboxes() {
+ 	if [ -e "$run_sandbox" ]; then
+-		chmod -R +wx "$run_sandbox"
++		chmod -R +wx "$run_sandbox" || :
+ 		rm -rf "$run_sandbox"
+ 	fi
+ 	if [ -e "$w_sandbox" ]; then
+-		chmod -R +wx "$w_sandbox"
++		chmod -R +wx "$w_sandbox" || :
+ 		rm -rf "$w_sandbox"
+ 	fi
+ 	if [ -e "$gather_sandbox" ]; then
+-		chmod -R +wx "$gather_sandbox"
++		chmod -R +wx "$gather_sandbox" || :
+ 		rm -rf "$gather_sandbox"
+ 	fi
+ }

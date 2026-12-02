@@ -1,0 +1,24 @@
+Don't treat Cygwin as a native Windows build in the tests.
+
+Cygwin doesn't define _WIN32, so lha is built for LHA_ARCH_UNIX and takes and
+prints POSIX paths. Converting the archive and the "w" directory with
+"cygpath -w" makes its output (D:\cygwin\tmp\...) differ from the expected
+"/tmp/..." output.
+
+--- a/test/test_common.sh
++++ b/test/test_common.sh
+@@ -53,11 +53,9 @@
+ 
+ # Is this a Cygwin build?
+ 
+-if uname -s | grep -qi cygwin; then
+-	is_cygwin=true
+-else
+-	is_cygwin=false
+-fi
++# Cygwin's lha is a POSIX program (LHA_ARCH_UNIX): it takes and prints POSIX
++# paths, so the cygpath conversions for native Windows tools are not wanted.
++is_cygwin=false
+ 
+ build_arch=$(./build-arch)
+ 

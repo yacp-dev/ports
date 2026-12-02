@@ -13,6 +13,11 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
+BUILD_REQUIRES="
+	bison
+	flex
+"
+
 CYGCONF_ARGS="
 	--enable-maintainer-mode
 "
@@ -20,6 +25,10 @@ CYGCONF_ARGS="
 src_test()
 {
 	cd ${B}
+	# the tests open their .esf files and run ../src/lwes-calculate-max-event-size
+	# relative to the current directory
+	verbose cp ${S}/tests/*.esf ${B}/tests/
+	verbose cp ${S}/src/lwes-calculate-max-event-size ${B}/src/
 	cygmake check
 }
 

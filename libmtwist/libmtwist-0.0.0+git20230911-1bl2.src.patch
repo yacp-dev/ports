@@ -1,0 +1,28 @@
+--- origsrc/libmtwist/CMakeLists.txt	2026-12-02 20:43:33.000000000 +0000
++++ src/libmtwist/CMakeLists.txt	2026-12-02 20:43:34.744468600 +0000
+@@ -81,9 +81,22 @@ INSTALL (FILES mtwist.h
+ 	 PERMISSIONS OWNER_READ GROUP_READ WORLD_READ)
+ 
+ INSTALL (TARGETS mtwist
+-         DESTINATION lib
++         RUNTIME DESTINATION bin
++         ARCHIVE DESTINATION lib
+          PERMISSIONS OWNER_READ GROUP_READ WORLD_READ)
+ 
++get_target_property(VERSION mtwist VERSION)
+ 
+-# Packaging
+-# Nothing yet
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libmtwist.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
++
++Name: libmtwist
++Description: Mersenne Twister Library
++Version: ${VERSION}
++Libs: -L\${libdir} -lmtwist
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libmtwist.pc" DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)

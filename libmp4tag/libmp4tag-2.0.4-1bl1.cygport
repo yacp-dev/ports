@@ -13,10 +13,15 @@ LICENSE_URI="LICENSE.txt"
 
 inherit cmake
 
-CYGCMAKE_ARGS="
-	-DLIBMP4TAG_BUILD_VERS:STRING=${PV}
-	-DSOVERSION:STRING=${PV[1]}
-"
+# Upstream sets -D_FORTIFY_SOURCE=0 itself, which clashes (-pedantic-errors)
+# with cygport's -Wp,-D_FORTIFY_SOURCE=3
+CFLAGS="${CFLAGS//-Wp,-D_FORTIFY_SOURCE=3/}"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} verbose ./mp4tagcli.exe --version
+}
 
 PKG_NAMES="
 	libmp4tag

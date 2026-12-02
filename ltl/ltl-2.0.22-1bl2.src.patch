@@ -1,5 +1,5 @@
---- origsrc/ltl-2.0.22/Makefile.am	2016-06-15 05:45:28.000000000 +0900
-+++ src/ltl-2.0.22/Makefile.am	2025-08-21 11:25:01.148297700 +0900
+--- origsrc/ltl-2.0.22/Makefile.am	2016-06-14 20:45:28.000000000 +0000
++++ src/ltl-2.0.22/Makefile.am	2026-12-02 01:42:59.593980500 +0000
 @@ -95,3 +95,6 @@ nobase_include_HEADERS = 	\
  	ltl/util/timer.h		\
  	ltl/util/u_exception.h	\
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/ltl-2.0.22/configure.ac	2019-07-11 18:36:54.000000000 +0900
-+++ src/ltl-2.0.22/configure.ac	2025-08-21 11:25:29.554485900 +0900
+--- origsrc/ltl-2.0.22/configure.ac	2019-07-11 09:36:54.000000000 +0000
++++ src/ltl-2.0.22/configure.ac	2026-12-02 01:42:59.593980500 +0000
 @@ -91,7 +91,7 @@ AC_SYS_LARGEFILE_SENSITIVE
  AC_SYS_LARGEFILE
  
@@ -26,8 +26,8 @@
  
  # Display configuration summary
  AC_MSG_NOTICE([displaying configuration summary
---- origsrc/ltl-2.0.22/ltl/Makefile.am	2015-02-28 03:48:38.000000000 +0900
-+++ src/ltl-2.0.22/ltl/Makefile.am	2025-08-21 09:27:43.432204200 +0900
+--- origsrc/ltl-2.0.22/ltl/Makefile.am	2015-02-27 18:48:38.000000000 +0000
++++ src/ltl-2.0.22/ltl/Makefile.am	2026-12-02 01:42:59.593980500 +0000
 @@ -1,6 +1,6 @@
 -lib_LIBRARIES = libltl.a 
 +lib_LTLIBRARIES = libltl.la 
@@ -46,8 +46,8 @@
 -AM_CPPFLAGS = -I../ 
 +AM_CPPFLAGS = -I../ -I$(top_srcdir)
  
---- origsrc/ltl-2.0.22/ltl/util/option.cpp	2019-07-08 21:27:08.000000000 +0900
-+++ src/ltl-2.0.22/ltl/util/option.cpp	2025-08-21 10:41:20.808531900 +0900
+--- origsrc/ltl-2.0.22/ltl/util/option.cpp	2019-07-08 12:27:08.000000000 +0000
++++ src/ltl-2.0.22/ltl/util/option.cpp	2026-12-02 01:42:59.595998500 +0000
 @@ -96,7 +96,7 @@ namespace util {
     }
  
@@ -147,8 +147,8 @@
     {
        int i=1;
        std::string str = s, token;
---- origsrc/ltl-2.0.22/ltl/util/option.h	2019-07-08 21:27:08.000000000 +0900
-+++ src/ltl-2.0.22/ltl/util/option.h	2025-08-21 10:37:03.258594500 +0900
+--- origsrc/ltl-2.0.22/ltl/util/option.h	2019-07-08 12:27:08.000000000 +0000
++++ src/ltl-2.0.22/ltl/util/option.h	2026-12-02 01:42:59.595998500 +0000
 @@ -86,7 +86,7 @@ namespace util {
        //@}
  
@@ -257,8 +257,8 @@
  
        virtual Region getRegionArray() const;
  
---- origsrc/ltl-2.0.22/ltl.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/ltl-2.0.22/ltl.pc.in	2025-08-21 11:25:01.064946700 +0900
+--- origsrc/ltl-2.0.22/ltl.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/ltl-2.0.22/ltl.pc.in	2026-12-02 01:42:59.598017000 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -270,8 +270,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lltl
 +Cflags: -I${includedir}
---- origsrc/ltl-2.0.22/test/Makefile.am	2015-02-28 03:48:37.000000000 +0900
-+++ src/ltl-2.0.22/test/Makefile.am	2025-08-21 09:27:43.440830200 +0900
+--- origsrc/ltl-2.0.22/test/Makefile.am	2015-02-27 18:48:37.000000000 +0000
++++ src/ltl-2.0.22/test/Makefile.am	2026-12-02 01:42:59.598017000 +0000
 @@ -157,15 +157,15 @@ testcomplex_SOURCES = testcomplex.cpp
  testcomplex_LDFLAGS = $(LIBS)
  endif

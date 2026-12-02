@@ -1,5 +1,5 @@
---- origsrc/libMAFSA/CMakeLists.txt	2024-12-19 20:47:14.000000000 +0900
-+++ src/libMAFSA/CMakeLists.txt	2024-12-19 21:26:18.344095500 +0900
+--- origsrc/libMAFSA/CMakeLists.txt	2026-12-02 11:11:28.000000000 +0000
++++ src/libMAFSA/CMakeLists.txt	2026-12-02 11:11:29.284154400 +0000
 @@ -4,14 +4,6 @@ PROJECT (libMAFSA)
  SET (LIBMAFSA_VERSION 0.3.16)
  SET (LIBMAFSA_RPM_RELEASE 16)
@@ -37,26 +37,22 @@
  INSTALL (DIRECTORY include/MAFSA DESTINATION include PATTERN ".*" EXCLUDE)
  
  # test from coda (TODO make this more general)
-@@ -46,3 +42,9 @@ TARGET_LINK_LIBRARIES (dic_compiler MAFS
+@@ -46,3 +42,18 @@ TARGET_LINK_LIBRARIES (dic_compiler MAFS
  ADD_EXECUTABLE (dic_finder test/dic_finder.c test/dic_adapter.c)
  TARGET_LINK_LIBRARIES (dic_finder MAFSA)
  
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libMAFSA.pc.in ${CMAKE_BINARY_DIR}/libMAFSA.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libMAFSA.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libMAFSA/libMAFSA.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libMAFSA/libMAFSA.pc.in	2024-12-19 21:26:29.080710600 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libMAFSA.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libMAFSA
 +Description: Minimal Acyclic Finite-State Automata
-+Version: @LIBMAFSA_VERSION@
-+Libs: -L${libdir} -lMAFSA
-+Cflags: -I${includedir}
++Version: ${LIBMAFSA_VERSION}
++Libs: -L\${libdir} -lMAFSA
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libMAFSA.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

@@ -1,5 +1,5 @@
---- origsrc/libneo4j-client-2.2.0/configure.ac	2017-09-20 15:48:25.000000000 +0900
-+++ src/libneo4j-client-2.2.0/configure.ac	2024-09-21 20:22:20.879248400 +0900
+--- origsrc/libneo4j-client-2.2.0/configure.ac	2017-09-20 06:48:25.000000000 +0000
++++ src/libneo4j-client-2.2.0/configure.ac	2026-12-02 21:38:33.968342400 +0000
 @@ -24,7 +24,7 @@ AM_MAINTAINER_MODE([enable])
  DECLARE_VERSIONS
  WITH_LIBS
@@ -9,8 +9,8 @@
      -Wno-unused-parameter -Wno-missing-field-initializers -Wpointer-arith \
      -Wstrict-prototypes -Wcast-qual -Wcast-align -Wno-error=unused-function \
      -Wno-error=unused-variable -Wno-error=deprecated-declarations"
---- origsrc/libneo4j-client-2.2.0/src/bin/Makefile.am	2017-09-20 15:48:25.000000000 +0900
-+++ src/libneo4j-client-2.2.0/src/bin/Makefile.am	2024-09-21 20:22:20.894800100 +0900
+--- origsrc/libneo4j-client-2.2.0/src/bin/Makefile.am	2017-09-20 06:48:25.000000000 +0000
++++ src/libneo4j-client-2.2.0/src/bin/Makefile.am	2026-12-02 21:38:33.969096500 +0000
 @@ -29,7 +29,7 @@ neo4j_client_SOURCES = neo4j-client.c \
  	verification.h
  
@@ -20,16 +20,16 @@
  	$(LIBEDIT_CFLAGS) $(CYPHER_PARSER_CFLAGS)
  neo4j_client_LDADD = \
  	$(top_builddir)/src/lib/libneo4j-client.la \
---- origsrc/libneo4j-client-2.2.0/src/lib/Makefile.am	2017-09-20 15:48:25.000000000 +0900
-+++ src/libneo4j-client-2.2.0/src/lib/Makefile.am	2024-09-21 20:22:20.894800100 +0900
+--- origsrc/libneo4j-client-2.2.0/src/lib/Makefile.am	2017-09-20 06:48:25.000000000 +0000
++++ src/libneo4j-client-2.2.0/src/lib/Makefile.am	2026-12-02 21:38:33.970632200 +0000
 @@ -76,4 +76,4 @@ libneo4j_client_la_LIBADD = $(PTHREAD_LI
  #    increment age.
  # 4. If any interfaces have been removed or changed since the last public
  #    release, then set age to 0.
 -libneo4j_client_la_LDFLAGS = -version-info 13:0:2
 +libneo4j_client_la_LDFLAGS = -no-undefined -version-info 13:0:2
---- origsrc/libneo4j-client-2.2.0/tests/Makefile.am	2017-09-20 15:48:25.000000000 +0900
-+++ src/libneo4j-client-2.2.0/tests/Makefile.am	2024-09-21 20:22:20.894800100 +0900
+--- origsrc/libneo4j-client-2.2.0/tests/Makefile.am	2017-09-20 06:48:25.000000000 +0000
++++ src/libneo4j-client-2.2.0/tests/Makefile.am	2026-12-02 21:38:33.970632200 +0000
 @@ -61,8 +61,8 @@ check_libneo4j-client_suite.c: ${check_l
  	echo "    return s;"; \
  	echo "}") > $@

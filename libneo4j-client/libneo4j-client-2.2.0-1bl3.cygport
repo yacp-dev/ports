@@ -1,5 +1,9 @@
 HOMEPAGE="https://github.com/cleishm/${PN}"
 SRC_URI="https://github.com/cleishm/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libn/libneo4j-client/2.2.0-1.1/debian/patches/fix_null.patch
+	https://sources.debian.org/data/main/libn/libneo4j-client/2.2.0-1.1/debian/patches/use_memcpy.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Neo4j Command Line Interface"
@@ -12,7 +16,13 @@ LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libbsd-devel libcypher-parser-devel libedit-devel libssl-devel"
+BUILD_REQUIRES="
+	check
+	libbsd-devel
+	libcypher-parser-devel
+	libedit-devel
+	libssl-devel
+"
 
 PKG_NAMES="
 	libneo4j-client

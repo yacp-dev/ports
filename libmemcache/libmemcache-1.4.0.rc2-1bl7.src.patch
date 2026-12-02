@@ -1,5 +1,5 @@
---- origsrc/libmemcache-1.4.0.rc2/Makefile.am	2006-02-21 16:58:59.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/Makefile.am	2023-10-03 19:01:30.875072800 +0900
+--- origsrc/libmemcache-1.4.0.rc2/Makefile.am	2006-02-21 07:58:59.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/Makefile.am	2026-12-02 13:31:00.834644400 +0000
 @@ -19,3 +19,6 @@ test: check
  
  dist-hook:
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libmemcache-1.4.0.rc2/configure.ac	2023-10-03 17:29:41.835687900 +0900
-+++ src/libmemcache-1.4.0.rc2/configure.ac	2023-10-03 19:01:30.875072800 +0900
+--- origsrc/libmemcache-1.4.0.rc2/configure.ac	2026-12-02 13:31:00.471080100 +0000
++++ src/libmemcache-1.4.0.rc2/configure.ac	2026-12-02 13:31:00.836677600 +0000
 @@ -38,7 +38,7 @@ AC_SUBST(MEMCACHE_VERSION_NUMBER)
  
  AM_INIT_AUTOMAKE(libmemcache,${MEMCACHE_VERSION})
@@ -24,8 +24,8 @@
  	test/unit/Makefile])
 +AC_CONFIG_FILES([libmemcache.pc])
  AC_OUTPUT
---- origsrc/libmemcache-1.4.0.rc2/include/memcache.h	2006-02-21 17:04:37.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/include/memcache.h	2023-10-03 19:09:35.051895900 +0900
+--- origsrc/libmemcache-1.4.0.rc2/include/memcache.h	2006-02-21 08:04:37.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/include/memcache.h	2026-12-02 13:31:45.383388900 +0000
 @@ -88,17 +88,17 @@ typedef uint32_t u_int32_t;
  
  /* A handful of #define's for callbacks that discourage developers
@@ -64,8 +64,8 @@
  
  /* The next two functions are used to setup an error handler. */
  int	mcErrSetup(mcErrFunc errFunc);
---- origsrc/libmemcache-1.4.0.rc2/libmemcache.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/libmemcache.pc.in	2023-10-03 19:01:30.827847400 +0900
+--- origsrc/libmemcache-1.4.0.rc2/libmemcache.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/libmemcache.pc.in	2026-12-02 13:31:00.838285100 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -77,8 +77,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lmemcache
 +Cflags: -I${includedir}
---- origsrc/libmemcache-1.4.0.rc2/src/Makefile.am	2006-02-21 16:58:59.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/src/Makefile.am	2023-10-03 17:31:41.161609200 +0900
+--- origsrc/libmemcache-1.4.0.rc2/src/Makefile.am	2006-02-21 07:58:59.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/src/Makefile.am	2026-12-02 13:31:00.838699000 +0000
 @@ -1,5 +1,5 @@
  INCLUDES = -I${top_srcdir}/include
  lib_LTLIBRARIES = libmemcache.la
@@ -86,53 +86,73 @@
 -libmemcache_la_LDFLAGS = -version-info @MEMCACHE_VERSION_INFO@
 +libmemcache_la_LDFLAGS = -no-undefined -version-info @MEMCACHE_VERSION_INFO@
  noinst_HEADERS = crc32_table.h
---- origsrc/libmemcache-1.4.0.rc2/test/benchmark/Makefile.am	2006-02-21 16:58:55.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/test/benchmark/Makefile.am	2023-10-03 17:32:57.653965600 +0900
+--- origsrc/libmemcache-1.4.0.rc2/test/benchmark/Makefile.am	2006-02-21 07:58:55.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/test/benchmark/Makefile.am	2026-12-02 13:31:00.840045800 +0000
 @@ -1,5 +1,4 @@
  check_PROGRAMS = benchmark
  benchmark_SOURCES = benchmark.c
 -benchmark_LDADD = -lmemcache
 -benchmark_LDFLAGS = -L${top_srcdir}/src
-+benchmark_LDADD = $(top_builldir)/src/libmemcache.la
++benchmark_LDADD = $(top_builddir)/src/libmemcache.la
  INCLUDES = -I${top_srcdir}/include
---- origsrc/libmemcache-1.4.0.rc2/test/buffer_recycle/Makefile.am	2006-02-21 16:58:54.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/test/buffer_recycle/Makefile.am	2023-10-03 17:33:25.300731800 +0900
+--- origsrc/libmemcache-1.4.0.rc2/test/buffer_recycle/Makefile.am	2006-02-21 07:58:54.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/test/buffer_recycle/Makefile.am	2026-12-02 13:31:00.840045800 +0000
 @@ -1,5 +1,4 @@
  check_PROGRAMS = buffer_recycle
  buffer_recycle_SOURCES = buffer_recycle.c
 -buffer_recycle_LDADD = -lmemcache
 -buffer_recycle_LDFLAGS = -L${top_srcdir}/src
-+buffer_recycle_LDADD = $(top_builldir)/src/libmemcache.la
++buffer_recycle_LDADD = $(top_builddir)/src/libmemcache.la
  INCLUDES = -I${top_srcdir}/include
---- origsrc/libmemcache-1.4.0.rc2/test/long_val/Makefile.am	2006-02-21 16:58:55.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/test/long_val/Makefile.am	2023-10-03 17:33:47.086594800 +0900
+--- origsrc/libmemcache-1.4.0.rc2/test/long_val/Makefile.am	2006-02-21 07:58:55.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/test/long_val/Makefile.am	2026-12-02 13:31:00.840045800 +0000
 @@ -1,5 +1,4 @@
  check_PROGRAMS = long_val
  long_val_SOURCES = long_val.c
 -long_val_LDADD = -lmemcache
 -long_val_LDFLAGS = -L${top_srcdir}/src
-+long_val_LDADD = $(top_builldir)/src/libmemcache.la
++long_val_LDADD = $(top_builddir)/src/libmemcache.la
  INCLUDES = -I${top_srcdir}/include
---- origsrc/libmemcache-1.4.0.rc2/test/redundant_server/Makefile.am	2006-02-21 16:58:56.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/test/redundant_server/Makefile.am	2023-10-03 17:34:09.359398000 +0900
+--- origsrc/libmemcache-1.4.0.rc2/test/redundant_server/Makefile.am	2006-02-21 07:58:56.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/test/redundant_server/Makefile.am	2026-12-02 13:31:00.842055000 +0000
 @@ -1,5 +1,4 @@
  check_PROGRAMS = redundant_server
  redundant_server_SOURCES = redundant_server.c
 -redundant_server_LDADD = -lmemcache
 -redundant_server_LDFLAGS = -L${top_srcdir}/src
-+redundant_server_LDADD = $(top_builldir)/src/libmemcache.la
++redundant_server_LDADD = $(top_builddir)/src/libmemcache.la
  INCLUDES = -I${top_srcdir}/include
---- origsrc/libmemcache-1.4.0.rc2/test/regress/Makefile.am	2006-02-21 16:58:56.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/test/regress/Makefile.am	2023-10-03 17:34:32.442022400 +0900
+--- origsrc/libmemcache-1.4.0.rc2/test/redundant_server/redundant_server.c	2006-02-21 07:58:56.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/test/redundant_server/redundant_server.c	2026-12-02 13:31:00.842055000 +0000
+@@ -31,7 +31,7 @@
+ 
+ static int32_t			 err_func(MCM_ERR_FUNC_SIG);
+ static void                     *server_find(const void *ctxt, void *mc, const u_int32_t hash);
+-static u_int32_t		 hash_key(const void *ctxt, const char *key, const size_t len);
++static u_int32_t		 hash_key(const void *ctxt, const void *mc, const char *key, const size_t len);
+ 
+ 
+ static int32_t
+@@ -110,7 +110,7 @@ err_func(MCM_ERR_FUNC_ARGS) {
+ 
+ 
+ static u_int32_t
+-hash_key(const void *ctxt, const char *key, const size_t len) {
++hash_key(const void *ctxt, const void *mc, const char *key, const size_t len) {
+   static int ret = 0;
+ 
+   fprintf(stderr, "Hash value: %d\n", ret);
+--- origsrc/libmemcache-1.4.0.rc2/test/regress/Makefile.am	2006-02-21 07:58:56.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/test/regress/Makefile.am	2026-12-02 13:31:00.842055000 +0000
 @@ -1,5 +1,4 @@
  check_PROGRAMS = regress
  regress_SOURCES = regress.c
 -regress_LDADD = -lmemcache
 -regress_LDFLAGS = -L${top_srcdir}/src
-+regress_LDADD = $(top_builldir)/src/libmemcache.la
++regress_LDADD = $(top_builddir)/src/libmemcache.la
  INCLUDES = -I${top_srcdir}/include
---- origsrc/libmemcache-1.4.0.rc2/test/unit/Makefile.am	2006-02-21 16:58:55.000000000 +0900
-+++ src/libmemcache-1.4.0.rc2/test/unit/Makefile.am	2023-10-03 17:36:15.178559000 +0900
+--- origsrc/libmemcache-1.4.0.rc2/test/unit/Makefile.am	2006-02-21 07:58:55.000000000 +0000
++++ src/libmemcache-1.4.0.rc2/test/unit/Makefile.am	2026-12-02 13:31:00.844063100 +0000
 @@ -1,8 +1,6 @@
  check_PROGRAMS=check_buffer
  check_buffer_SOURCES=  check_buffer.c
@@ -143,6 +163,6 @@
 -INCLUDES = -I${top_srcdir}/include @CHECK_CFLAGS@
 -LIBS = @CHECK_LIBS@
 +check_buffer_INCLUDES= $(CHECK_CFLAGS)
-+check_buffer_LDADD = $(top_builldir)/src/libmemcache.la
-+INCLUDES = -I$(top_srcdir)/include $(CHECK_CFLAGS)
++check_buffer_LDADD = $(top_builddir)/src/libmemcache.la
++INCLUDES = -I$(top_srcdir)/include -I$(top_srcdir)/include/memcache $(CHECK_CFLAGS)
 +LIBS = $(CHECK_LIBS)

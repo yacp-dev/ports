@@ -1,0 +1,20 @@
+Accept the qualified root element name.
+
+The configuration files declare the log4g prefix only through the DTD's
+fixed xmlns:log4g attribute, which is loaded from a URL that no longer
+exists. Without it the prefix is unbound and libxml2 keeps the qualified
+name, so do_configure() rejects a valid file ("invalid root element").
+
+--- a/log4g/dom-configurator.c
++++ b/log4g/dom-configurator.c
+@@ -676,7 +676,9 @@
+         status = FALSE;
+         goto exit;
+     }
+-    if (xmlStrcmp(node->name, (const xmlChar *)"configuration")) {
++    /* without the DTD the log4g prefix is unbound and kept in the name */
++    if (xmlStrcmp(node->name, (const xmlChar *)"configuration")
++            && xmlStrcmp(node->name, (const xmlChar *)"log4g:configuration")) {
+         g_set_error(error, LOG4G_ERROR, LOG4G_ERROR_FAILURE,
+                 Q_("%s: invalid root element (expected log4g:configuration)"),
+                 node->name);

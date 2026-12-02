@@ -1,0 +1,59 @@
+--- origsrc/log4g-0.1.2/log4g/Makefile.am	2010-11-05 00:40:47.000000000 +0000
++++ src/log4g-0.1.2/log4g/Makefile.am	2026-12-02 00:45:11.928448800 +0000
+@@ -55,6 +55,7 @@ liblog4g_@log4g_series_major@_@log4g_ser
+     -DLOG4G_MODULEDIR=\"$(moduledir)\" \
+     $(liblog4g_@log4g_series_major@_@log4g_series_minor@_la_INCLUDES)
+ liblog4g_@log4g_series_major@_@log4g_series_minor@_la_LDFLAGS = \
++	-no-undefined \
+     -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE) \
+     $(GLIB_LIBS) \
+     $(GMODULE_LIBS) \
+@@ -120,7 +121,7 @@ Log4g-$(log4g_series).gir: $(INTROSPECTI
+ Log4g_@log4g_series_major@_@log4g_series_minor@_gir_SCANNERFLAGS = \
+     --strip-prefix=Log4g
+ Log4g_@log4g_series_major@_@log4g_series_minor@_gir_INCLUDES = \
+-    GObject-2.0 GModule-2.0 libxml2-2.0
++    GObject-2.0 GModule-2.0
+ Log4g_@log4g_series_major@_@log4g_series_minor@_gir_CFLAGS = \
+     $(liblog4g_@log4g_series_major@_@log4g_series_minor@_la_INCLUDES)
+ Log4g_@log4g_series_major@_@log4g_series_minor@_gir_LIBS = \
+--- origsrc/log4g-0.1.2/modules/appenders/Makefile.am	2010-11-05 00:40:47.000000000 +0000
++++ src/log4g-0.1.2/modules/appenders/Makefile.am	2026-12-02 00:45:11.930211300 +0000
+@@ -28,6 +28,7 @@ liblog4g_appenders_la_CFLAGS = \
+     $(GLIB_CFLAGS) \
+     $(GOBJECT_CFLAGS)
+ liblog4g_appenders_la_LDFLAGS = \
++    -module -no-undefined \
+     -avoid-version -shared \
+     $(top_builddir)/log4g/liblog4g-$(log4g_series).la \
+     $(GLIB_LIBS) \
+--- origsrc/log4g-0.1.2/modules/couchdb/Makefile.am	2010-11-05 00:40:47.000000000 +0000
++++ src/log4g-0.1.2/modules/couchdb/Makefile.am	2026-12-02 00:45:11.930211300 +0000
+@@ -15,6 +15,7 @@ liblog4g_couchdb_la_CFLAGS = \
+     $(GLIB_CFLAGS) \
+     $(GOBJECT_CFLAGS)
+ liblog4g_couchdb_la_LDFLAGS = \
++    -module -no-undefined \
+     -avoid-version -shared \
+     $(top_builddir)/log4g/liblog4g-$(log4g_series).la \
+     $(COUCHDB_GLIB_LIBS) \
+--- origsrc/log4g-0.1.2/modules/filters/Makefile.am	2010-11-05 00:40:47.000000000 +0000
++++ src/log4g-0.1.2/modules/filters/Makefile.am	2026-12-02 00:45:11.932225200 +0000
+@@ -18,6 +18,7 @@ liblog4g_filters_la_CFLAGS = \
+     $(GLIB_CFLAGS) \
+     $(GOBJECT_CFLAGS)
+ liblog4g_filters_la_LDFLAGS = \
++    -module -no-undefined \
+     -avoid-version -shared \
+     $(top_builddir)/log4g/liblog4g-$(log4g_series).la \
+     $(GLIB_LIBS) \
+--- origsrc/log4g-0.1.2/modules/layouts/Makefile.am	2010-11-05 00:40:47.000000000 +0000
++++ src/log4g-0.1.2/modules/layouts/Makefile.am	2026-12-02 00:45:11.934246200 +0000
+@@ -26,6 +26,7 @@ liblog4g_layouts_la_CFLAGS = \
+     $(GLIB_CFLAGS) \
+     $(GOBJECT_CFLAGS)
+ liblog4g_layouts_la_LDFLAGS = \
++    -module -no-undefined \
+     -avoid-version -shared \
+     $(top_builddir)/log4g/liblog4g-$(log4g_series).la \
+     $(GLIB_LIBS) \

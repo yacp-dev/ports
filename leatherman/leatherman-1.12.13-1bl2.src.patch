@@ -1,0 +1,170 @@
+--- origsrc/leatherman-1.12.13/cmake/internal.cmake	2024-03-01 18:47:06.000000000 +0000
++++ src/leatherman-1.12.13/cmake/internal.cmake	2026-12-02 00:26:53.172289200 +0000
+@@ -101,6 +101,9 @@ macro(add_leatherman_library)
+         add_library(${libname} STATIC ${LIBRARY_ARGS})
+     endif()
+     set_target_properties(${libname} PROPERTIES COMPILE_FLAGS "${LEATHERMAN_CXX_FLAGS} ${LEATHERMAN_LIBRARY_FLAGS}" VERSION ${PROJECT_VERSION})
++    if (DEFINED SOVERSION)
++        set_target_properties(${libname} PROPERTIES SOVERSION "${SOVERSION}")
++    endif()
+     if(LEATHERMAN_INSTALL)
+         leatherman_install(${libname} EXPORT LeathermanLibraries)
+     endif()
+--- origsrc/leatherman-1.12.13/cmake/leatherman.cmake.in	2024-03-01 18:47:06.000000000 +0000
++++ src/leatherman-1.12.13/cmake/leatherman.cmake.in	2026-12-02 00:26:53.172289200 +0000
+@@ -85,7 +85,9 @@ macro(leatherman_install)
+         ARCHIVE DESTINATION lib${LIB_SUFFIX})
+     foreach(ARG ${ARGV})
+         if (TARGET ${ARG})
+-            set_target_properties(${ARG} PROPERTIES PREFIX "" IMPORT_PREFIX "")
++            if(NOT CYGWIN)
++                set_target_properties(${ARG} PROPERTIES PREFIX "" IMPORT_PREFIX "")
++            endif()
+         endif()
+     endforeach()
+ endmacro()
+--- origsrc/leatherman-1.12.13/dynamic_library/src/posix/dynamic_library.cc	2024-03-01 18:47:06.000000000 +0000
++++ src/leatherman-1.12.13/dynamic_library/src/posix/dynamic_library.cc	2026-12-02 00:26:53.174311400 +0000
+@@ -7,6 +7,30 @@ namespace lth_locale = leatherman::local
+ 
+ namespace leatherman { namespace dynamic_library {
+ 
++#ifdef __CYGWIN__
++    // On Cygwin, dlsym() on the handle of the main program searches the program only, not the
++    // other modules loaded into the process; RTLD_DEFAULT searches all of them.
++    static bool is_main_program(void* handle)
++    {
++        void* main_program = dlopen(nullptr, RTLD_LAZY);
++        if (main_program) {
++            dlclose(main_program);
++        }
++        return handle && handle == main_program;
++    }
++#endif
++
++    static void* lookup_symbol(void* handle, char const* name)
++    {
++        void* symbol = dlsym(handle, name);
++#ifdef __CYGWIN__
++        if (!symbol && is_main_program(handle)) {
++            symbol = dlsym(RTLD_DEFAULT, name);
++        }
++#endif
++        return symbol;
++    }
++
+     dynamic_library dynamic_library::find_by_pattern(std::string const& pattern)
+     {
+         // POSIX doesn't have this capability
+@@ -24,7 +48,7 @@ namespace leatherman { namespace dynamic
+         }
+ 
+         // Check to see if a search for the symbol succeeds
+-        if (!dlsym(handle, symbol.c_str())) {
++        if (!lookup_symbol(handle, symbol.c_str())) {
+             dlclose(handle);
+             return library;
+         }
+@@ -72,10 +96,10 @@ namespace leatherman { namespace dynamic
+             }
+             return nullptr;
+         }
+-        void* symbol = dlsym(_handle, name.c_str());
++        void* symbol = lookup_symbol(_handle, name.c_str());
+         if (!symbol && !alias.empty()) {
+             LOG_DEBUG("symbol {1} not found in library {2}, trying alias {3}.", name.c_str(), _name.c_str(), alias.c_str());
+-            symbol = dlsym(_handle, alias.c_str());
++            symbol = lookup_symbol(_handle, alias.c_str());
+         }
+         if (!symbol) {
+             if (throw_if_missing) {
+--- origsrc/leatherman-1.12.13/execution/tests/fixtures/error_message	2024-03-01 18:47:06.000000000 +0000
++++ src/leatherman-1.12.13/execution/tests/fixtures/error_message	2026-12-02 00:26:53.174311400 +0000
+@@ -1,4 +1,4 @@
+-#! /usr/bin/env sh
++#! /bin/sh
+ echo error message! >&2
+ echo foo=bar
+ echo
+--- origsrc/leatherman-1.12.13/execution/tests/posix/execution.cc	2024-03-01 18:47:06.000000000 +0000
++++ src/leatherman-1.12.13/execution/tests/posix/execution.cc	2026-12-02 00:26:53.176334900 +0000
+@@ -144,6 +144,12 @@ SCENARIO("executing commands with execut
+             if (parts.size() != 2) {
+                 return true;
+             }
++#ifdef __CYGWIN__
++            // Cygwin always adds these to the environment of a child process
++            if (parts[0] == "SYSTEMROOT" || parts[0] == "WINDIR") {
++                return true;
++            }
++#endif
+             variables.emplace(make_pair(move(parts[0]), move(parts[1])));
+             return true;
+         });
+@@ -562,6 +568,12 @@ SCENARIO("executing commands with execut
+                     if (parts.size() != 2) {
+                         return true;
+                     }
++#ifdef __CYGWIN__
++                    // Cygwin always adds these to the environment of a child process
++                    if (parts[0] == "SYSTEMROOT" || parts[0] == "WINDIR") {
++                        return true;
++                    }
++#endif
+                     variables.emplace(make_pair(move(parts[0]), move(parts[1])));
+                     return true;
+                 },
+--- origsrc/leatherman-1.12.13/ruby/inc/leatherman/ruby/api.hpp	2024-03-01 18:47:06.000000000 +0000
++++ src/leatherman-1.12.13/ruby/inc/leatherman/ruby/api.hpp	2026-12-02 00:26:53.176334900 +0000
+@@ -707,6 +707,7 @@ namespace leatherman {  namespace ruby {
+      private:
+         explicit api(leatherman::dynamic_library::dynamic_library library);
+         // Imported Ruby functions that should not be called externally
++        void (* const ruby_init_stack)(void*);
+         int (* const ruby_setup)();
+         void (* const ruby_init)();
+         void (* const ruby_sysinit)(int*, char***);
+--- origsrc/leatherman-1.12.13/ruby/src/api.cc	2024-03-01 18:47:06.000000000 +0000
++++ src/leatherman-1.12.13/ruby/src/api.cc	2026-12-02 00:26:53.178348200 +0000
+@@ -7,6 +7,9 @@
+ #include <boost/filesystem/path.hpp>
+ #include <boost/filesystem/operations.hpp>
+ #include <sstream>
++#ifdef __CYGWIN__
++#include <pthread.h>
++#endif
+ 
+ // Mark string for translation (alias for leatherman::locale::format)
+ using leatherman::locale::_;
+@@ -110,6 +113,7 @@ namespace leatherman { namespace ruby {
+         LOAD_SYMBOL(rb_eStandardError),
+         LOAD_SYMBOL(rb_eRuntimeError),
+         LOAD_SYMBOL(rb_eLoadError),
++        LOAD_OPTIONAL_SYMBOL(ruby_init_stack),
+         LOAD_OPTIONAL_SYMBOL(ruby_setup),
+         LOAD_SYMBOL(ruby_init),
+         LOAD_SYMBOL(ruby_sysinit),
+@@ -149,6 +153,23 @@ namespace leatherman { namespace ruby {
+             return;
+         }
+ 
++#ifdef __CYGWIN__
++        // Ruby cannot find the start of the main thread's stack on Cygwin by itself,
++        // so its GC scans the wrong range and corrupts the VM while loading rubygems.
++        // Tell it where the stack of the calling thread starts (its highest address).
++        if (ruby_init_stack && _library.first_load()) {
++            pthread_attr_t attr;
++            if (pthread_getattr_np(pthread_self(), &attr) == 0) {
++                void* stack_addr = nullptr;
++                size_t stack_size = 0;
++                if (pthread_attr_getstack(&attr, &stack_addr, &stack_size) == 0) {
++                    ruby_init_stack(static_cast<char*>(stack_addr) + stack_size);
++                }
++                pthread_attr_destroy(&attr);
++            }
++        }
++#endif
++
+         // Prefer ruby_setup over ruby_init if present (2.0+)
+         // If ruby is already initialized, this is a no-op
+         if (ruby_setup) {

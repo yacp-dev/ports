@@ -1,0 +1,40 @@
+Fix a NULL GPrivate dereference.
+
+priv is only created in the GObject constructor, but the get_instance
+functions pass it to g_private_get() first. GLib before 2.32 returned
+NULL for a NULL key; current GLib dereferences it and crashes on the
+first call (log4g_mdc_put(), log4g_ndc_push(), log4g_thread_set_name()).
+
+--- a/log4g/mdc.c
++++ b/log4g/mdc.c
+@@ -113,7 +113,7 @@
+ static Log4gMDC *
+ log4g_mdc_get_instance(void)
+ {
+-    Log4gMDC *self = g_private_get(priv);
++    Log4gMDC *self = priv ? g_private_get(priv) : NULL;
+     if (!self) {
+         self = g_object_new(LOG4G_TYPE_MDC, NULL);
+     }
+--- a/log4g/ndc.c
++++ b/log4g/ndc.c
+@@ -244,7 +244,7 @@
+ static Log4gNDC *
+ log4g_ndc_get_instance(void)
+ {
+-    Log4gNDC *self = g_private_get(priv);
++    Log4gNDC *self = priv ? g_private_get(priv) : NULL;
+     if (!self) {
+         self = g_object_new(LOG4G_TYPE_NDC, NULL);
+     }
+--- a/log4g/thread.c
++++ b/log4g/thread.c
+@@ -120,7 +120,7 @@
+ static Log4gThread *
+ log4g_thread_get_instance(void)
+ {
+-    Log4gThread *self = (Log4gThread *)g_private_get(priv);
++    Log4gThread *self = (Log4gThread *)(priv ? g_private_get(priv) : NULL);
+     if (!self) {
+         self = g_object_new(LOG4G_TYPE_THREAD, NULL);
+     }

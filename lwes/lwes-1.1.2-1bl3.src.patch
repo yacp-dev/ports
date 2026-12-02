@@ -1,5 +1,5 @@
---- origsrc/lwes-1.1.2/configure.ac	2018-02-13 07:57:21.000000000 +0900
-+++ src/lwes-1.1.2/configure.ac	2026-03-26 14:15:45.501685600 +0900
+--- origsrc/lwes-1.1.2/configure.ac	2018-02-12 22:57:21.000000000 +0000
++++ src/lwes-1.1.2/configure.ac	2026-12-02 11:06:13.169608800 +0000
 @@ -130,7 +130,6 @@ AC_CHECK_FUNCS(gettimeofday socket strer
  
  dnl Checks for libraries.
@@ -8,8 +8,8 @@
  flex --nounput -V > /dev/null 2>&1
  if test $? -eq 0 ; then
    FLEX_EXTRA_ARGS="--nounput"
---- origsrc/lwes-1.1.2/src/Makefile.am	2018-02-13 07:57:21.000000000 +0900
-+++ src/lwes-1.1.2/src/Makefile.am	2026-03-26 14:15:11.278649100 +0900
+--- origsrc/lwes-1.1.2/src/Makefile.am	2018-02-12 22:57:21.000000000 +0000
++++ src/lwes-1.1.2/src/Makefile.am	2026-12-02 11:06:13.169608800 +0000
 @@ -76,7 +76,7 @@ lib_LTLIBRARIES =							\
  
  liblwes_la_SOURCES = ${mysourcefiles}
@@ -19,8 +19,8 @@
  
  bin_PROGRAMS = \
    lwes-event-printing-listener \
---- origsrc/lwes-1.1.2/tests/Makefile.am	2018-02-13 07:57:21.000000000 +0900
-+++ src/lwes-1.1.2/tests/Makefile.am	2026-03-26 14:15:11.278649100 +0900
+--- origsrc/lwes-1.1.2/tests/Makefile.am	2018-02-12 22:57:21.000000000 +0000
++++ src/lwes-1.1.2/tests/Makefile.am	2026-12-02 11:06:13.169608800 +0000
 @@ -42,35 +42,19 @@ testtimefuncs_SOURCES = testtimefuncs.c
  testtimefuncs_LDADD =
  
@@ -70,4 +70,13 @@
 +INCLUDES = -I../src -I$(top_srcdir)/src ${myincludes}
  
  check_PROGRAMS = $(mytests)
+ 
+@@ -165,7 +149,7 @@ TESTS = testwrapper-testmarshallfuncs \
+         testwrapper-testlwes-calculate-max-event-size
+ 
+ 
+-testwrapper-%: % test-wrapper.sh test-wrapper.sh.in
++testwrapper-%: %$(EXEEXT) test-wrapper.sh test-wrapper.sh.in
+ 	@ln -sf test-wrapper.sh $@
+ 	@chmod +x test-wrapper.sh
  

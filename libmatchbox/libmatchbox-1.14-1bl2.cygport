@@ -1,5 +1,6 @@
 HOMEPAGE="https://git.yoctoproject.org/${PN}/"
-SRC_URI="https://git.yoctoproject.org/${PN}/snapshot/${P}.tar.gz"
+GIT_URI="https://git.yoctoproject.org/${PN}"
+GIT_REV="04b214a0d5cf8285e196d90bf2332626b12c74ef"
 
 CATEGORY="Libs"
 SUMMARY="Libraries for the Matchbox Desktop"
@@ -7,11 +8,22 @@ DESCRIPTION="Matchbox is a base environment for the X Window System running on n
 embedded platforms such as handhelds, set-top boxes, kiosks and anything else
 for which screen space, input mechanisms or system resources are limited."
 
-LICENSE="LGPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
+LICENSE="LGPL-2.0-or-later AND HPND"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later AND HPND"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libglib2.0-devel libjpeg-devel libpango1.0-devel libpng-devel libX11-devel libXext-devel libXft-devel"
+BUILD_REQUIRES="
+	check
+	libglib2.0-devel
+	libjpeg-devel
+	libpango1.0-devel
+	libpng-devel
+	libX11-devel
+	libXext-devel
+	libXft-devel
+"
+
+inherit git
 
 CYGCONF_ARGS="
 	--enable-jpeg
@@ -28,6 +40,8 @@ src_test()
 		oh.png
 		oh.xpm
 		overlay.png
+		test1.desktop
+		test2.desktop
 	"
 	MENUS="
 		Games.directory
@@ -60,6 +74,10 @@ src_test()
 		popd
 	popd
 }
+
+DOCS="
+	COPYING.HPND
+"
 
 DIFF_EXCLUDES="
 	mbconfig.h

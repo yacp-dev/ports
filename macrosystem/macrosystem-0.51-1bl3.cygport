@@ -21,6 +21,13 @@ src_patch_hook()
 	find . -name Makefile.in | xargs rm -f
 }
 
+src_test()
+{
+	cd ${B}/examples
+	verbose cp ${S}/examples/simple.txt .
+	PATH=${B}/src/.libs:${PATH} verbose ./simple.exe | grep "made by Gustavo Niemeyer"
+}
+
 PKG_NAMES="
 	${PN}
 	lib${PN}0

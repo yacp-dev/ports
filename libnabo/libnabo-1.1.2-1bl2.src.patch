@@ -1,0 +1,58 @@
+--- origsrc/libnabo-1.1.2/CMakeLists.txt	2024-05-27 14:32:26.000000000 +0000
++++ src/libnabo-1.1.2/CMakeLists.txt	2026-12-02 21:32:48.831103800 +0000
+@@ -240,7 +240,7 @@ add_library(${PROJECT_NAME}::${LIB_NAME}
+ # just go into 'cmake'.
+ install(
+ 	EXPORT ${PROJECT_NAME}-targets
+-	DESTINATION share/${PROJECT_NAME}/cmake
++	DESTINATION lib/cmake/${PROJECT_NAME}
+ 	NAMESPACE ${PROJECT_NAME}::
+ )
+ 
+@@ -260,7 +260,7 @@ get_property(libnabo_include_dirs DIRECT
+ # Configure & generate config file for local build tree
+ configure_package_config_file(libnaboConfig.cmake.in
+ 	"${PROJECT_BINARY_DIR}/libnaboConfig.cmake"
+-  		INSTALL_DESTINATION share/libnabo/cmake
++  		INSTALL_DESTINATION lib/cmake/libnabo
+ 		PATH_VARS PROJECT_NAME
+ 		)
+ 
+@@ -275,7 +275,7 @@ set(libnabo_include_dirs ${CMAKE_INSTALL
+ # We put the generated file for installation in a different repository (i.e., ./CMakeFiles/)
+ configure_package_config_file(libnaboConfig.cmake.in
+ 	"${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/libnaboConfig.cmake"
+-  		INSTALL_DESTINATION share/libnabo/cmake
++  		INSTALL_DESTINATION lib/cmake/libnabo
+ 		PATH_VARS PROJECT_NAME
+ 		)
+ 
+@@ -286,7 +286,7 @@ write_basic_package_version_file(libnabo
+ install(FILES
+ 	"${PROJECT_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/libnaboConfig.cmake"
+ 	"${PROJECT_BINARY_DIR}/libnaboConfigVersion.cmake"
+-	DESTINATION share/libnabo/cmake COMPONENT dev)
++	DESTINATION lib/cmake/libnabo COMPONENT dev)
+ 
+ 
+ #=============================================
+@@ -301,3 +301,19 @@ if (NOT TARGET uninstall)
+   add_custom_target(uninstall
+ 	  COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake)
+ endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libnabo.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libnabo
++Description: Fast K Nearset Neighbor library for low-dimensional spaces
++Version: ${PROJECT_VERSION}
++Requires: eigen3
++Libs: -L\${libdir} -lnabo
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libnabo.pc"
++	DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

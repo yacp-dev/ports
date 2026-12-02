@@ -9,17 +9,19 @@ templates. Its current CPU implementation is strongly inspired by ANN, but
 with more compact data types. On the average, libnabo is 5% to 20% faster than
 ANN."
 
-LICENSE="BSD-3-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE="BSD-3-Clause AND BSL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSL-1.0"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libboost-devel python39-devel python39-numpy"
+BUILD_REQUIRES="
+	eigen3
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DLIBNABO_BUILD_DOXYGEN:BOOL=OFF
-	-DPYTHON_CUSTOM_TARGET:PATH=/usr/lib/python3.9/site-packages
+	-DLIBNABO_BUILD_PYTHON:BOOL=OFF
 	-DSHARED_LIBS:BOOL=ON
 "
 
@@ -37,7 +39,6 @@ PKG_NAMES="
 	${PN}
 	${PN}1
 	${PN}-devel
-	python39-${PN}
 "
 libnabo_CONTENTS="
 	usr/share
@@ -51,10 +52,6 @@ libnabo_devel_CONTENTS="
 	usr/lib/${PN}*
 	usr/lib/pkgconfig
 "
-python39_libnabo_CONTENTS="
-	usr/lib/python3.9
-"
 libnabo_SUMMARY="${SUMMARY} (licensing & readmes)"
 libnabo1_SUMMARY="${SUMMARY} (runtime)"
 libnabo_devel_SUMMARY="${SUMMARY} (development)"
-python39_libnabo_SUMMARY="${SUMMARY} (python39 bindings)"

@@ -15,28 +15,38 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DWITH_GMF_CTEST:BOOL=ON
 "
 
 DOCS="
 	copyright.txt
 "
 
+src_test()
+{
+	cd ${B}
+	local status=0
+	PATH=${B}/sources:${PATH} ninja_test || status=$?
+	verbose rm -f ${S}/examples/out2.sol ${S}/examples/poly.mesh ${S}/examples/tri.mesh
+	return ${status}
+}
+
 PKG_NAMES="
 	libMeshb
-	libMeshb7
+	libMeshb8
 	libMeshb-devel
 "
 libMeshb_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
-libMeshb7_CONTENTS="
-	usr/bin/cyg*-7.dll
+libMeshb8_CONTENTS="
+	usr/bin/cyg*-8.dll
 "
 libMeshb_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 libMeshb_SUMMARY="${SUMMARY} (utilities)"
-libMeshb7_SUMMARY="${SUMMARY} (runtime)"
+libMeshb8_SUMMARY="${SUMMARY} (runtime)"
 libMeshb_devel_SUMMARY="${SUMMARY} (development)"

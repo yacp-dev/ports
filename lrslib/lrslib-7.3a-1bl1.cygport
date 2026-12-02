@@ -1,0 +1,152 @@
+HOMEPAGE="https://cgm.cs.mcgill.ca/~avis/C/lrs.html"
+SRC_URI="https://cgm.cs.mcgill.ca/~avis/C/${PN}/archive/${PN}-0${PV//./}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/lrslib/raw/2f126f63b86a652952f5d4d8321e842a482a2da8/f/lrslib-c23.patch
+"
+SRC_DIR="${PN}-0${PV//./}"
+
+CATEGORY="Math"
+SUMMARY="Reverse search for vertex enumeration/convex hull problems"
+DESCRIPTION="lrslib is a self-contained ANSI C implementation as a callable library
+of the reverse search algorithm for vertex enumeration/convex hull
+problems and comes with a choice of three arithmetic packages.  Input
+file formats are compatible with Komei Fukuda's cdd package (cddlib).
+All computations are done exactly in either multiple precision or fixed
+integer arithmetic.  Output is not stored in memory, so even problems
+with very large output sizes can sometimes be solved."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgmp-devel
+"
+
+# The upstream makefile does not build a shared library on Cygwin,
+# so compile the objects and link the DLL here.
+src_compile()
+{
+	cd ${S}
+
+	local arith=lrsarith-011
+	local cflags="${CFLAGS} -fopenmp -DPLRS -DMA -I. -I${arith}"
+	local gmpflags="${cflags} -DGMP"
+	local intflags="${cflags} -DSAFE -DLRSLONG"
+	local libs="-L. -llrs -lgmp"
+
+	verbose gcc ${gmpflags} -c -o ${arith}/lrsgmp.o ${arith}/lrsgmp.c
+	verbose gcc ${intflags} -c -o ${arith}/lrslong1.o ${arith}/lrslong.c
+	verbose gcc ${gmpflags} -c -o lrslibgmp.o lrslib.c
+	verbose gcc ${intflags} -c -o lrslib1.o lrslib.c
+	verbose gcc ${gmpflags} -c -o lrsdriver.o lrsdriver.c
+	verbose gcc ${gmpflags} -c -o lrsnashlib.o lrsnashlib.c
+	verbose gcc ${intflags} -DB128 -c -o ${arith}/lrslong2.o ${arith}/lrslong.c
+	verbose gcc ${intflags} -DB128 -c -o lrslib2.o lrslib.c
+
+	verbose gcc ${cflags} ${LDFLAGS} -shared \
+		-Wl,--out-implib=liblrs.dll.a \
+		-o cyglrs-1.dll \
+		${arith}/lrslong2.o lrslib2.o ${arith}/lrsgmp.o \
+		${arith}/lrslong1.o lrslibgmp.o lrslib1.o lrsdriver.o \
+		lrsnashlib.o -lgmp
+
+	verbose gcc ${intflags} ${LDFLAGS} -DB128 lrs.c -o lrs ${libs}
+	verbose gcc ${intflags} ${LDFLAGS} -DB128 lrsnash.c -o lrsnash2 ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} lrs.c -o lrsgmp ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} lrsnash.c -o lrsnash ${libs}
+	verbose gcc ${intflags} ${LDFLAGS} lrsnash.c -o lrsnash1 ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} 2nash.c -o 2nash ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} hvref.c -o hvref ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} inedel.c -o inedel ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} polyv.c -o polyv ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} setupnash.c -o setupnash ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} setupnash2.c -o setupnash2 ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} -Dcopy=copy_dict_1 \
+		-Dlrs_mp_init=lrs_mp_init_1 -DLRSMP -Dpmp=pmp_1 \
+		-Drattodouble=rattodouble_1 -Dreadrat=readrat_1 \
+		rat2float.c -o rat2float ${libs}
+	verbose gcc ${gmpflags} ${LDFLAGS} float2rat.c -o float2rat ${libs}
+}
+
+src_install()
+{
+	cd ${S}
+	local arith=lrsarith-011
+
+	dobin cyglrs-1.dll
+	dolib liblrs.dll.a
+
+	dobin lrs.exe lrsgmp.exe lrsnash.exe lrsnash1.exe lrsnash2.exe \
+		2nash.exe hvref.exe inedel.exe polyv.exe setupnash.exe \
+		setupnash2.exe rat2float.exe float2rat.exe
+	for f in fel minrep redund
+	do
+		verbose ln -s lrs.exe ${D}/usr/bin/${f}.exe
+	done
+
+	# Fix up the include directives so the headers work from
+	# <lrslib/...>, as other distributions do.
+	insinto /usr/include/lrslib
+	sed -r 's|"(lrs.*\.h)"|<lrslib/\1>|' lrslib.h > ${T}/lrslib.h
+	sed -r 's|"(lrs.*\.h)"|<lrslib/\1>|' ${arith}/lrsarith.h \
+		> ${T}/lrsarith.h
+	sed -e 's|"gmp.h"|<gmp.h>|' ${arith}/lrsgmp.h > ${T}/lrsgmp.h
+	sed -e 's|"lrsrestart.h"|<lrslib/lrsrestart.h>|' lrsdriver.h \
+		> ${T}/lrsdriver.h
+	doins ${T}/lrslib.h ${T}/lrsarith.h ${T}/lrsgmp.h ${T}/lrsdriver.h
+	doins ${arith}/lrslong.h ${arith}/lrsmp.h lrsnashlib.h lrsrestart.h
+
+	# Upstream ships no .pc.  The headers pick the arithmetic from the
+	# macros the library itself was built with (GMP, MA, PLRS).
+	cat > ${T}/lrslib.pc <<-EOT
+		prefix=/usr
+		exec_prefix=\${prefix}
+		libdir=\${exec_prefix}/lib
+		includedir=\${prefix}/include
+
+		Name: lrslib
+		Description: ${SUMMARY}
+		Version: ${PV}
+		Requires: gmp
+		Libs: -L\${libdir} -llrs -fopenmp
+		Cflags: -I\${includedir} -DMA -DGMP -DPLRS
+	EOT
+	insinto /usr/lib/pkgconfig
+	doins ${T}/lrslib.pc
+
+	doman man/man1/*.1 man/man5/*.5 ${arith}/man/man5/lrsarith.5
+
+	dodoc README
+}
+
+src_test()
+{
+	cd ${S}
+	PATH=${S}:${PATH} verbose ./polyv --version
+}
+
+PKG_NAMES="
+	${PN}
+	liblrs1
+	liblrs-devel
+"
+lrslib_CONTENTS="
+	usr/bin/*.exe
+	usr/bin/fel
+	usr/bin/minrep
+	usr/bin/redund
+	usr/share/doc
+	usr/share/man/man1
+"
+liblrs1_CONTENTS="
+	usr/bin/cyglrs-1.dll
+"
+liblrs_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man5
+"
+lrslib_SUMMARY="${SUMMARY} (utilities)"
+liblrs1_SUMMARY="${SUMMARY} (runtime)"
+liblrs_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,13 +1,13 @@
---- origsrc/libmt_client-0.1.98/Makefile.am	2003-02-08 04:07:28.000000000 +0900
-+++ src/libmt_client-0.1.98/Makefile.am	2024-10-29 11:45:39.999777900 +0900
+--- origsrc/libmt_client-0.1.98/Makefile.am	2003-02-07 19:07:28.000000000 +0000
++++ src/libmt_client-0.1.98/Makefile.am	2026-12-02 21:00:52.033173200 +0000
 @@ -1,2 +1,5 @@
  SUBDIRS=src
  EXTRA_DIST=libmt_client.m4 BUGS libmt_client.spec.in libmt_client.spec
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libmt_client-0.1.98/configure.in	2003-02-08 08:28:38.000000000 +0900
-+++ src/libmt_client-0.1.98/configure.in	2024-10-29 11:46:39.086974700 +0900
+--- origsrc/libmt_client-0.1.98/configure.in	2003-02-07 23:28:38.000000000 +0000
++++ src/libmt_client-0.1.98/configure.in	2026-12-02 21:00:52.033173200 +0000
 @@ -1,8 +1,8 @@
  # Process this file with autoconf to produce a configure script.
 -AC_INIT(src/mt_client.h)
@@ -37,8 +37,8 @@
  	libmt_client.spec
 +	libmt_client.pc
  ])
---- origsrc/libmt_client-0.1.98/libmt_client.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libmt_client-0.1.98/libmt_client.pc.in	2024-10-29 11:47:30.169301700 +0900
+--- origsrc/libmt_client-0.1.98/libmt_client.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libmt_client-0.1.98/libmt_client.pc.in	2026-12-02 21:00:52.035199800 +0000
 @@ -0,0 +1,11 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -51,14 +51,14 @@
 +Libs: -L${libdir} -lmt_client
 +Cflags: -I${includedir}
 +Requires: glib-2.0 libmaitretarot
---- origsrc/libmt_client-0.1.98/src/Makefile.am	2003-02-08 04:10:19.000000000 +0900
-+++ src/libmt_client-0.1.98/src/Makefile.am	2024-10-29 11:39:48.135846100 +0900
+--- origsrc/libmt_client-0.1.98/src/Makefile.am	2003-02-07 19:10:19.000000000 +0000
++++ src/libmt_client-0.1.98/src/Makefile.am	2026-12-02 21:00:52.035199800 +0000
 @@ -3,9 +3,10 @@ lib_LTLIBRARIES=libmt_client.la
  headersdir=$(prefix)/include
  headers_DATA=mt_client.h
  
 -INCLUDES=${GLIB_CFLAGS} -DLIBMT_MAJOR=$(LIBMT_MAJOR) -DLIBMT_MINOR=$(LIBMT_MINOR) -DLIBMT_MICRO=$(LIBMT_MICRO)
-+INCLUDES=${GLIB_CFLAGS} ${LIBMAITRETAROR_CFLAGS} -DLIBMT_MAJOR=$(LIBMT_MAJOR) -DLIBMT_MINOR=$(LIBMT_MINOR) -DLIBMT_MICRO=$(LIBMT_MICRO)
++INCLUDES=${GLIB_CFLAGS} ${LIBMAITRETAROT_CFLAGS} -DLIBMT_MAJOR=$(LIBMT_MAJOR) -DLIBMT_MINOR=$(LIBMT_MINOR) -DLIBMT_MICRO=$(LIBMT_MICRO)
  libmt_client_la_SOURCES= \
  	$(headers_DATA) \
  	mt_client_game.c mt_client_player.c
@@ -66,19 +66,8 @@
 -libmt_client_la_LDFLAGS=${GLIB_LIBS} -version-info ${LIBMT_MAJOR}:${LIBMT_MICRO}:${LIBMT_MINOR}
 +libmt_client_la_LDFLAGS = -no-undefined -version-info ${LIBMT_MAJOR}:${LIBMT_MICRO}:${LIBMT_MINOR}
 +libmt_client_la_LIBADD = ${GLIB_LIBS} ${LIBMAITRETAROT_LIBS}
---- origsrc/libmt_client-0.1.98/src/mt_client_game.c	2003-02-08 04:10:19.000000000 +0900
-+++ src/libmt_client-0.1.98/src/mt_client_game.c	2024-10-29 11:41:57.832367600 +0900
-@@ -56,7 +56,7 @@ player_callback (libmt_client_player_t *
- 	}
-       else
- 	{
--	  g_printerr (str_err_function[num]);
-+	  g_printerr ("%s", str_err_function[num]);
- 	  exit (-1);
- 	}
-     }
---- origsrc/libmt_client-0.1.98/src/mt_client_player.c	2003-02-08 04:10:19.000000000 +0900
-+++ src/libmt_client-0.1.98/src/mt_client_player.c	2024-10-29 11:43:57.404094900 +0900
+--- origsrc/libmt_client-0.1.98/src/mt_client_player.c	2003-02-07 19:10:19.000000000 +0000
++++ src/libmt_client-0.1.98/src/mt_client_player.c	2026-12-02 21:00:52.037222900 +0000
 @@ -26,6 +26,10 @@
  
  #define player_set_type(t,a,b) (t)->type = (a); (t)->value=(b)

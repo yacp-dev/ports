@@ -7,16 +7,26 @@ SUMMARY="Minimal Acyclic Finite-State Automata"
 DESCRIPTION="libMAFSA is an implementation of the minimal finit state automaton using as
 storage for dictionaries."
 
-LICENSE="LGPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE="LicenseRef-libMAFSA"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-libMAFSA"
 # LICENSE_URI=""
 
 inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 "
+
+src_test()
+{
+	cd ${B}
+	printf 'apple\t1\nbanana\t2\ncherry\t3\n' | verbose ./dic_compiler.exe test.dic
+	printf 'banana\t2\ncherry\t3\nplum not found\n' > expected.txt
+	printf 'banana\ncherry\nplum\n' | ./dic_finder.exe test.dic > actual.txt
+	verbose diff -u expected.txt actual.txt
+}
 
 PKG_NAMES="
 	${PN}

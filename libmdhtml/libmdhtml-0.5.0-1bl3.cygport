@@ -10,7 +10,11 @@ LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libQt5Core-devel libQt5Gui-devel libQt5WebKit-devel"
+BUILD_REQUIRES="
+	libQt5Core-devel
+	libQt5Gui-devel
+	libQt5WebKit-devel
+"
 
 inherit cmake
 
@@ -18,12 +22,21 @@ CYGCMAKE_ARGS="
 	-DMDHTML_INSTALL_LIBS:BOOL=ON
 	-DMDHTML_SHARED:BOOL=ON
 	-DMDHTML_QT_SUPPORT:BOOL=ON
+	-DMDHTML_BUILD_BIN:BOOL=ON
 	-DSOVERSION:STRING=${PV[1]}
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 DOCS="
 	CHANGELOG.md
 "
+
+src_test()
+{
+	cd ${B}
+	export PATH=${B}/src:${PATH}
+	verbose ./src/bin/md2html.exe -h | grep -F "md2html [-h] infile outfile"
+}
 
 PKG_NAMES="
 	libmdhtml
@@ -37,7 +50,7 @@ libmdhtml_CONTENTS="
 	usr/share
 "
 libMdHtml__0_CONTENTS="
-	usr/bin/cygMdHtml++-${PV[1]}.dll
+	usr/bin/cygMdHtml++-0.dll
 "
 libMdHtml___devel_CONTENTS="
 	usr/include/libmdhtml/*.hpp
@@ -46,7 +59,7 @@ libMdHtml___devel_CONTENTS="
 	usr/lib/pkgconfig/LibMdHtml++.pc
 "
 libMdHtmlQt0_CONTENTS="
-	usr/bin/cygMdHtmlQt-${PV[1]}.dll
+	usr/bin/cygMdHtmlQt-0.dll
 "
 libMdHtmlQt_devel_CONTENTS="
 	usr/include/libmdhtml/qt/*.hpp

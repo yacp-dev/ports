@@ -6,11 +6,17 @@ SUMMARY="Fork of libstrophe for use in Profanity"
 DESCRIPTION="libmesode is a fork of libstrophe (http://strophe.im/libstrophe/) for use in
 Profanity (http://www.profanity.im/)."
 
-LICENSE="GPL-3.0-or-later AND MIT"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
+LICENSE="MIT OR GPL-3.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: MIT OR GPL-3.0-only"
 LICENSE_URI="LICENSE.txt"
 
-BUILD_REQUIRES="libexpat-devel libssl-devel"
+BUILD_REQUIRES="
+	libexpat-devel
+	libssl-devel
+"
+
+# C23 makes () mean (void), which breaks upstream handler casts
+CFLAGS+=" -std=gnu17"
 
 DOCS="
 	*LICENSE.txt

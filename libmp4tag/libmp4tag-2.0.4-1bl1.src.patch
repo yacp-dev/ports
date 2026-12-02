@@ -1,0 +1,22 @@
+--- origsrc/libmp4tag-2.0.4/CMakeLists.txt	2026-05-09 17:27:44.000000000 +0000
++++ src/libmp4tag-2.0.4/CMakeLists.txt	2026-12-02 13:52:47.622878100 +0000
+@@ -64,7 +64,7 @@ include (CheckSymbolExists)
+ include (CheckStructHasMember)
+ 
+ set (LIBMP4TAG_LIBNAME libmp4tag)
+-if (SYSWIN)
++if (SYSWIN OR CYGWIN)
+   # cmake on msys2 loves to put the lib prefix in front
+   # difficult to work around
+   set (LIBMP4TAG_LIBNAME mp4tag)
+@@ -266,7 +266,9 @@ add_library (${LIBMP4TAG_LIBNAME}
+   mp4writeutil.c
+   mp4const.c
+ )
+-set_target_properties (${LIBMP4TAG_LIBNAME} PROPERTIES PREFIX "")
++if (NOT CYGWIN)
++  set_target_properties (${LIBMP4TAG_LIBNAME} PROPERTIES PREFIX "")
++endif()
+ if (SYSWIN)
+   set_target_properties (${LIBMP4TAG_LIBNAME} PROPERTIES PREFIX "lib")
+ endif()

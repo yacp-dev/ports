@@ -1,0 +1,44 @@
+--- origsrc/libMXF-1.1/mxf/CMakeLists.txt	2023-01-26 12:39:54.000000000 +0000
++++ src/libMXF-1.1/mxf/CMakeLists.txt	2026-12-02 21:02:22.845238800 +0000
+@@ -122,8 +122,8 @@ include("${PROJECT_SOURCE_DIR}/cmake/sou
+ set_source_filename(MXF "${CMAKE_CURRENT_LIST_DIR}" "libMXF")
+ 
+ install(TARGETS MXF
++    RUNTIME DESTINATION bin
+     ARCHIVE DESTINATION lib
+-    LIBRARY DESTINATION lib
+ )
+ 
+ install(FILES ${MXF_headers} DESTINATION include/mxf)
+--- origsrc/libMXF-1.1/mxf/mxf_utils.c	2023-01-26 12:39:54.000000000 +0000
++++ src/libMXF-1.1/mxf/mxf_utils.c	2026-12-02 21:02:22.849279900 +0000
+@@ -846,7 +846,7 @@ uint32_t mxf_get_system_page_size()
+     uint32_t pageSize;
+ #if defined (_WIN32)
+     SYSTEM_INFO systemInfo;
+-#else
++#elif !defined(__CYGWIN__)
+     long psResult;
+     char errorBuf[128];
+ #endif
+@@ -854,6 +854,9 @@ uint32_t mxf_get_system_page_size()
+ #if defined (_WIN32)
+     GetSystemInfo(&systemInfo);
+     pageSize = systemInfo.dwPageSize;
++#elif defined(__CYGWIN__)
++    /* sysconf() returns the 64 KiB allocation granularity, not the page size */
++    pageSize = 4096;
+ #else
+     psResult = sysconf(_SC_PAGESIZE);
+     if (psResult < 0) {
+--- origsrc/libMXF-1.1/tools/MXFDump/MXFDump.cpp	2023-01-26 12:39:54.000000000 +0000
++++ src/libMXF-1.1/tools/MXFDump/MXFDump.cpp	2026-12-02 21:02:22.866695400 +0000
+@@ -90,7 +90,7 @@
+ #elif defined(__GNUC__) && defined(__i386__) && defined(__FreeBSD__)
+ #define MXF_COMPILER_GCC_INTEL_FREEBSD
+ #define MXF_OS_UNIX
+-#elif defined(__GNUC__) && defined(__i386__) && defined(__CYGWIN__)
++#elif defined(__GNUC__) && defined(__CYGWIN__)
+ #define MXF_COMPILER_GCC_INTEL_CYGWIN
+ #define MXF_OS_UNIX
+ #elif defined(__GNUC__) && defined(__sparc__) && defined(__sun__)

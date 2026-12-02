@@ -1,0 +1,68 @@
+HOMEPAGE="https://github.com/BBC-archive/${PN}"
+GIT_VERSION_TRACKING_REV="904dbda1336ba4b9a1415a68d5f203f576b696bb"
+SRC_URI="
+	https://github.com/BBC-archive/${PN}/archive/refs/tags/v${PV}.tar.gz
+	https://github.com/andrew-hardin/cmake-git-version-tracking/archive/${GIT_VERSION_TRACKING_REV}.tar.gz#/cmake-git-version-tracking-${GIT_VERSION_TRACKING_REV}.tar.gz
+"
+
+CATEGORY="Libs"
+SUMMARY="MXF I/O library written in C"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libuuid-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose mkdir deps
+	verbose mv ${origsrcdir}/cmake-git-version-tracking-${GIT_VERSION_TRACKING_REV} deps/cmake-git-version-tracking
+	# upstream's CMake applies this only to a copy it clones itself
+	verbose patch -p1 -d deps/cmake-git-version-tracking -i ${PWD}/cmake/git_version_904dbda.patch
+	# version string for a build from a source archive, without .git
+	verbose sed -i 's|^// #define PACKAGE_GIT_VERSION_STRING ""|#define PACKAGE_GIT_VERSION_STRING "v'${PV}'"|' fallback_git_version.h
+}
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DGIT_EXECUTABLE:FILEPATH=/usr/bin/false
+"
+
+DOCS="
+	deps/cmake-git-version-tracking/LICENSE
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/mxf:${PATH} ninja_test
+}
+
+PKG_NAMES="
+	libMXF
+	libMXF1
+	libMXF-devel
+"
+libMXF_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libMXF1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libMXF_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libMXF_SUMMARY="${SUMMARY} (utilities)"
+libMXF1_SUMMARY="${SUMMARY} (runtime)"
+libMXF_devel_SUMMARY="${SUMMARY} (development)"

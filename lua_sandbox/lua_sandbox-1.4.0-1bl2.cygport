@@ -10,12 +10,20 @@ This broadens the audience that the data can be exposed to and facilitates new
 uses of the data (i.e. debugging, monitoring, dynamic provisioning, SLA
 analysis, intrusion detection, ad-hoc reporting, etc.)"
 
+LICENSE="MPL-2.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0 AND MIT"
+LICENSE_URI="LICENSE.txt"
+
 inherit cmake
 
 src_test()
 {
 	cd ${B}
-	PATH=${B}/src:${B}/src/heka:${B}/src/test:${B}/src/util:${PATH} ninja_test
+	# test_util reads "Makefile" in its cwd; a Ninja build has none
+	verbose touch ${B}/src/util/test/Makefile
+	PATH=${B}/src:${B}/src/heka:${B}/src/test:${B}/src/util:${PATH} ninja_test || status=$?
+	verbose rm -f ${B}/src/util/test/Makefile
+	return ${status}
 }
 
 PKG_NAMES="
@@ -28,7 +36,10 @@ lua_sandbox_CONTENTS="
 	usr/share
 "
 libluasandbox0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygluasandbox-0.dll
+	usr/bin/cygluasandboxheka-0.dll
+	usr/bin/cygluasandboxtest-0.dll
+	usr/bin/cygluasandboxutil-0.dll
 "
 libluasandbox_devel_CONTENTS="
 	usr/include

@@ -1,0 +1,20 @@
+--- origsrc/libmurmurhash-1.6/Makefile.am	2023-05-18 14:24:56.000000000 +0000
++++ src/libmurmurhash-1.6/Makefile.am	2026-12-02 21:06:33.992398600 +0000
+@@ -6,7 +6,7 @@ lib_LTLIBRARIES  = libmurmurhash.la
+ libmurmurhashdir=$(includedir)
+ libmurmurhash_HEADERS= murmurhash.h
+ libmurmurhash_la_SOURCES = PMurHash.c murmurhash.c PMurHash.h
+-libmurmurhash_la_LDFLAGS = -version-info @LIB_VERSION@
++libmurmurhash_la_LDFLAGS = -no-undefined -version-info @LIB_VERSION@
+ 
+ libmurmurhash_la_CPPFLAGS = $(INCLUDES)
+ 
+@@ -37,7 +37,7 @@ mmh_ref_SOURCES = test/mmh_old.c test/Mu
+ 
+ dist_noinst_DATA += test/almostempty test/almostempty.hash
+ 
+-check: mmh mmh_old
++check: mmh$(EXEEXT) mmh_old$(EXEEXT)
+ 	./mmh $(top_srcdir)/test/almostempty | diff $(top_srcdir)/test/almostempty.hash -
+ 	./mmh_old $(top_srcdir)/test/almostempty | diff $(top_srcdir)/test/almostempty.hash -
+ 

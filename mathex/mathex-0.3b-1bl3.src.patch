@@ -1,0 +1,24 @@
+--- origsrc/mathex/CMakeLists.txt	2026-12-02 21:23:32.728755600 +0000
++++ src/mathex/CMakeLists.txt	2026-12-02 21:23:32.934439300 +0000
+@@ -17,5 +17,20 @@ target_link_libraries(tabletest mathex)
+ target_link_libraries(userfunctest mathex)
+ target_link_libraries(inttest mathex)
+ 
+-install(TARGETS mathex LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(TARGETS mathex RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ install(FILES mathex.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mathex.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: mathex
++Description: C++ library to parse/evaluate mathematical expressions
++Version: ${VERSION}
++Libs: -L\${libdir} -lmathex
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mathex.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

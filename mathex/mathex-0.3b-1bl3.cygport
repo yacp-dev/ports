@@ -1,7 +1,7 @@
 HOMEPAGE="https://sourceforge.net/projects/sscilib/"
 SRC_URI="
 	mirror://sourceforge/sscilib/${PN}-0.3-b.zip
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/CMakeLists.txt
+	https://src.fedoraproject.org/rpms/${PN}/raw/48bdf028ea367e12cf6a1e89f085a85dd50597c4/f/CMakeLists.txt
 "
 SRC_DIR="${PN}"
 
@@ -24,6 +24,12 @@ DOCS="
 	lesser.txt
 	license.txt
 "
+
+src_test()
+{
+	cd ${B}
+	printf '3\n4\nnorm(x,y)\n' | verbose ./userfunctest.exe | grep -F 'f(3,4) = 5'
+}
 
 PKG_NAMES="
 	${PN}

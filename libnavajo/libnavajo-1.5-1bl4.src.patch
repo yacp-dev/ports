@@ -1,5 +1,5 @@
---- origsrc/libnavajo-1.5/CMakeLists.txt	2017-05-25 04:26:23.000000000 +0900
-+++ src/libnavajo-1.5/CMakeLists.txt	2024-09-23 17:26:08.453470300 +0900
+--- origsrc/libnavajo-1.5/CMakeLists.txt	2017-05-24 19:26:23.000000000 +0000
++++ src/libnavajo-1.5/CMakeLists.txt	2026-12-02 23:46:44.421903000 +0000
 @@ -86,10 +86,14 @@ set(EXECUTABLE_OUTPUT_PATH "${CMAKE_BINA
  ###############      build the library     #####################
  
@@ -31,26 +31,21 @@
  
  ############### navajoPrecompiler binary generation ###################
  file( GLOB  navajoPrecompiler_source ${PROJECT_SOURCE_DIR}/src/navajoPrecompiler.cc )
-@@ -126,3 +132,9 @@ COMMENT "Generating API documentation wi
+@@ -126,3 +132,17 @@ COMMENT "Generating API documentation wi
  )
  endif(DOXYGEN_FOUND)
  
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libnavajo.pc.in ${CMAKE_BINARY_DIR}/libnavajo.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libnavajo.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libnavajo-1.5/libnavajo.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libnavajo-1.5/libnavajo.pc.in	2024-09-23 17:25:21.487746400 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libnavajo.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=${CMAKE_INSTALL_PREFIX}
++libdir=${CMAKE_INSTALL_PREFIX}/lib
++includedir=${CMAKE_INSTALL_PREFIX}/include
 +
 +Name: libnavajo
 +Description: Http server with local dynamic or precompiled repository containers
-+Version: @LIBNAVAJO_VERSION@
-+Libs: -L${libdir} -lnavajo
-+Cflags: -I${includedir}
++Version: ${LIBNAVAJO_VERSION}
++Requires: libssl zlib
++Libs: -L\${libdir} -lnavajo
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libnavajo.pc" DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)

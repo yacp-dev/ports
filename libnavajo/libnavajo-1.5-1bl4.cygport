@@ -7,16 +7,20 @@ DESCRIPTION="Libnavajo makes it easy to run an HTTP server into your own applica
 implement dynamic pages, and include all the web pages you want (local or
 compiled into your project)"
 
-LICENSE="CECILL-C"
-LICENSE_SPDX="SPDX-License-Identifier: CECILL-C"
+LICENSE="CECILL-C AND GPL-3.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: CECILL-C AND GPL-3.0-only"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libssl-devel zlib-devel"
+BUILD_REQUIRES="
+	libssl-devel
+	zlib-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 src_install()
@@ -27,6 +31,17 @@ src_install()
 	cd ${S}
 	insinto /usr/lib/cmake/${PN}
 	doins FindLibnavajo.cmake
+}
+
+src_test()
+{
+	cd ${B}
+
+	# no test suite upstream; without arguments it prints its usage and exits 1
+	local out status=0
+	out=$(verbose ./bin/navajoPrecompiler.exe 2>&1) || status=$?
+	echo "${out}"
+	[[ ${status} -eq 1 && ${out} == *Usage:* ]]
 }
 
 PKG_NAMES="

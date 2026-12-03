@@ -1,5 +1,5 @@
-HOMEPAGE="https://github.com/ami-iit/${PN}"
-SRC_URI="https://github.com/ami-iit/${PN}/archive/refs/tags/v${PV}.tar.gz"
+HOMEPAGE="https://github.com/gbionics/${PN}"
+SRC_URI="https://github.com/gbionics/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++ wrapper of the matio library"
@@ -8,11 +8,16 @@ memory allocation and deallocation. It can be used for reading and writing
 binary MATLAB .mat files from C++, without the need to access or rely on
 MATLAB's own shared libraries."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libmatio-devel"
+BUILD_REQUIRES="
+	eigen3
+	libCatch2-devel
+	libmatio-devel
+	visit_struct
+"
 
 export CXXFLAGS="${CXXFLAGS} -fpermissive"
 
@@ -25,6 +30,7 @@ CYGCMAKE_ARGS="
 
 DOCS="
 	CHANGELOG.md
+	README.md
 "
 
 PKG_NAMES="
@@ -45,3 +51,4 @@ libmatioCpp_devel_CONTENTS="
 matio_cpp_SUMMARY="${SUMMARY} (licensing & readmes)"
 libmatioCpp0_SUMMARY="${SUMMARY} (runtime)"
 libmatioCpp_devel_SUMMARY="${SUMMARY} (development)"
+libmatioCpp_devel_REQUIRES="eigen3 visit_struct"

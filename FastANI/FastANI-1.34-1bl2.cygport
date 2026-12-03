@@ -1,0 +1,38 @@
+HOMEPAGE="https://github.com/ParBLiSS/${PN}"
+GIT_URI="https://github.com/ParBLiSS/${PN}.git"
+GIT_TAG="v${PV}"
+
+CATEGORY="Science"
+SUMMARY="Fast alignment-free computation of whole-genome Average Nucleotide Identity"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="Apache-2.0 AND BSL-1.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND BSL-1.0 AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libCatch2-devel
+	libgsl-devel
+	zlib-devel
+"
+
+inherit cmake
+inherit git
+
+# test data stored in Git LFS
+_lfs="https://media.githubusercontent.com/media/ParBLiSS/FastANI/88c0cf9f843bb8928750c1b6192c0308e73d38ad/tests/data/D4"
+SRC_URI+="
+	${_lfs}/2000031001.LargeContigs.fna
+	${_lfs}/2000031004.LargeContigs.fna
+	${_lfs}/2000031006.LargeContigs.fna
+	${_lfs}/2000031008.LargeContigs.fna
+	${_lfs}/2000031009.LargeContigs.fna
+"
+
+src_test()
+{
+	cd ${B}
+	# replace the Git LFS pointers with the real files
+	verbose cp ${S}/*.LargeContigs.fna data/D4/
+	ninja_test
+}

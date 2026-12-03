@@ -1,5 +1,5 @@
---- origsrc/libofetion-2.2.2/CMakeLists.txt	2012-01-02 02:41:32.000000000 +0900
-+++ src/libofetion-2.2.2/CMakeLists.txt	2026-02-15 19:01:57.958755800 +0900
+--- origsrc/libofetion-2.2.2/CMakeLists.txt	2012-01-01 17:41:32.000000000 +0000
++++ src/libofetion-2.2.2/CMakeLists.txt	2026-12-03 11:21:12.112212900 +0000
 @@ -10,7 +10,7 @@ set(LIBOFETION_API_VERSION "1.2.0")
  set(LIBOFETION_ABI_VERSION "1.1.0")
  set(LIBOFETION_ABI_MAJOR_VERSION "1")
@@ -35,3 +35,14 @@
  file(GLOB ofetion_INCLUDES "./*.h")
  install(FILES ${ofetion_INCLUDES} DESTINATION ${INCLUDE_INSTALL_DIR} COMPONENT Devel)
  
+--- origsrc/libofetion-2.2.2/fetion_login.c	2012-01-01 17:41:32.000000000 +0000
++++ src/libofetion-2.2.2/fetion_login.c	2026-12-03 11:21:12.114223900 +0000
+@@ -85,7 +85,7 @@ char* generate_response(const char *nouc
+ 	bne = BN_new();
+ 	BN_hex2bn(&bnn, modulus);
+ 	BN_hex2bn(&bne, exponent);
+-	r->n = bnn;	r->e = bne;	r->d = NULL;
++	RSA_set0_key(r, bnn, bne, NULL);
+ //	RSA_print_fp(stdout, r, 5);
+ 	flen = RSA_size(r);
+ 	out =  (unsigned char*)malloc(flen);

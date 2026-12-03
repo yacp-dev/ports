@@ -3,10 +3,18 @@ SRC_URI="https://github.com/PCMSolver/${PN}/archive/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="API for the Polarizable Continuum Model"
-DESCRIPTION="PCMSolver is an API for solving the Polarizable Continuum Model electrostatic
-problem."
+DESCRIPTION="PCMSolver is an API for solving the Polarizable Continuum Model
+electrostatic problem."
 
-BUILD_REQUIRES="gcc-fortran zlib-devel"
+LICENSE="LGPL-3.0-or-later AND MIT AND MIT-0 AND MPL-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND MIT AND MIT-0 AND MPL-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	libboost-devel
+	zlib-devel
+"
 
 export CFLAGS="${CFLAGS} -D_GNU_SOURCE"
 export CXXFLAGS="${CXXFLAGS} -D_GNU_SOURCE"
@@ -14,15 +22,15 @@ export CXXFLAGS="${CXXFLAGS} -D_GNU_SOURCE"
 inherit cmake
 
 CYGCMAKE_ARGS="
-	-DENABLE_TESTS:BOOL=OFF
-	-DSHARED_LIBRARY_ONLY:BOOL=ON
+	-DENABLE_TESTS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DVERSION:STRING=${PV}
 "
 
 src_test()
 {
 	cd ${B}
-	ninja_test
+	PATH=${B}/bin:${PATH} ninja_test
 }
 
 DOCS="
@@ -42,7 +50,7 @@ pcmsolver_CONTENTS="
 	usr/share
 "
 libpcm1_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-1.dll
 "
 libpcm_devel_CONTENTS="
 	usr/include

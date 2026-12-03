@@ -1,0 +1,67 @@
+HOMEPAGE="https://sourceforge.net/projects/omxil/"
+SRC_URI="mirror://sourceforge/omxil/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/21e9d4088fd552f6ef6fffd698e926451f0ad17a/f/${P}-fix_Werror.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/21e9d4088fd552f6ef6fffd698e926451f0ad17a/f/${P}-nodoc.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/21e9d4088fd552f6ef6fffd698e926451f0ad17a/f/bellagio-0.9.3-dynamicloader-linking.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/21e9d4088fd552f6ef6fffd698e926451f0ad17a/f/bellagio-0.9.3-parallel-build.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/21e9d4088fd552f6ef6fffd698e926451f0ad17a/f/bellagio-0.9.3-segfault-on-removeFromWaitResource.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/21e9d4088fd552f6ef6fffd698e926451f0ad17a/f/omxil_version.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/21e9d4088fd552f6ef6fffd698e926451f0ad17a/f/${P}-memcpy.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/21e9d4088fd552f6ef6fffd698e926451f0ad17a/f/${P}-valgrind_register.patch
+	https://sources.debian.org/data/main/libo/${PN}/0.9.3-8/debian/patches/0006_fix_FTBFS_for_gcc4.6.patch
+	https://sources.debian.org/data/main/libo/${PN}/0.9.3-8/debian/patches/0008_fix_FTBFS_for_gcc5.patch
+	https://sources.debian.org/data/main/libo/${PN}/0.9.3-8/debian/patches/0009_fix_BOSA_ST_InitComponentLoader_buffer_overrun.patch
+	https://sources.debian.org/data/main/libo/${PN}/0.9.3-8/debian/patches/0015_port_gcc_10.patch
+	https://sources.debian.org/data/main/libo/${PN}/0.9.3-8/debian/patches/0016_port_gcc_11.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="OpenMAX Integration Layer"
+DESCRIPTION="OpenMAX Integration Layer (IL) is a standard API to access Multimedia
+Components on mobile platforms. It has been defined by the Khronos group.
+By means of the OpenMAX IL API, multimedia frameworks can access hardware
+accelerators on platforms that provide it."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+src_test()
+{
+	cd ${B}
+
+	# register built components: loads the DLL, then checks the registry lines
+	export OMX_BELLAGIO_REGISTRY=${T}/omxregister
+	export PATH=${B}/src/.libs:${PATH}
+	verbose ./src/omxregister-bellagio.exe -v \
+		${B}/src/components/audio_effects/.libs:${B}/src/components/clocksrc/.libs
+	verbose cat ${OMX_BELLAGIO_REGISTRY}
+	verbose grep '/cygomxaudio_effects\.dll$' ${OMX_BELLAGIO_REGISTRY}
+	verbose grep '/cygomxclocksrc\.dll$' ${OMX_BELLAGIO_REGISTRY}
+	verbose grep '^ ==> OMX\.st\.volume\.component' ${OMX_BELLAGIO_REGISTRY}
+	verbose grep '^ ==> OMX\.st\.audio\.mixer' ${OMX_BELLAGIO_REGISTRY}
+	verbose grep '^ ==> OMX\.st\.clocksrc' ${OMX_BELLAGIO_REGISTRY}
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libomxil_bellagio_CONTENTS="
+	usr/bin/*.exe
+	usr/lib/*/cyg*.dll
+	usr/share
+"
+libomxil_bellagio0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libomxil_bellagio_devel_CONTENTS="
+	usr/include
+	usr/lib/*.dll.a
+	usr/lib/pkgconfig
+"
+libomxil_bellagio_SUMMARY="${SUMMARY} (utilities)"
+libomxil_bellagio0_SUMMARY="${SUMMARY} (runtime)"
+libomxil_bellagio_devel_SUMMARY="${SUMMARY} (development)"

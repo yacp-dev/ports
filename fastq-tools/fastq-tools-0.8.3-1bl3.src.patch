@@ -1,0 +1,87 @@
+--- origsrc/fastq-tools-0.8.3/configure.ac	2020-10-30 16:27:47.000000000 +0000
++++ src/fastq-tools-0.8.3/configure.ac	2026-12-03 22:21:07.702388900 +0000
+@@ -17,17 +17,17 @@ m4_ifdef([AC_TYPE_UINT64_T], [AC_TYPE_UI
+ m4_ifdef([AC_TYPE_SIZE_T],   [AC_TYPE_SIZE_T])
+ m4_ifdef([AC_HEADER_STDBOOL], [AC_HEADER_STDBOOL])
+ 
+-opt_CFLAGS="--std=gnu99 -Wall -Wextra -g -O3"
+-dbg_CFLAGS="--std=gnu99 -Wall -Wextra -g -O0"
++#opt_CFLAGS="--std=gnu99 -Wall -Wextra -g -O3"
++#dbg_CFLAGS="--std=gnu99 -Wall -Wextra -g -O0"
+ 
+-AC_ARG_ENABLE([debug],
+-              [AS_HELP_STRING([--enable-debug],
+-                              [enable debugging info (default is no)])],
+-              [], [enable_debug=no])
++#AC_ARG_ENABLE([debug],
++#              [AS_HELP_STRING([--enable-debug],
++#                              [enable debugging info (default is no)])],
++#              [], [enable_debug=no])
+ 
+-AS_IF([test "x$enable_debug" = xyes],
+-      [CFLAGS="$dbg_CFLAGS"],
+-      [CFLAGS="$opt_CFLAGS"])
++#AS_IF([test "x$enable_debug" = xyes],
++#      [CFLAGS="$dbg_CFLAGS"],
++#      [CFLAGS="$opt_CFLAGS"])
+ 
+ AC_DEFINE(_FILE_OFFSET_BITS, 64)
+ AC_DEFINE(_POSIX_SOURCE) # needed for fileno
+--- origsrc/fastq-tools-0.8.3/src/fastq-grep.c	2020-10-30 16:27:47.000000000 +0000
++++ src/fastq-tools-0.8.3/src/fastq-grep.c	2026-12-03 22:21:07.704426900 +0000
+@@ -15,7 +15,6 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <getopt.h>
+-#include <zlib.h>
+ #include <pcre.h>
+ 
+ 
+--- origsrc/fastq-tools-0.8.3/src/fastq-kmers.c	2020-10-30 16:27:47.000000000 +0000
++++ src/fastq-tools-0.8.3/src/fastq-kmers.c	2026-12-03 22:21:07.704426900 +0000
+@@ -16,7 +16,6 @@
+ #include <string.h>
+ #include <stdint.h>
+ #include <getopt.h>
+-#include <zlib.h>
+ 
+ 
+ #if defined(MSDOS) || defined(OS2) || defined(WIN32) || defined(__CYGWIN__)
+--- origsrc/fastq-tools-0.8.3/src/fastq-match.c	2020-10-30 16:27:47.000000000 +0000
++++ src/fastq-tools-0.8.3/src/fastq-match.c	2026-12-03 22:21:07.706444500 +0000
+@@ -15,7 +15,6 @@
+ #include "sw.h"
+ #include <stdlib.h>
+ #include <string.h>
+-#include <zlib.h>
+ #include <getopt.h>
+ 
+ #if defined(MSDOS) || defined(OS2) || defined(WIN32) || defined(__CYGWIN__)
+--- origsrc/fastq-tools-0.8.3/src/fastq-qualadj.c	2020-10-30 16:27:47.000000000 +0000
++++ src/fastq-tools-0.8.3/src/fastq-qualadj.c	2026-12-03 22:21:07.706444500 +0000
+@@ -16,7 +16,6 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <getopt.h>
+-#include <zlib.h>
+ 
+ 
+ #if defined(MSDOS) || defined(OS2) || defined(WIN32) || defined(__CYGWIN__)
+--- origsrc/fastq-tools-0.8.3/src/fastq-uniq.c	2020-10-30 16:27:47.000000000 +0000
++++ src/fastq-tools-0.8.3/src/fastq-uniq.c	2026-12-03 22:21:07.708057700 +0000
+@@ -14,7 +14,6 @@
+ #include "parse.h"
+ #include <string.h>
+ #include <inttypes.h>
+-#include <zlib.h>
+ #include <getopt.h>
+ 
+ 
+--- origsrc/fastq-tools-0.8.3/tests/Makefile.am	2020-10-30 16:27:47.000000000 +0000
++++ src/fastq-tools-0.8.3/tests/Makefile.am	2026-12-03 22:21:07.708469700 +0000
+@@ -3,4 +3,4 @@ check_PROGRAMS = random_fastq cat_fastq
+ 
+ TESTS = parse_fastq
+ 
+-
++AM_CPPFLAGS = -I$(top_builddir)/src

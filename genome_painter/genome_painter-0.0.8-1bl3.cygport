@@ -13,6 +13,13 @@ BUILD_REQUIRES="
 	zlib-devel
 "
 
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "/^AC_INIT/s/\[0\.0\.7\]/[${PV}]/" configure.ac
+}
+
 PKG_IGNORE="
 	usr/lib/libcount_kmers.a
 	usr/lib/libgenerate_database.a

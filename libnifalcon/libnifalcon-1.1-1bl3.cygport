@@ -6,22 +6,36 @@ SUMMARY="Open source drivers for the Novint Falcon haptic controller"
 DESCRIPTION="libnifalcon is a development library for the NovInt Falcon, and is an open
 source, crossplatform alternative to NovInt’s SDK."
 
-LICENSE="BSD-3-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE="BSD-3-Clause AND LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND LGPL-2.1-or-later"
 LICENSE_URI="license/LICENSE_LIBNIF_BSD.txt"
 
-BUILD_REQUIRES="libusb1.0-devel libX11-devel libXtst-devel"
+BUILD_REQUIRES="
+	libusb1.0-devel
+	libX11-devel
+	libXtst-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_STATIC:BOOL=OFF
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 DOCS="
 	ChangeLog.txt
 	README.asciidoc
+	license/LICENSE_GMTL.txt
+	license/LICENSE_GMTL_ADDENDUM.txt
+	license/LICENSE_LIBNIF_BSD.txt
 "
+
+src_test()
+{
+	cd ${B}/bin
+	verbose ./findfalcons.exe
+}
 
 PKG_NAMES="
 	libnifalcon

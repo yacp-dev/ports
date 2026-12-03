@@ -1,0 +1,31 @@
+HOMEPAGE="https://github.com/dcjones/${PN}"
+SRC_URI="https://github.com/dcjones/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="Small utilities for working with fastq sequence files"
+DESCRIPTION="This package provides a number of small and efficient programs to perform
+common tasks with high throughput sequencing data in the FASTQ format. All of
+the programs work with typical FASTQ files."
+
+LICENSE="MIT AND GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libpcre-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+src_test()
+{
+	cd ${B}
+	cygtest
+
+	printf '@U00096.2:1-70\n%s\n+\n%s\n' \
+		AGCTTTTCATTCTGACTGCAACGGGCAATATGTCTCTGTGTGGATTAAAAAAAGAGTGTCTGATAGCAGC \
+		IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII0000000000 \
+		> ${T}/test.fq
+	verbose ./src/fastq-kmers.exe ${T}/test.fq | grep -F $'A\t20'
+	verbose ./src/fastq-uniq.exe ${T}/test.fq | grep -F '1 copies'
+}

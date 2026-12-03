@@ -10,7 +10,9 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING.txt"
 
-BUILD_REQUIRES="libxxhash-devel"
+BUILD_REQUIRES="
+	libxxhash-devel
+"
 
 inherit cmake
 
@@ -18,6 +20,7 @@ CYGCMAKE_ARGS="
 	-DUSE_XXHASH:BOOL=ON
 	-DSOVERSION:STRING=${PV[1]}
 	-DVERSION:STRING=${PV}
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 DOCS="

@@ -1,21 +1,32 @@
 HOMEPAGE="https://github.com/sr99622/${PN}"
 SRC_URI="https://github.com/sr99622/${PN}/archive/refs/tags/v${PV}.tar.gz"
+SRC_URI+=" CMakeLists.txt"
 
 CATEGORY="Libs"
 SUMMARY="Client side implementation of the ONVIF specification"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="GPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
-LICENSE_URI="COPYING"
+LICENSE="LGPL-2.1-or-later AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-2.0-or-later"
+LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libxml2-devel"
+BUILD_REQUIRES="
+	libxml2-devel
+"
 
 inherit cmake
 
-PKG_IGNORE="
-	usr/share/man/man1/onvif-gui.1.gz
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
 "
+
+DOCS="README.md"
+
+src_test()
+{
+	cd ${B}
+	verbose ./onvif-util.exe --version
+}
 
 PKG_NAMES="
 	libonvif
@@ -25,10 +36,9 @@ PKG_NAMES="
 libonvif_CONTENTS="
 	usr/bin/*.exe
 	usr/share/doc
-	usr/share/man/man1/onvif-util*
 "
 libonvif1_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-1.dll
 "
 libonvif_devel_CONTENTS="
 	usr/include

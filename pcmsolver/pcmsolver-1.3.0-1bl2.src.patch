@@ -1,0 +1,96 @@
+--- origsrc/pcmsolver-1.3.0/CMakeLists.txt	2020-11-30 20:21:39.000000000 +0000
++++ src/pcmsolver-1.3.0/CMakeLists.txt	2026-12-03 14:52:30.051404600 +0000
+@@ -76,3 +76,17 @@ include(${PROJECT_SOURCE_DIR}/cmake/cust
+ include(${PROJECT_SOURCE_DIR}/cmake/custom/zlib.cmake)
+ include(${PROJECT_SOURCE_DIR}/cmake/downloaded/autocmake_src.cmake)
+ include(${PROJECT_SOURCE_DIR}/cmake/custom/test.cmake)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pcmsolver.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
++
++Name: pcmsolver
++Description: API for the Polarizable Continuum Model
++Version: ${VERSION}
++Libs: -L\${libdir} -lpcm
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/pcmsolver.pc" DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
+--- origsrc/pcmsolver-1.3.0/cmake/custom/pcmsolver.cmake	2020-11-30 20:21:39.000000000 +0000
++++ src/pcmsolver-1.3.0/cmake/custom/pcmsolver.cmake	2026-12-03 14:52:30.049649400 +0000
+@@ -20,7 +20,11 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PRO
+ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/${CMAKE_INSTALL_BINDIR})
+ # Hardcode to share, rather than use CMAKE_INSTALL_DATAROOTDIR as the latter
+ # might resolve to a place not recognized by CMake
+-set(CMAKECONFIG_INSTALL_DIR "share/cmake/${PROJECT_NAME}")
++if (CYGWIN)
++  set(CMAKECONFIG_INSTALL_DIR "lib/cmake/${PROJECT_NAME}")
++else()
++  set(CMAKECONFIG_INSTALL_DIR "share/cmake/${PROJECT_NAME}")
++endif()
+ 
+ if(NOT DEFINED PYMOD_INSTALL_LIBDIR)
+   message(STATUS "Setting (unspecified) option PYMOD_INSTALL_LIBDIR: python")
+--- origsrc/pcmsolver-1.3.0/src/CMakeLists.txt	2020-11-30 20:21:39.000000000 +0000
++++ src/pcmsolver-1.3.0/src/CMakeLists.txt	2026-12-03 14:52:30.051404600 +0000
+@@ -11,7 +11,7 @@ set_target_properties(pcm-objlib
+ if(BUILD_CUSTOM_BOOST)
+   add_dependencies(pcm-objlib custom_boost)
+ endif()
+-add_dependencies(pcm-objlib generate-config-hpp)
++add_dependencies(pcm-objlib generate-config-hpp update_version)
+ target_include_directories(pcm-objlib
+   PRIVATE
+     ${PROJECT_BINARY_DIR}/include
+@@ -68,8 +68,8 @@ if(NOT STATIC_LIBRARY_ONLY)
+     EXPORT
+       "PCMSolverTargets-shared"
+     RUNTIME DESTINATION
+-      ${CMAKE_INSTALL_LIBDIR}
+-    LIBRARY DESTINATION
++      ${CMAKE_INSTALL_BINDIR}
++    ARCHIVE DESTINATION
+       ${CMAKE_INSTALL_LIBDIR}
+     )
+   add_dependencies(pcm-shared generate-config-hpp)
+@@ -99,6 +99,7 @@ if(NOT SHARED_LIBRARY_ONLY)
+        OUTPUT_NAME "pcm"
+        EXPORT_NAME "pcm"
+     )
++  if(NOT CYGWIN)
+   install(
+     TARGETS
+       pcm-static
+@@ -107,6 +108,7 @@ if(NOT SHARED_LIBRARY_ONLY)
+     ARCHIVE DESTINATION
+       ${CMAKE_INSTALL_LIBDIR}
+     )
++  endif()
+   add_dependencies(pcm-static generate-config-hpp)
+ endif()
+ 
+@@ -171,7 +173,7 @@ if(NOT STATIC_LIBRARY_ONLY)
+     )
+ endif()
+ 
+-if(NOT SHARED_LIBRARY_ONLY)
++if(NOT SHARED_LIBRARY_ONLY AND NOT CYGWIN)
+   install(
+     EXPORT
+       "PCMSolverTargets-static"
+--- origsrc/pcmsolver-1.3.0/tests/CMakeLists.txt	2020-11-30 20:21:39.000000000 +0000
++++ src/pcmsolver-1.3.0/tests/CMakeLists.txt	2026-12-03 14:52:30.051404600 +0000
+@@ -17,6 +17,11 @@ target_compile_definitions(unit_tests
+     "$<$<BOOL:${HAS_CXX11}>:HAS_CXX11>"
+     "$<$<NOT:$<BOOL:${HAS_CXX11}>>:CATCH_CONFIG_NO_CPP11>"
+   )
++target_include_directories(unit_tests
++  PRIVATE ${CMAKE_BINARY_DIR}/include
++  PRIVATE ${CMAKE_SOURCE_DIR}/include
++  PRIVATE ${CMAKE_SOURCE_DIR}/src
++)
+ 
+ add_subdirectory(benchmark)
+ add_subdirectory(bi_operators)

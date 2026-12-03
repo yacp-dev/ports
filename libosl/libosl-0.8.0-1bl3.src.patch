@@ -1,5 +1,5 @@
---- origsrc/libosl/CMakeLists.txt	2024-12-03 12:07:23.376380900 +0900
-+++ src/libosl/CMakeLists.txt	2024-12-03 13:59:20.220928600 +0900
+--- origsrc/libosl/CMakeLists.txt	2026-12-03 12:23:09.233851600 +0000
++++ src/libosl/CMakeLists.txt	2026-12-03 12:23:10.045535900 +0000
 @@ -72,6 +72,8 @@ include_directories ("${PROJECT_SOURCE_D
  include_directories ("${PROJECT_SOURCE_DIR}/std")
  include_directories ("${PROJECT_SOURCE_DIR}/full")
@@ -33,27 +33,22 @@
          RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
          LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
          ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-@@ -139,4 +139,9 @@ install(DIRECTORY "full/osl"
+@@ -139,4 +139,17 @@ install(DIRECTORY "full/osl"
          DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
          FILES_MATCHING PATTERN "*.h" PATTERN "*.tcc")
  
 -
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libosl.pc.in ${CMAKE_BINARY_DIR}/libosl.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libosl.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libosl/libosl.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libosl/libosl.pc.in	2024-12-03 13:58:53.563647300 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libosl.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libosl
 +Description: Library for Shogi playing programs
-+Version: @VERSION@
-+Libs: -L${libdir} -losl
-+Cflags: -I${includedir}
++Version: ${VERSION}
++Libs: -L\${libdir} -losl
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libosl.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

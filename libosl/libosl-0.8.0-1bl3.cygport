@@ -24,7 +24,10 @@ LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libboost-devel libiconv-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libiconv-devel
+"
 
 export CXXFLAGS="${CXXFLAGS} -fpermissive"
 
@@ -32,6 +35,7 @@ inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DBoost_USE_STATIC_LIBS:BOOL=OFF
 	-DBoost_USE_MULTITHREADED:BOOL=OFF
 	-DVERSION:STRING=${PV}

@@ -9,12 +9,25 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libdbus-glib_1-devel libglib2.0-devel outo mce"
+BUILD_REQUIRES="
+	libdbus-glib_1-devel
+	libglib2.0-devel
+	outo
+	mce-dev
+"
+
+export LIBS="-ldbus-glib-1 -ldbus-1 -lgobject-2.0 -lglib-2.0"
 
 CYGCONF_ARGS="
-	--enable-maintainer-mode
 	--includedir=/usr/include/${PN}
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "s/\[2\.26\]/[${PV}]/" configure.ac
+}
 
 PKG_NAMES="
 	${PN}

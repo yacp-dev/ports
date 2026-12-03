@@ -1,14 +1,5 @@
---- origsrc/libosso-2.35/configure.ac	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/configure.ac	2024-04-10 21:54:54.323928200 +0900
-@@ -1,5 +1,5 @@
- # -*- sh -*-
--AC_INIT([libosso], [2.26])
-+AC_INIT([libosso], [2.35])
- AC_CONFIG_SRCDIR([src/libosso.h])
- AM_INIT_AUTOMAKE([-Wall])
- AM_CONFIG_HEADER([config.h])
---- origsrc/libosso-2.35/src/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/src/Makefile.am	2024-04-10 15:40:03.510559000 +0900
+--- origsrc/libosso-2.35.1/src/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/src/Makefile.am	2026-12-03 13:29:12.757985500 +0000
 @@ -9,7 +9,7 @@ lib_LTLIBRARIES = libosso.la
  
  libosso_la_LIBADD = -ldl -lc $(MCE_LIBS) $(GTHREAD_LIBS) $(GLIB_LIBS) \
@@ -18,8 +9,8 @@
  
  ossoincludedir=$(includedir)
  ossoinclude_HEADERS = libosso.h osso-log.h log-functions.h osso-mem.h muali.h osso-fpu.h
---- origsrc/libosso-2.35/src/osso-cp-plugin.c	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/src/osso-cp-plugin.c	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/src/osso-cp-plugin.c	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/src/osso-cp-plugin.c	2026-12-03 13:29:12.757985500 +0000
 @@ -25,7 +25,9 @@
  #include "osso-internal.h"
  #include "osso-cp-plugin.h"
@@ -30,8 +21,28 @@
  #include <errno.h>
  
  /* hildon-control-panel RPC */
---- origsrc/libosso-2.35/src/osso-mem.c	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/src/osso-mem.c	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/src/osso-hw.c	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/src/osso-hw.c	2026-12-03 13:29:12.759998900 +0000
+@@ -29,6 +29,17 @@
+ #include "muali.h"
+ #include <mce/dbus-names.h>
+ #include <mce/mode-names.h>
++
++/* Device mode definitions of maemo-leste's mce-dev. */
++#ifndef MCE_NORMAL_MODE
++#define MCE_NORMAL_MODE "normal"
++#define MCE_FLIGHT_MODE "flight"
++#define MCE_OFFLINE_MODE "offline"
++#define MCE_INVALID_MODE "invalid"
++#endif
++#ifndef MCE_DEVICE_MODE_SIG
++#define MCE_DEVICE_MODE_SIG "sig_device_mode_ind"
++#endif
+ #include <assert.h>
+ 
+ /* user lowmem signal */
+--- origsrc/libosso-2.35.1/src/osso-mem.c	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/src/osso-mem.c	2026-12-03 13:29:12.759998900 +0000
 @@ -55,6 +55,9 @@
  
  typedef void* (*malloc_hook_t)(size_t, const void*);
@@ -42,8 +53,8 @@
  
  /* ========================================================================= *
   * Meminfo related strings.
---- origsrc/libosso-2.35/ut/osso-application-autosave/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-application-autosave/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-application-autosave/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-application-autosave/Makefile.am	2026-12-03 13:29:12.762012000 +0000
 @@ -4,7 +4,7 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)
@@ -53,8 +64,8 @@
  
  libossoautosave_la_LIBADD = -L../../src -lc -losso
  libossoautosave_la_SOURCES = test-osso-application-autosave.c
---- origsrc/libosso-2.35/ut/osso-application-top/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-application-top/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-application-top/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-application-top/Makefile.am	2026-12-03 13:29:12.762012000 +0000
 @@ -4,7 +4,7 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)
@@ -64,8 +75,8 @@
  
  libossotop_la_LIBADD = -L../../src -lc -losso
  libossotop_la_SOURCES = test-osso-application-top.c
---- origsrc/libosso-2.35/ut/osso-cp-plugin/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-cp-plugin/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-cp-plugin/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-cp-plugin/Makefile.am	2026-12-03 13:29:12.764025000 +0000
 @@ -4,7 +4,7 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)
@@ -75,8 +86,8 @@
  
  libossocppanel_la_LIBADD = -L../../src -lc -losso
  libossocppanel_la_SOURCES = test-osso-cp.c
---- origsrc/libosso-2.35/ut/osso-hw/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-hw/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-hw/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-hw/Makefile.am	2026-12-03 13:29:12.764025000 +0000
 @@ -4,7 +4,7 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)
@@ -86,8 +97,8 @@
  
  libossohw_la_LIBADD = -L../../src -lc -losso
  libossohw_la_SOURCES = test-osso-hw.c
---- origsrc/libosso-2.35/ut/osso-init/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-init/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-init/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-init/Makefile.am	2026-12-03 13:29:12.765788000 +0000
 @@ -4,7 +4,7 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)
@@ -97,8 +108,8 @@
  
  libossoinit_la_LIBADD = -L../../src/ -lc -losso
  libossoinit_la_SOURCES = test-osso-init.c
---- origsrc/libosso-2.35/ut/osso-mime/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-mime/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-mime/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-mime/Makefile.am	2026-12-03 13:29:12.765788000 +0000
 @@ -6,7 +6,7 @@ AM_CPPFLAGS = $(CFLAGS) $(OSSO_CFLAGS) -
  
  EXTRA_DIST = mimedummy.doc
@@ -108,8 +119,8 @@
  
  libossomime_la_LIBADD = -L../../src -lc -losso
  libossomime_la_SOURCES = test-osso-mime.c
---- origsrc/libosso-2.35/ut/osso-rpc/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-rpc/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-rpc/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-rpc/Makefile.am	2026-12-03 13:29:12.767803600 +0000
 @@ -4,7 +4,7 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)
@@ -119,8 +130,8 @@
  
  libossorpc_la_LIBADD = -L../../src -lc -losso
  libossorpc_la_SOURCES = test-osso-rpc.c
---- origsrc/libosso-2.35/ut/osso-state/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-state/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-state/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-state/Makefile.am	2026-12-03 13:29:12.767803600 +0000
 @@ -4,7 +4,7 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)
@@ -130,8 +141,8 @@
  
  libossostate_la_LIBADD = -L../../src -lc -losso
  libossostate_la_SOURCES = test-osso-state.c
---- origsrc/libosso-2.35/ut/osso-statusbar/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-statusbar/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-statusbar/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-statusbar/Makefile.am	2026-12-03 13:29:12.769816700 +0000
 @@ -4,14 +4,14 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)
@@ -149,8 +160,8 @@
  ossosbeventbin_SOURCES = test-osso-sbevent-prog.c
  
  servicefiledir=$(DBUS_SVC_DIR)
---- origsrc/libosso-2.35/ut/osso-system-note/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-system-note/Makefile.am	2024-04-10 15:40:03.526184300 +0900
+--- origsrc/libosso-2.35.1/ut/osso-system-note/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-system-note/Makefile.am	2026-12-03 13:29:12.769816700 +0000
 @@ -4,7 +4,7 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)
@@ -160,8 +171,8 @@
  
  libossosystemnote_la_LIBADD = -L../../src -lc -losso
  libossosystemnote_la_SOURCES = test-system-note.c
---- origsrc/libosso-2.35/ut/osso-time/Makefile.am	2019-03-04 19:59:14.000000000 +0900
-+++ src/libosso-2.35/ut/osso-time/Makefile.am	2024-04-10 15:40:03.541818400 +0900
+--- origsrc/libosso-2.35.1/ut/osso-time/Makefile.am	2024-10-06 19:43:37.000000000 +0000
++++ src/libosso-2.35.1/ut/osso-time/Makefile.am	2026-12-03 13:29:12.771829300 +0000
 @@ -4,7 +4,7 @@ AM_CPPFLAGS = $(OSSO_CFLAGS) -I$(top_src
  	   $(GLIB_CFLAGS) $(OUTO_CFLAGS) -DPREFIX='"$(prefix)"' \
  	   $(DBUS_CFLAGS)

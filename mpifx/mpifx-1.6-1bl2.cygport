@@ -12,8 +12,12 @@ LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="LICENSE"
 
 BUILD_REQUIRES="
+	gcc-fortran
+	libevent-devel
+	libhwloc-devel
 	libopenmpi-devel
-	python39-fypp
+	python312-fypp
+	zlib-devel
 "
 
 inherit cmake
@@ -24,6 +28,12 @@ CYGCMAKE_ARGS="
 	-DMPI_Fortran_MODULE_DIR:PATH=/usr/lib
 	-DSOVERSION:STRING=${PV[1]}
 "
+
+src_test()
+{
+	cd ${B}
+	OMPI_MCA_rmaps_base_oversubscribe=1 PATH=${B}/lib:${PATH} ninja_test
+}
 
 PKG_NAMES="
 	mpifx
@@ -43,3 +53,9 @@ libmpifx_devel_CONTENTS="
 mpifx_SUMMARY="${SUMMARY} (licensing & readmes)"
 libmpifx1_SUMMARY="${SUMMARY} (runtime)"
 libmpifx_devel_SUMMARY="${SUMMARY} (development)"
+libmpifx_devel_REQUIRES="
+	libevent-devel
+	libhwloc-devel
+	libopenmpi-devel
+	zlib-devel
+"

@@ -1,7 +1,7 @@
 HOMEPAGE="https://github.com/blitzpp/${PN}"
 SRC_URI="https://github.com/blitzpp/${PN}/archive/refs/tags/${PV}.tar.gz"
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${PN}-cmake-path.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/fdde876a471199734a461d0132bc4e857c734390/f/${PN}-cmake-path.patch
 "
 
 CATEGORY="Math"
@@ -17,7 +17,17 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DBUILD_TESTING=ON
 "
+
+src_test()
+{
+	cd ${B}
+	cygninja testsuite
+
+	cd testsuite
+	PATH=${B}/src:${PATH} verbose ctest --output-on-failure
+}
 
 src_install()
 {
@@ -42,7 +52,7 @@ blitz_CONTENTS="
 	usr/share
 "
 libblitz0_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-0.dll
 "
 libblitz_devel_CONTENTS="
 	usr/include

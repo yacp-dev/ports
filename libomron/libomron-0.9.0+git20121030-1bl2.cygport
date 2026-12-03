@@ -10,13 +10,19 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE.txt"
 
-BUILD_REQUIRES="libusb1.0-devel"
+BUILD_REQUIRES="
+	libusb1.0-devel
+	python3-devel
+	swig
+"
 
 inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
 	-DBUILD_STATIC:BOOL=OFF
+	-DBUILD_SWIG:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 DOCS="
@@ -24,10 +30,30 @@ DOCS="
 	README.asciidoc
 "
 
+src_test()
+{
+	cd ${B}
+
+	# no device on the build host: the example must start and report that
+	local status=0
+	PATH=${B}/lib:${PATH} verbose ./bin/omron_720IT_test.exe > smoke.log || status=$?
+	cat smoke.log
+	verbose test ${status} -eq 1
+	verbose grep -F "No omron 720ITs connected!" smoke.log
+
+	PATH=${B}/lib:${PATH} PYTHONPATH=${B}/swig:${B}/lib verbose python3 -c '
+import omron
+dev = omron.create_device()
+assert omron.get_count(dev, omron.VID, omron.PID) == 0
+omron.delete_device(dev)
+'
+}
+
 PKG_NAMES="
 	libomron
 	libomron0.9.0
 	libomron-devel
+	python312-omron
 "
 libomron_CONTENTS="
 	usr/bin/*.exe
@@ -38,8 +64,13 @@ libomron0_9_0_CONTENTS="
 "
 libomron_devel_CONTENTS="
 	usr/include
-	usr/lib
+	usr/lib/*.dll.a
+	usr/lib/pkgconfig
+"
+python312_omron_CONTENTS="
+	usr/lib/python3.12
 "
 libomron_SUMMARY="${SUMMARY} (utilities)"
 libomron0_9_0_SUMMARY="${SUMMARY} (runtime)"
 libomron_devel_SUMMARY="${SUMMARY} (development)"
+python312_omron_SUMMARY="${SUMMARY} (python312 bindings)"

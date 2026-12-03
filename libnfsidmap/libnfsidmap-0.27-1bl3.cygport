@@ -1,4 +1,4 @@
-HOMEPAGE="https://linux-nfs.org/wiki/index.php/Main_Page"
+HOMEPAGE="https://wiki.linux-nfs.org/wiki/index.php/Main_Page"
 SRC_URI="https://fedorapeople.org/~steved/${PN}/${PV}/${P}.tar.bz2"
 PATCH_URI="
 	https://src.fedoraproject.org/rpms/libnfsidmap/raw/f26/f/libnfsidmap-0.27-nssgssprinc.patch
@@ -8,11 +8,13 @@ CATEGORY="Libs"
 SUMMARY="NFSv4 User and Group ID Mapping Library"
 DESCRIPTION="Library that handles mapping between names and ids for NFSv4."
 
-LICENSE="BSD-3-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE="BSD-3-Clause AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-2-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="openldap-devel"
+BUILD_REQUIRES="
+	openldap-devel
+"
 
 src_install()
 {
@@ -22,6 +24,7 @@ src_install()
 	cd ${S}
 	insinto /etc
 	doins idmapd.conf
+	make_etc_defaults /etc/idmapd.conf
 }
 
 PKG_NAMES="

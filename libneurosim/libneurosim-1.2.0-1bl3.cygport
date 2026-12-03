@@ -1,5 +1,8 @@
 HOMEPAGE="https://github.com/INCF/${PN}"
 SRC_URI="https://github.com/INCF/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/libneurosim/raw/74f684b0d0a58acb32f99ce429ad536ccae9c6b5/f/libneurosim-afc003f-py312-disutils-removal.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Common interfaces for neuronal simulators"
@@ -11,7 +14,7 @@ LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
-	python39-devel
+	python3-devel
 "
 
 CYGCONF_ARGS="
@@ -23,6 +26,12 @@ DIFF_EXCLUDES="
 	Makefile
 	libltdl
 "
+
+src_test()
+{
+	cd ${B}/neurosim/examples
+	verbose ./runiter1.exe 4
+}
 
 PKG_NAMES="
 	libneurosim

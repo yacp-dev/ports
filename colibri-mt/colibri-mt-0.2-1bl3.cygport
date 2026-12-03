@@ -1,0 +1,49 @@
+HOMEPAGE="https://github.com/proycon/${PN}"
+SRC_URI="https://github.com/proycon/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="Machine Translation framework using k-NN classifiers with the Moses decoder"
+DESCRIPTION="Machine Translation framework that wraps around the Moses Decoder and
+enables k-NN classifier techniques to be used for modelling source-side-context"
+
+LICENSE="GPL-3.0-only AND LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only AND LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libbz2-devel
+	libcolibricore-devel
+	zlib-devel
+"
+
+DIFF_EXCLUDES="
+	m4
+"
+
+src_test()
+{
+	cd ${B}/src
+	verbose ./colibri-mosesphrasetable2alignmodel.exe -h > smoke.log 2>&1 || { cat smoke.log; return 1; }
+	verbose cat smoke.log
+	verbose grep "^Syntax:" smoke.log
+}
+
+PKG_NAMES="
+	${PN}
+	libcolibrimt0
+	libcolibrimt-devel
+"
+colibri_mt_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libcolibrimt0_CONTENTS="
+	usr/bin/cygcolibrimt-0.dll
+"
+libcolibrimt_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+colibri_mt_SUMMARY="${SUMMARY} (utilities)"
+libcolibrimt0_SUMMARY="${SUMMARY} (runtime)"
+libcolibrimt_devel_SUMMARY="${SUMMARY} (development)"

@@ -9,6 +9,10 @@ LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="COPYING"
 
+# The bundled hash (st.h) declares callbacks as int (*)(ANYARGS), which C23
+# reads as (void); gcc 14 rejects them, so build as gnu17 (Onigmo issue 169).
+CFLAGS+=" -std=gnu17"
+
 DOCS="
 	doc/*
 	README.*

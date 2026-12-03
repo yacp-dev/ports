@@ -1,0 +1,11 @@
+--- origsrc/libone/src/test/common-types/GUIDTest.cpp	2026-12-03 12:18:59.000000000 +0000
++++ src/libone/src/test/common-types/GUIDTest.cpp	2026-12-03 12:19:00.167284800 +0000
+@@ -158,7 +158,7 @@ void GUIDTest::test_parse()
+     auto entry = cases.at(i);
+ 
+     librevenge::RVNGBinaryData bindata = librevenge::RVNGBinaryData(std::get<1>(entry).data(), std::get<1>(entry).size());
+-    libone::RVNGInputStreamPtr_t input(bindata.getDataStream());
++    libone::RVNGInputStreamPtr_t input(bindata.getDataStream(), libone::ONEDummyDeleter());
+ 
+     libone::GUID guid;
+     input >> guid;

@@ -1,5 +1,5 @@
---- origsrc/oaml-1.3.4/CMakeLists.txt	2018-07-25 22:07:28.000000000 +0900
-+++ src/oaml-1.3.4/CMakeLists.txt	2025-06-13 04:43:33.325039200 +0900
+--- origsrc/oaml-1.3.4/CMakeLists.txt	2018-07-25 13:07:28.000000000 +0000
++++ src/oaml-1.3.4/CMakeLists.txt	2026-12-03 12:51:20.460383500 +0000
 @@ -82,6 +82,8 @@ else()
  	message("Build oamlTest executable: No  (Enable by param -DENABLE_TEST=ON)")
  endif()
@@ -62,15 +62,15 @@
  configure_file("oaml.cmake.in" "oaml.cmake" @ONLY)
  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/oaml.cmake" DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/cmake/oaml/)
  
---- origsrc/oaml-1.3.4/oaml.cmake.in	2018-07-25 22:07:28.000000000 +0900
-+++ src/oaml-1.3.4/oaml.cmake.in	2025-06-13 04:44:06.805894800 +0900
+--- origsrc/oaml-1.3.4/oaml.cmake.in	2018-07-25 13:07:28.000000000 +0000
++++ src/oaml-1.3.4/oaml.cmake.in	2026-12-03 12:51:20.460383500 +0000
 @@ -1,3 +1,3 @@
  find_path(OAML_INCLUDE_DIRS NAMES oaml.h PATHS "@CMAKE_INSTALL_PREFIX@/include")
  find_library(OAML_LIBRARIES NAMES oaml PATHS "@CMAKE_INSTALL_PREFIX@/lib")
 -set(OAML_VERSION "@OAML_VERSION@")
 +set(OAML_VERSION "@OAML_VERSION_MAJOR@.@OAML_VERSION_MINOR@.@OAML_VERSION_PATCH@")
---- origsrc/oaml-1.3.4/oaml.pc.in	2018-07-25 22:07:28.000000000 +0900
-+++ src/oaml-1.3.4/oaml.pc.in	2025-06-13 04:43:19.786916900 +0900
+--- origsrc/oaml-1.3.4/oaml.pc.in	2018-07-25 13:07:28.000000000 +0000
++++ src/oaml-1.3.4/oaml.pc.in	2026-12-03 12:51:20.462410000 +0000
 @@ -7,7 +7,7 @@ includedir=${prefix}/include
  
  Name: oaml

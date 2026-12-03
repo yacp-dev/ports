@@ -1,12 +1,22 @@
-HOMEPAGE="https://github.com/zuckschwerdt/${PN}"
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
 SRC_URI="mirror://sourceforge/${PN}/${P}-Source.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/openobex/raw/5d3c2259708496c566a9b26cd12ffad4514bb7af/f/openobex-min-cmake.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/794061a3298b5716db015defa7b3e2c583b73980/dev-libs/openobex/files/openobex-1.7.2-version.h.patch
+"
 SRC_DIR="${P}-Source"
 
 CATEGORY="Libs"
 SUMMARY="Free implementation of the Object Exchange protocol"
 DESCRIPTION="${SUMMARY}"
 
-BUILD_REQUIRES="libusb1.0-devel"
+LICENSE="LGPL-2.1-or-later AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-2.0-or-later"
+LICENSE_URI="COPYING.LIB"
+
+BUILD_REQUIRES="
+	libusb1.0-devel
+"
 
 inherit cmake
 
@@ -23,7 +33,7 @@ openobex_CONTENTS="
 	usr/share
 "
 libopenobex2_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-2.dll
 "
 libopenobex_devel_CONTENTS="
 	usr/include

@@ -1,5 +1,5 @@
---- origsrc/matio-cpp-0.2.4/CMakeLists.txt	2024-04-09 19:08:28.000000000 +0900
-+++ src/matio-cpp-0.2.4/CMakeLists.txt	2024-05-12 12:13:15.507276400 +0900
+--- origsrc/matio-cpp-0.3.0/CMakeLists.txt	2024-12-20 11:24:14.000000000 +0000
++++ src/matio-cpp-0.3.0/CMakeLists.txt	2026-12-03 00:35:04.674083000 +0000
 @@ -204,6 +204,10 @@ set_target_properties(matioCpp PROPERTIE
    PUBLIC_HEADER "${MATIOCPP_HDR}"
    PRIVATE_HEADER "${MATIOCPP_TPP}")
@@ -29,30 +29,44 @@
                              NO_CHECK_REQUIRED_COMPONENTS_MACRO
                              DEPENDENCIES ${MATIOCPP_DEPENDENCIES}
 -                            OVERRIDE_MODULE_PATH ${CMAKE_INSTALL_PREFIX}/share/matioCpp/cmake)
-+                            OVERRIDE_MODULE_PATH ${CMAKE_INSTALL_PREFIX}/lib/cmake/matioCpp)
++                            OVERRIDE_MODULE_PATH ${CMAKE_INSTALL_PREFIX}/lib/cmake/matioCpp/Modules)
  # Add the uninstall target
  include(AddUninstallTarget)
  
-@@ -239,3 +243,9 @@ if(BUILD_TESTING)
+@@ -239,3 +243,17 @@ if(BUILD_TESTING)
      include(AddUnitTest)
      add_subdirectory(test)
  endif()
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/matio-cpp.pc.in ${CMAKE_BINARY_DIR}/matio-cpp.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/matio-cpp.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/matio-cpp-0.2.4/matio-cpp.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/matio-cpp-0.2.4/matio-cpp.pc.in	2024-05-12 12:14:29.823703200 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_BINARY_DIR}/matio-cpp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=${CMAKE_INSTALL_PREFIX}
++libdir=${CMAKE_INSTALL_PREFIX}/lib
++includedir=${CMAKE_INSTALL_PREFIX}/include
 +
 +Name: matio-cpp
 +Description: C++ wrapper of the matio library
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -lmatioCpp
-+Cflags: -I${includedir}
++Version: ${PROJECT_VERSION}
++Requires: matio
++Libs: -L\${libdir} -lmatioCpp
++Cflags: -I\${includedir}
++")
++install(FILES ${CMAKE_BINARY_DIR}/matio-cpp.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
+--- origsrc/matio-cpp-0.3.0/test/FileUnitTest.cpp	2024-12-20 11:24:14.000000000 +0000
++++ src/matio-cpp-0.3.0/test/FileUnitTest.cpp	2026-12-03 00:35:04.676093600 +0000
+@@ -81,10 +81,12 @@ TEST_CASE("Variable names")
+     REQUIRE(names[5] == "matrix");
+     REQUIRE(names[6] == "matrix_bool");
+     REQUIRE(names[7] == "string");
+-    REQUIRE(names[8] == "struct");
+-    REQUIRE(names[9] == "struct_array");
+-    REQUIRE(names[10] == "vector");
+-    REQUIRE(names[11] == "vector_bool");
++    REQUIRE(names[8] == "string_array");
++    REQUIRE(names[9] == "struct");
++    REQUIRE(names[10] == "struct_array");
++    REQUIRE(names[11] == "time_series");
++    REQUIRE(names[12] == "vector");
++    REQUIRE(names[13] == "vector_bool");
+ }
+ 
+ TEST_CASE("Read")

@@ -1,5 +1,10 @@
 HOMEPAGE="https://github.com/arq5x/${PN}2"
 SRC_URI="https://github.com/arq5x/${PN}2/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/b/bedtools/2.31.1+dfsg-3/debian/patches/hardening
+	https://sources.debian.org/data/main/b/bedtools/2.31.1+dfsg-3/debian/patches/make_shuffle_random.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/0b2fbe12178d3c1c787c8b3c78e3826e596f1015/sci-biology/bedtools/files/bedtools-2.31.1-includes.patch
+"
 SRC_DIR="${PN}2-${PV}"
 
 CATEGORY="Science"
@@ -11,11 +16,20 @@ allows one to intersect, merge, count, complement, and shuffle genomic
 intervals from multiple files in widely-used genomic file formats such as BAM,
 BED, GFF/GTF, VCF."
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="MIT AND BSD-3-Clause AND LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-3-Clause AND LGPL-2.1-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libbz2-devel liblzma-devel zlib-devel"
+BUILD_REQUIRES="
+	libbz2-devel
+	liblzma-devel
+	zlib-devel
+"
+
+DOCS="
+	README.md
+	src/utils/gzstream/COPYING.LIB
+"
 
 src_compile()
 {
@@ -34,4 +48,6 @@ src_install()
 {
 	cd ${B}
 	cyginstall CPPFLAGS=-D_GNU_SOURCE prefix=/usr
+	insinto /usr/share/doc/${PN}
+	newins ${S}/src/utils/htslib/LICENSE LICENSE.htslib
 }

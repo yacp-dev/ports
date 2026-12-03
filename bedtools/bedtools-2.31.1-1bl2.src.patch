@@ -1,0 +1,22 @@
+--- origsrc/bedtools2-2.31.1/Makefile	2026-12-03 14:39:05.966933100 +0000
++++ src/bedtools2-2.31.1/Makefile	2026-12-03 14:39:07.472296600 +0000
+@@ -37,7 +37,7 @@ endif
+ ifeq ($(USE_RAND),1)
+ BT_CXXFLAGS += -DUSE_RAND
+ else
+-BT_CXXFLAGS += -std=c++11
++BT_CXXFLAGS += -std=gnu++11
+ endif
+ 
+ BT_LDFLAGS =
+--- origsrc/bedtools2-2.31.1/test/fisher/test-fisher.sh	2023-11-07 23:23:24.000000000 +0000
++++ src/bedtools2-2.31.1/test/fisher/test-fisher.sh	2026-12-03 14:39:07.474306400 +0000
+@@ -103,6 +103,8 @@ echo -e "    fisher.t5...\c"
+ $BT fisher -b test.bed -a tumor.gff -g dm6.fai > exp
+ DIR="${TMPDIR:-/tmp}/Users/mvandenb/src/genomic_features_bardin_lab/build/modencode/dm6/bed/"
+ LONG_PATH="$DIR/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaS-\(phospho-S2\)_.bed"
++# Cygwin reads a backslash in a path as a directory separator
++[ "$(uname -o)" = Cygwin ] && LONG_PATH=${LONG_PATH//\\/}
+ mkdir -p "$DIR"
+ cp test.bed "$LONG_PATH"
+ $BT fisher -b "$LONG_PATH" -a tumor.gff -g dm6.fai > obs

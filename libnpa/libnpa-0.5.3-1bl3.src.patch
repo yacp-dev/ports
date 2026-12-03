@@ -1,5 +1,5 @@
---- origsrc/libnpa-0.5.3/CMakeLists.txt	2018-05-24 21:13:47.000000000 +0900
-+++ src/libnpa-0.5.3/CMakeLists.txt	2025-03-16 15:10:18.802445600 +0900
+--- origsrc/libnpa-0.5.3/CMakeLists.txt	2018-05-24 12:13:47.000000000 +0000
++++ src/libnpa-0.5.3/CMakeLists.txt	2026-12-03 03:59:54.837932600 +0000
 @@ -25,9 +25,6 @@ message(STATUS "Configuring libnpa versi
  # project name and language
  project (libnpa CXX)
@@ -10,7 +10,7 @@
  # include version number in header
  configure_file(${PROJECT_SOURCE_DIR}/include/npaversion.hpp.in
      ${PROJECT_SOURCE_DIR}/include/npaversion.hpp)
-@@ -80,13 +77,24 @@ add_library(npa SHARED
+@@ -80,13 +77,31 @@ add_library(npa SHARED
  )
  target_link_libraries(npa ${Boost_LIBRARIES} ${ZLIB_LIBRARIES})
  
@@ -30,22 +30,16 @@
  set(CPACK_PACKAGE_VERSION ${LIBNPA_VERSION})
  include(CPack)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libnpa.pc.in ${CMAKE_BINARY_DIR}/libnpa.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libnpa.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libnpa-0.5.3/libnpa.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libnpa-0.5.3/libnpa.pc.in	2025-03-16 15:08:58.054072300 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_BINARY_DIR}/libnpa.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=${CMAKE_INSTALL_PREFIX}
++libdir=${CMAKE_INSTALL_PREFIX}/lib
++includedir=${CMAKE_INSTALL_PREFIX}/include
 +
 +Name: libnpa
 +Description: Free library for manipulating Nitroplus game files
-+Version: @LIBNPA_VERSION@
-+Libs: -L${libdir} -lnpa
-+Cflags: -I${includedir}
++Version: ${LIBNPA_VERSION}
++Libs: -L\${libdir} -lnpa
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_BINARY_DIR}/libnpa.pc" DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)

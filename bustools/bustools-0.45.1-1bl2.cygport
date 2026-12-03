@@ -9,15 +9,26 @@ gene count or transcript compatibility count matrices, and is useful for many
 other tasks. See the kallisto | bustools website for examples and instructions
 on how to use bustools as part of a single-cell RNA-seq workflow."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND MIT AND MPL-2.0 AND Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND MIT AND MPL-2.0 AND Apache-2.0"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	zlib-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+DOCS="
+	dependencies/LBFGSpp-2020-03-06/LICENSE.md
+	dependencies/eigen-3.3.7/COPYING.MPL2
+"
 
 src_test()
 {

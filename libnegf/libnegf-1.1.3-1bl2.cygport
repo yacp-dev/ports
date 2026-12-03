@@ -10,8 +10,13 @@ LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
 BUILD_REQUIRES="
+	gcc-fortran
+	libevent-devel
+	libhwloc-devel
 	liblapack-devel
+	libmpifx-devel
 	libopenmpi-devel
+	zlib-devel
 "
 
 inherit cmake
@@ -25,6 +30,13 @@ CYGCMAKE_ARGS="
 	-DWITH_MPI:BOOL=ON
 	-DWITH_OMP:BOOL=ON
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "/^project(libNEGF /s/VERSION [0-9.]*/VERSION ${PV}/" CMakeLists.txt
+}
 
 src_test()
 {

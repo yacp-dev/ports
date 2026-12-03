@@ -1,0 +1,96 @@
+--- origsrc/ortpextension-0.1/configure.ac	2026-12-03 14:04:15.067437400 +0000
++++ src/ortpextension-0.1/configure.ac	2026-12-03 14:04:15.297051800 +0000
+@@ -31,6 +31,8 @@ AC_MSG_ERROR([
+ You must have ortp >= 0.22
+ ])])
+ 
++PKG_CHECK_MODULES([BCTOOLBOX], [bctoolbox])
++
+ AC_SUBST(libnotify_CFLAGS)
+ AC_SUBST(libnotify_LIBS)
+ 
+--- origsrc/ortpextension-0.1/example/Makefile.am	2013-08-24 10:08:39.000000000 +0000
++++ src/ortpextension-0.1/example/Makefile.am	2026-12-03 14:04:15.297821200 +0000
+@@ -21,9 +21,9 @@ rtpextsend_SOURCES= rtpextsend.c
+ rtpextrecv_SOURCES= rtpextrecv.c
+ 
+ # Linker options for a.out
+-rtpextsend_LDFLAGS = $(top_srcdir)/src/libortpextension.la \
++rtpextsend_LDFLAGS = $(top_builddir)/src/libortpextension.la \
+ 		@ortp_LIBS@
+-rtpextrecv_LDFLAGS = $(top_srcdir)/src/libortpextension.la\
++rtpextrecv_LDFLAGS = $(top_builddir)/src/libortpextension.la\
+ 		@ortp_LIBS@
+ 
+ # Compiler options for a.out
+--- origsrc/ortpextension-0.1/example/rtpextrecv.c	2013-08-24 10:08:39.000000000 +0000
++++ src/ortpextension-0.1/example/rtpextrecv.c	2026-12-03 14:04:15.297821200 +0000
+@@ -168,7 +168,7 @@ main(int argc, char *argv[])
+ 
+   ortp_init();
+   ortp_scheduler_init();
+-  ortp_set_log_level_mask(
++  ortp_set_log_level_mask(ORTP_LOG_DOMAIN,
+       ORTP_DEBUG | ORTP_MESSAGE | ORTP_WARNING | ORTP_ERROR);
+   signal(SIGINT, stop_handler);
+   session = rtp_session_new(RTP_SESSION_RECVONLY);
+--- origsrc/ortpextension-0.1/example/rtpextsend.c	2013-08-24 10:08:39.000000000 +0000
++++ src/ortpextension-0.1/example/rtpextsend.c	2026-12-03 14:04:15.299060600 +0000
+@@ -113,7 +113,7 @@ main(int argc, char *argv[])
+    */
+   ortp_init();
+   ortp_scheduler_init();
+-  ortp_set_log_level_mask(ORTP_MESSAGE | ORTP_WARNING | ORTP_ERROR);
++  ortp_set_log_level_mask(ORTP_LOG_DOMAIN, ORTP_MESSAGE | ORTP_WARNING | ORTP_ERROR);
+   session = rtp_session_new(RTP_SESSION_SENDONLY);
+ 
+   rtp_session_set_scheduling_mode(session, 1);
+--- origsrc/ortpextension-0.1/src/Makefile.am	2013-08-24 10:08:39.000000000 +0000
++++ src/ortpextension-0.1/src/Makefile.am	2026-12-03 14:04:15.299829000 +0000
+@@ -15,9 +15,11 @@ libortpextension_la_SOURCES = \
+ 
+ 
+ # Linker options libTestProgram
+-libortpextension_la_LDFLAGS = \
++libortpextension_la_LDFLAGS = -no-undefined \
+ 		@ortp_LIBS@
+ 
++libortpextension_la_LIBADD = $(BCTOOLBOX_LIBS)
++
+ # Compiler options. Here we are adding the include directory
+ # to be searched for headers included in the source code.
+ libortpextension_la_CFLAGS = \
+@@ -27,5 +29,3 @@ libortpextension_la_CFLAGS = \
+ libortpextension_la_CPPFLAGS = \
+ 		-I$(top_srcdir)/include \
+ 		@ortp_CFLAGS@
+-		
+-
+--- origsrc/ortpextension-0.1/src/rtpsession_extension.c	2013-08-24 10:08:39.000000000 +0000
++++ src/ortpextension-0.1/src/rtpsession_extension.c	2026-12-03 14:04:15.299829000 +0000
+@@ -320,21 +320,16 @@ set_jitter_buffer(RtpSession * session,
+     int max_pkts)
+ {
+ 
+-  PayloadType *payload = NULL;
+-  if (session->rcv.pt != -1)
+-    {
+-      payload = rtp_profile_get_payload(session->rcv.profile, session->rcv.pt);
+-    } /*else not set yet */
+-  jitter_control_init(&session->rtp.jittctl, nomsize, payload);
+-
+   JBParameters jbp;
+-  jbp.min_size = session->rtp.jittctl.jitt_comp_ts;
+-  jbp.nom_size = session->rtp.jittctl.jitt_comp_ts;
++  rtp_session_get_jitter_buffer_params(session, &jbp);
+   jbp.max_size = -1;
+   jbp.max_packets = max_pkts; /* maximum number of packet allowed to be queued */
+   jbp.adaptive = adaptative;
+   rtp_session_set_jitter_buffer_params(session, &jbp);
+ 
++  /* sets min_size and nom_size, and initializes the jitter control */
++  rtp_session_set_jitter_compensation(session, nomsize);
++
+ }
+ 
+ #ifdef __cplusplus

@@ -9,11 +9,31 @@ LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libbctoolbox-devel libortp-devel"
+BUILD_REQUIRES="
+	libbctoolbox-devel
+	libortp-devel
+"
 
 CYGCONF_ARGS="
 	--disable-doxygen-doc
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/AC_INIT(ortpextension, 1.0)/AC_INIT([ortpextension], [${PV}])/" configure.ac
+}
+
+src_test()
+{
+	cd ${B}/example
+	local status=0
+	verbose ./rtpextsend.exe > usage.txt || status=$?
+	cat usage.txt
+	[ ${status} -eq 255 ] || return 1
+	grep -q '^usage: rtpsend' usage.txt
+}
 
 PKG_NAMES="
 	${PN}

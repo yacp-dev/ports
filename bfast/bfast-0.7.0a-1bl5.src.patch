@@ -1,0 +1,31 @@
+--- origsrc/bfast-0.7.0a/bfast/BLib.c	2026-12-03 22:16:18.278539700 +0000
++++ src/bfast-0.7.0a/bfast/BLib.c	2026-12-03 22:16:18.782124900 +0000
+@@ -477,7 +477,7 @@ FILE *OpenTmpFile(char *tmpDir,
+ 	strcat((*tmpFileName), BFAST_TMP_TEMPLATE);
+ 
+ 	if(-1 == (fd = mkstemp((*tmpFileName))) ||
+-			NULL == (fp = fdopen(fd, ZLIB_VERNUM >= 0x1250 ? "ab" : "wb+"))) {
++			NULL == (fp = fdopen(fd, "wb+"))) {
+ 		/* Check if the fd was open */ 
+ 		if(-1 != fd) {
+ 			/* Remove the file and close */
+--- origsrc/bfast-0.7.0a/configure.ac	2011-10-29 19:32:53.000000000 +0000
++++ src/bfast-0.7.0a/configure.ac	2026-12-03 22:16:18.783229800 +0000
+@@ -8,7 +8,7 @@ AC_PREREQ(2.59);
+ AC_INIT([bfast],[0.7.0a],[bfast-help@lists.sourceforge.net],[bfast])
+ AC_COPYRIGHT([See LICENSE for copyright information.])
+ AC_CONFIG_AUX_DIR(config)
+-AM_INIT_AUTOMAKE([dist-bzip2 subdir-objects])
++AM_INIT_AUTOMAKE([dist-bzip2 subdir-objects serial-tests])
+ AC_CONFIG_SRCDIR([config.h.in])
+ AC_CONFIG_HEADERS([config.h])
+ 
+@@ -23,7 +23,7 @@ AC_PROG_INSTALL
+ AC_GNU_SOURCE
+ 
+ # set CFLAGS and CXXFLAGS
+-default_CFLAGS="-Wall -g -O2 -pthread";
++default_CFLAGS="-Wall -g -O2";
+ extended_CFLAGS="";# "-m64 -D_FILE_OFFSET_BITS=64";
+ 
+ # Define some variables

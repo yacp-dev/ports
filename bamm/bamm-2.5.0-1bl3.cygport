@@ -11,8 +11,22 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="LICENSE"
 
+BUILD_REQUIRES="
+	libgtest-devel
+"
+
 inherit cmake
 
 CYGCMAKE_ARGS="
     -DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
+
+src_test()
+{
+	cd ${B}
+	verbose ${CXX} ${CXXFLAGS} -std=gnu++17 -I${S}/src \
+		-DBAMM_VERSION=\"${PV}\" -DBAMM_VERSION_DATE=\"\" -DGIT_COMMIT_ID=\"\" \
+		-o test-all ${S}/tests/*.cpp ${S}/src/[A-Z]*.cpp \
+		-lgtest_main -lgtest -lpthread
+	verbose ./test-all.exe
+}

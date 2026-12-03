@@ -1,0 +1,34 @@
+HOMEPAGE="https://github.com/cbeck88/${PN}"
+SRC_URI="https://github.com/cbeck88/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Devel"
+SUMMARY="A miniature library for struct-field reflection in C++"
+DESCRIPTION="visit_struct is a header-only library providing structure visitors for C++11
+and C++14. It lets a program iterate over the members of a registered struct
+and apply a visitor to them, for example to serialize, deserialize or print
+them."
+
+LICENSE="BSL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: BSL-1.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libboost-devel
+"
+
+inherit cmake
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	for t in test_visit_struct test_visit_struct_intrusive test_fully_visitable \
+		test_visit_struct_boost_fusion test_visit_struct_boost_hana
+	do
+		verbose ${CXX} ${CXXFLAGS} -std=c++14 -I${S}/include ${S}/${t}.cpp -o ${t}.exe
+		verbose ./${t}.exe
+	done
+}

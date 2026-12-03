@@ -1,5 +1,9 @@
 HOMEPAGE="https://github.com/lh3/${PN}"
 SRC_URI="https://github.com/lh3/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/b/bioawk/1.0-5/debian/patches/Makefile.patch
+	https://sources.debian.org/data/main/b/bioawk/1.0-5/debian/patches/hardening.patch
+"
 
 CATEGORY="Science"
 SUMMARY="AWK modified for biological data"
@@ -10,11 +14,14 @@ built-in functions and an command line option to use TAB as the input/output
 delimiter. When the new functionality is not used, bioawk is intended to
 behave exactly the same as the original BWK awk."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="SMLNJ AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: SMLNJ AND MIT"
+LICENSE_URI="https://spdx.org/licenses/SMLNJ.txt"
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	bison
+	zlib-devel
+"
 
 MAKEOPTS="-j1"
 
@@ -23,6 +30,12 @@ src_compile()
 	cd ${B}
 	lndirs
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe --version
 }
 
 src_install()

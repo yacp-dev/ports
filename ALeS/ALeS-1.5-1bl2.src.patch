@@ -1,5 +1,5 @@
---- origsrc/ALeS-v_1.5/ALeS.cpp	2021-04-29 11:51:48.000000000 +0900
-+++ src/ALeS-v_1.5/ALeS.cpp	2025-05-31 23:28:24.164294600 +0900
+--- origsrc/ALeS-v_1.5/ALeS.cpp	2021-04-29 02:51:48.000000000 +0000
++++ src/ALeS-v_1.5/ALeS.cpp	2026-12-03 15:42:39.179472400 +0000
 @@ -15,6 +15,8 @@
  #elif defined(__linux__) || defined(__linux) || defined(linux) || defined(__gnu_linux__)
  	#include <omp.h>
@@ -18,3 +18,12 @@
          struct sysinfo si;
          sysinfo (&si);
          totalVirtualMem = (si.totalram + si.totalswap);
+@@ -1436,7 +1438,7 @@ int main(int argc, char **argv)
+ 	p = atof(argv[3]);  // similarity
+ 	N = atoi(argv[4]);  // length of homology region
+ 	if(argc == 5)
+-		upperBound = N;
++		upperBound = N - 1;
+ 	else
+ 		upperBound = atoi(argv[5]);  // upper bound of seed lengths
+ 	

@@ -11,7 +11,10 @@ LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libhidapi-devel"
+BUILD_REQUIRES="
+	libCatch2-devel
+	libhidapi-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
@@ -20,6 +23,7 @@ inherit git
 
 CYGCMAKE_ARGS="
 	-DADD_GIT_INFO:BOOL=OFF
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DCOMPILE_OFFLINE_TESTS:BOOL=ON
 	-DCOMPILE_TESTS:BOOL=ON
 "
@@ -27,6 +31,16 @@ CYGCMAKE_ARGS="
 DOCS="
 	CHANGELOG.md
 "
+DIFF_EXCLUDES="
+	libnitrokey.so
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "/^project(libnitrokey /s/VERSION [0-9.]*)/VERSION ${PV}.0)/" CMakeLists.txt
+}
 
 PKG_NAMES="
 	libnitrokey

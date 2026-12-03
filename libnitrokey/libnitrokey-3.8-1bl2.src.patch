@@ -1,14 +1,5 @@
---- origsrc/libnitrokey/CMakeLists.txt	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/CMakeLists.txt	2024-12-06 16:33:03.890316000 +0900
-@@ -21,7 +21,7 @@ IF (UNIX)
-     ENDIF()
- ENDIF()
- 
--project(libnitrokey LANGUAGES C CXX VERSION 3.7.0)
-+project(libnitrokey LANGUAGES C CXX VERSION 3.8.0)
- set(CMAKE_CXX_STANDARD 14)
- set(CMAKE_CXX_STANDARD_REQUIRED ON)
- set(CMAKE_CXX_EXTENSIONS OFF)
+--- origsrc/libnitrokey/CMakeLists.txt	2026-12-03 00:33:07.099522600 +0000
++++ src/libnitrokey/CMakeLists.txt	2026-12-03 00:33:08.055223400 +0000
 @@ -83,7 +83,7 @@ IF(APPLE)
  ELSEIF(UNIX)
  #    add_library(hidapi-libusb STATIC hidapi/libusb/hid.c )
@@ -63,8 +54,8 @@
      configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile @ONLY)
      add_custom_target(doc ${DOXYGEN_EXECUTABLE} Doxyfile
          WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
---- origsrc/libnitrokey/unittest/catch_main.cpp	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/catch_main.cpp	2024-12-06 15:28:05.019622400 +0900
+--- origsrc/libnitrokey/unittest/catch_main.cpp	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/catch_main.cpp	2026-12-03 00:33:08.055223400 +0000
 @@ -20,4 +20,4 @@
   */
  
@@ -73,8 +64,8 @@
 \ No newline at end of file
 +#include "catch2/catch_all.hpp"
 \ No newline at end of file
---- origsrc/libnitrokey/unittest/test1.cc	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test1.cc	2024-12-06 15:28:05.033639200 +0900
+--- origsrc/libnitrokey/unittest/test1.cc	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test1.cc	2026-12-03 00:33:08.057044600 +0000
 @@ -19,7 +19,7 @@
   * SPDX-License-Identifier: LGPL-3.0
   */
@@ -84,8 +75,8 @@
  
  #include <iostream>
  #include <string.h>
---- origsrc/libnitrokey/unittest/test2.cc	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test2.cc	2024-12-06 15:28:05.032629600 +0900
+--- origsrc/libnitrokey/unittest/test2.cc	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test2.cc	2026-12-03 00:33:08.057044600 +0000
 @@ -23,7 +23,7 @@
  static const char *const default_admin_pin = "12345678";
  static const char *const default_user_pin = "123456";
@@ -95,8 +86,8 @@
  
  #include <iostream>
  #include <string.h>
---- origsrc/libnitrokey/unittest/test3.cc	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test3.cc	2024-12-06 15:28:05.030633000 +0900
+--- origsrc/libnitrokey/unittest/test3.cc	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test3.cc	2026-12-03 00:33:08.059067200 +0000
 @@ -25,7 +25,7 @@ static const char *const default_user_pi
  const char * temporary_password = "123456789012345678901234";
  const char * RFC_SECRET = "12345678901234567890";
@@ -106,8 +97,8 @@
  
  #include <iostream>
  #include <string.h>
---- origsrc/libnitrokey/unittest/test_C_API.cpp	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test_C_API.cpp	2024-12-06 15:28:05.030633000 +0900
+--- origsrc/libnitrokey/unittest/test_C_API.cpp	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test_C_API.cpp	2026-12-03 00:33:08.059858200 +0000
 @@ -21,7 +21,7 @@
  
  static const int TOO_LONG_STRING = 200;
@@ -117,8 +108,8 @@
  
  #include <iostream>
  #include <string>
---- origsrc/libnitrokey/unittest/test_HOTP.cc	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test_HOTP.cc	2024-12-06 15:28:05.030633000 +0900
+--- origsrc/libnitrokey/unittest/test_HOTP.cc	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test_HOTP.cc	2026-12-03 00:33:08.061089300 +0000
 @@ -20,7 +20,7 @@
   */
  
@@ -128,8 +119,8 @@
  #include <iostream>
  #include "device_proto.h"
  #include "log.h"
---- origsrc/libnitrokey/unittest/test_issues.cc	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test_issues.cc	2024-12-06 15:28:05.027903000 +0900
+--- origsrc/libnitrokey/unittest/test_issues.cc	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test_issues.cc	2026-12-03 00:33:08.061886100 +0000
 @@ -26,7 +26,7 @@ const char * const temporary_password =
  const char * const RFC_SECRET = "12345678901234567890";
  const char * const hidden_volume_pass = "123456789012345";
@@ -139,8 +130,8 @@
  
  #include <NitrokeyManager.h>
  
---- origsrc/libnitrokey/unittest/test_multiple_devices.cc	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test_multiple_devices.cc	2024-12-06 15:28:05.027903000 +0900
+--- origsrc/libnitrokey/unittest/test_multiple_devices.cc	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test_multiple_devices.cc	2026-12-03 00:33:08.063111200 +0000
 @@ -24,7 +24,7 @@ static const char *const default_user_pi
  const char * temporary_password = "123456789012345678901234";
  const char * RFC_SECRET = "12345678901234567890";
@@ -150,8 +141,8 @@
  
  #include <iostream>
  #include <NitrokeyManager.h>
---- origsrc/libnitrokey/unittest/test_offline.cc	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test_offline.cc	2024-12-06 15:28:05.026931600 +0900
+--- origsrc/libnitrokey/unittest/test_offline.cc	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test_offline.cc	2026-12-03 00:33:08.063913000 +0000
 @@ -19,7 +19,7 @@
   * SPDX-License-Identifier: LGPL-3.0
   */
@@ -161,8 +152,8 @@
  #include <NitrokeyManager.h>
  #include <memory>
  #include <string>
---- origsrc/libnitrokey/unittest/test_safe.cpp	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test_safe.cpp	2024-12-06 15:28:05.019622400 +0900
+--- origsrc/libnitrokey/unittest/test_safe.cpp	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test_safe.cpp	2026-12-03 00:33:08.065133200 +0000
 @@ -19,7 +19,7 @@
   * SPDX-License-Identifier: LGPL-3.0
   */
@@ -172,8 +163,8 @@
  
  #include <iostream>
  #include <cstring>
---- origsrc/libnitrokey/unittest/test_strdup.cpp	2024-12-06 14:55:13.000000000 +0900
-+++ src/libnitrokey/unittest/test_strdup.cpp	2024-12-06 15:28:05.023917300 +0900
+--- origsrc/libnitrokey/unittest/test_strdup.cpp	2026-12-03 00:32:58.000000000 +0000
++++ src/libnitrokey/unittest/test_strdup.cpp	2026-12-03 00:33:08.065940600 +0000
 @@ -26,7 +26,7 @@
  #include <cstdio>
  #include <memory.h>

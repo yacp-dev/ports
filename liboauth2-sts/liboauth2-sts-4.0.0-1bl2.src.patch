@@ -1,5 +1,5 @@
---- origsrc/liboauth2-sts-4.0.0/Makefile.am	2024-08-22 19:07:28.000000000 +0900
-+++ src/liboauth2-sts-4.0.0/Makefile.am	2024-10-29 10:48:19.888918600 +0900
+--- origsrc/liboauth2-sts-4.0.0/Makefile.am	2024-08-22 10:07:28.000000000 +0000
++++ src/liboauth2-sts-4.0.0/Makefile.am	2026-12-03 04:32:23.400799400 +0000
 @@ -23,8 +23,11 @@ liboauth2_sts_la_SOURCES = \
  	src/sts.c \
  	src/wstrust.c \
@@ -19,17 +19,17 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/liboauth2-sts-4.0.0/configure.ac	2024-08-22 19:07:28.000000000 +0900
-+++ src/liboauth2-sts-4.0.0/configure.ac	2024-10-29 10:48:19.904546400 +0900
+--- origsrc/liboauth2-sts-4.0.0/configure.ac	2024-08-22 10:07:28.000000000 +0000
++++ src/liboauth2-sts-4.0.0/configure.ac	2026-12-03 04:32:23.400799400 +0000
 @@ -33,4 +33,5 @@ AC_SUBST(CHECK_LIBS)
  AC_CONFIG_FILES([
  	Makefile
  ])
 +AC_CONFIG_FILES([liboauth2-sts.pc])
  AC_OUTPUT
---- origsrc/liboauth2-sts-4.0.0/liboauth2-sts.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/liboauth2-sts-4.0.0/liboauth2-sts.pc.in	2024-10-29 10:52:24.917756100 +0900
-@@ -0,0 +1,10 @@
+--- origsrc/liboauth2-sts-4.0.0/liboauth2-sts.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/liboauth2-sts-4.0.0/liboauth2-sts.pc.in	2026-12-03 04:32:23.402808700 +0000
+@@ -0,0 +1,11 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
 +libdir=@libdir@
@@ -38,5 +38,6 @@
 +Name: liboauth2-sts
 +Description: Generic Security Token Exchange Client functions based on liboauth2
 +Version: @VERSION@
++Requires: liboauth2
 +Libs: -L${libdir} -loauth2_sts
 +Cflags: -I${includedir}

@@ -1,5 +1,8 @@
 HOMEPAGE="https://www.fastjet.fr/"
-SRC_URI="https://www.fastjet.fr/repo/${P}.tar.gz"
+SRC_URI="
+	https://www.fastjet.fr/repo/${P}.tar.gz
+	CMakeLists.txt
+"
 
 CATEGORY="Science"
 SUMMARY="Lightweight access to the core FastJet functionality"
@@ -7,19 +10,25 @@ DESCRIPTION="Lightweight access to the core FastJet functionality (PseudoJet,
 JetDefinition, ClusterSequence and Selector). It consists of just two files,
 fjcore.hh and fjcore.cc, which can easily be included in 3rd party projects."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/GPL-2.0-or-later.html"
+
+BUILD_REQUIRES="
+	gcc-fortran
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DFJCORE_VERSION:STRING=${PV}
+"
 
 src_test()
 {
 	cd ${B}
 	./fjcore-test < ${S}/single-event.dat
 }
-
-DIFF_EXCLUDES="
-	Makefile
-"
 
 PKG_NAMES="
 	${PN}

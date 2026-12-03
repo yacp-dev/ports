@@ -13,8 +13,8 @@ the seed lengths are modified using previously found good seeds. It
 consistently outperforms all leading programs used for designing multiple
 spaced seeds like Rasbhari, AcoSeeD, SpEED, and Iedera."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only"
 LICENSE_URI="LICENSE"
 
 src_compile()
@@ -23,6 +23,9 @@ src_compile()
 	lndirs
 	${CXX} ${CPPFLAGS} ${CXXFLAGS} ${PN}.cpp -o ${PN}.exe
 }
+
+# the 500 random tries of src_test took 61 minutes on CI
+YACP_CHECK_TIMEOUT_MINUTES=90
 
 src_test()
 {

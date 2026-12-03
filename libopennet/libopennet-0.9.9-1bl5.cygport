@@ -5,8 +5,8 @@ CATEGORY="Libs"
 SUMMARY="Libopennet allows you to open_net() files the same way you open() them now"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="LGPL-2.1-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE="LGPL-2.1-or-later AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-2.0-or-later"
 LICENSE_URI="LICENSE"
 
 CYGPORT_USE_UNSTABLE_API=1
@@ -14,6 +14,17 @@ src_patch_hook()
 {
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -f aclocal.m4
+}
+
+src_test()
+{
+	cd ${B}
+	cygmake test.exe
+	printf 'hello\nworld\n' > smoke.txt
+	verbose timeout 60 ./test.exe smoke.txt | tee smoke.out
+	grep -x -- '-- hello' smoke.out
+	grep -x 'len=12' smoke.out
+	grep -x 'two=h' smoke.out
 }
 
 PKG_NAMES="

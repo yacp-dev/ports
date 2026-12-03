@@ -1,5 +1,5 @@
---- origsrc/libdisorder-0.0.2/Makefile.am	2025-01-10 13:05:38.189202800 +0900
-+++ src/libdisorder-0.0.2/Makefile.am	2025-01-10 13:37:30.690068800 +0900
+--- origsrc/libdisorder/code/Makefile.am	2026-12-03 22:24:46.438583000 +0000
++++ src/libdisorder/code/Makefile.am	2026-12-03 22:24:46.859487000 +0000
 @@ -1,6 +1,6 @@
  lib_LTLIBRARIES  = libdisorder.la
  libdisorder_la_SOURCES = src/disorder.c
@@ -15,8 +15,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = libdisorder.pc
---- origsrc/libdisorder-0.0.2/configure.ac	2025-01-10 13:05:38.189202800 +0900
-+++ src/libdisorder-0.0.2/configure.ac	2025-01-10 13:25:20.340197900 +0900
+--- origsrc/libdisorder/code/configure.ac	2026-12-03 22:24:46.438583000 +0000
++++ src/libdisorder/code/configure.ac	2026-12-03 22:24:46.859487000 +0000
 @@ -43,5 +43,6 @@ AC_PROG_MAKE_SET
  AC_CONFIG_FILES([
  	Makefile
@@ -24,8 +24,8 @@
 +AC_CONFIG_FILES([libdisorder.pc])
  AC_OUTPUT
  
---- origsrc/libdisorder-0.0.2/libdisorder.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libdisorder-0.0.2/libdisorder.pc.in	2025-01-10 13:25:20.308948200 +0900
+--- origsrc/libdisorder/code/libdisorder.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libdisorder/code/libdisorder.pc.in	2026-12-03 22:24:46.861496600 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -37,14 +37,13 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -ldisorder
 +Cflags: -I${includedir}
---- origsrc/libdisorder-0.0.2/test/gpl.sh	2025-01-10 13:05:38.189202800 +0900
-+++ src/libdisorder-0.0.2/test/gpl.sh	2025-01-10 13:14:26.598584800 +0900
+--- origsrc/libdisorder/code/test/gpl.sh	2026-12-03 22:24:46.440592100 +0000
++++ src/libdisorder/code/test/gpl.sh	2026-12-03 22:24:46.861496600 +0000
 @@ -1,7 +1,7 @@
  #!/bin/sh
  
--EXPECTED="tokens: 78 entropy: 4.737054 metric: 0.000259 maxent: 6.285402 ratio: 0.753660"
+ EXPECTED="tokens: 78 entropy: 4.737054 metric: 0.000259 maxent: 6.285402 ratio: 0.753660"
 -ACTUAL="$(./ropy COPYING)"
-+EXPECTED="tokens: 78 entropy: 4.737054 maxent: 6.285402 ratio: 0.753660"
 +ACTUAL="$(./ropy ${srcdir}/COPYING)"
  
  if [ x"$EXPECTED" = x"$ACTUAL" ] ; then

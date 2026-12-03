@@ -1,5 +1,7 @@
-HOMEPAGE="https://${PN}.freshdefense.net/"
-SRC_URI="https://${PN}.freshdefense.net/releases/${P}.tar.gz"
+HOMEPAGE="https://github.com/locasto/${PN}"
+GIT_URI="https://github.com/locasto/${PN}.git"
+GIT_REV="8062ee1514f939c9013da234f1c37ef06fa66a80"
+GIT_SUBDIR="code"
 PATCH_URI="
 	https://sources.debian.org/data/main/libd/libdisorder/0.0.2%2Bgit20130809.8062ee1-4/debian/patches/thread-safety.patch
 	https://sources.debian.org/data/main/libd/libdisorder/0.0.2%2Bgit20130809.8062ee1-4/debian/patches/cpp.patch
@@ -18,6 +20,8 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
+inherit git
+
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
@@ -28,6 +32,15 @@ src_patch_hook()
 	rm -fr b
 }
 
+src_install()
+{
+	cd ${B}
+	cyginstall
+	# upstream's man page is empty
+	verbose rm -f ${D}/usr/share/man/man3/shannon_H.3
+	verbose rmdir ${D}/usr/share/man/man3 ${D}/usr/share/man
+}
+
 PKG_NAMES="
 	${PN}
 	${PN}0
@@ -35,7 +48,7 @@ PKG_NAMES="
 "
 libdisorder_CONTENTS="
 	usr/bin/*.exe
-	usr/share
+	usr/share/doc
 "
 libdisorder0_CONTENTS="
 	usr/bin/cyg*-0.dll

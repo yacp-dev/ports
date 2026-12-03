@@ -1,0 +1,9 @@
+--- origsrc/libnumbertext-1.0.11/tests/test.sh	2022-11-14 08:09:29.000000000 +0000
++++ src/libnumbertext-1.0.11/tests/test.sh	2026-12-03 09:07:58.545730900 +0000
+@@ -10,5 +10,5 @@ if [ ! -d $TEMPDIR ]; then
+   mkdir $TEMPDIR
+ fi
+ 
+-$SPELLOUT -l $MODULES/$1 $(sed -n 's/ #.*$//;/^[^#]/p' $TESTDIR/$2) >$TEMPDIR/test.out$$
++NUMBERTEXTPATH=$MODULES $SPELLOUT -l $1 $(sed -n 's/ #.*$//;/^[^#]/p' $TESTDIR/$2) >$TEMPDIR/test.out$$
+ diff -u $TEMPDIR/test.out$$ $TESTDIR/$3 || exit 1

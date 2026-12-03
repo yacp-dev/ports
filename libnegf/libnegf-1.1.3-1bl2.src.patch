@@ -1,0 +1,76 @@
+--- origsrc/libnegf-1.1.3/CMakeLists.txt	2026-12-03 11:12:30.355772500 +0000
++++ src/libnegf-1.1.3/CMakeLists.txt	2026-12-03 11:12:30.648292100 +0000
+@@ -25,8 +25,8 @@ if(LAPACK_LIBRARIES AND LAPACK_LIBRARY_D
+   message(STATUS "libNEGF LAPACK: " ${LAPACK_LIBRARIES})
+ else()
+   message(STATUS "libNEGF MKLROOT: " $ENV{MKLROOT})
+-  find_package(CustomBlas REQUIRED)
+-  find_package(CustomLapack REQUIRED)
++  find_package(BLAS REQUIRED)
++  find_package(LAPACK REQUIRED)
+   #message(STATUS "libNEGF BLAS found: " ${BLAS_LIBRARIES})
+   #message(STATUS "libNEGF LAPACK found: " ${LAPACK_LIBRARIES})
+   #message(STATUS "libNEGF LAPACK DIR: " ${LAPACK_LIBRARY_DIRS})
+@@ -84,3 +84,19 @@ install(
+   FILES ${CMAKE_CURRENT_BINARY_DIR}/cmake/negf-config.cmake
+   ${CMAKE_CURRENT_BINARY_DIR}/cmake/negf-config-version.cmake
+   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/negf)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libnegf.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libnegf
++Description: General library for Non Equilibrium Green's Functions
++Version: ${PROJECT_VERSION}
++Requires: mpifx
++Libs: -L\${libdir} -lnegf
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libnegf.pc"
++  DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libnegf-1.1.3/src/CMakeLists.txt	2023-05-31 14:12:55.000000000 +0000
++++ src/libnegf-1.1.3/src/CMakeLists.txt	2026-12-03 11:12:30.648292100 +0000
+@@ -75,6 +75,10 @@ set(BUILD_MOD_DIR ${CMAKE_CURRENT_BINARY
+ 
+ set_target_properties(negf PROPERTIES Fortran_MODULE_DIRECTORY ${BUILD_MOD_DIR})
+ 
++if (DEFINED SOVERSION)
++  set_target_properties(negf PROPERTIES SOVERSION ${SOVERSION})
++endif()
++
+ if(WITH_MPI)
+   find_package(MPI REQUIRED)
+   target_link_libraries(negf PUBLIC MpiFx::MpiFx MPI::MPI_Fortran)
+@@ -87,6 +91,7 @@ target_include_directories(negf PUBLIC
+ 
+ install(TARGETS negf
+   EXPORT negf-targets
++  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+--- origsrc/libnegf-1.1.3/src/libnegf.F90	2023-05-31 14:12:55.000000000 +0000
++++ src/libnegf-1.1.3/src/libnegf.F90	2026-12-03 11:12:30.650301900 +0000
+@@ -1614,7 +1614,7 @@ contains
+ 
+     call meir_wingreen(negf, fixed_occupations=occupations)
+     ! Assign the current matrix values to the transmission.
+-    negf%tunn_mat = negf%curr_mat
++    negf%tunn_mat = negf%curr_mat(:, negf%ni)
+ 
+     call electron_current(negf)
+     call destroy_matrices(negf)
+--- origsrc/libnegf-1.1.3/tests/c_int_elph_deph/c_int_elph_deph.c	2023-05-31 14:12:55.000000000 +0000
++++ src/libnegf-1.1.3/tests/c_int_elph_deph/c_int_elph_deph.c	2026-12-03 11:12:30.650301900 +0000
+@@ -17,7 +17,7 @@ int main()
+   int contend[2] = {80,100};
+   int plend[6] = {10, 20, 30, 40, 50, 60};
+   int cblk[2] = {6, 1};
+-  double currents[1];
++  double currents[2];
+   double coupling[60];
+   int leadpairs;
+   int i;

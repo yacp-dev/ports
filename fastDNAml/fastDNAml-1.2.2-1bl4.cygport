@@ -1,13 +1,23 @@
 HOMEPAGE="https://www.life.illinois.edu/gary/programs/${PN}.html"
 SRC_URI="https://www.life.illinois.edu/gary/programs/${PN}/${PN}_${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/f/fastdnaml/1.2.2-18/debian/patches/hardening.patch
+	https://sources.debian.org/data/main/f/fastdnaml/1.2.2-18/debian/patches/fixup-implicit-function-declaration.patch
+	https://sources.debian.org/data/main/f/fastdnaml/1.2.2-18/debian/patches/gcc-14.patch
+	https://sources.debian.org/data/main/f/fastdnaml/1.2.2-18/debian/patches/gcc-15.patch
+"
 SRC_DIR="${PN}_${PV}"
 
 CATEGORY="Science"
-SUMMARY="Program for estimating maximum likelihood phylogenetic trees from nucleotide sequences"
+SUMMARY="Maximum likelihood phylogenetic tree builder for DNA sequences"
 DESCRIPTION="fastDNAml is a program for estimating maximum likelihood phylogenetic trees
 from nucleotide sequences. Much of this program is based on version 3.3 of
 Joseph Felsenstein's DNAML program (this is to give him credit, not to have
 you contact him for information on fastDNAml)."
+
+LICENSE="GPL-2.0-or-later AND LicenseRef-dnaml"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND LicenseRef-dnaml"
+LICENSE_URI="license"
 
 src_compile()
 {
@@ -22,7 +32,7 @@ src_install()
 	cd ${B}
 
 	dobin source/${PN}.exe
-	dodoc docs/*.txt GNU_GENERAL_PUBLIC_LICENSE
+	dodoc docs/*.txt GNU_GENERAL_PUBLIC_LICENSE license
 }
 
 src_test()

@@ -1,0 +1,56 @@
+HOMEPAGE="https://github.com/sailfishos/${PN}"
+GIT_URI="https://github.com/sailfishos/${PN}.git"
+GIT_TAG="${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Client library for non-graphical feedback"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	check
+	dbus
+	libdbus-glib_1-devel
+	libdbus1-devel
+	libglib2.0-devel
+"
+
+inherit git
+
+# the tests connect to the system bus, which the build host does not have
+src_test()
+{
+	cd ${B}
+	verbose dbus-run-session -- sh -c 'DBUS_SYSTEM_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS}" make check'
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	verbose sed -i -e "s|^Version: .*|Version: ${PV}|" ${D}/usr/lib/pkgconfig/libngf0.pc
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0_0.24.0
+	${PN}0-devel
+"
+libngf_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libngf0_0_24_0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libngf0_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+
+libngf_SUMMARY="${SUMMARY} (utilities)"
+libngf0_0_24_0_SUMMARY="${SUMMARY} (runtime)"
+libngf0_devel_SUMMARY="${SUMMARY} (development)"

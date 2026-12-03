@@ -1,5 +1,8 @@
-HOMEPAGE="https://github.com/zuckschwerdt/${PN}"
+HOMEPAGE="https://sourceforge.net/projects/openobex/"
 SRC_URI="mirror://sourceforge/openobex/${P}-Source.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/o/obexftp/0.24.2-2/debian/patches/link-ruby.patch
+"
 SRC_DIR="${P}-Source"
 
 CATEGORY="Libs"
@@ -7,15 +10,40 @@ SUMMARY="Object Exchange (OBEX) file transfer feature for clients and servers"
 DESCRIPTION="ObexFTP implements the Object Exchange (OBEX) file transfer feature for
 clients and servers."
 
-BUILD_REQUIRES="perl ruby-devel"
+LICENSE="LGPL-2.1-or-later AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-2.0-or-later"
+LICENSE_URI="License.txt"
+
+DOCS="
+	GPL-2.txt
+	LGPL-2.1.txt
+	License.txt
+"
+
+BUILD_REQUIRES="
+	asciidoc
+	libiconv-devel
+	libopenobex-devel
+	perl
+	ruby-devel
+	swig
+	xmlto
+"
 
 export CPPFLAGS="${CPPFLAGS} -D__LINUX_ERRNO_EXTENSIONS__"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DENABLE_PYTHON:BOOL=OFF
 "
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/bfb:${B}/multicobex:${B}/obexftp:${PATH} verbose ./apps/obexftp.exe --version
+}
 
 PKG_NAMES="
 	obexftp
@@ -33,21 +61,21 @@ obexftp_CONTENTS="
 	usr/share
 "
 libbfb1_CONTENTS="
-	usr/bin/cygbfb-*.dll
+	usr/bin/cygbfb-1.dll
 "
 libbfb_devel_CONTENTS="
 	usr/include/bfb
 	usr/lib/libbfb.dll.a
 "
 libmulticobex1_CONTENTS="
-	usr/bin/cygmulticobex-*.dll
+	usr/bin/cygmulticobex-1.dll
 "
 libmulticobex_devel_CONTENTS="
 	usr/include/multicobex
 	usr/lib/libmulticobex.dll.a
 "
 libobexftp0_CONTENTS="
-	usr/bin/cygobexftp-*.dll
+	usr/bin/cygobexftp-0.dll
 "
 libobexftp_devel_CONTENTS="
 	usr/include/obexftp
@@ -63,8 +91,8 @@ ruby_obexftp_CONTENTS="
 obexftp_SUMMARY="${SUMMARY} (utilities)"
 libbfb1_SUMMARY="${SUMMARY} (runtime / bfb)"
 libbfb_devel_SUMMARY="${SUMMARY} (development / bfb)"
-libmulticobex_SUMMARY="${SUMMARY} (runtime / multicobex)"
-libmulticobex1_devel_SUMMARY="${SUMMARY} (development / multicobex)"
+libmulticobex1_SUMMARY="${SUMMARY} (runtime / multicobex)"
+libmulticobex_devel_SUMMARY="${SUMMARY} (development / multicobex)"
 libobexftp0_SUMMARY="${SUMMARY} (runtime / obexftp)"
 libobexftp_devel_SUMMARY="${SUMMARY} (development / obexftp)"
 perl_obexftp_SUMMARY="${SUMMARY} (perl bindings)"

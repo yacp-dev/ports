@@ -1,0 +1,24 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="Genotype format converter"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/GPL-3.0-or-later.html"
+
+BUILD_REQUIRES="
+	zlib-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygautoreconf
+	cygconf
+	export AC_CFLAGS="${CXXFLAGS} -c -I. -DUNIX"
+	cygmake
+}

@@ -1,5 +1,5 @@
---- origsrc/libopennet-0.9.9/Makefile.am	1970-01-01 09:00:00.000000000 +0900
-+++ src/libopennet-0.9.9/Makefile.am	2024-10-24 11:04:39.495858200 +0900
+--- origsrc/libopennet-0.9.9/Makefile.am	1970-01-01 00:00:00.000000000 +0000
++++ src/libopennet-0.9.9/Makefile.am	2026-12-03 12:12:58.512708600 +0000
 @@ -0,0 +1,18 @@
 +
 +check_PROGRAMS = test
@@ -19,8 +19,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libopennet-0.9.9/configure.ac	2006-12-18 22:31:52.000000000 +0900
-+++ src/libopennet-0.9.9/configure.ac	2024-10-24 11:05:59.531490200 +0900
+--- origsrc/libopennet-0.9.9/configure.ac	2006-12-18 13:31:52.000000000 +0000
++++ src/libopennet-0.9.9/configure.ac	2026-12-03 12:12:58.510688000 +0000
 @@ -1,21 +1,14 @@
  AC_REVISION($Revision $)
 -AC_INIT(libconfig, 0.9.9)
@@ -71,8 +71,8 @@
  
 -AC_OUTPUT(Makefile fopen_net.3 fseek_net.3 lseek_net.3 open_net.3 opennet.3 read_net.3 fread_net.3)
 +AC_OUTPUT(Makefile fopen_net.3 fseek_net.3 lseek_net.3 open_net.3 opennet.3 read_net.3 fread_net.3 libopennet.pc)
---- origsrc/libopennet-0.9.9/libopennet.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libopennet-0.9.9/libopennet.pc.in	2024-10-24 11:04:39.464877700 +0900
+--- origsrc/libopennet-0.9.9/libopennet.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libopennet-0.9.9/libopennet.pc.in	2026-12-03 12:12:58.510688000 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -84,3 +84,43 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lopennet
 +Cflags: -I${includedir}
+--- origsrc/libopennet-0.9.9/opennet.c	2006-12-18 13:31:42.000000000 +0000
++++ src/libopennet-0.9.9/opennet.c	2026-12-03 12:12:58.512708600 +0000
+@@ -409,6 +409,7 @@ NETFILE *fopen_net(const char *pathname,
+ 	NETFILE *ret;
+ 	int is_sock;
+ 	off_t length;
++	struct stat st;
+ 
+ 	ret = malloc(sizeof(*ret));
+ 
+@@ -416,6 +417,8 @@ NETFILE *fopen_net(const char *pathname,
+ 		return(NULL);
+ 	}
+ 
++	length = -1;
++
+ 	ret->fd = open_net_internal(pathname, O_RDONLY, 0666, &is_sock, 0, &length);
+ 
+ 	if (ret->fd < 0) {
+@@ -423,6 +426,11 @@ NETFILE *fopen_net(const char *pathname,
+ 		return(NULL);
+ 	}
+ 
++	/* open_net_internal() only knows the length of URLs */
++	if (!is_sock && fstat(ret->fd, &st) == 0) {
++		length = st.st_size;
++	}
++
+ 	ret->free_buf = 1;
+ 	ret->bufsize_s = ret->bufsize = 32768;
+ 	ret->buf_s = ret->buf = malloc(ret->bufsize);
+@@ -738,7 +746,7 @@ int fseeko_net(NETFILE *stream, off_t of
+ }
+ 
+ int fseek_net(NETFILE *stream, long offset, int whence) {
+-	return(fseek_net(stream, offset, whence));
++	return(fseeko_net(stream, offset, whence));
+ }
+ 
+ off_t ftello_net(NETFILE *stream) {

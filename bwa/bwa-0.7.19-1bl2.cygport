@@ -1,5 +1,8 @@
 HOMEPAGE="https://github.com/lh3/${PN}"
 SRC_URI="https://github.com/lh3/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/b/bwa/0.7.19-1/debian/patches/fix_heap_block_overrun#/fix_heap_block_overrun.patch
+"
 
 CATEGORY="Science"
 SUMMARY="Burrow-Wheeler Aligner for short-read alignment"
@@ -13,11 +16,13 @@ is the latest, is generally recommended as it is faster and more accurate.
 BWA-MEM also has better performance than BWA-backtrack for 70-100bp Illumina
 reads."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	zlib-devel
+"
 
 src_compile()
 {
@@ -29,7 +34,11 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./${PN}.exe
+	local status=0 output
+	output=$(verbose ./${PN}.exe 2>&1) || status=$?
+	echo "${output}"
+	test ${status} -eq 1
+	echo "${output}" | grep -F "Usage:   bwa <command> [options]"
 }
 
 src_install()

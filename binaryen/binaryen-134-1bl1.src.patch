@@ -1,8 +1,8 @@
---- origsrc/binaryen-version_133/CMakeLists.txt	2026-09-21 22:46:57.000000000 +0000
-+++ src/binaryen-version_133/CMakeLists.txt	2026-10-03 06:03:17.274479300 +0000
-@@ -446,6 +446,10 @@ endif()
- # This will be either be STATIC or SHARED depending on BUILD_SHARED_LIBS
+--- origsrc/binaryen-version_134/CMakeLists.txt	2026-12-03 20:38:26.000000000 +0000
++++ src/binaryen-version_134/CMakeLists.txt	2026-12-04 12:37:59.056995900 +0000
+@@ -535,6 +535,10 @@ endif()
  add_library(binaryen)
+ add_dependencies(binaryen binaryen_version)
  
 +if (DEFINED SOVERSION)
 +  set_target_properties(binaryen PROPERTIES SOVERSION ${SOVERSION})
@@ -11,7 +11,7 @@
  if(BUILD_SHARED_LIBS)
    add_definitions(-DBUILD_SHARED_LIBS)
    message(STATUS "Building libbinaryen as shared library.")
-@@ -566,3 +570,10 @@ if(EMSCRIPTEN)
+@@ -659,3 +663,10 @@ if(EMSCRIPTEN)
  endif()
  
  configure_file(scripts/binaryen-lit.in ${CMAKE_BINARY_DIR}/bin/binaryen-lit @ONLY)
@@ -22,8 +22,8 @@
 +set(includedir ${CMAKE_INSTALL_PREFIX}/include)
 +configure_file(${CMAKE_SOURCE_DIR}/binaryen.pc.in ${CMAKE_BINARY_DIR}/binaryen.pc @ONLY)
 +install(FILES ${CMAKE_BINARY_DIR}/binaryen.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/binaryen-version_133/binaryen.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/binaryen-version_133/binaryen.pc.in	2026-10-03 06:03:17.274479300 +0000
+--- origsrc/binaryen-version_134/binaryen.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/binaryen-version_134/binaryen.pc.in	2026-12-04 12:37:59.056995900 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@

@@ -6,8 +6,8 @@ PATCH_URI="
 	https://sources.debian.org/data/main/${PN:0:1}/${PN}/1.6.45-1/debian/patches/0003-Uses-retry-to-wait-up-to-5-seconds-for-the-killed-pr.patch
 	https://sources.debian.org/data/main/${PN:0:1}/${PN}/1.6.45-1/debian/patches/0005-Source-etc-default-memcached-in-etc-init.d-memcached.patch
 	https://sources.debian.org/data/main/${PN:0:1}/${PN}/1.6.45-1/debian/patches/0006-restore-systemd-sandboxing.patch
-	https://src.fedoraproject.org/rpms/memcached/raw/rawhide/f/${PN}-unit.patch
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/net-misc/${PN}/files/${PN}-1.4.0-fix-as-needed-linking.patch
+	https://src.fedoraproject.org/rpms/memcached/raw/4da242a49560c8de88145b60e9c6e03554d5c164/f/${PN}-unit.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/56bd759df1d0c750a065b8c845e93d5dfa6b549d/net-misc/${PN}/files/${PN}-1.4.0-fix-as-needed-linking.patch
 "
 
 CATEGORY="Net"
@@ -16,8 +16,8 @@ DESCRIPTION="Free & open source, high-performance, distributed memory object cac
 system, generic in nature, but intended for use in speeding up dynamic web
 applications by alleviating database load."
 
-LICENSE="BSD-3-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE="BSD-3-Clause AND BSD-2-Clause AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-2-Clause AND Zlib"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
@@ -29,6 +29,9 @@ CYGCONF_ARGS="
 	--enable-sasl
 	--enable-sasl-pwdb
 "
+
+# prove takes ~23 min (1385s) on CI
+YACP_CHECK_TIMEOUT_MINUTES=30
 
 src_test()
 {

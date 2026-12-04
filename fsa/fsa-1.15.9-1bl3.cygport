@@ -19,12 +19,18 @@ multiple alignment from pairwise comparisons, developed by Ariel Schwartz in
 'Posterior Decoding Methods for Optimization and Control of Multiple
 Alignments.'"
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND Spencer-86"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND Spencer-86"
 LICENSE_URI="COPYING"
 
 src_test()
 {
 	cd ${B}
 	verbose ./src/main/${PN}.exe -v
+	local input=${S}/examples/tRNA.aln1.fasta
+	verbose ./src/main/${PN}.exe ${input} > ${T}/tRNA.aln1.mfa
+	local expected=$(grep -c '^>' ${input})
+	local actual=$(grep -c '^>' ${T}/tRNA.aln1.mfa)
+	echo "aligned sequences: ${actual} (input: ${expected})"
+	[ ${actual} -eq ${expected} ]
 }

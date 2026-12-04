@@ -8,8 +8,8 @@ Runtime requirements:
   cygwin-3.6.12-1
   libbz2_1-1.0.8-2
   liblzma5-5.8.4-1
-  libmpq-devel-0.8.1-1bl1
-  libmpq4-0.8.1-1bl1
+  libmpq-devel-0.9.0-1bl1
+  libmpq4-0.9.0-1bl1
   pkg-config-3.0.11-1
   zlib0-1.4-1
 
@@ -30,22 +30,22 @@ Canonical website:
   https://github.com/mbroemme/libmpq
 
 Canonical download:
-  https://github.com/mbroemme/libmpq/archive/refs/tags/v0.8.1.tar.gz
+  https://github.com/mbroemme/libmpq/archive/refs/tags/v0.9.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack libmpq-0.8.1-X-src.tar.xz
+  1. unpack libmpq-0.9.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./libmpq-0.8.1-X.cygport all
+        % cygport ./libmpq-0.9.0-X.cygport all
 
 This will create:
-  /usr/src/libmpq-0.8.1-X-src.tar.xz
-  /usr/src/libmpq-0.8.1-X.tar.xz
-  /usr/src/libmpq4-0.8.1-X.tar.xz
-  /usr/src/libmpq-devel-0.8.1-X.tar.xz
+  /usr/src/libmpq-0.9.0-X-src.tar.xz
+  /usr/src/libmpq-0.9.0-X.tar.xz
+  /usr/src/libmpq4-0.9.0-X.tar.xz
+  /usr/src/libmpq-devel-0.9.0-X.tar.xz
 
 -------------------------------------------
 
@@ -74,18 +74,24 @@ Files included in the binary package:
   /usr/share/man/man3/libmpq__archive_close.3.gz
   /usr/share/man/man3/libmpq__archive_compression_allowed.3.gz
   /usr/share/man/man3/libmpq__archive_create.3.gz
+  /usr/share/man/man3/libmpq__archive_create_io.3.gz
   /usr/share/man/man3/libmpq__archive_create_mpqe.3.gz
+  /usr/share/man/man3/libmpq__archive_create_mpqe_io.3.gz
   /usr/share/man/man3/libmpq__archive_files.3.gz
   /usr/share/man/man3/libmpq__archive_offset.3.gz
   /usr/share/man/man3/libmpq__archive_open.3.gz
   /usr/share/man/man3/libmpq__archive_open_io.3.gz
   /usr/share/man/man3/libmpq__archive_open_mpqe.3.gz
   /usr/share/man/man3/libmpq__archive_open_mpqe_io.3.gz
+  /usr/share/man/man3/libmpq__archive_open_patch.3.gz
+  /usr/share/man/man3/libmpq__archive_raw_chunk_size_get.3.gz
+  /usr/share/man/man3/libmpq__archive_raw_chunk_size_set.3.gz
   /usr/share/man/man3/libmpq__archive_sign.3.gz
   /usr/share/man/man3/libmpq__archive_signatures.3.gz
   /usr/share/man/man3/libmpq__archive_size_packed.3.gz
   /usr/share/man/man3/libmpq__archive_size_unpacked.3.gz
   /usr/share/man/man3/libmpq__archive_verify.3.gz
+  /usr/share/man/man3/libmpq__archive_verify_ex.3.gz
   /usr/share/man/man3/libmpq__archive_version.3.gz
   /usr/share/man/man3/libmpq__block_compression.3.gz
   /usr/share/man/man3/libmpq__block_read.3.gz
@@ -96,17 +102,26 @@ Files included in the binary package:
   /usr/share/man/man3/libmpq__file_blocks.3.gz
   /usr/share/man/man3/libmpq__file_flags.3.gz
   /usr/share/man/man3/libmpq__file_hash.3.gz
+  /usr/share/man/man3/libmpq__file_identity.3.gz
   /usr/share/man/man3/libmpq__file_number.3.gz
   /usr/share/man/man3/libmpq__file_number_from_hash.3.gz
+  /usr/share/man/man3/libmpq__file_number_from_identity.3.gz
   /usr/share/man/man3/libmpq__file_offset.3.gz
   /usr/share/man/man3/libmpq__file_read.3.gz
   /usr/share/man/man3/libmpq__file_size_packed.3.gz
   /usr/share/man/man3/libmpq__file_size_unpacked.3.gz
   /usr/share/man/man3/libmpq__file_verify.3.gz
+  /usr/share/man/man3/libmpq__file_verify_ex.3.gz
   /usr/share/man/man3/libmpq__patch_abort.3.gz
+  /usr/share/man/man3/libmpq__patch_add_data.3.gz
+  /usr/share/man/man3/libmpq__patch_add_path.3.gz
   /usr/share/man/man3/libmpq__patch_begin.3.gz
   /usr/share/man/man3/libmpq__patch_begin_mpqe.3.gz
   /usr/share/man/man3/libmpq__patch_finish.3.gz
+  /usr/share/man/man3/libmpq__patch_payload_read.3.gz
+  /usr/share/man/man3/libmpq__patch_payload_size.3.gz
+  /usr/share/man/man3/libmpq__patch_raw_chunk_size_get.3.gz
+  /usr/share/man/man3/libmpq__patch_raw_chunk_size_set.3.gz
   /usr/share/man/man3/libmpq__patch_remove.3.gz
   /usr/share/man/man3/libmpq__patch_replace_data.3.gz
   /usr/share/man/man3/libmpq__patch_replace_path.3.gz
@@ -114,19 +129,36 @@ Files included in the binary package:
   /usr/share/man/man3/libmpq__stream_close.3.gz
   /usr/share/man/man3/libmpq__stream_open.3.gz
   /usr/share/man/man3/libmpq__stream_open_name.3.gz
+  /usr/share/man/man3/libmpq__stream_open_name_identity.3.gz
+  /usr/share/man/man3/libmpq__stream_open_patch.3.gz
+  /usr/share/man/man3/libmpq__stream_open_patch_identity.3.gz
   /usr/share/man/man3/libmpq__stream_read.3.gz
   /usr/share/man/man3/libmpq__stream_seek.3.gz
   /usr/share/man/man3/libmpq__stream_size.3.gz
   /usr/share/man/man3/libmpq__stream_tell.3.gz
   /usr/share/man/man3/libmpq__strerror.3.gz
   /usr/share/man/man3/libmpq__update_abort.3.gz
+  /usr/share/man/man3/libmpq__update_add_data.3.gz
+  /usr/share/man/man3/libmpq__update_add_path.3.gz
   /usr/share/man/man3/libmpq__update_begin.3.gz
   /usr/share/man/man3/libmpq__update_begin_mpqe.3.gz
+  /usr/share/man/man3/libmpq__update_change_identity.3.gz
   /usr/share/man/man3/libmpq__update_commit.3.gz
+  /usr/share/man/man3/libmpq__update_compact.3.gz
+  /usr/share/man/man3/libmpq__update_compact_ex.3.gz
   /usr/share/man/man3/libmpq__update_remove.3.gz
+  /usr/share/man/man3/libmpq__update_remove_identity.3.gz
   /usr/share/man/man3/libmpq__update_rename.3.gz
+  /usr/share/man/man3/libmpq__update_rename_identity.3.gz
   /usr/share/man/man3/libmpq__update_replace_data.3.gz
+  /usr/share/man/man3/libmpq__update_replace_data_identity.3.gz
   /usr/share/man/man3/libmpq__update_replace_path.3.gz
+  /usr/share/man/man3/libmpq__update_replace_path_identity.3.gz
+  /usr/share/man/man3/libmpq__update_replace_ranges.3.gz
+  /usr/share/man/man3/libmpq__update_replace_ranges_identity.3.gz
+  /usr/share/man/man3/libmpq__update_sign.3.gz
+  /usr/share/man/man3/libmpq__update_timestamp.3.gz
+  /usr/share/man/man3/libmpq__update_timestamp_identity.3.gz
   /usr/share/man/man3/libmpq__version.3.gz
   /usr/share/man/man3/libmpq__writer_begin.3.gz
   /usr/share/man/man3/libmpq__writer_finish.3.gz
@@ -136,6 +168,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 0.9.0-1bl1 -----
+Version bump.
 
 ----- version 0.8.1-1bl1 -----
 Version bump.

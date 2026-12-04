@@ -1,6 +1,6 @@
---- origsrc/atf-atf-0.26/Makefile.am	2026-09-21 20:40:05.000000000 +0000
-+++ src/atf-atf-0.26/Makefile.am	2026-10-24 23:37:19.836621300 +0000
-@@ -84,7 +84,7 @@ endif
+--- origsrc/atf-atf-0.27.0/Makefile.am	2026-12-01 01:47:52.000000000 +0000
++++ src/atf-atf-0.27.0/Makefile.am	2026-12-04 13:32:00.650276800 +0000
+@@ -88,7 +88,7 @@ AM_LDFLAGS=	$(pc_ldflags)
  # test runs below.
  KYUA_TEST_CONFIG_FILE = none
  
@@ -9,8 +9,8 @@
  pkgtestsdir = $(testsdir)/$(PACKAGE)
  
  PHONY_TARGETS += installcheck-kyua
---- origsrc/atf-atf-0.26/atf-c/Makefile.am.inc	2026-09-21 20:40:05.000000000 +0000
-+++ src/atf-atf-0.26/atf-c/Makefile.am.inc	2026-10-24 23:37:19.833574100 +0000
+--- origsrc/atf-atf-0.27.0/atf-c/Makefile.am.inc	2026-12-01 01:47:52.000000000 +0000
++++ src/atf-atf-0.27.0/atf-c/Makefile.am.inc	2026-12-04 13:32:00.648524400 +0000
 @@ -46,7 +46,7 @@ libatf_c_la_CPPFLAGS = "-DATF_BUILD_CC=\
                         "-DATF_BUILD_CPPFLAGS=\"$(ATF_BUILD_CPPFLAGS)\"" \
                         "-DATF_BUILD_CXX=\"$(ATF_BUILD_CXX)\"" \
@@ -20,11 +20,11 @@
  
  include_HEADERS += atf-c.h
  atf_c_HEADERS = atf-c/build.h \
---- origsrc/atf-atf-0.26/atf-c/detail/process.h	2026-09-21 20:40:05.000000000 +0000
-+++ src/atf-atf-0.26/atf-c/detail/process.h	2026-10-24 23:37:19.832885700 +0000
-@@ -35,6 +35,44 @@
- #include <atf-c/detail/list.h>
- #include <atf-c/error_fwd.h>
+--- origsrc/atf-atf-0.27.0/atf-c/detail/process.h	2026-12-01 01:47:52.000000000 +0000
++++ src/atf-atf-0.27.0/atf-c/detail/process.h	2026-12-04 13:32:00.646515200 +0000
+@@ -37,6 +37,44 @@
+ #include "atf-c/detail/list.h"
+ #include "atf-c/error_fwd.h"
  
 +#if defined(__CYGWIN__) && !defined(WEXITED)
 +#include <sys/wait.h>
@@ -67,18 +67,18 @@
  /* ---------------------------------------------------------------------
   * The "atf_process_stream" type.
   * --------------------------------------------------------------------- */
---- origsrc/atf-atf-0.26/atf-c/utils.c	2026-09-21 20:40:05.000000000 +0000
-+++ src/atf-atf-0.26/atf-c/utils.c	2026-10-24 23:37:19.834600900 +0000
-@@ -41,6 +41,7 @@
- #include <atf-c.h>
+--- origsrc/atf-atf-0.27.0/atf-c/utils.c	2026-12-01 01:47:52.000000000 +0000
++++ src/atf-atf-0.27.0/atf-c/utils.c	2026-12-04 13:32:00.648524400 +0000
+@@ -40,6 +40,7 @@
  
+ #include "atf-c.h"
  #include "atf-c/detail/dynstr.h"
 +#include "atf-c/detail/process.h"
+ #include "atf-c/utils.h"
  
  /* No prototype in header for this one, it's a little sketchy (internal). */
- void atf_tc_set_resultsfile(const char *);
---- origsrc/atf-atf-0.26/atf-c++/Makefile.am.inc	2026-09-21 20:40:05.000000000 +0000
-+++ src/atf-atf-0.26/atf-c++/Makefile.am.inc	2026-10-24 23:37:19.834600900 +0000
+--- origsrc/atf-atf-0.27.0/atf-c++/Makefile.am.inc	2026-12-01 01:47:52.000000000 +0000
++++ src/atf-atf-0.27.0/atf-c++/Makefile.am.inc	2026-12-04 13:32:00.650276800 +0000
 @@ -38,7 +38,7 @@ libatf_c___la_SOURCES = atf-c++/build.cp
                          atf-c++/tests.hpp \
                          atf-c++/utils.cpp \

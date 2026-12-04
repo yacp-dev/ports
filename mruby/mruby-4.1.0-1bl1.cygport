@@ -1,5 +1,11 @@
+# the git submodule mrbgems/mruby-compiler/lib/prism, which the tag's tarball leaves empty.
+# Keep it at the commit the tag points to
+PRISM_REV="c0e37816e97e23e92524a4070e1b99a4025bc63f"
 HOMEPAGE="https://github.com/mruby/${PN}"
-SRC_URI="https://github.com/mruby/${PN}/archive/refs/tags/${PV}.tar.gz"
+SRC_URI="
+	https://github.com/mruby/${PN}/archive/refs/tags/${PV}.tar.gz
+	https://github.com/ruby/prism/archive/${PRISM_REV}.tar.gz#/prism-${PRISM_REV}.tar.gz
+"
 
 CATEGORY="Ruby"
 SUMMARY="Lightweight Ruby"
@@ -15,9 +21,13 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="
-	libreadline-devel
-"
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose rmdir mrbgems/mruby-compiler/lib/prism
+	verbose mv ${origsrcdir}/prism-${PRISM_REV} mrbgems/mruby-compiler/lib/prism
+}
 
 src_compile()
 {

@@ -1,5 +1,5 @@
---- origsrc/NGT-2.8.2/CMakeLists.txt	2026-11-17 23:58:21.000000000 +0000
-+++ src/NGT-2.8.2/CMakeLists.txt	2026-11-18 14:44:01.806083000 +0000
+--- origsrc/NGT-2.9.2/CMakeLists.txt	2026-12-03 04:49:55.000000000 +0000
++++ src/NGT-2.9.2/CMakeLists.txt	2026-12-04 23:05:58.192815200 +0000
 @@ -8,7 +8,7 @@ if(CMAKE_VERSION VERSION_GREATER "3.8")
      include(CheckIPOSupported)
      check_ipo_supported(RESULT LTO_SUPPORTED OUTPUT LTO_ERROR)
@@ -9,19 +9,28 @@
      message(STATUS "LTO enabled")
      set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
  else()
-@@ -172,3 +172,10 @@ if(WIN32)
+@@ -205,3 +205,19 @@ if(WIN32)
      add_subdirectory("${PROJECT_SOURCE_DIR}/lib")
      add_subdirectory("${PROJECT_SOURCE_DIR}/bin")
  endif()
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/ngt.pc.in ${CMAKE_BINARY_DIR}/ngt.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/ngt.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/NGT-2.8.2/lib/NGT/CMakeLists.txt	2026-11-17 23:58:21.000000000 +0000
-+++ src/NGT-2.8.2/lib/NGT/CMakeLists.txt	2026-11-18 14:44:01.806083000 +0000
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ngt.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ngt
++Description: Neighborhood Graph and Tree for Indexing High-dimensional Data
++Version: ${ngt_VERSION}
++Libs: -L\${libdir} -lngt
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ngt.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/NGT-2.9.2/lib/NGT/CMakeLists.txt	2026-12-03 04:49:55.000000000 +0000
++++ src/NGT-2.9.2/lib/NGT/CMakeLists.txt	2026-12-04 23:05:58.192815200 +0000
 @@ -11,18 +11,9 @@ if( ${UNIX} )
  	file(GLOB HEADER_FILES *.h *.hpp)
  	file(GLOB NGTQ_HEADER_FILES NGTQ/*.h NGTQ/*.hpp)
@@ -58,10 +67,10 @@
  		RUNTIME DESTINATION bin
  		LIBRARY DESTINATION lib
  		ARCHIVE DESTINATION lib)
---- origsrc/NGT-2.8.2/lib/NGT/Common.h	2026-11-17 23:58:21.000000000 +0000
-+++ src/NGT-2.8.2/lib/NGT/Common.h	2026-11-18 14:44:01.808092700 +0000
-@@ -42,7 +42,9 @@
- #include <random>
+--- origsrc/NGT-2.9.2/lib/NGT/Common.h	2026-12-03 04:49:55.000000000 +0000
++++ src/NGT-2.9.2/lib/NGT/Common.h	2026-12-04 23:05:58.194581600 +0000
+@@ -44,7 +44,9 @@
+ #include <stdexcept>
  
  #ifndef _WIN32
 +#if !defined(__CYGWIN__)
@@ -70,16 +79,3 @@
  #include <sys/time.h>
  #include <fcntl.h>
  #else
---- origsrc/NGT-2.8.2/ngt.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/NGT-2.8.2/ngt.pc.in	2026-11-18 14:44:01.808092700 +0000
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
-+
-+Name: ngt
-+Description: Neighborhood Graph and Tree for Indexing High-dimensional Data
-+Version: @ngt_VERSION@
-+Libs: -L${libdir} -lngt
-+Cflags: -I${includedir}

@@ -11,4 +11,12 @@ LICENSE_URI="LICENSE"
 
 inherit cmake
 
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	verbose rm -f ${D}/usr/share/${PN}/LICENSE
+}
+
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"

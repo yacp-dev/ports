@@ -1,0 +1,52 @@
+--- origsrc/libmpq-0.9.0/tests/test-mpq-patch-reader.c	2026-11-30 22:14:02.000000000 +0000
++++ src/libmpq-0.9.0/tests/test-mpq-patch-reader.c	2026-12-04 14:57:06.899739000 +0000
+@@ -4765,6 +4765,11 @@ test_opened_failures(void)
+     TEST_CHECK(libmpq__archive_open(&patch, FIXTURE_DIR "/mpq-v4-features-patch.mpq", 0) == 0);
+     layers[0] = layers[1] = patch;
+     for (int failure = 0; failure < 4; failure++) {
++#ifdef __CYGWIN__
++        /* Cygwin's setrlimit does not support RLIMIT_FSIZE. */
++        if (failure == 2)
++            continue;
++#endif
+         if (failure != 0)
+             TEST_CHECK(mkdir(absolute, 0700) == 0);
+         TEST_CHECK(setenv("TMPDIR", absolute, 1) == 0);
+@@ -5465,7 +5470,7 @@ test_selected_transforms(void)
+     return 0;
+ }
+ 
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__CYGWIN__)
+ 
+ /* Exercise real backend failures and consuming cleanup against private storage. */
+ static int
+@@ -5662,7 +5667,7 @@ main(int argc, char **argv)
+     TEST_CHECK(test_selected_isolation() == 0);
+     TEST_CHECK(test_selected_arguments() == 0);
+     TEST_CHECK(test_selected_transforms() == 0);
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__CYGWIN__)
+     TEST_CHECK(test_selected_spool_failures() == 0);
+ #endif
+     TEST_CHECK(test_opened_result_contract() == 0);
+--- origsrc/libmpq-0.9.0/tests/test-mpq-patch-writer.c	2026-11-30 22:14:02.000000000 +0000
++++ src/libmpq-0.9.0/tests/test-mpq-patch-writer.c	2026-12-04 14:57:06.901757500 +0000
+@@ -2689,7 +2689,7 @@ test_add_hash_publication(uint32_t versi
+     return 0;
+ }
+ 
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__CYGWIN__)
+ 
+ /* A partial output failure remains terminal after the OS limit is restored. */
+ static int
+@@ -2867,7 +2867,7 @@ main(void)
+         TEST_CHECK(test_added_prefix_layers(version) == 0);
+         if (version >= LIBMPQ_ARCHIVE_VERSION_3)
+             TEST_CHECK(test_add_hash_publication(version) == 0);
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__CYGWIN__)
+         TEST_CHECK(test_add_terminal_error(version, 0) == 0);
+         TEST_CHECK(test_add_terminal_error(version, 1) == 0);
+ #endif

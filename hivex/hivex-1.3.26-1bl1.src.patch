@@ -1,0 +1,68 @@
+--- origsrc/hivex-1.3.26/python/Makefile.am	2026-11-10 10:44:53.000000000 +0000
++++ src/hivex-1.3.26/python/Makefile.am	2026-12-04 04:43:42.024281200 +0000
+@@ -34,13 +34,13 @@ pythonmod_DATA = \
+ 	hivex/hive_types.py \
+ 	hivex/__init__.py
+ 
+-python_LTLIBRARIES = libhivexmod.la
++python_LTLIBRARIES = hivexmod.la
+ 
+-libhivexmod_la_SOURCES = hivex-py.c
+-libhivexmod_la_CFLAGS = -Wall $(PYTHON_CFLAGS) \
++hivexmod_la_SOURCES = hivex-py.c
++hivexmod_la_CFLAGS = -Wall $(PYTHON_CFLAGS) \
+ 			-I$(top_srcdir)/include
+-libhivexmod_la_LIBADD = $(top_builddir)/lib/libhivex.la
+-libhivexmod_la_LDFLAGS = -avoid-version -shared -module -shrext $(PYTHON_EXT_SUFFIX)
++hivexmod_la_LIBADD = $(top_builddir)/lib/libhivex.la -lpython$(PYTHON_VERSION)
++hivexmod_la_LDFLAGS = -no-undefined -avoid-version -shared -module -shrext $(PYTHON_EXT_SUFFIX)
+ 
+ LOG_COMPILER = $(top_builddir)/run
+ 
+--- origsrc/hivex-1.3.26/python/hivex/__init__.py	2026-11-19 08:46:17.000000000 +0000
++++ src/hivex-1.3.26/python/hivex/__init__.py	2026-12-04 04:43:42.022267400 +0000
+@@ -34,7 +34,7 @@ examining and modifying Windows Registry
+ Read the hivex(3) man page to find out how to use the API.
+ """
+ 
+-import libhivexmod
++import hivexmod as libhivexmod
+ 
+ __version__ = libhivexmod.__version__
+ 
+--- origsrc/hivex-1.3.26/python/hivex-py.c	2026-11-19 08:55:40.000000000 +0000
++++ src/hivex-1.3.26/python/hivex-py.c	2026-12-04 04:43:42.022267400 +0000
+@@ -1015,7 +1015,7 @@ static PyMethodDef methods[] = {
+ #if PY_MAJOR_VERSION >= 3
+ static struct PyModuleDef moduledef = {
+   PyModuleDef_HEAD_INIT,
+-  "libhivexmod",       /* m_name */
++  "hivexmod",       /* m_name */
+   "hivex module",      /* m_doc */
+   -1,                    /* m_size */
+   methods,               /* m_methods */
+@@ -1034,7 +1034,7 @@ moduleinit (void)
+ #if PY_MAJOR_VERSION >= 3
+   m = PyModule_Create (&moduledef);
+ #else
+-  m = Py_InitModule ((char *) "libhivexmod", methods);
++  m = Py_InitModule ((char *) "hivexmod", methods);
+ #endif
+ 
+   if (m) {
+@@ -1046,13 +1046,13 @@ moduleinit (void)
+ 
+ #if PY_MAJOR_VERSION >= 3
+ PyMODINIT_FUNC
+-PyInit_libhivexmod (void)
++PyInit_hivexmod (void)
+ {
+   return moduleinit ();
+ }
+ #else
+ void
+-initlibhivexmod (void)
++inithivexmod (void)
+ {
+   (void) moduleinit ();
+ }

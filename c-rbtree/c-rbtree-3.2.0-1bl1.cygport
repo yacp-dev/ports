@@ -1,0 +1,39 @@
+HOMEPAGE="https://github.com/c-util/${PN}"
+SRC_URI="https://github.com/c-util/${PN}/archive/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Standalone Red-Black Tree Implementation in Standard ISO-C11"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="Apache-2.0 OR LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 OR LGPL-2.1-or-later"
+LICENSE_URI="https://spdx.org/licenses/Apache-2.0.txt"
+
+BUILD_REQUIRES="
+	c-stdaux
+"
+
+inherit meson
+
+CYGMESON_ARGS="
+	-Ddefault_library=shared
+"
+
+PKG_NAMES="
+	${PN}
+	libcrbtree3_0
+	libcrbtree3-devel
+"
+c_rbtree_CONTENTS="
+	usr/share
+"
+libcrbtree3_0_CONTENTS="
+	usr/bin/cygcrbtree-3-0.dll
+"
+libcrbtree3_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+c_rbtree_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcrbtree3_0_SUMMARY="${SUMMARY} (runtime)"
+libcrbtree3_devel_SUMMARY="${SUMMARY} (development)"

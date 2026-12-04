@@ -1,5 +1,8 @@
 HOMEPAGE="https://sourceforge.net/projects/${PN}/"
 SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/06a7989873d1cad69b67c5c75170ebf625444bd7/sci-chemistry/gperiodic/files/gperiodic-3.0.3-incompatible-pointers.patch
+"
 
 CATEGORY="Science"
 SUMMARY="Periodic table application for Linux"
@@ -9,7 +12,16 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="gpl.txt"
 
-BUILD_REQUIRES="libglib2.0-devel libgtk2.0-devel libintl-devel libpango1.0-devel"
+BUILD_REQUIRES="
+	gettext
+	intltool
+	libglib2.0-devel
+	libgtk2.0-devel
+	libintl-devel
+	libpango1.0-devel
+"
+
+DOCS="gpl.txt"
 
 src_compile()
 {

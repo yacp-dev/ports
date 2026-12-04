@@ -1,0 +1,13 @@
+--- origsrc/libriscv-1.21/lib/CMakeLists.txt	2026-11-13 06:14:02.000000000 +0000
++++ src/libriscv-1.21/lib/CMakeLists.txt	2026-12-04 14:56:45.634347600 +0000
+@@ -373,6 +373,10 @@ if (RISCV_ASMJIT)
+ 	target_link_libraries(riscv PRIVATE asmjit::asmjit)
+ endif()
+ 
++if (DEFINED SOVERSION)
++	set_target_properties(riscv PROPERTIES SOVERSION ${SOVERSION})
++endif()
++
+ if (${CMAKE_PROJECT_NAME} STREQUAL "libriscv")
+ 	install(TARGETS riscv)
+ 	install(FILES

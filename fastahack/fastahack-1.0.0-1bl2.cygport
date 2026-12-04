@@ -9,6 +9,14 @@ FASTA reader and indexer that can be embedded into applications which would
 benefit from directly reading subsequences from FASTA files.  The library
 automatically handles index file generation and use."
 
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libdisorder-devel
+"
+
 src_compile()
 {
 	cd ${B}
@@ -19,7 +27,7 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./${PN}.exe tests/correct.fasta
+	verbose ./${PN}.exe -r 1:1-100 -e tests/correct.fasta
 }
 
 src_install()

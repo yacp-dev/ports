@@ -1,4 +1,4 @@
-PYTHON_WHEEL_VERSIONS="3.9"
+PYTHON_WHEEL_VERSIONS="3.12"
 inherit python-wheel
 
 CATEGORY="Python"
@@ -12,6 +12,12 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
+BUILD_REQUIRES="
+	python312-pip
+	python312-setuptools
+	python312-wheel
+"
+
 src_install()
 {
     cd ${B}
@@ -21,5 +27,5 @@ src_install()
     newins ${C}/README ${PN}.README
 }
 
-python39_autopep8_CONTENTS+=" usr/bin usr/share/doc/Cygwin"
+python312_autopep8_CONTENTS+=" usr/bin usr/share/doc/Cygwin"
 PKG_NAMES=${PKG_NAMES//python3-autopep8/}

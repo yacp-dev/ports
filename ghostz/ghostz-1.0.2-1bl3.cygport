@@ -8,8 +8,8 @@ and is about 200 times more efficient than BLAST by using database subsequence
 clustering. GHOSTZ outputs search results in the format similar to
 BLAST-tabular format."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
 src_compile()
@@ -22,7 +22,12 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	verbose ./${PN}.exe
+	# without arguments it prints the usage and exits 1
+	local status=0
+	verbose ./${PN}.exe > usage.log 2>&1 || status=$?
+	cat usage.log
+	test ${status} -eq 1 || die "unexpected exit status ${status}"
+	grep -F "GHOSTZ - homology search tool. version ${PV}" usage.log
 }
 
 src_install()

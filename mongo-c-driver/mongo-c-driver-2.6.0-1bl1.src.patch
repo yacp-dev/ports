@@ -1,0 +1,27 @@
+--- origsrc/mongo-c-driver-2.6.0/build/cmake/TestFixtures.cmake	2026-12-02 15:48:26.000000000 +0000
++++ src/mongo-c-driver-2.6.0/build/cmake/TestFixtures.cmake	2026-12-04 22:48:45.629803400 +0000
+@@ -15,6 +15,9 @@ function (mongo_define_subprocess_fixtur
+     if (NOT ARG_SPAWN_WAIT)
+         set (ARG_SPAWN_WAIT 1)
+     endif ()
++    if (CYGWIN AND ARG_SPAWN_WAIT LESS 5)
++        set (ARG_SPAWN_WAIT 5)
++    endif ()
+     if (NOT ARG_STOP_WAIT)
+         set (ARG_STOP_WAIT 5)
+     endif ()
+--- origsrc/mongo-c-driver-2.6.0/build/cmake/TestProject.cmake	2026-12-02 15:48:26.000000000 +0000
++++ src/mongo-c-driver-2.6.0/build/cmake/TestProject.cmake	2026-12-04 22:48:45.629803400 +0000
+@@ -250,8 +250,11 @@ function(__do_test_project)
+     endif()
+     message(STATUS "Project build completed")
+ 
++    # Let the tests find the DLLs installed into the temporary prefix
+     execute_process(
+-        COMMAND ${CMAKE_CTEST_COMMAND}
++        COMMAND ${CMAKE_COMMAND} -E env
++            --modify "PATH=path_list_prepend:${tmp_install_prefix}/bin"
++            ${CMAKE_CTEST_COMMAND}
+             -T Start -T Test
+             -C "${TEST_PROJECT_CONFIG}"
+             --output-on-failure

@@ -6,11 +6,12 @@ SUMMARY="Find & align related regions of sequences"
 DESCRIPTION="LAST is designed for moderately large data (e.g. genomes, DNA reads,
 proteomes)."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND MPL-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MPL-2.0"
 LICENSE_URI="COPYING.txt"
 
 BUILD_REQUIRES="
+	python3
 	zlib-devel
 "
 
@@ -19,6 +20,12 @@ src_compile()
 	cd ${B}
 	lndirs
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}/test
+	verbose bash -e ./last-test.sh
 }
 
 src_install()

@@ -1,0 +1,55 @@
+--- origsrc/mruby-4.1.0/lib/mruby/build.rb	2026-12-02 02:50:19.000000000 +0000
++++ src/mruby-4.1.0/lib/mruby/build.rb	2026-12-04 23:43:38.053612500 +0000
+@@ -320,6 +320,8 @@ module MRuby
+       return @port_names if @port_names
+       if kind_of?(MRuby::CrossBuild)
+         []
++      elsif RUBY_PLATFORM.include?('cygwin')
++        ['posix']
+       elsif ENV['OS'] == 'Windows_NT' ||
+             ('A'..'Z').any? { |v| Dir.exist?("#{v}:") }
+         ['win']
+--- origsrc/mruby-4.1.0/lib/mruby/gem.rb	2026-12-02 02:50:19.000000000 +0000
++++ src/mruby-4.1.0/lib/mruby/gem.rb	2026-12-04 23:43:38.055119800 +0000
+@@ -149,6 +149,7 @@ module MRuby
+         if build.kind_of?(MRuby::CrossBuild)
+           return %w(x86_64-w64-mingw32 i686-w64-mingw32).include?(build.host_target)
+         elsif build.kind_of?(MRuby::Build)
++          return false if RUBY_PLATFORM.include?('cygwin')
+           return ('A'..'Z').to_a.any? { |vol| Dir.exist?("#{vol}:") } ||
+                  ('a'..'z').to_a.any? { |vol| Dir.exist?("/#{vol}/") }
+         end
+--- origsrc/mruby-4.1.0/mrbgems/mruby-bin-mrbc/bintest/mrbc.rb	2026-12-02 02:50:19.000000000 +0000
++++ src/mruby-4.1.0/mrbgems/mruby-bin-mrbc/bintest/mrbc.rb	2026-12-04 23:43:38.055647800 +0000
+@@ -9,7 +9,8 @@ assert('Compiling multiple files without
+   b.write('module B; end')
+   b.flush
+   result, status = Open3.capture2e(*(cmd_list('mrbc') + ['-c', '-o', out.path, a.path, b.path]))
+-  assert_equal "#{cmd_bin('mrbc')}:#{a.path}:Syntax OK", result.chomp
++  expected_mrbc = RUBY_PLATFORM.include?('cygwin') ? cmd_bin('mrbc').sub(/\.exe\z/, '') : cmd_bin('mrbc')
++  assert_equal "#{expected_mrbc}:#{a.path}:Syntax OK", result.chomp
+   assert_equal 0, status.exitstatus
+ end
+ 
+@@ -18,7 +19,8 @@ assert('parsing function with void argum
+   a.write('f ()')
+   a.flush
+   result, status = Open3.capture2e(*(cmd_list('mrbc') + ['-c', '-o', out.path, a.path]))
+-  assert_equal "#{cmd_bin('mrbc')}:#{a.path}:Syntax OK", result.chomp
++  expected_mrbc = RUBY_PLATFORM.include?('cygwin') ? cmd_bin('mrbc').sub(/\.exe\z/, '') : cmd_bin('mrbc')
++  assert_equal "#{expected_mrbc}:#{a.path}:Syntax OK", result.chomp
+   assert_equal 0, status.exitstatus
+ end
+ 
+--- origsrc/mruby-4.1.0/mrbgems/mruby-bin-mruby/bintest/mruby.rb	2026-12-02 02:50:19.000000000 +0000
++++ src/mruby-4.1.0/mrbgems/mruby-bin-mruby/bintest/mruby.rb	2026-12-04 23:43:38.055647800 +0000
+@@ -176,7 +176,8 @@ assert('mruby -e option (no code specifi
+ end
+ 
+ assert('mruby -h option') do
+-  assert_mruby(/\AUsage: #{Regexp.escape cmd_bin(MRUBY_BIN)} .*/m, "", true, %w[-h])
++  expected_mruby = RUBY_PLATFORM.include?('cygwin') ? cmd_bin(MRUBY_BIN).sub(/\.exe\z/, '') : cmd_bin(MRUBY_BIN)
++  assert_mruby(/\AUsage: #{Regexp.escape expected_mruby} .*/m, "", true, %w[-h])
+ end
+ 
+ assert('mruby -r option') do

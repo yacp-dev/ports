@@ -1,0 +1,21 @@
+--- origsrc/librelp-1.15.0/src/Makefile.am	2026-11-29 12:31:06.000000000 +0000
++++ src/librelp-1.15.0/src/Makefile.am	2026-12-04 14:42:43.203462100 +0000
+@@ -53,6 +53,6 @@ librelp_la_CPPFLAGS = $(AM_CLFAGS) $(PTH
+ librelp_la_LIBADD = $(rt_libs) $(GNUTLS_LIBS) $(OPENSSL_LIBS)
+ # info on version-info:
+ # http://www.gnu.org/software/libtool/manual/html_node/Updating-version-info.html
+-librelp_la_LDFLAGS = -version-info 6:0:6 -export-symbols-regex '^relp[^_]*$$'
++librelp_la_LDFLAGS = -no-undefined -version-info 6:0:6 -export-symbols-regex '^relp[^_]*$$'
+ 
+ include_HEADERS = librelp.h
+--- origsrc/librelp-1.15.0/src/relp.h	2026-11-28 10:17:38.000000000 +0000
++++ src/librelp-1.15.0/src/relp.h	2026-12-04 14:42:43.205480200 +0000
+@@ -24,7 +24,7 @@
+ #define PART_OF_API __attribute__((visibility("default")))
+ 
+ #include <pthread.h>
+-#if HAVE_SYS_EPOLL_H
++#ifdef HAVE_SYS_EPOLL_H
+ #	include <sys/epoll.h>
+ #endif
+ 

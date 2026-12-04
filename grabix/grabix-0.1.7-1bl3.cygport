@@ -20,13 +20,26 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	htslib
+	python3
+	zlib-devel
+"
 
 src_compile()
 {
 	cd ${B}
 	lndirs
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	python3 tests/make-test-fastq.py 500000 | bgzip -c > test.cnt.gz
+	verbose ./${PN}.exe index test.cnt.gz
+	PATH=${B}:${PATH} verbose python3 tests/test-fastq.py test.cnt.gz || die "test-fastq.py failed"
+	[ "$(./${PN}.exe grab test.cnt.gz 2000000)" = "$(zcat test.cnt.gz | tail -n 1)" ] || die "last record differs"
 }
 
 src_install()

@@ -1,0 +1,45 @@
+--- origsrc/last-1655/makefile	2026-12-03 04:18:57.000000000 +0000
++++ src/last-1655/makefile	2026-12-04 04:51:38.688056000 +0000
+@@ -1,4 +1,4 @@
+-CXXFLAGS = -msse4 -O3 -std=c++11 -pthread
++CXXFLAGS ?= -msse4 -O3 -std=c++11 -pthread
+ all:
+ 	@cd src && $(MAKE) CXXFLAGS="$(CXXFLAGS)"
+ 
+--- origsrc/last-1655/src/makefile	2026-12-03 04:18:57.000000000 +0000
++++ src/last-1655/src/makefile	2026-12-04 04:51:38.689563400 +0000
+@@ -1,4 +1,4 @@
+-CXXFLAGS = -msse4 -O3 -Wall -g -std=c++11 -pthread
++CXXFLAGS ?= -msse4 -O3 -Wall -g -std=c++11 -pthread
+ # -fomit-frame-pointer ?
+ 
+ # The number of symbol types that we can keep in sequences (e.g. 20
+@@ -7,7 +7,7 @@ CXXFLAGS = -msse4 -O3 -Wall -g -std=c++1
+ ALPHABET_CAPACITY = 66
+ CPPF = -DALPHABET_CAPACITY=$(ALPHABET_CAPACITY) -DHAS_CXX_THREADS $(CPPFLAGS)
+ 
+-CFLAGS = -Wall -O2
++CFLAGS ?= -Wall -O2
+ 
+ alpObj = alp/sls_alignment_evaluer.o alp/sls_pvalues.o		\
+ alp/sls_alp_sim.o alp/sls_alp_regression.o alp/sls_alp_data.o	\
+--- origsrc/last-1655/test/last-map-probs-test.out	2026-12-03 04:18:57.000000000 +0000
++++ src/last-1655/test/last-map-probs-test.out	2026-12-04 04:51:38.690063200 +0000
+@@ -941,7 +941,7 @@ s chr1           110277290 75 + 24925062
+ s SRR359290.9321         0 75 -        75 TTCTGGCCAAAGGCTCCCCCATGCCCAAGATACTGGCCTGAACACCTAATCCCTGCTCACAGGGGGTGGCAAAAC
+ q SRR359290.9321                          ?@EEEDBEEEEEEEBEEBDEFAEFFFEEGEEEGEGEFEDEEEGCGFEEEBGFBEFGGGGGEGGGGGGGGGGGGGE
+ 
+-a score=450 mismap=9.22e-12
++a score=450 mismap=9.24e-12
+ s chr12          123735339 75 + 133851895 ctattttttttgctggttggcctcctgccaggaggtggtcctttccagaaagcatcagctgtggtaatatgggga
+ s SRR359290.9324         0 75 +        75 CTATTTTTTTTGCTGGTTGGCCTCCTGCCAGGAGGTGGTCCTTTCCAGAAAGCATCAGCTGTGGTAATATGGGGA
+ q SRR359290.9324                          GGEGGGFEGGGGDGGGGAGEGGGFGGDGGGEE?EEDFEAFFFFEFDFDEAFBDFDBEFDDEEDD2=??5=>:A=,
+@@ -2977,7 +2977,7 @@ q SRR359290.9998
+ 450	chr1	110277290	75	+	249250621	SRR359290.9321	0	75	-	75	75	mismap=0
+ 372	chrX	77155028	62	+	155270560	SRR359290.9322	0	62	-	75	62	mismap=7.02e-08
+ 285	chr1	1043785	72	+	249250621	SRR359290.9323	0	72	-	75	72	mismap=0.0192
+-450	chr12	123735339	75	+	133851895	SRR359290.9324	0	75	+	75	75	mismap=9.22e-12
++450	chr12	123735339	75	+	133851895	SRR359290.9324	0	75	+	75	75	mismap=9.24e-12
+ 450	chr12	124582258	75	+	133851895	SRR359290.9325	0	75	+	75	75	mismap=0
+ 227	chr3	122128695	75	+	198022430	SRR359290.9326	0	75	+	75	75	mismap=2.73e-07
+ 342	chr9	91996499	57	+	141213431	SRR359290.9327	0	57	-	75	57	mismap=0

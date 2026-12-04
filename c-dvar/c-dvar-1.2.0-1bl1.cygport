@@ -1,0 +1,36 @@
+HOMEPAGE="https://github.com/c-util/${PN}"
+SRC_URI="https://github.com/c-util/${PN}/archive/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="D-Bus Variant Type-System"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="Apache-2.0 OR LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 OR LGPL-2.1-or-later"
+LICENSE_URI="AUTHORS"
+
+BUILD_REQUIRES="
+	c-stdaux
+	libcutf8_1-devel
+"
+
+inherit meson
+
+PKG_NAMES="
+	${PN}
+	libcdvar_1_0
+	libcdvar1-devel
+"
+c_dvar_CONTENTS="
+	usr/share
+"
+libcdvar_1_0_CONTENTS="
+	usr/bin/cygcdvar-1-0.dll
+"
+libcdvar1_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+c_dvar_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcdvar_1_0_SUMMARY="${SUMMARY} (runtime)"
+libcdvar1_devel_SUMMARY="${SUMMARY} (development)"

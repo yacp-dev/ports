@@ -5,11 +5,21 @@ CATEGORY="Science"
 SUMMARY="Generate random genomic data in FASTA/FASTQ, SAM, or VCF format"
 DESCRIPTION="${SUMMARY}"
 
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
 src_compile()
 {
 	cd ${B}
 	lndirs
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe fasta 2 10
 }
 
 src_install()

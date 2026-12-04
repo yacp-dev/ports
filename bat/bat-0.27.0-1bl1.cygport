@@ -11,6 +11,7 @@ LICENSE_URI="LICENSE-MIT"
 
 BUILD_REQUIRES="
 	cargo
+	git
 "
 
 src_compile()
@@ -37,8 +38,20 @@ src_install()
 	export CARGO_TARGET_DIR="${B}/cargo-target"
 
 	cargo_retry cargo install \
+		--locked \
 		--path "${S}" \
 		--root "${D}/usr" \
 		--force \
 		--no-track
+}
+
+src_test()
+{
+	export CARGO_HOME="${B}/cargo-home"
+	export CARGO_TARGET_DIR="${B}/cargo-target"
+
+	cd "${S}"
+	cargo_retry cargo test \
+		--release \
+		--locked
 }

@@ -1,5 +1,5 @@
---- origsrc/libsais-2.12.2/CMakeLists.txt	2026-11-09 23:30:57.000000000 +0000
-+++ src/libsais-2.12.2/CMakeLists.txt	2026-11-18 00:30:08.864683100 +0000
+--- origsrc/libsais-2.12.3/CMakeLists.txt	2026-11-30 05:41:44.000000000 +0000
++++ src/libsais-2.12.3/CMakeLists.txt	2026-12-04 14:43:31.849052800 +0000
 @@ -23,17 +23,15 @@ else()
      set(LIBSAIS_LIBRARY_TYPE STATIC)
  endif()
@@ -50,7 +50,7 @@
      EXPORT libsaisTargets
      RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
      LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-@@ -92,4 +90,11 @@ write_basic_package_version_file(
+@@ -92,4 +90,19 @@ write_basic_package_version_file(
  install(
      FILES "${CMAKE_CURRENT_BINARY_DIR}/libsaisConfigVersion.cmake"
      DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/libsais
@@ -58,22 +58,17 @@
 \ No newline at end of file
 +)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libsais.pc.in ${CMAKE_BINARY_DIR}/libsais.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libsais.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libsais-2.12.2/libsais.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/libsais-2.12.2/libsais.pc.in	2026-11-18 00:30:08.866693200 +0000
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libsais.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libsais
 +Description: Library for linear time suffix array
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -lsais
-+Cflags: -I${includedir}
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lsais
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libsais.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

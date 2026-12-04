@@ -1,5 +1,5 @@
---- origsrc/BehaviorTree.CPP-4.11.0/CMakeLists.txt	2026-11-08 09:40:04.000000000 +0000
-+++ src/BehaviorTree.CPP-4.11.0/CMakeLists.txt	2026-11-12 11:17:19.913073100 +0000
+--- origsrc/BehaviorTree.CPP-4.11.1/CMakeLists.txt	2026-11-12 21:35:08.000000000 +0000
++++ src/BehaviorTree.CPP-4.11.1/CMakeLists.txt	2026-12-04 14:18:10.102377100 +0000
 @@ -107,10 +107,29 @@ else()
      if(USE_VENDORED_TINYXML2)
          add_subdirectory(3rdparty/tinyxml2)
@@ -42,33 +42,37 @@
  message(STATUS "BTCPP_EXTRA_LIBRARIES: ${BTCPP_EXTRA_LIBRARIES}")
  
  target_link_libraries(${BTCPP_LIBRARY}
-@@ -363,3 +386,10 @@ INSTALL( DIRECTORY ${CMAKE_CURRENT_SOURC
+@@ -304,7 +327,7 @@ if(MSVC)
+     # equivalent in -Wall -Wextra.
+     set(BTCPP_WARNING_FLAGS /W4 /WX /permissive- /wd4702)
+ else()
+-    set(BTCPP_WARNING_FLAGS -Wall -Wextra -Wpedantic -Wnull-dereference -Werror)
++    set(BTCPP_WARNING_FLAGS -Wall -Wextra -Wpedantic -Wnull-dereference)
+ endif()
+ target_compile_options(${BTCPP_LIBRARY} PRIVATE ${BTCPP_WARNING_FLAGS})
+ add_compile_options(${BTCPP_WARNING_FLAGS})
+@@ -374,3 +397,18 @@ INSTALL( DIRECTORY ${CMAKE_CURRENT_SOURC
      FILES_MATCHING PATTERN "*.h*" ${BTCPP_INSTALL_EXCLUDE})
  
  export_btcpp_package()
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/behaviortree_cpp.pc.in ${CMAKE_BINARY_DIR}/behaviortree_cpp.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/behaviortree_cpp.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/BehaviorTree.CPP-4.11.0/behaviortree_cpp.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/BehaviorTree.CPP-4.11.0/behaviortree_cpp.pc.in	2026-11-12 11:17:19.913073100 +0000
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/behaviortree_cpp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: BehaviorTree.CPP
 +Description: Behavior Trees Library in C++
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -lbehaviortree_cpp
-+Cflags: -I${includedir}
---- origsrc/BehaviorTree.CPP-4.11.0/tests/CMakeLists.txt	2026-11-08 09:40:04.000000000 +0000
-+++ src/BehaviorTree.CPP-4.11.0/tests/CMakeLists.txt	2026-11-12 11:17:19.913073100 +0000
-@@ -99,7 +99,7 @@ else()
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lbehaviortree_cpp
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/behaviortree_cpp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/BehaviorTree.CPP-4.11.1/tests/CMakeLists.txt	2026-11-12 21:35:08.000000000 +0000
++++ src/BehaviorTree.CPP-4.11.1/tests/CMakeLists.txt	2026-12-04 14:18:10.104399500 +0000
+@@ -100,7 +100,7 @@ else()
  
      # gtest_discover_tests queries the test executable for available tests and registers them on ctest individually
      # On Windows it needs a little help to find the shared libraries
@@ -77,3 +81,14 @@
          gtest_discover_tests(behaviortree_cpp_test
              DISCOVERY_MODE PRE_TEST
              DISCOVERY_ENVIRONMENT "PATH=$<TARGET_FILE_DIR:behaviortree_cpp_test>;$ENV{PATH}"
+--- origsrc/BehaviorTree.CPP-4.11.1/tests/gtest_sequence.cpp	2026-11-12 21:35:08.000000000 +0000
++++ src/BehaviorTree.CPP-4.11.1/tests/gtest_sequence.cpp	2026-12-04 14:18:10.104399500 +0000
+@@ -263,7 +263,7 @@ TEST_F(SequenceTripleActionTest, TripleA
+   using namespace BT;
+   using namespace std::chrono;
+ 
+-#ifdef WIN32
++#if defined(WIN32) || defined(__CYGWIN__)
+   const int margin_msec = 60;
+ #else
+   const int margin_msec = 20;

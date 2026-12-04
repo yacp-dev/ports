@@ -1,44 +1,40 @@
---- origsrc/Fast-CDR-2.4.0/CMakeLists.txt	2026-07-30 09:58:50.000000000 +0000
-+++ src/Fast-CDR-2.4.0/CMakeLists.txt	2026-10-23 06:46:22.905077200 +0000
-@@ -254,3 +254,10 @@ if(BUILD_DOCUMENTATION)
+--- origsrc/Fast-CDR-2.5.0/CMakeLists.txt	2026-11-26 09:10:04.000000000 +0000
++++ src/Fast-CDR-2.5.0/CMakeLists.txt	2026-12-04 12:00:56.545893400 +0000
+@@ -259,3 +259,19 @@ if(BUILD_DOCUMENTATION)
          COMPONENT documentation)
      endif()
  endif()
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/fast-cdr.pc.in ${CMAKE_BINARY_DIR}/fast-cdr.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/fast-cdr.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/Fast-CDR-2.4.0/fast-cdr.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/Fast-CDR-2.4.0/fast-cdr.pc.in	2026-10-23 06:46:22.907092800 +0000
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fast-cdr.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: fast-cdr
 +Description: Fast Common Data Representation (CDR) Serialization Library
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -lfastcdr
-+Cflags: -I${includedir}
---- origsrc/Fast-CDR-2.4.0/include/fastcdr/CdrSizeCalculator.hpp	2026-07-30 09:58:50.000000000 +0000
-+++ src/Fast-CDR-2.4.0/include/fastcdr/CdrSizeCalculator.hpp	2026-10-23 06:46:22.909105400 +0000
-@@ -1089,9 +1089,9 @@ public:
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lfastcdr
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/fast-cdr.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/Fast-CDR-2.5.0/include/fastcdr/CdrSizeCalculator.hpp	2026-11-26 09:10:04.000000000 +0000
++++ src/Fast-CDR-2.5.0/include/fastcdr/CdrSizeCalculator.hpp	2026-12-04 12:00:56.545893400 +0000
+@@ -1098,9 +1098,9 @@ public:
       * @param[inout] current_alignment Current alignment in the encoding.
       * @return Encoded size of the instance.
       */
--    template<class _T, size_t _N>
-+    template<class _T, size_t _N_>
-     size_t calculate_array_serialized_size(
+-    template<class _T, std::size_t _N>
++    template<class _T, std::size_t _N_>
+     std::size_t calculate_array_serialized_size(
 -            const std::array<_T, _N>* data,
 +            const std::array<_T, _N_>* data,
-             size_t num_elements,
-             size_t& current_alignment)
+             std::size_t num_elements,
+             std::size_t& current_alignment)
      {
-@@ -1099,7 +1099,7 @@ public:
+@@ -1108,7 +1108,7 @@ public:
          {
              return 0;
          }
@@ -47,22 +43,22 @@
      }
  
      /*!
---- origsrc/Fast-CDR-2.4.0/include/fastcdr/detail/container_recursive_inspector.hpp	2026-07-30 09:58:50.000000000 +0000
-+++ src/Fast-CDR-2.4.0/include/fastcdr/detail/container_recursive_inspector.hpp	2026-10-23 06:46:22.909105400 +0000
+--- origsrc/Fast-CDR-2.5.0/include/fastcdr/detail/container_recursive_inspector.hpp	2026-11-26 09:10:04.000000000 +0000
++++ src/Fast-CDR-2.5.0/include/fastcdr/detail/container_recursive_inspector.hpp	2026-12-04 12:00:56.547901700 +0000
 @@ -40,9 +40,9 @@ constexpr bool is_multi_array_primitive(
      return true;
  }
  
--template <typename _T, size_t _N>
-+template <typename _T, size_t _N_>
+-template<typename _T, std::size_t _N>
++template<typename _T, std::size_t _N_>
  constexpr bool is_multi_array_primitive(
 -        std::array<_T, _N> const*)
 +        std::array<_T, _N_> const*)
  {
      return is_multi_array_primitive(static_cast<_T const*>(nullptr));
  }
---- origsrc/Fast-CDR-2.4.0/src/cpp/CMakeLists.txt	2026-07-30 09:58:50.000000000 +0000
-+++ src/Fast-CDR-2.4.0/src/cpp/CMakeLists.txt	2026-10-23 06:46:22.911120300 +0000
+--- origsrc/Fast-CDR-2.5.0/src/cpp/CMakeLists.txt	2026-11-26 09:10:04.000000000 +0000
++++ src/Fast-CDR-2.5.0/src/cpp/CMakeLists.txt	2026-12-04 12:00:56.547901700 +0000
 @@ -33,9 +33,12 @@ set(${PROJECT_NAME}_source_files
      exceptions/LockedExternalAccessException.cpp
      exceptions/NotEnoughMemoryException.cpp
@@ -77,14 +73,14 @@
  configure_file(${PROJECT_SOURCE_DIR}/include/${PROJECT_NAME}/config.h.in
      ${PROJECT_BINARY_DIR}/include/${PROJECT_NAME}/config.h)
  
---- origsrc/Fast-CDR-2.4.0/src/cpp/FastCdr.cpp	2026-07-30 09:58:50.000000000 +0000
-+++ src/Fast-CDR-2.4.0/src/cpp/FastCdr.cpp	2026-10-23 06:46:22.911120300 +0000
-@@ -154,12 +154,12 @@ FastCdr& FastCdr::serialize(
+--- origsrc/Fast-CDR-2.5.0/src/cpp/FastCdr.cpp	2026-11-26 09:10:04.000000000 +0000
++++ src/Fast-CDR-2.5.0/src/cpp/FastCdr.cpp	2026-12-04 12:00:56.547901700 +0000
+@@ -158,12 +158,12 @@ FastCdr& FastCdr::serialize(
  
          if (((last_position_ - current_position_) >= bytes_length) || resize(bytes_length))
          {
 -#if defined(_WIN32)
-+#if defined(_WIN32) || defined(__CYGWIN__)
++#if defined(_WIN32) || defined(__CYGWIN__) || defined(__CYGWIN__)
              serialize_array(string_t, wstrlen);
  #else
              current_position_.memcopy(string_t, bytes_length);
@@ -94,26 +90,26 @@
          }
          else
          {
-@@ -418,7 +418,7 @@ FastCdr& FastCdr::deserialize(
+@@ -428,7 +428,7 @@ FastCdr& FastCdr::deserialize(
          // Allocate memory.
-         string_t = reinterpret_cast<wchar_t*>(calloc(length + 1, sizeof(wchar_t))); // WStrings never serialize terminating zero
+         string_t = reinterpret_cast<wchar_t*>(std::calloc(length + 1, sizeof(wchar_t))); // WStrings never serialize terminating zero
  
 -#if defined(_WIN32)
 +#if defined(_WIN32) || defined(__CYGWIN__)
-         for (size_t idx = 0; idx < length; ++idx)
+         for (std::size_t idx = 0; idx < length; ++idx)
          {
-             uint32_t temp;
-@@ -429,7 +429,7 @@ FastCdr& FastCdr::deserialize(
+             std::uint32_t temp;
+@@ -439,7 +439,7 @@ FastCdr& FastCdr::deserialize(
  #else
-         memcpy(string_t, &current_position_, length * sizeof(wchar_t));
+         std::memcpy(string_t, &current_position_, length * sizeof(wchar_t));
          current_position_ += length * sizeof(wchar_t);
 -#endif // if defined(_WIN32)
 +#endif // if defined(_WIN32) || defined(__CYGWIN__)
  
          return *this;
      }
---- origsrc/Fast-CDR-2.4.0/test/cdr/CMakeLists.txt	2026-07-30 09:58:50.000000000 +0000
-+++ src/Fast-CDR-2.4.0/test/cdr/CMakeLists.txt	2026-10-23 06:46:22.913131900 +0000
+--- origsrc/Fast-CDR-2.5.0/test/cdr/CMakeLists.txt	2026-11-26 09:10:04.000000000 +0000
++++ src/Fast-CDR-2.5.0/test/cdr/CMakeLists.txt	2026-12-04 12:00:56.549908500 +0000
 @@ -12,13 +12,19 @@
  # See the License for the specific language governing permissions and
  # limitations under the License.
@@ -153,12 +149,12 @@
  
  ###############################################################################
  # Bool strict serialization tests
---- origsrc/Fast-CDR-2.4.0/test/cdr/SimpleTest.cpp	2026-07-30 09:58:50.000000000 +0000
-+++ src/Fast-CDR-2.4.0/test/cdr/SimpleTest.cpp	2026-10-23 06:46:22.915408300 +0000
-@@ -364,10 +364,10 @@ static void check_no_space(
-     }
- }
+--- origsrc/Fast-CDR-2.5.0/test/cdr/SimpleTest.cpp	2026-11-26 09:10:04.000000000 +0000
++++ src/Fast-CDR-2.5.0/test/cdr/SimpleTest.cpp	2026-12-04 12:00:56.549908500 +0000
+@@ -390,10 +390,10 @@ static void check_no_space(
+ #endif // if !FASTCDR_DISABLE_WSTRINGS
  
+ #if !FASTCDR_DISABLE_WSTRINGS
 -template<size_t _N>
 +template<size_t _N_>
  static void check_no_space(
@@ -169,7 +165,7 @@
  {
      // Check good case.
      char buffer[BUFFER_LENGTH];
-@@ -383,7 +383,7 @@ static void check_no_space(
+@@ -409,7 +409,7 @@ static void check_no_space(
      {
          FastBuffer cdrbuffer(buffer, buf_size);
          Cdr cdr_des(cdrbuffer);
@@ -178,9 +174,9 @@
  
          EXPECT_THROW(cdr_des >> output_value, NotEnoughMemoryException);
      }
---- origsrc/Fast-CDR-2.4.0/test/xcdr/CMakeLists.txt	2026-07-30 09:58:50.000000000 +0000
-+++ src/Fast-CDR-2.4.0/test/xcdr/CMakeLists.txt	2026-10-23 06:46:22.916905300 +0000
-@@ -28,4 +28,10 @@ set(XCDR_TEST_SOURCE
+--- origsrc/Fast-CDR-2.5.0/test/xcdr/CMakeLists.txt	2026-11-26 09:10:04.000000000 +0000
++++ src/Fast-CDR-2.5.0/test/xcdr/CMakeLists.txt	2026-12-04 12:00:56.551915600 +0000
+@@ -29,4 +29,10 @@ set(XCDR_TEST_SOURCE
  add_executable(xcdr_tests ${XCDR_TEST_SOURCE})
  set_common_compile_options(xcdr_tests)
  target_link_libraries(xcdr_tests fastcdr GTest::gtest_main)

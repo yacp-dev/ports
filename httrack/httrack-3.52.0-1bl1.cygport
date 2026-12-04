@@ -23,10 +23,6 @@ BUILD_REQUIRES="
 
 export CPPFLAGS="${CPPFLAGS} -DIOAPI_NO_64"
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
-
 PKG_NAMES="
 	httrack
 	libhttrack3
@@ -48,3 +44,20 @@ libhttrack_devel_CONTENTS="
 httrack_SUMMARY="${SUMMARY} (utilities)"
 libhttrack3_SUMMARY="${SUMMARY} (runtime)"
 libhttrack_devel_SUMMARY="${SUMMARY} (development)"
+
+# Test suite takes ~18m on Cygwin CI
+YACP_CHECK_TIMEOUT_MINUTES=25
+
+src_test()
+{
+	local tests
+	cd ${B}
+	# Cygwin binaries use POSIX paths, not Windows drive paths
+	export HTTRACK_SUITE_BACKEND=posix
+	# LD_PRELOAD shims use RTLD_NEXT, which Cygwin does not support
+	tests=$(grep -L -E 'LD_PRELOAD|RENAMEFAIL|UNLINKFAIL|THREADATTRFAIL|GAISTALL|NOBACKTRACE|ALTSTACKPROBE|CLOSETRACK|FTPCANCEL|STOPRESUME|SEEKFAIL' ${S}/tests/*.test | sed 's|.*/||' | tr '\n' ' ')
+	cygmake check \
+		LDFLAGS="${LDFLAGS} -no-undefined" \
+		check_LTLIBRARIES="libsendheadrefuse.la libpreprocessnopage.la librefuseprobe.la" \
+		TESTS="${tests}"
+}

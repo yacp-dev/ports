@@ -1,0 +1,61 @@
+--- origsrc/DPP-10.1.7/library/CMakeLists.txt	2026-11-23 16:35:57.000000000 +0000
++++ src/DPP-10.1.7/library/CMakeLists.txt	2026-12-04 12:01:56.485305900 +0000
+@@ -292,6 +292,29 @@ foreach (fullmodname ${subdirlist})
+ 		)
+ 	endif()
+ 
++	if (HAVE_VOICE)
++		# Private statically linked dependencies
++		if(NOT BUILD_SHARED_LIBS AND NOT APPLE)
++			target_link_libraries(dpp PRIVATE
++					$<BUILD_INTERFACE:mlspp.a>
++					$<BUILD_INTERFACE:mls_vectors.a>
++					$<BUILD_INTERFACE:bytes.a>
++					$<BUILD_INTERFACE:tls_syntax.a>
++					$<BUILD_INTERFACE:hpke.a>
++			)
++			message("-- INFO: Linking static dependencies")
++		else()
++			target_link_libraries(dpp PRIVATE
++					$<BUILD_INTERFACE:mlspp>
++					$<BUILD_INTERFACE:mls_vectors>
++					$<BUILD_INTERFACE:bytes>
++					$<BUILD_INTERFACE:tls_syntax>
++					$<BUILD_INTERFACE:hpke>
++			)
++			message("-- INFO: Linking dynamic dependencies")
++		endif()
++	endif()
++
+ 	if (WIN32 AND NOT MINGW AND NOT CONAN_EXPORTED)
+ 
+ 		if (NOT WINDOWS_32_BIT)
+@@ -342,28 +365,6 @@ else()
+ 		target_sources("dpp" PRIVATE "${modules_dir}/dpp/socketengines/poll.cpp")
+ 	endif()
+ endif()
+-if (HAVE_VOICE)
+-	# Private statically linked dependencies
+-	if(NOT BUILD_SHARED_LIBS AND NOT APPLE)
+-		target_link_libraries(dpp PRIVATE
+-				$<BUILD_INTERFACE:mlspp.a>
+-				$<BUILD_INTERFACE:mls_vectors.a>
+-				$<BUILD_INTERFACE:bytes.a>
+-				$<BUILD_INTERFACE:tls_syntax.a>
+-				$<BUILD_INTERFACE:hpke.a>
+-		)
+-		message("-- INFO: Linking static dependencies")
+-	else()
+-		target_link_libraries(dpp PRIVATE
+-				$<BUILD_INTERFACE:mlspp>
+-				$<BUILD_INTERFACE:mls_vectors>
+-				$<BUILD_INTERFACE:bytes>
+-				$<BUILD_INTERFACE:tls_syntax>
+-				$<BUILD_INTERFACE:hpke>
+-		)
+-		message("-- INFO: Linking dynamic dependencies")
+-	endif()
+-endif()
+ 
+ target_compile_features(dpp PUBLIC cxx_std_17)
+ target_compile_features(dpp PRIVATE cxx_constexpr)

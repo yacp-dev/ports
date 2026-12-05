@@ -15,7 +15,16 @@ BUILD_REQUIRES="
 	libtiff-devel
 "
 
-# --enable-tests : Cannot make tests without sox installed
+# --enable-tests : needs libpcap-devel, which Cygwin doesn't have
+
+# upstream's configure.ac still says 3.1.1 in the v3.1.2 tag; keep the
+# generated spandsp.pc version in step with ${PV}
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/AC_INIT(\[spandsp\],\[3\.1\.1\])/AC_INIT([spandsp],[${PV}])/" configure.ac
+}
 
 DIFF_EXCLUDES="
 	config-h.in

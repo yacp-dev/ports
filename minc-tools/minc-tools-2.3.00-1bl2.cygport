@@ -1,0 +1,34 @@
+HOMEPAGE="https://github.com/BIC-MNI/${PN}"
+SRC_URI="https://github.com/BIC-MNI/${PN}/archive/refs/tags/${P//./-}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/m/minc-tools/2.3.00+dfsg-17/debian/patches/build-with-libnifti
+	https://sources.debian.org/data/main/m/minc-tools/2.3.00+dfsg-17/debian/patches/mnc2nii-use-size-t.patch
+	https://sources.debian.org/data/main/m/minc-tools/2.3.00+dfsg-17/debian/patches/netcdf-4.9.3.patch
+	https://sources.debian.org/data/main/m/minc-tools/2.3.00+dfsg-17/debian/patches/cmake_4.2.patch
+	https://sources.debian.org/data/main/m/minc-tools/2.3.00+dfsg-17/debian/patches/ignore_local_cmake_findhdf5.patch
+"
+SRC_DIR="${PN}-${P//./-}"
+
+CATEGORY="Science"
+SUMMARY="Collection of tools that work on MINC format images"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LicenseRef-MINC AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-MINC AND BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	bison
+	flex
+	libminc-devel
+	libnetcdf-devel
+	libnifti-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -I/usr/include/nifti -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_TESTING:BOOL=ON
+"

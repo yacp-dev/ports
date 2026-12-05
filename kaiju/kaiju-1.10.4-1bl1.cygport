@@ -2,14 +2,16 @@ HOMEPAGE="https://github.com/bioinformatics-centre/${PN}"
 SRC_URI="https://github.com/bioinformatics-centre/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Science"
-SUMMARY="Fast taxonomic classification of metagenomic sequencing reads using a protein reference database"
+SUMMARY="Fast taxonomic classification of metagenomic reads using a protein database"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	zlib-devel
+"
 
 src_compile()
 {
@@ -26,7 +28,10 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./bin/kaiju.exe -h
+	local out rc=0
+	out=$(./bin/kaiju.exe -h 2>&1) || rc=$?
+	test "${rc}" -eq 1
+	printf '%s\n' "${out}" | grep -q "Usage:"
 }
 
 src_install()

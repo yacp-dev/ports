@@ -3,32 +3,32 @@ quill
 Quill is a cross-platform low latency logging library based on C++14.
 
 Runtime requirements:
-  pkg-config-3.0.10-1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
   cmake-4.4.5-1
-  cygport-0.37.12-1
+  cygport-0.37.13-1
   ninja-1.13.2-1
 
 Canonical website:
   https://github.com/odygrd/quill
 
 Canonical download:
-  https://github.com/odygrd/quill/archive/refs/tags/v13.1.0.tar.gz
+  https://github.com/odygrd/quill/archive/refs/tags/v14.0.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack quill-13.1.0-X-src.tar.xz
+  1. unpack quill-14.0.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./quill-13.1.0-X.cygport all
+        % cygport ./quill-14.0.0-X.cygport all
 
 This will create:
-  /usr/src/quill-13.1.0-X-src.tar.xz
-  /usr/src/quill-13.1.0-X.tar.xz
+  /usr/src/quill-14.0.0-X-src.tar.xz
+  /usr/src/quill-14.0.0-X.tar.xz
 
 -------------------------------------------
 
@@ -38,6 +38,7 @@ Files included in the binary package:
   /usr/include/quill/Backend.h
   /usr/include/quill/BackendTscClock.h
   /usr/include/quill/BinaryDataDeferredFormatCodec.h
+  /usr/include/quill/BinaryWriter.h
   /usr/include/quill/CsvWriter.h
   /usr/include/quill/DeferredFormatCodec.h
   /usr/include/quill/DirectFormatCodec.h
@@ -46,6 +47,8 @@ Files included in the binary package:
   /usr/include/quill/LogFunctions.h
   /usr/include/quill/LogMacros.h
   /usr/include/quill/Logger.h
+  /usr/include/quill/MemberwiseCodec.h
+  /usr/include/quill/PcapWriter.h
   /usr/include/quill/SimpleSetup.h
   /usr/include/quill/StopWatch.h
   /usr/include/quill/StringRef.h
@@ -58,7 +61,12 @@ Files included in the binary package:
   /usr/include/quill/backend/BackendWorker.h
   /usr/include/quill/backend/BackendWorkerLock.h
   /usr/include/quill/backend/BacktraceStorage.h
+  /usr/include/quill/backend/FrontendDefinitions.h
   /usr/include/quill/backend/ManualBackendWorker.h
+  /usr/include/quill/backend/MessageArena.h
+  /usr/include/quill/backend/NamedArgsFormat.h
+  /usr/include/quill/backend/NamedArgsTemplate.h
+  /usr/include/quill/backend/NamedArgsTemplateCache.h
   /usr/include/quill/backend/PatternFormatter.h
   /usr/include/quill/backend/RdtscClock.h
   /usr/include/quill/backend/SignalHandler.h
@@ -83,7 +91,9 @@ Files included in the binary package:
   /usr/include/quill/bundled/fmt/xchar.h
   /usr/include/quill/core/Attributes.h
   /usr/include/quill/core/BoundedSPSCQueue.h
+  /usr/include/quill/core/BufferUtilities.h
   /usr/include/quill/core/ChronoTimeUtils.h
+  /usr/include/quill/core/ClockSource.h
   /usr/include/quill/core/Codec.h
   /usr/include/quill/core/Common.h
   /usr/include/quill/core/DynamicFormatArgStore.h
@@ -109,9 +119,12 @@ Files included in the binary package:
   /usr/include/quill/core/UnboundedSPSCQueue.h
   /usr/include/quill/filters/Filter.h
   /usr/include/quill/sinks/AndroidSink.h
+  /usr/include/quill/sinks/BinaryRecord.h
   /usr/include/quill/sinks/ConsoleSink.h
   /usr/include/quill/sinks/FileSink.h
   /usr/include/quill/sinks/JsonSink.h
+  /usr/include/quill/sinks/LogRecord.h
+  /usr/include/quill/sinks/MetricRecord.h
   /usr/include/quill/sinks/NullSink.h
   /usr/include/quill/sinks/RotatingFileSink.h
   /usr/include/quill/sinks/RotatingJsonFileSink.h
@@ -151,10 +164,14 @@ Files included in the binary package:
   /usr/share/doc/quill/README.md
   /usr/share/doc/quill/docs/quill_demo.gif
   /usr/share/doc/quill/docs/quill_logo.png
+  /usr/share/doc/quill/docs/quill_logo_128.png
 
 ------------------
 
 Port Notes:
+
+----- version 14.0.0-1bl1 -----
+Version bump.
 
 ----- version 13.1.0-1bl1 -----
 Version bump.

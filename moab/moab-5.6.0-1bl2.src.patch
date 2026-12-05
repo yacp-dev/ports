@@ -1,0 +1,21 @@
+--- origsrc/moab-5.6.0/config/MOAB.pc.in	2025-09-15 01:57:42.000000000 +0000
++++ src/moab-5.6.0/config/MOAB.pc.in	2026-12-05 13:36:07.507708600 +0000
+@@ -19,6 +19,6 @@ Libs: -L${libdir} -lMOAB @EXPORT_LDFLAGS
+           @TEMPESTREMAP_LIBS@ @NETCDF_LIBS@ @PNETCDF_LIBS@ @CGNS_LIBS@ @HDF5_LIBS@ @DAMSEL_LIBS@ @CCMIO_LIBS@ \
+           @ZOLTAN_LIBS@ @PARMETIS_LIBS@ @METIS_LIBS@ \
+           @HYPRE_LIBS@ @LAPACK_LIBS@ @BLAS_LIBS@ @LIBS@ 
+-Cflags: -I${includedir} @CXXFLAGS@ \
++Cflags: -I${includedir} \
+          @ZOLTAN_INC_FLAGS@ @PNETCDF_CPPFLAGS@ @NETCDF_CPPFLAGS@ @HDF5_CPPFLAGS@ @PARMETIS_INCLUDES@ @METIS_INCLUDES@ @TEMPESTREMAP_INCLUDE@ @EIGEN3_INCLUDES@
+ 
+--- origsrc/moab-5.6.0/src/Makefile.am	2025-11-04 15:06:50.000000000 +0000
++++ src/moab-5.6.0/src/Makefile.am	2026-12-05 13:36:07.508442800 +0000
+@@ -4,7 +4,7 @@ AUTOMAKE_OPTIONS = foreign subdir-object
+ # Things to build
+ lib_LTLIBRARIES = libMOAB.la
+ AM_CPPFLAGS =
+-libMOAB_la_LDFLAGS = -version-info @LIBTOOL_VERSION@
++libMOAB_la_LDFLAGS = -no-undefined -version-info @LIBTOOL_VERSION@
+ 
+ # Subdirectories to build
+ SUBDIRS = io .

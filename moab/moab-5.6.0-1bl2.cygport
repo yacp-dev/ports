@@ -6,15 +6,17 @@ SUMMARY="Mesh-Oriented datABase"
 DESCRIPTION="The Mesh-Oriented datABase (MOAB) is a component for representing and
 evaluating mesh data."
 
-LICENSE="LGPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE="LGPL-3.0-or-later AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND BSD-2-Clause"
 LICENSE_URI="LICENSE"
 
 BUILD_REQUIRES="
+	gcc-fortran
 	libcgns-devel
 	libhdf5-devel
 	liblapack-devel
 	libnetcdf-devel
+	zlib-devel
 "
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
@@ -34,6 +36,9 @@ DIFF_EXCLUDES="
 	*.cgns
 	makefile.config
 "
+
+# cygport check takes ~15.5 minutes on CI
+YACP_CHECK_TIMEOUT_MINUTES=25
 
 PKG_NAMES="
 	moab

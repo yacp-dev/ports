@@ -1,0 +1,12 @@
+--- origsrc/swarm-3.2.0/src/Makefile	2026-12-05 01:29:03.224770900 +0000
++++ src/swarm-3.2.0/src/Makefile	2026-12-05 01:29:03.625172200 +0000
+@@ -165,6 +165,9 @@ endif
+ ifneq (,$(findstring linux, $(TARGET_TRIPLE)))
+ 	OS_DIR := os/linux
+ 	BIN = swarm
++else ifneq (,$(findstring cygwin, $(TARGET_TRIPLE)))
++	OS_DIR := os/linux
++	BIN = swarm.exe
+ else ifneq (,$(findstring mingw, $(TARGET_TRIPLE)))
+ 	OS_DIR := os/windows
+ 	LIBS += -lpsapi

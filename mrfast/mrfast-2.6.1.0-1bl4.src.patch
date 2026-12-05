@@ -1,5 +1,5 @@
---- origsrc/mrfast-2.6.1.0/HashTable.c	2014-11-26 01:54:37.000000000 +0900
-+++ src/mrfast-2.6.1.0/HashTable.c	2026-03-24 17:47:15.282487700 +0900
+--- origsrc/mrfast-2.6.1.0/HashTable.c	2014-11-25 16:54:37.000000000 +0000
++++ src/mrfast-2.6.1.0/HashTable.c	2026-12-05 11:54:41.236854900 +0000
 @@ -58,6 +58,11 @@ char		*_ih_refGen		= NULL;
  char		*_ih_refGenName		= NULL;
  long long	_ih_memUsage		= 0;
@@ -12,8 +12,8 @@
  /**********************************************/
  
  int hashVal(char *seq)
---- origsrc/mrfast-2.6.1.0/HashTable.h	2014-11-26 01:54:37.000000000 +0900
-+++ src/mrfast-2.6.1.0/HashTable.h	2026-03-24 17:46:49.840609200 +0900
+--- origsrc/mrfast-2.6.1.0/HashTable.h	2014-11-25 16:54:37.000000000 +0000
++++ src/mrfast-2.6.1.0/HashTable.h	2026-12-05 11:54:41.239011400 +0000
 @@ -65,9 +65,9 @@ int				getRefGenomeOffset();
  int				initLoadingHashTable(char *fileName);
  HashTable		*getHashTable();
@@ -28,8 +28,8 @@
 +extern unsigned int	*(*getCandidates)(int hv);
  
  #endif
---- origsrc/mrfast-2.6.1.0/Makefile	2014-11-26 01:54:37.000000000 +0900
-+++ src/mrfast-2.6.1.0/Makefile	2026-03-24 17:40:48.907391000 +0900
+--- origsrc/mrfast-2.6.1.0/Makefile	2014-11-25 16:54:37.000000000 +0000
++++ src/mrfast-2.6.1.0/Makefile	2026-12-05 11:54:41.239011400 +0000
 @@ -1,5 +1,5 @@
 -CC=gcc
 -CFLAGS = -c -O3 -Wall -msse -msse2 
@@ -46,8 +46,8 @@
 +	$(CC) -c $(CFLAGS) $< -o $@ 
  clean:
  	rm -f *.o *~ \#* mrfast
---- origsrc/mrfast-2.6.1.0/MrFAST.c	2014-11-26 01:54:37.000000000 +0900
-+++ src/mrfast-2.6.1.0/MrFAST.c	2026-03-24 17:50:20.589064000 +0900
+--- origsrc/mrfast-2.6.1.0/MrFAST.c	2014-11-25 16:54:37.000000000 +0000
++++ src/mrfast-2.6.1.0/MrFAST.c	2026-12-05 11:54:41.241036100 +0000
 @@ -73,7 +73,6 @@ long long verificationCnt = 0;
  long long mappingCnt = 0;
  long long mappedSeqCnt = 0;
@@ -56,8 +56,8 @@
  /**********************************************/
  char *_msf_refGen = NULL;
  int _msf_refGenLength = 0;
---- origsrc/mrfast-2.6.1.0/Output.c	2014-11-26 01:54:37.000000000 +0900
-+++ src/mrfast-2.6.1.0/Output.c	2026-03-24 17:49:34.266071000 +0900
+--- origsrc/mrfast-2.6.1.0/Output.c	2014-11-25 16:54:37.000000000 +0000
++++ src/mrfast-2.6.1.0/Output.c	2026-12-05 11:54:41.241036100 +0000
 @@ -56,6 +56,8 @@ gzFile			_out_gzfp;
  char buffer[300000];
  int bufferSize = 0;
@@ -67,8 +67,8 @@
  
  void finalizeGZOutput()
  {
---- origsrc/mrfast-2.6.1.0/Output.h	2014-11-26 01:54:37.000000000 +0900
-+++ src/mrfast-2.6.1.0/Output.h	2026-03-24 17:49:11.887774600 +0900
+--- origsrc/mrfast-2.6.1.0/Output.h	2014-11-25 16:54:37.000000000 +0000
++++ src/mrfast-2.6.1.0/Output.h	2026-12-05 11:54:41.243064200 +0000
 @@ -77,8 +77,8 @@ typedef struct
  } SAM;
  

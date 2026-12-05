@@ -8,8 +8,8 @@ PATCH_URI="
 	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-10/debian/patches/gcc-4.7.patch
 	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-10/debian/patches/mayhem.patch
 	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-10/debian/patches/gcc-14.patch
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/sci-biology/${PN}/files/${P}-flags.patch
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/sci-biology/${PN}/files/${P}-bfr-overfl.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/56bd759df1d0c750a065b8c845e93d5dfa6b549d/sci-biology/${PN}/files/${P}-flags.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/56bd759df1d0c750a065b8c845e93d5dfa6b549d/sci-biology/${PN}/files/${P}-bfr-overfl.patch
 "
 
 CATEGORY="Science"
@@ -17,16 +17,20 @@ SUMMARY="Mapping and Assembly with Qualities, mapping NGS reads to reference gen
 DESCRIPTION="Maq stands for Mapping and Assembly with Quality It builds assembly by mapping
 short reads to reference sequences."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	zlib-devel
+"
 
 src_test()
 {
 	cd ${B}
-	./${PN}.exe
+	local out rc=0
+	out=$(verbose ./${PN}.exe 2>&1) || rc=$?
+	[ "${rc}" -eq 1 ] && grep -q "Program: maq" <<< "${out}"
 }
 
 src_install()

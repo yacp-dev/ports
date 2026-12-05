@@ -7,7 +7,13 @@ DESCRIPTION="mrsFAST is designed to map short reads to reference genome assembli
 fast and memory-efficient manner. mrsFAST is a cache-oblivous short read
 mapper that optimizes cache usage to get higher performance."
 
-BUILD_REQUIRES="zlib-devel"
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	zlib-devel
+"
 
 src_compile()
 {
@@ -18,8 +24,11 @@ src_compile()
 
 src_test()
 {
+	local out rc=0
 	cd ${B}
-	./${PN}.exe -v
+	out=$(verbose ./${PN}.exe -v) || rc=$?
+	printf '%s\n' "${out}"
+	[ "${rc}" -eq 1 ] && printf '%s\n' "${out}" | grep -q "^Version: ${PV}$"
 }
 
 src_install()

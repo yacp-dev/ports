@@ -1,5 +1,5 @@
---- origsrc/HepPDT-3.04.01/HepPDT.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/HepPDT-3.04.01/HepPDT.pc.in	2015-05-03 09:32:34.725324600 +0900
+--- origsrc/HepPDT-3.04.01/HepPDT.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/HepPDT-3.04.01/HepPDT.pc.in	2026-12-05 09:10:50.814138200 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -11,8 +11,8 @@
 +Libs: -L${libdir} -lHepPDT
 +Cflags: -I${includedir}
 +Requires: HepPID
---- origsrc/HepPDT-3.04.01/HepPID.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/HepPDT-3.04.01/HepPID.pc.in	2015-05-03 09:32:46.355716600 +0900
+--- origsrc/HepPDT-3.04.01/HepPID.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/HepPDT-3.04.01/HepPID.pc.in	2026-12-05 09:10:50.814755600 +0000
 @@ -0,0 +1,9 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -23,8 +23,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lHepPID
 +Cflags: -I${includedir}
---- origsrc/HepPDT-3.04.01/Makefile.am	2009-09-19 01:57:23.000000000 +0900
-+++ src/HepPDT-3.04.01/Makefile.am	2015-05-03 09:33:45.195563000 +0900
+--- origsrc/HepPDT-3.04.01/Makefile.am	2009-09-18 16:57:23.000000000 +0000
++++ src/HepPDT-3.04.01/Makefile.am	2026-12-05 09:10:50.815152000 +0000
 @@ -12,3 +12,7 @@ SUBDIRS = include/HepPID include/HepPDT
  DIST_SUBDIRS = include/HepPID include/HepPDT src/HepPID src/HepPDT data \
           tests/HepPID tests/HepPDT doc/HepPID doc/HepPDT \
@@ -33,8 +33,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc HepPID.pc
---- origsrc/HepPDT-3.04.01/configure.ac	2009-12-02 08:04:51.000000000 +0900
-+++ src/HepPDT-3.04.01/configure.ac	2015-05-03 09:33:16.150906500 +0900
+--- origsrc/HepPDT-3.04.01/configure.ac	2009-12-01 23:04:51.000000000 +0000
++++ src/HepPDT-3.04.01/configure.ac	2026-12-05 09:10:50.806705600 +0000
 @@ -66,7 +66,7 @@ AC_ARG_ENABLE(static,
  AC_PROG_CXX
  AC_PROG_CC
@@ -53,8 +53,8 @@
                   include/HepPDT/Makefile
                   include/HepPID/Makefile
                   src/HepPDT/Makefile
---- origsrc/HepPDT-3.04.01/data/Makefile.am	2009-01-07 00:35:32.000000000 +0900
-+++ src/HepPDT-3.04.01/data/Makefile.am	2015-05-03 09:22:45.455337800 +0900
+--- origsrc/HepPDT-3.04.01/data/Makefile.am	2009-01-06 15:35:32.000000000 +0000
++++ src/HepPDT-3.04.01/data/Makefile.am	2026-12-05 09:10:50.808098400 +0000
 @@ -15,7 +15,6 @@ EXTRA_DIST = $(PDG_TABLES)
        
  
@@ -65,8 +65,8 @@
 -	  $(INSTALL_DATA) $(srcdir)/$$file $(DESTDIR)$(prefix)/data/$$file; done
 -
 +	  $(INSTALL_DATA) $(srcdir)/$$file $(DESTDIR)$(datadir)/$(PACKAGE)/data/$$file; done
---- origsrc/HepPDT-3.04.01/doc/HepPDT/Makefile.am	2009-11-24 02:16:12.000000000 +0900
-+++ src/HepPDT-3.04.01/doc/HepPDT/Makefile.am	2015-05-03 09:17:35.906567600 +0900
+--- origsrc/HepPDT-3.04.01/doc/HepPDT/Makefile.am	2009-11-23 17:16:12.000000000 +0000
++++ src/HepPDT-3.04.01/doc/HepPDT/Makefile.am	2026-12-05 09:10:50.808718300 +0000
 @@ -6,7 +6,7 @@ if USE_GMAKE
    MAKE = gmake
  endif
@@ -81,8 +81,8 @@
  # Identify generated file(s) to be removed when 'make clean' is requested:
  CLEANFILES = *.aux *.log *.toc *.dvi
 -
---- origsrc/HepPDT-3.04.01/doc/HepPID/Makefile.am	2009-11-25 11:20:37.000000000 +0900
-+++ src/HepPDT-3.04.01/doc/HepPID/Makefile.am	2015-05-03 09:17:42.826074100 +0900
+--- origsrc/HepPDT-3.04.01/doc/HepPID/Makefile.am	2009-11-25 02:20:37.000000000 +0000
++++ src/HepPDT-3.04.01/doc/HepPID/Makefile.am	2026-12-05 09:10:50.810111100 +0000
 @@ -6,7 +6,7 @@ if USE_GMAKE
    MAKE = gmake
  endif
@@ -97,8 +97,8 @@
  # Identify generated file(s) to be removed when 'make clean' is requested:
  CLEANFILES = *.aux *.log *.toc *.dvi
 -
---- origsrc/HepPDT-3.04.01/examples/HepPDT/Makefile.am	2007-03-01 07:58:19.000000000 +0900
-+++ src/HepPDT-3.04.01/examples/HepPDT/Makefile.am	2015-05-03 09:21:44.363448600 +0900
+--- origsrc/HepPDT-3.04.01/examples/HepPDT/Makefile.am	2007-02-28 22:58:19.000000000 +0000
++++ src/HepPDT-3.04.01/examples/HepPDT/Makefile.am	2026-12-05 09:10:50.812124300 +0000
 @@ -10,7 +10,7 @@ EXTRA_DIST = \
      examMyPDT.out.save
  
@@ -110,8 +110,8 @@
  	for file in $(EXTRA_DIST); do \
 -	  $(INSTALL_DATA) $(srcdir)/$$file $(DESTDIR)$(prefix)/examples/@PACKAGE@/$$file; done
 +	  $(INSTALL_DATA) $(srcdir)/$$file $(DESTDIR)$(datadir)/$(PACKAGE)/examples/$$file; done
---- origsrc/HepPDT-3.04.01/examples/HepPID/Makefile.am	2007-05-12 01:27:18.000000000 +0900
-+++ src/HepPDT-3.04.01/examples/HepPID/Makefile.am	2015-05-03 09:23:28.932895400 +0900
+--- origsrc/HepPDT-3.04.01/examples/HepPID/Makefile.am	2007-05-11 16:27:18.000000000 +0000
++++ src/HepPDT-3.04.01/examples/HepPID/Makefile.am	2026-12-05 09:10:50.812743600 +0000
 @@ -4,7 +4,7 @@ if USE_GMAKE
    MAKE = gmake
  endif
@@ -121,8 +121,8 @@
  
  # files to distribute
  EXTRA_DIST = \
---- origsrc/HepPDT-3.04.01/examples/data/Makefile.am	2009-01-10 05:28:34.000000000 +0900
-+++ src/HepPDT-3.04.01/examples/data/Makefile.am	2015-05-03 09:20:57.893432800 +0900
+--- origsrc/HepPDT-3.04.01/examples/data/Makefile.am	2009-01-09 20:28:34.000000000 +0000
++++ src/HepPDT-3.04.01/examples/data/Makefile.am	2026-12-05 09:10:50.810731300 +0000
 @@ -12,6 +12,6 @@ EXTRA_DIST = \
      evt.pdl
  
@@ -132,8 +132,8 @@
  	for file in $(EXTRA_DIST); do \
 -	  $(INSTALL_DATA) $(srcdir)/$$file $(DESTDIR)$(prefix)/examples/@PACKAGE@/data/$$file; done
 +	  $(INSTALL_DATA) $(srcdir)/$$file $(DESTDIR)$(datadir)/$(PACKAGE)/examples/data/$$file; done
---- origsrc/HepPDT-3.04.01/src/HepPDT/Makefile.am	2009-11-21 07:54:28.000000000 +0900
-+++ src/HepPDT-3.04.01/src/HepPDT/Makefile.am	2015-05-03 09:15:29.982144200 +0900
+--- origsrc/HepPDT-3.04.01/src/HepPDT/Makefile.am	2009-11-20 22:54:28.000000000 +0000
++++ src/HepPDT-3.04.01/src/HepPDT/Makefile.am	2026-12-05 09:10:50.816767900 +0000
 @@ -6,7 +6,7 @@ endif
  
  INCLUDES = -I$(top_builddir)/include -I$(top_srcdir)/include
@@ -207,8 +207,8 @@
 -
 -distclean-local:
 -	-test -d $(shareddir) && rm -rf ./$(shareddir)
---- origsrc/HepPDT-3.04.01/src/HepPID/Makefile.am	2009-11-21 07:54:28.000000000 +0900
-+++ src/HepPDT-3.04.01/src/HepPID/Makefile.am	2015-05-03 09:14:36.644574400 +0900
+--- origsrc/HepPDT-3.04.01/src/HepPID/Makefile.am	2009-11-20 22:54:28.000000000 +0000
++++ src/HepPDT-3.04.01/src/HepPID/Makefile.am	2026-12-05 09:10:50.817161500 +0000
 @@ -6,7 +6,7 @@ endif
  
  INCLUDES = -I$(top_builddir)/include -I$(top_srcdir)/include
@@ -274,3 +274,30 @@
 -
 -distclean-local:
 -	-test -d $(shareddir) && rm -rf ./$(shareddir)
+--- origsrc/HepPDT-3.04.01/tests/HepPDT/Makefile.am	2009-11-20 22:54:28.000000000 +0000
++++ src/HepPDT-3.04.01/tests/HepPDT/Makefile.am	2026-12-05 09:10:50.818780400 +0000
+@@ -14,10 +14,8 @@ if BUILD_VISUAL
+   LDADD = $(top_builddir)/src/HepPDT/HepPDT.$(SHEXT) \
+           $(top_builddir)/src/HepPID/HepPID.$(SHEXT)
+ else
+-  LIBS += $(MY_LD)$(top_builddir)/src/HepPDT \
+-          $(MY_LD)$(top_builddir)/src/HepPID
+-  LDADD = $(top_builddir)/src/HepPDT/libHepPDT.$(SHEXT) \
+-          $(top_builddir)/src/HepPID/libHepPID.$(SHEXT)
++  LDADD = $(top_builddir)/src/HepPDT/libHepPDT.la \
++          $(top_builddir)/src/HepPID/libHepPID.la
+ endif
+ endif
+ 
+--- origsrc/HepPDT-3.04.01/tests/HepPID/Makefile.am	2009-11-20 22:54:28.000000000 +0000
++++ src/HepPDT-3.04.01/tests/HepPID/Makefile.am	2026-12-05 09:10:50.819174600 +0000
+@@ -12,8 +12,7 @@ else
+ if BUILD_VISUAL
+   LDADD = $(top_builddir)/src/HepPID/HepPID.$(SHEXT)
+ else
+-  LIBS += $(MY_LD)$(top_builddir)/src/HepPID
+-  LDADD = $(top_builddir)/src/HepPID/libHepPID.$(SHEXT)
++  LDADD = $(top_builddir)/src/HepPID/libHepPID.la
+ endif
+ endif
+ 

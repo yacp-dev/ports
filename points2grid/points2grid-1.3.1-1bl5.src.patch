@@ -1,0 +1,44 @@
+--- origsrc/points2grid-1.3.1/CMakeLists.txt	2016-04-28 21:37:26.000000000 +0000
++++ src/points2grid-1.3.1/CMakeLists.txt	2026-12-05 13:05:34.945006200 +0000
+@@ -7,7 +7,9 @@ set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DI
+ set(CMAKE_INCLUDE_DIRECTORIES_PROJECT_BEFORE ON)
+ 
+ if (CMAKE_MAJOR_VERSION GREATER 2)
+-    cmake_policy(SET CMP0042 OLD)
++    if(POLICY CMP0042)
++        cmake_policy(SET CMP0042 NEW)
++    endif()
+ endif()
+ 
+ # set build type
+@@ -182,6 +184,10 @@ if (WIN32)
+         COMPILE_DEFINITIONS P2G_DLL_EXPORT)
+ endif()
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(${P2G_LIB_NAME} PROPERTIES SOVERSION ${SOVERSION})
++endif()
++
+ if (BZIP2_FOUND)
+     target_link_libraries(${P2G_LIB_NAME} ${BZIP2_LIBRARIES})
+ endif()
+@@ -232,3 +238,19 @@ if (WITH_TESTS)
+     add_subdirectory(test)
+     add_subdirectory(vendor/gtest-1.7.0)
+ endif(WITH_TESTS)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/points2grid.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: points2grid
++Description: Generate digital elevation models from 3D point clouds
++Version: ${P2G_VERSION_STRING}
++Libs: -L\${libdir} -lpts2grd
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/points2grid.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

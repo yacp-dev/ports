@@ -12,6 +12,17 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="gcc-fortran liblapack-devel"
+BUILD_REQUIRES="
+	gcc-fortran
+	liblapack-devel
+"
 
 inherit cmake
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
+
+src_test()
+{
+	cd ${B}
+	verbose ./bin/${PN}.exe | grep -q "How to align two proteins:"
+}

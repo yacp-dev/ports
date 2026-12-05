@@ -11,11 +11,17 @@ first implementation, the package has undergone several modifications and in
 particular, the latest HepMC3 series is a completely new re-write using
 currently available C++11 techniques."
 
-LICENSE="LGPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE="LGPL-3.0-or-later AND MPL-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND MPL-2.0"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libprotobuf-devel"
+BUILD_REQUIRES="
+	libbz2-devel
+	liblzma-devel
+	libprotobuf-devel
+	libzstd-devel
+	zlib-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
@@ -120,3 +126,5 @@ libHepMC3protobufIO1_SUMMARY="${SUMMARY} (runtime / protobufIO)"
 libHepMC3protobufIO_devel_SUMMARY="${SUMMARY} (development / protobufIO)"
 libHepMC3search5_SUMMARY="${SUMMARY} (runtime / search)"
 libHepMC3search_devel_SUMMARY="${SUMMARY} (development /search)"
+
+libHepMC3_devel_REQUIRES="libHepMC3protobufIO-devel libHepMC3search-devel"

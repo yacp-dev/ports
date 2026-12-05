@@ -1,0 +1,298 @@
+--- origsrc/HepMC3-3.3.1/CMakeLists.txt	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/CMakeLists.txt	2026-12-05 08:22:33.340117200 +0000
+@@ -254,7 +254,8 @@ target_link_libraries(HepMC3 PRIVATE ${C
+ #---Install build products---------------------------------------------------
+ install(TARGETS HepMC3
+   EXPORT HepMC3Targets
+-  DESTINATION ${CMAKE_INSTALL_LIBDIR}
++  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   COMPONENT libs)
+ 
+ if (HEPMC3_BUILD_STATIC_LIBS)
+@@ -286,7 +287,7 @@ install(DIRECTORY include/ DESTINATION $
+ ########################################################################
+ ## Optional packages
+ ########################################################################
+-set(INTERFACES_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3/interfaces)
++set(INTERFACES_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/HepMC3/interfaces)
+ 
+ #Search engine
+ if(HEPMC3_ENABLE_SEARCH)
+@@ -366,7 +367,7 @@ STRING(REPLACE ";" " " HEPMC3_FEATURES "
+ 
+ include(CMakePackageConfigHelpers)
+ 
+-set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3/cmake)
++set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/HepMC3)
+ 
+ configure_package_config_file(cmake/Templates/HepMC3Config.cmake.in
+   ${CMAKE_CURRENT_BINARY_DIR}/outputs/share/HepMC3/cmake/HepMC3Config.cmake
+--- origsrc/HepMC3-3.3.1/HepMC3-config.in	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/HepMC3-config.in	2026-12-05 08:22:33.340117200 +0000
+@@ -53,16 +53,16 @@ tmp=$( echo "$*" | grep -E -- '--\<prefi
+ test -n "$tmp" && OUT="$OUT ${PACKAGE_PREFIX_DIR}"
+ 
+ tmp=$( echo "$*" | grep -E -- '--\<includedir\>')
+-test -n "$tmp" && OUT="$OUT @PACKAGE_CMAKE_INSTALL_INCLUDEDIR@"
++test -n "$tmp" && OUT="$OUT @CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_INCLUDEDIR@"
+ 
+ tmp=$( echo "$*" | grep -E -- '--\<libdir\>')
+-test -n "$tmp" && OUT="$OUT @PACKAGE_CMAKE_INSTALL_LIBDIR@"
++test -n "$tmp" && OUT="$OUT @CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@"
+ 
+ tmp=$( echo "$*" | grep -E -- '--\<interfacesdir\>')
+ test -n "$tmp" && OUT="$OUT @PACKAGE_INTERFACES_INSTALL_DIR@"
+ 
+ tmp=$( echo "$*" | grep -E -- '--\<cflags|cppflags|cxxflags\>')
+-test -n "$tmp" && OUT="$OUT -I@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@"
++test -n "$tmp" && OUT="$OUT -I@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_INCLUDEDIR@"
+ 
+ 
+ tmp=$( echo "$*" | grep -E -- '--\<static\>')
+@@ -71,19 +71,19 @@ if test -n "$tmp"; then
+     st=$( echo "@HEPMC3_FEATURES@" | grep -E -w -- 'lib_static')
+     if test -n "$st"; then
+         tmp=$( echo "$*" | grep -E -- '--\<ldflags|libs\>')
+-        OUT="$OUT @PACKAGE_CMAKE_INSTALL_LIBDIR@/libHepMC3-static.a"
++        OUT="$OUT @CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@/libHepMC3-static.a"
+     fi
+ 
+     st=$( echo "@HEPMC3_FEATURES@" | grep -E -w -- 'search_static')
+     if test -n "$st"; then
+         tmp=$( echo "$*" | grep -E -- '--\<search\>')
+-        test -n "$tmp" && OUT="$OUT @PACKAGE_CMAKE_INSTALL_LIBDIR@/libHepMC3search-static.a"
++        test -n "$tmp" && OUT="$OUT @CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@/libHepMC3search-static.a"
+     fi
+ 
+     st=$( echo "@HEPMC3_FEATURES@" | grep -E -w -- 'protobufIO_static')
+     if test -n "$st"; then
+         tmp=$( echo "$*" | grep -E -- '--\<protobufIO\>')
+-        test -n "$tmp" && OUT="$OUT @PACKAGE_CMAKE_INSTALL_LIBDIR@/libHepMC3protobufIO_static.a"
++        test -n "$tmp" && OUT="$OUT @CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@/libHepMC3protobufIO_static.a"
+     fi
+ 
+ else
+@@ -91,19 +91,19 @@ else
+     st=$( echo "@HEPMC3_FEATURES@" | grep -E -w -- 'lib')
+     if test -n "$st"; then
+         tmp=$( echo "$*" | grep -E -- '--\<ldflags|libs\>')
+-        test -n "$tmp" && OUT="$OUT -L@PACKAGE_CMAKE_INSTALL_LIBDIR@ -lHepMC3"
++        test -n "$tmp" && OUT="$OUT -L@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@ -lHepMC3"
+     fi
+ 
+     st=$( echo "@HEPMC3_FEATURES@" | grep -E -w -- 'search')
+     if test -n "$st"; then
+         tmp=$( echo "$*" | grep -E -- '--\<search\>')
+-        test -n "$tmp" && OUT="$OUT -L@PACKAGE_CMAKE_INSTALL_LIBDIR@ -lHepMC3search"
++        test -n "$tmp" && OUT="$OUT -L@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@ -lHepMC3search"
+     fi
+ 
+     st=$( echo "@HEPMC3_FEATURES@" | grep -E -w -- 'protobufIO')
+     if test -n "$st"; then
+         tmp=$( echo "$*" | grep -E -- '--\<protobufIO\>')
+-        test -n "$tmp" && OUT="$OUT -L@PACKAGE_CMAKE_INSTALL_LIBDIR@ -lHepMC3protobufIO"
++        test -n "$tmp" && OUT="$OUT -L@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@ -lHepMC3protobufIO"
+     fi
+ 
+     st=$( echo "@HEPMC3_FEATURES@" | grep -E -w -- 'rootIO')
+--- origsrc/HepMC3-3.3.1/include/HepMC3/ReaderFactory_fwd.h	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/include/HepMC3/ReaderFactory_fwd.h	2026-12-05 08:22:33.342131100 +0000
+@@ -19,10 +19,14 @@
+ #include "HepMC3/CompressedIO.h"
+ 
+ namespace HepMC3 {
+-#if ! (defined(__darwin__) || defined(__APPLE__)) &&  ! ((defined(WIN32) || defined(_WIN32) || defined(__WIN32)) && !defined(__CYGWIN__))
++#if ! (defined(__darwin__) || defined(__APPLE__)) && !defined(__CYGWIN__) && ! ((defined(WIN32) || defined(_WIN32) || defined(__WIN32)) && !defined(__CYGWIN__))
+ const std::string libHepMC3rootIO = "libHepMC3rootIO.so.3";
+ const std::string libHepMC3protobufIO = "libHepMC3protobufIO.so.1";
+ #endif
++#if defined(__CYGWIN__)
++const std::string libHepMC3rootIO = "cygHepMC3rootIO-3.dll";
++const std::string libHepMC3protobufIO = "cygHepMC3protobufIO-1.dll";
++#endif
+ #if defined(__darwin__) || defined(__APPLE__)
+ const std::string libHepMC3rootIO = "libHepMC3rootIO.dylib";
+ const std::string libHepMC3protobufIO = "libHepMC3protobufIO.dylib";
+--- origsrc/HepMC3-3.3.1/include/HepMC3/Version.h	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/include/HepMC3/Version.h	2026-12-05 08:22:33.342131100 +0000
+@@ -35,7 +35,7 @@ inline std::string version() {
+ #define HEPMC3_DECLARE_WRITER_STREAM(classname)    extern "C" {  __declspec(dllexport) classname * __stdcall new ## classname ## stream (std::ostream & stream, std::shared_ptr<GenRunInfo> run) { return new classname (stream,run);  } }
+ #define HEPMC3_DECLARE_WRITER_SPSTREAM(classname)  extern "C" {  __declspec(dllexport) classname * __stdcall new ## classname ## spstream (std::shared_ptr<std::ostream> stream, std::shared_ptr<GenRunInfo> run) { return new classname (stream, run);  } }
+ #endif
+-#if defined(__linux__) || defined(__darwin__)|| defined(__APPLE__) || defined(__FreeBSD__) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__)|| defined(__APPLE__) || defined(__FreeBSD__) || defined(__sun) || defined(__CYGWIN__)
+ #define HEPMC3_DECLARE_READER_FILE(classname)      extern "C" { classname * new ## classname ## file (const std::string &filename ) { return new classname (filename);  } }
+ #define HEPMC3_DECLARE_READER_STREAM(classname)    extern "C" { classname * new ## classname ## stream (std::istream & stream) { return new classname (stream);  } }
+ #define HEPMC3_DECLARE_READER_SPSTREAM(classname)  extern "C" { classname * new ## classname ## spstream (std::shared_ptr<std::istream> stream) { return new classname (stream);  } }
+--- origsrc/HepMC3-3.3.1/protobufIO/CMakeLists.txt	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/protobufIO/CMakeLists.txt	2026-12-05 08:22:33.344145100 +0000
+@@ -38,7 +38,8 @@ set_target_properties(HepMC3protobufIO
+ #---Install shared build products---------------------------------------------------
+ install(TARGETS HepMC3protobufIO
+   EXPORT HepMC3protobufIOTargets
+-  DESTINATION ${CMAKE_INSTALL_LIBDIR}
++  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   COMPONENT protobufIOlibs)
+ 
+ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/HepMC3.proto
+@@ -90,7 +91,7 @@ if (HEPMC3_BUILD_STATIC_LIBS)
+   add_library(HepMC3::protobufIO_static ALIAS HepMC3protobufIO_static)
+ endif()
+ 
+-set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3/cmake)
++set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/HepMC3)
+ install(EXPORT HepMC3protobufIOTargets
+   DESTINATION ${CONFIG_INSTALL_DIR}
+   COMPONENT protobufIOlibs)
+--- origsrc/HepMC3-3.3.1/search/CMakeLists.txt	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/search/CMakeLists.txt	2026-12-05 08:22:33.346165300 +0000
+@@ -23,7 +23,8 @@ target_include_directories(HepMC3search
+ # installs
+ install(TARGETS HepMC3search
+   EXPORT HepMC3searchTargets
+-  DESTINATION ${CMAKE_INSTALL_LIBDIR}
++  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   COMPONENT searchlibs)
+ 
+ # Alias for packages that include this as a sub-project but
+@@ -57,7 +58,7 @@ endif()
+ install(DIRECTORY ${PROJECT_BINARY_DIR}/search/ DESTINATION  ${CMAKE_INSTALL_LIBDIR}  COMPONENT searchlibs  FILES_MATCHING PATTERN "CMakeFiles"  EXCLUDE  PATTERN "src"  EXCLUDE PATTERN "include"  EXCLUDE)
+ install(DIRECTORY include/HepMC3 DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} COMPONENT searchdevel)
+ 
+-set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_DATADIR}/HepMC3/cmake)
++set(CONFIG_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/HepMC3)
+ install(EXPORT HepMC3searchTargets
+   DESTINATION ${CONFIG_INSTALL_DIR}
+   COMPONENT searchdevel)
+--- origsrc/HepMC3-3.3.1/src/ReaderFactory.cc	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/src/ReaderFactory.cc	2026-12-05 08:22:33.346165300 +0000
+@@ -61,7 +61,7 @@ InputInfo::InputInfo (const std::string
+             return;
+         }
+ 
+-#if defined(__linux__) || defined(__darwin__)|| defined(__APPLE__) || defined(__FreeBSD__) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__)|| defined(__APPLE__) || defined(__FreeBSD__) || defined(__sun) || defined(__CYGWIN__)
+         m_pipe = S_ISFIFO(buffer.st_mode);
+         if (m_pipe) {
+             HEPMC3_DEBUG(10, "deduce_reader: the file " << filename << " is a pipe");
+--- origsrc/HepMC3-3.3.1/src/ReaderPlugin.cc	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/src/ReaderPlugin.cc	2026-12-05 08:22:33.348177400 +0000
+@@ -15,7 +15,7 @@
+ #include <intrin.h>
+ #include <windows.h>
+ #endif
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+ #include <dlfcn.h>
+ #endif
+ #include <sstream>
+@@ -34,7 +34,7 @@ ReaderPlugin::ReaderPlugin(std::shared_p
+     m_reader = (Reader*)(newReader(stream));
+ #endif
+ 
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+     dll_handle = dlopen(libname.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+     if (!dll_handle) { printf("Error  while loading library %s: %s\n", libname.c_str(), dlerror()); m_reader = nullptr; return;  }
+     using f_funci = Reader *(*)(std::shared_ptr<std::istream>);
+@@ -54,7 +54,7 @@ ReaderPlugin::ReaderPlugin(std::istream
+     m_reader = (Reader*)(newReader(stream));
+ #endif
+ 
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+     dll_handle = dlopen(libname.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+     if (!dll_handle) { printf("Error  while loading library %s: %s\n", libname.c_str(), dlerror()); m_reader = nullptr; return;  }
+     using f_funci = Reader *(*)(std::istream &);
+@@ -74,7 +74,7 @@ ReaderPlugin::ReaderPlugin(const std::st
+     m_reader = (Reader*)(newReader(filename));
+ #endif
+ 
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+     dll_handle = dlopen(libname.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+     if (!dll_handle) { printf("Error  while loading library %s: %s\n", libname.c_str(), dlerror()); m_reader = nullptr; return;  }
+     using f_funci = Reader *(*)(const std::string&);
+@@ -91,7 +91,7 @@ ReaderPlugin::~ReaderPlugin() {
+         FreeLibrary((HINSTANCE)(dll_handle));
+     }
+ #endif
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+     if (dll_handle) {
+         dlclose(dll_handle);
+         dll_handle = nullptr;
+--- origsrc/HepMC3-3.3.1/src/WriterPlugin.cc	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/src/WriterPlugin.cc	2026-12-05 08:22:33.348177400 +0000
+@@ -15,7 +15,7 @@
+ #include <intrin.h>
+ #include <windows.h>
+ #endif
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+ #include <dlfcn.h>
+ #endif
+ #include <sstream>
+@@ -38,7 +38,7 @@ WriterPlugin::WriterPlugin(std::shared_p
+     m_writer = (Writer*)(newWriter(stream, run));
+ #endif
+ 
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+     dll_handle = dlopen(libname.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+     if (!dll_handle) { printf("Error  while loading library %s: %s\n", libname.c_str(), dlerror()); m_writer=nullptr; return;  }
+     using f_funci =  Writer* (*)(std::shared_ptr<std::ostream> stream, std::shared_ptr<GenRunInfo>);
+@@ -58,7 +58,7 @@ WriterPlugin::WriterPlugin(std::ostream
+     m_writer = (Writer*)(newWriter(stream, run));
+ #endif
+ 
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+     dll_handle = dlopen(libname.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+     if (!dll_handle) { printf("Error  while loading library %s: %s\n", libname.c_str(), dlerror()); m_writer=nullptr; return;  }
+     using f_funci =  Writer* (*)(std::ostream & stream, std::shared_ptr<GenRunInfo>);
+@@ -78,7 +78,7 @@ WriterPlugin::WriterPlugin(const std::st
+     m_writer = (Writer*)(newWriter(filename, run));
+ #endif
+ 
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+     dll_handle = dlopen(libname.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+     if (!dll_handle) { printf("Error while loading library %s: %s\n", libname.c_str(), dlerror()); m_writer = nullptr; return;  }
+     using f_funci =  Writer* (*)(const std::string&, std::shared_ptr<GenRunInfo>);
+@@ -96,7 +96,7 @@ WriterPlugin::~WriterPlugin() {
+         FreeLibrary((HINSTANCE)dll_handle);
+     }
+ #endif
+-#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun)
++#if defined(__linux__) || defined(__darwin__) || defined(__APPLE__) || defined(BSD) || defined(__sun) || defined(__CYGWIN__)
+     if (dll_handle) {
+         dlclose(dll_handle);
+         dll_handle = nullptr;
+--- origsrc/HepMC3-3.3.1/test/CMakeLists.txt	2025-03-18 20:12:25.000000000 +0000
++++ src/HepMC3-3.3.1/test/CMakeLists.txt	2026-12-05 08:22:33.349939500 +0000
+@@ -91,7 +91,11 @@ macro( hepmc_protobuf_test testname )
+   set(srcdir ${CMAKE_CURRENT_SOURCE_DIR} )
+   set(builddir ${CMAKE_CURRENT_BINARY_DIR} )
+   add_test( ${testname} ${testname} )
+-  SET_TESTS_PROPERTIES( ${testname} PROPERTIES ENVIRONMENT "PATH=${PROJECT_BINARY_DIR}/outputs/${CMAKE_INSTALL_LIBDIR}/;$ENV{PATH}")
++  if (WIN32)
++    SET_TESTS_PROPERTIES( ${testname} PROPERTIES ENVIRONMENT "PATH=${PROJECT_BINARY_DIR}/outputs/${CMAKE_INSTALL_LIBDIR}/;$ENV{PATH}")
++  else()
++    SET_TESTS_PROPERTIES( ${testname} PROPERTIES ENVIRONMENT "PATH=${PROJECT_BINARY_DIR}/outputs/${CMAKE_INSTALL_LIBDIR}/:$ENV{PATH}")
++  endif()
+   file(GLOB INPUT${testname}  "${CMAKE_CURRENT_SOURCE_DIR}/input${testname}*" )
+   file(COPY ${INPUT${testname}} DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+   string(REPLACE "test" "" ${testname} name)
+@@ -330,7 +334,7 @@ foreach ( ctest ${compress_tests} )
+   if ("zstd" IN_LIST HEPMC3_TEST_PACKAGES_LIST AND zstd_FOUND)
+     target_compile_options(${ctest} PUBLIC "-DHEPMC3_USE_COMPRESSION")
+     target_compile_options(${ctest} PUBLIC "-DHEPMC3_ZSTD_SUPPORT=1")
+-    target_link_libraries(${ctest} PRIVATE zstd::libzstd_shared )
++    target_link_libraries(${ctest} PRIVATE zstd )
+   endif()
+ endforeach ( ctest ${compress_tests} )
+ 

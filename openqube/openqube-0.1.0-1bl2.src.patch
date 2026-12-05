@@ -1,0 +1,43 @@
+--- origsrc/openqube-0.1.0/CMakeLists.txt	2012-01-04 14:40:07.000000000 +0000
++++ src/openqube-0.1.0/CMakeLists.txt	2026-12-05 13:00:57.860343700 +0000
+@@ -35,3 +35,18 @@ configure_file("${OpenQube_SOURCE_DIR}/c
+   "${OpenQube_BINARY_DIR}/OpenQubeConfigVersion.cmake" @ONLY)
+ install(FILES "${OpenQube_BINARY_DIR}/OpenQubeConfigVersion.cmake"
+   DESTINATION "${LIB_INSTALL_DIR}/cmake/openqube")
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/openqube.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${LIB_INSTALL_DIR}
++includedir=\${prefix}/${INC_INSTALL_DIR}
++
++Name: openqube
++Description: Library for reading quantum chemistry data files
++Version: ${OpenQube_VERSION}
++Libs: -L\${libdir} -lOpenQube
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/openqube.pc"
++        DESTINATION "${LIB_INSTALL_DIR}/pkgconfig")
+--- origsrc/openqube-0.1.0/src/CMakeLists.txt	2012-01-04 14:40:07.000000000 +0000
++++ src/openqube-0.1.0/src/CMakeLists.txt	2026-12-05 13:00:57.861850100 +0000
+@@ -39,16 +39,16 @@ add_library(OpenQube SHARED ${openqube_S
+ 
+ set_target_properties(OpenQube PROPERTIES
+   VERSION ${OpenQube_VERSION}
+-  LINK_INTERFACE_LIBRARIES ""
+   SOVERSION 0
+   LABELS openqube)
+ 
+-target_link_libraries(OpenQube ${QT_QTCORE_LIBRARY})
++target_link_libraries(OpenQube PRIVATE ${QT_QTCORE_LIBRARY})
+ 
+ # Install the library
+ install(TARGETS OpenQube
+   EXPORT "OpenQubeTargets"
+-  DESTINATION "${LIB_INSTALL_DIR}")
++  RUNTIME DESTINATION bin
++  ARCHIVE DESTINATION "${LIB_INSTALL_DIR}")
+ install(EXPORT OpenQubeTargets DESTINATION "${LIB_INSTALL_DIR}/cmake/openqube")
+ # Install the headers for the public API
+ install(FILES ${openqube_HDRS} DESTINATION "${INC_INSTALL_DIR}/openqube")

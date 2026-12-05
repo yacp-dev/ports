@@ -6,8 +6,8 @@ SUMMARY="Calculate genome wide average nucleotide identity (gwANI)"
 DESCRIPTION="Calculate genome wide average nucleotide identity (gwANI) for a multiFASTA
 alignment"
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
 LICENSE_URI="LICENSE"
 
 BUILD_REQUIRES="
@@ -34,3 +34,11 @@ libpanito_devel_CONTENTS="
 panito_SUMMARY="${SUMMARY} (utilities)"
 libpanito1_SUMMARY="${SUMMARY} (runtime)"
 libpanito_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test()
+{
+	verbose mkdir -p ${B}/tests
+	verbose cp -r ${S}/tests/data ${B}/tests/
+	cd ${B}
+	cygtest
+}

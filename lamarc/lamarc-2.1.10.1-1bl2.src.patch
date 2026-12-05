@@ -1,5 +1,5 @@
---- origsrc/lamarc/Makefile.am	2018-01-04 06:32:54.000000000 +0900
-+++ src/lamarc/Makefile.am	2018-11-13 12:17:25.099895700 +0900
+--- origsrc/lamarc/Makefile.am	2018-01-03 21:32:54.000000000 +0000
++++ src/lamarc/Makefile.am	2026-12-05 09:46:00.097919500 +0000
 @@ -72,21 +72,6 @@ lam_conv_rc.o   :       $(top_srcdir)/re
  ## to this list
  LDADD				=
@@ -130,8 +130,8 @@
  
  htmltrait_DATA  = \
  			doc/html/trait_mapping/README.txt \
---- origsrc/lamarc/configure.ac	2014-09-04 01:16:11.000000000 +0900
-+++ src/lamarc/configure.ac	2018-11-13 11:59:16.072680000 +0900
+--- origsrc/lamarc/configure.ac	2014-09-03 16:16:11.000000000 +0000
++++ src/lamarc/configure.ac	2026-12-05 09:46:00.099935700 +0000
 @@ -66,7 +66,7 @@ case "$target_os" in
              LAMARC_CODE_OSTYPE=LAMARC_COMPILE_MACOSX
          fi
@@ -141,20 +141,19 @@
          if test "X${lamCONV}" = "Xyes" ; then
              if test "X${lamGUI}" = "Xyes" ; then
                  if test "X${GUI_TOOLKIT}" = "X" ; then
-@@ -373,9 +373,10 @@ if test X$user_set_cxxflags != Xyes; the
+@@ -373,9 +373,9 @@ if test X$user_set_cxxflags != Xyes; the
  fi
  
  # so we can build tinyxml as a library
 -AC_PROG_RANLIB
  
  # Checks for libraries.
-+BOOST_REQUIRE
-+BOOST_SMART_PTR
++AC_CHECK_HEADERS([boost/shared_ptr.hpp])
  
  # Checks for header files.
  AC_HEADER_STDC
---- origsrc/lamarc/src/control/types.h	2018-01-04 06:32:54.000000000 +0900
-+++ src/lamarc/src/control/types.h	2018-11-13 12:00:05.103228600 +0900
+--- origsrc/lamarc/src/control/types.h	2018-01-03 21:32:54.000000000 +0000
++++ src/lamarc/src/control/types.h	2026-12-05 09:46:00.099935700 +0000
 @@ -29,7 +29,7 @@ limitations under the License.
  #include <memory>
  
@@ -164,8 +163,8 @@
  
  class Branch;
  class DataType;
---- origsrc/lamarc/src/force/event.cpp	2018-01-04 06:32:58.000000000 +0900
-+++ src/lamarc/src/force/event.cpp	2018-11-13 12:00:42.280198800 +0900
+--- origsrc/lamarc/src/force/event.cpp	2018-01-03 21:32:58.000000000 +0000
++++ src/lamarc/src/force/event.cpp	2026-12-05 09:46:00.101958200 +0000
 @@ -36,7 +36,7 @@ limitations under the License.
  #include "mathx.h"
  #include "range.h"                      // For Link-related typedefs and constants.
@@ -175,8 +174,8 @@
  #include "stringx.h"
  #include "timemanager.h"                // for use in Picktime for coals and disease
  #include "tree.h"
---- origsrc/lamarc/src/tree/branch.h	2018-01-04 06:33:03.000000000 +0900
-+++ src/lamarc/src/tree/branch.h	2018-11-13 12:01:16.826290600 +0900
+--- origsrc/lamarc/src/tree/branch.h	2018-01-03 21:33:03.000000000 +0000
++++ src/lamarc/src/tree/branch.h	2026-12-05 09:46:00.101958200 +0000
 @@ -62,8 +62,8 @@ limitations under the License.
  #include "range.h"                      // For Link-related typedefs and constants.
  #include "dlcell.h"
@@ -188,8 +187,8 @@
  #include "branchtag.h"
  #include "rangex.h"                     // for class Range (and subclass) factory duties
  #include "fc_status.h"                  // for RevalidateRange debug function
---- origsrc/lamarc/src/tree/treesum.cpp	2018-01-04 06:33:04.000000000 +0900
-+++ src/lamarc/src/tree/treesum.cpp	2018-11-13 12:01:40.890582600 +0900
+--- origsrc/lamarc/src/tree/treesum.cpp	2018-01-03 21:33:04.000000000 +0000
++++ src/lamarc/src/tree/treesum.cpp	2026-12-05 09:46:00.103981600 +0000
 @@ -32,7 +32,7 @@ limitations under the License.
  
  #include "chainmanager.h"

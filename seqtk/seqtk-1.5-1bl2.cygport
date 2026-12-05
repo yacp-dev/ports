@@ -10,7 +10,9 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	zlib-devel
+"
 
 src_compile()
 {
@@ -22,7 +24,9 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./${PN}.exe
+	local out rc=0
+	out=$(verbose ./${PN}.exe 2>&1) || rc=$?
+	[ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q 'Usage:[[:space:]]*seqtk'
 }
 
 src_install()

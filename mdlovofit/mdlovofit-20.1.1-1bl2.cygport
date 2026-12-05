@@ -3,7 +3,7 @@ SRC_URI="https://github.com/m3g/MDLovoFit/archive/refs/tags/v${PV}.tar.gz"
 SRC_DIR="MDLovoFit-${PV}"
 
 CATEGORY="Science"
-SUMMARY="Package for the analysis of the mobility and structural fluctuation in Molecular Dynamics simulations"
+SUMMARY="Identify rigid and mobile regions in Molecular Dynamics trajectories"
 DESCRIPTION="MDLovoFit is a package for the analysis of the mobility and structural
 fluctuation in Molecular Dynamics simulations. It allows the automatic
 identification of rigid and mobile regions of protein structures."
@@ -12,9 +12,15 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="gcc-fortran"
+BUILD_REQUIRES="
+	gcc-fortran
+"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 src_test()
 {

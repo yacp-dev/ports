@@ -1,5 +1,5 @@
---- origsrc/llama.cpp-1.0.0/common/download.cpp	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/common/download.cpp	2026-11-23 16:53:04.652063400 +0000
+--- origsrc/llama.cpp-1.1.1/common/download.cpp	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/common/download.cpp	2026-12-05 00:22:42.798425500 +0000
 @@ -31,6 +31,8 @@
  #   endif
  #elif defined(_AIX)
@@ -9,9 +9,9 @@
  #else
  #include <sys/syslimits.h>
  #endif
---- origsrc/llama.cpp-1.0.0/src/llama-mmap.cpp	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/src/llama-mmap.cpp	2026-11-23 16:53:04.652063400 +0000
-@@ -945,7 +945,7 @@ struct llama_mlock::impl {
+--- origsrc/llama.cpp-1.1.1/src/llama-mmap.cpp	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/src/llama-mmap.cpp	2026-12-05 00:22:42.800440500 +0000
+@@ -941,7 +941,7 @@ struct llama_mlock::impl {
  
          char* errmsg = std::strerror(errno);
          bool suggest = (errno == ENOMEM);
@@ -20,9 +20,9 @@
          // visionOS/tvOS/Haiku don't support RLIMIT_MEMLOCK
          // Skip resource limit checks on these platforms
          suggest = false;
---- origsrc/llama.cpp-1.0.0/tests/CMakeLists.txt	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tests/CMakeLists.txt	2026-11-23 16:53:04.652063400 +0000
-@@ -293,6 +293,8 @@ llama_build(test-fusion.cpp)
+--- origsrc/llama.cpp-1.1.1/tests/CMakeLists.txt	2026-12-05 00:22:37.556026300 +0000
++++ src/llama.cpp-1.1.1/tests/CMakeLists.txt	2026-12-05 00:22:42.801455200 +0000
+@@ -299,6 +299,8 @@ llama_build(test-fusion.cpp)
  
  llama_build_and_test(test-chat-peg-parser.cpp peg-parser/simple-tokenize.cpp  LABEL behavior)
  llama_build_and_test(test-jinja.cpp  LABEL behavior)
@@ -31,9 +31,41 @@
  llama_test(test-jinja  NAME test-jinja-py  ARGS -py  LABEL "python behavior")
  llama_test_cmd(python3
      NAME test-conversion-fp8
---- origsrc/llama.cpp-1.0.0/tests/test-jinja.cpp	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tests/test-jinja.cpp	2026-11-23 16:53:04.654071400 +0000
-@@ -2961,7 +2961,11 @@ sys.stdout.buffer.write(result.encode())
+@@ -408,6 +410,7 @@ endif()
+ llama_build_and_test(test-mtmd-c-api.c  LABEL behavior  LINK mtmd)
+ 
+ llama_build_and_test(test-mtmd-impl.cpp  LABEL behavior  LINK mtmd llama-common)
++target_compile_definitions(test-mtmd-impl PRIVATE LLAMA_TESTS_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+ 
+ # GGUF model data fetcher library for tests that need real model metadata
+ # Only compile when cpp-httplib has SSL support (CPPHTTPLIB_OPENSSL_SUPPORT)
+--- origsrc/llama.cpp-1.1.1/tests/test-jinja.cpp	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tests/test-jinja.cpp	2026-12-05 00:22:42.802534400 +0000
+@@ -3384,7 +3384,11 @@ static void test_tts_dict(testing & t) {
+ 
+ // the ZONOS3 "tts" template spells out numbers in en, fr, de, es, it, pt, ja and zh, other languages pass through
+ static void test_tts_template_zonos3(testing & t) {
++#ifdef LLAMA_TESTS_SOURCE_DIR
++    std::string path = LLAMA_TESTS_SOURCE_DIR "/test-jinja.cpp";
++#else
+     std::string path = __FILE__;
++#endif
+     const size_t pos = path.find_last_of("/\\");
+     path = (pos == std::string::npos ? std::string(".") : path.substr(0, pos)) + "/../models/templates/Zyphra-ZONOS3-Mini-tts.jinja";
+     std::ifstream fs(path, std::ios_base::binary);
+@@ -3450,7 +3454,11 @@ static void test_tts_template_zonos3(tes
+ 
+ // the MiniMax Music 3 "tts" template: caption and lyrics cleanup of the diffusers pipeline (encoders.py), then the special-token prompt
+ static void test_tts_template_music3(testing & t) {
++#ifdef LLAMA_TESTS_SOURCE_DIR
++    std::string path = LLAMA_TESTS_SOURCE_DIR "/test-jinja.cpp";
++#else
+     std::string path = __FILE__;
++#endif
+     const size_t pos = path.find_last_of("/\\");
+     path = (pos == std::string::npos ? std::string(".") : path.substr(0, pos)) + "/../models/templates/MiniMaxAI-MiniMax-Music3-tts.jinja";
+     std::ifstream fs(path, std::ios_base::binary);
+@@ -3577,7 +3585,11 @@ sys.stdout.buffer.write(result.encode())
  
  // python reference of the TTS normalization patterns, relative to this file
  static std::string tts_norm_ref_path() {
@@ -45,8 +77,22 @@
      const size_t pos = path.find_last_of("/\\");
      return (pos == std::string::npos ? std::string(".") : path.substr(0, pos)) + "/../scripts/chat_tts_norm.py";
  }
---- origsrc/llama.cpp-1.0.0/tools/batched-bench/CMakeLists.txt	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tools/batched-bench/CMakeLists.txt	2026-11-23 16:53:04.654071400 +0000
+--- origsrc/llama.cpp-1.1.1/tests/test-mtmd-impl.cpp	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tests/test-mtmd-impl.cpp	2026-12-05 00:22:42.803974800 +0000
+@@ -1058,7 +1058,11 @@ static common_tts_dict kokoro_dict(std::
+ 
+ // the "tts" template with small dictionaries: a few lexicon words, fixed tags, and a model for unknown words over the letters z a b i n g
+ MAKE_TEST(test_kokoro_tts_template) {
++#ifdef LLAMA_TESTS_SOURCE_DIR
++    std::string path = LLAMA_TESTS_SOURCE_DIR "/test-mtmd-impl.cpp";
++#else
+     std::string path = __FILE__;
++#endif
+     const size_t pos = path.find_last_of("/\\");
+     path = (pos == std::string::npos ? std::string(".") : path.substr(0, pos)) + "/../models/templates/hexgrad-Kokoro-82M-tts.jinja";
+     std::ifstream fs(path, std::ios_base::binary);
+--- origsrc/llama.cpp-1.1.1/tools/batched-bench/CMakeLists.txt	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tools/batched-bench/CMakeLists.txt	2026-12-05 00:22:42.804553100 +0000
 @@ -2,14 +2,14 @@
  
  set(TARGET llama-batched-bench-impl)
@@ -64,8 +110,8 @@
  endif()
  
  # llama-batched-bench executable
---- origsrc/llama.cpp-1.0.0/tools/cli/CMakeLists.txt	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tools/cli/CMakeLists.txt	2026-11-23 16:53:04.656079400 +0000
+--- origsrc/llama.cpp-1.1.1/tools/cli/CMakeLists.txt	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tools/cli/CMakeLists.txt	2026-12-05 00:22:42.804553100 +0000
 @@ -2,7 +2,7 @@
  
  set(TARGET llama-cli-impl)
@@ -84,8 +130,8 @@
  endif()
  
  # llama-cli executable
---- origsrc/llama.cpp-1.0.0/tools/completion/CMakeLists.txt	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tools/completion/CMakeLists.txt	2026-11-23 16:53:04.656079400 +0000
+--- origsrc/llama.cpp-1.1.1/tools/completion/CMakeLists.txt	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tools/completion/CMakeLists.txt	2026-12-05 00:22:42.805985100 +0000
 @@ -2,14 +2,14 @@
  
  set(TARGET llama-completion-impl)
@@ -103,8 +149,8 @@
  endif()
  
  # llama-completion executable
---- origsrc/llama.cpp-1.0.0/tools/fit-params/CMakeLists.txt	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tools/fit-params/CMakeLists.txt	2026-11-23 16:53:04.656079400 +0000
+--- origsrc/llama.cpp-1.1.1/tools/fit-params/CMakeLists.txt	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tools/fit-params/CMakeLists.txt	2026-12-05 00:22:42.806571300 +0000
 @@ -2,14 +2,14 @@
  
  set(TARGET llama-fit-params-impl)
@@ -122,8 +168,8 @@
  endif()
  
  # llama-fit-params executable
---- origsrc/llama.cpp-1.0.0/tools/llama-bench/CMakeLists.txt	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tools/llama-bench/CMakeLists.txt	2026-11-23 16:53:04.656079400 +0000
+--- origsrc/llama.cpp-1.1.1/tools/llama-bench/CMakeLists.txt	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tools/llama-bench/CMakeLists.txt	2026-12-05 00:22:42.806571300 +0000
 @@ -2,14 +2,14 @@
  
  set(TARGET llama-bench-impl)
@@ -141,8 +187,8 @@
  endif()
  
  # llama-bench executable
---- origsrc/llama.cpp-1.0.0/tools/perplexity/CMakeLists.txt	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tools/perplexity/CMakeLists.txt	2026-11-23 16:53:04.658086200 +0000
+--- origsrc/llama.cpp-1.1.1/tools/perplexity/CMakeLists.txt	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tools/perplexity/CMakeLists.txt	2026-12-05 00:22:42.807994000 +0000
 @@ -2,14 +2,14 @@
  
  set(TARGET llama-perplexity-impl)
@@ -160,8 +206,8 @@
  endif()
  
  # llama-perplexity executable
---- origsrc/llama.cpp-1.0.0/tools/quantize/CMakeLists.txt	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tools/quantize/CMakeLists.txt	2026-11-23 16:53:04.658086200 +0000
+--- origsrc/llama.cpp-1.1.1/tools/quantize/CMakeLists.txt	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tools/quantize/CMakeLists.txt	2026-12-05 00:22:42.808587100 +0000
 @@ -2,14 +2,14 @@
  
  set(TARGET llama-quantize-impl)
@@ -179,9 +225,9 @@
  endif()
  
  # llama-quantize executable
---- origsrc/llama.cpp-1.0.0/tools/server/CMakeLists.txt	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/tools/server/CMakeLists.txt	2026-11-23 16:53:04.658086200 +0000
-@@ -41,7 +41,7 @@ target_link_libraries(${TARGET} PUBLIC l
+--- origsrc/llama.cpp-1.1.1/tools/server/CMakeLists.txt	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/tools/server/CMakeLists.txt	2026-12-05 00:22:42.810001900 +0000
+@@ -44,7 +44,7 @@ target_link_libraries(${TARGET} PRIVATE
  
  set(TARGET llama-server-impl)
  
@@ -190,7 +236,7 @@
      server.cpp
      server-connect.cpp
      server-connect.h
-@@ -56,12 +56,14 @@ set_target_properties(${TARGET} PROPERTI
+@@ -59,12 +59,14 @@ set_target_properties(${TARGET} PROPERTI
  
  target_include_directories(${TARGET} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
  target_include_directories(${TARGET} PRIVATE ../mtmd ${PROJECT_SOURCE_DIR})
@@ -207,8 +253,8 @@
  endif()
  
  # llama-server executable
---- origsrc/llama.cpp-1.0.0/vendor/sheredom/subprocess.h	2026-11-13 09:09:55.000000000 +0000
-+++ src/llama.cpp-1.0.0/vendor/sheredom/subprocess.h	2026-11-23 16:53:04.660092800 +0000
+--- origsrc/llama.cpp-1.1.1/vendor/sheredom/subprocess.h	2026-12-04 07:17:21.000000000 +0000
++++ src/llama.cpp-1.1.1/vendor/sheredom/subprocess.h	2026-12-05 00:22:42.810613400 +0000
 @@ -58,7 +58,7 @@
  #define subprocess_pure
  #define subprocess_weak __inline

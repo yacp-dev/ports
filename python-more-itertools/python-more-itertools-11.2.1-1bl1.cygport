@@ -1,5 +1,8 @@
-PYTHON_WHEEL_VERSIONS="3.9"
+PYTHON_WHEEL_VERSIONS="3.12"
 inherit python-wheel
+
+SRC_URI="https://pypi.org/packages/source/m/more-itertools/more_itertools-${PV}.tar.gz"
+SRC_DIR="more_itertools-${PV}"
 
 CATEGORY="Python"
 SUMMARY="More routines for operating on iterables, beyond itertools"
@@ -12,14 +15,26 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-src_install()
-{
-    cd ${B}
-    python_wheel_install
+BUILD_REQUIRES="
+	python312-flit-core
+	python312-pip
+	python312-wheel
+"
 
-    insinto /usr/share/doc/Cygwin
-    newins ${C}/README ${PN}.README
+src_test()
+{
+	cd ${S}
+	python3.12 -m unittest -v
 }
 
-python39_more_itertools_CONTENTS+=" usr/share/doc/Cygwin"
+src_install()
+{
+	cd ${B}
+	python_wheel_install
+
+	insinto /usr/share/doc/Cygwin
+	newins ${C}/README ${PN}.README
+}
+
+python312_more_itertools_CONTENTS+=" usr/share/doc/Cygwin"
 PKG_NAMES=${PKG_NAMES//python3-more-itertools/}

@@ -1,4 +1,4 @@
-HOMEPAGE="http://wiki.openchemistry.org/OpenQube"
+HOMEPAGE="https://github.com/OpenChemistry/${PN}"
 SRC_URI="https://github.com/OpenChemistry/${PN}/archive/${PV}.tar.gz"
 
 CATEGORY="Science"
@@ -7,12 +7,23 @@ DESCRIPTION="OpenQube is an open-source C++ library for reading quantum chemistr
 files, and calculating volumetric data such as molecular orbitals and electron
 densities."
 
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	eigen2
+	libQtCore4-devel
+"
+
 inherit cmake
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
 
 src_test()
 {
 	cd ${B}
-	PATH=${B}/src:${PATH} cygtest
+	PATH=${B}/src:${PATH} verbose ctest --output-on-failure
 }
 
 PKG_NAMES="
@@ -24,7 +35,7 @@ openqube_CONTENTS="
 	usr/share
 "
 libOpenQube0_CONTENTS="
-	usr/bin
+	usr/bin/cygOpenQube-0.dll
 "
 libOpenQube_devel_CONTENTS="
 	usr/include

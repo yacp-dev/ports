@@ -1,0 +1,56 @@
+--- origsrc/ogre-14.6.4/CMake/InstallResources.cmake	2026-11-28 16:52:48.000000000 +0000
++++ src/ogre-14.6.4/CMake/InstallResources.cmake	2026-12-05 07:38:02.654912200 +0000
+@@ -194,12 +194,15 @@ if (WIN32)
+ elseif (APPLE)
+   set(OGRE_PLUGIN_DIR_REL "Contents/Frameworks/")
+   set(OGRE_SAMPLES_DIR_REL "Contents/Plugins/")
++elseif (CYGWIN)
++  set(OGRE_PLUGIN_DIR_REL "${PROJECT_BINARY_DIR}/bin")
++  set(OGRE_SAMPLES_DIR_REL "${PROJECT_BINARY_DIR}/bin")
+ elseif (UNIX)
+   set(OGRE_PLUGIN_DIR_REL "${PROJECT_BINARY_DIR}/lib")
+   set(OGRE_SAMPLES_DIR_REL "${PROJECT_BINARY_DIR}/lib")
+ endif ()
+ 
+-if(OGRE_BUILD_SAMPLES)
++if(OGRE_BUILD_SAMPLES OR OGRE_BUILD_TESTS)
+   # deal with sample resources
+   configure_file(${OGRE_TEMPLATES_DIR}/sample_resources.cfg.in ${PROJECT_BINARY_DIR}/sample_resources.cfg)
+   file(READ ${PROJECT_BINARY_DIR}/sample_resources.cfg OGRE_SAMPLE_RESOURCES)
+@@ -239,6 +242,8 @@ include(CMakePackageConfigHelpers)
+ if (NOT OGRE_CMAKE_DIR)
+   if(WIN32 OR APPLE)
+     set(OGRE_CMAKE_DIR "CMake")
++  elseif(CYGWIN)
++    set(OGRE_CMAKE_DIR "${OGRE_LIB_DIRECTORY}/cmake/OGRE")
+   else()
+     set(OGRE_CMAKE_DIR "${OGRE_LIB_DIRECTORY}/OGRE/cmake")
+   endif()
+--- origsrc/ogre-14.6.4/OgreMain/src/OgreDynLib.cpp	2026-11-28 16:52:48.000000000 +0000
++++ src/ogre-14.6.4/OgreMain/src/OgreDynLib.cpp	2026-12-05 07:38:02.654912200 +0000
+@@ -110,6 +110,12 @@ namespace Ogre {
+ #if OGRE_PLATFORM == OGRE_PLATFORM_EMSCRIPTEN
+         if (name.find(".js") == String::npos)
+             name += ".js";
++#elif defined(__CYGWIN__)
++        // dlopen() on Cygwin needs .dll appended when loading plugins by base name
++        if (name.find(".dll") == String::npos)
++        {
++            name += ".dll";
++        }
+ #elif OGRE_PLATFORM == OGRE_PLATFORM_LINUX
+         // dlopen() does not add .so to the filename, like windows does for .dll
+         if (name.find(".so") == String::npos)
+--- origsrc/ogre-14.6.4/Tests/CMakeLists.txt	2026-11-28 16:52:48.000000000 +0000
++++ src/ogre-14.6.4/Tests/CMakeLists.txt	2026-12-05 07:38:02.656928200 +0000
+@@ -13,8 +13,9 @@ if (OGRE_BUILD_TESTS)
+   ENABLE_TESTING()
+   INCLUDE(CTest)
+ 
++  find_package(GTest CONFIG QUIET)
+   set(GTEST_VERSION 1.16.0)
+-  if(NOT EXISTS ${PROJECT_BINARY_DIR}/googletest-${GTEST_VERSION})
++  if(NOT GTest_FOUND AND NOT EXISTS ${PROJECT_BINARY_DIR}/googletest-${GTEST_VERSION})
+     message(STATUS "Building gtest")
+     ogre_download_dependency(GTEST_SOURCE_DIR googletest-${GTEST_VERSION}
+         https://github.com/google/googletest/releases/download/v${GTEST_VERSION}/googletest-${GTEST_VERSION}.tar.gz)

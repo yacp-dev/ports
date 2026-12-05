@@ -23,20 +23,25 @@ DIFF_EXCLUDES="
 
 PKG_NAMES="
 	octomap
-	liboctomap1.10
+	liboctomap2.0
 	liboctomap-devel
 "
 octomap_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
-liboctomap1_10_CONTENTS="
-	usr/bin/cyg*-1.10.dll
+liboctomap2_0_CONTENTS="
+	usr/bin/cyg*-2.0.dll
 "
 liboctomap_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 octomap_SUMMARY="${SUMMARY} (utilities)"
-liboctomap1_10_SUMMARY="${SUMMARY} (runtime)"
+liboctomap2_0_SUMMARY="${SUMMARY} (runtime)"
 liboctomap_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	PATH="${B}/octomap:${PATH}" ctest --output-on-failure
+}

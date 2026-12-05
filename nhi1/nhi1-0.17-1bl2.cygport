@@ -1,5 +1,6 @@
-HOMEPAGE="http://sf.net/projects/nhi1.berlios/"
-SRC_URI="mirror://sourceforge/nhi1.berlios/${P}.tar.bz2"
+HOMEPAGE="https://sourceforge.net/projects/nhi1.berlios/"
+SRC_URI="mirror://sourceforge/nhi1.berlios/NHI1-${PV}.tar.bz2"
+SRC_DIR="NHI1-${PV}"
 
 CATEGORY="Science"
 SUMMARY="Non Human Intelligence"
@@ -12,6 +13,18 @@ by a single company or by a single government).
 
 The NHI1 project will create an open intelligence."
 
+LICENSE="EUPL-1.1"
+LICENSE_SPDX="SPDX-License-Identifier: EUPL-1.1"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libsqlite3-devel
+	python3-devel
+	tcl-devel
+"
+
+export CXXFLAGS="${CXXFLAGS} -std=gnu++14"
+
 CYGCONF_ARGS="
 	--enable-threads
 	--enable-brain
@@ -19,7 +32,7 @@ CYGCONF_ARGS="
 	--with-tool-root=/usr
 	--with-cxx=/usr/bin/g++
 	--with-tcl=/usr/bin/tclsh
-	--with-python=/usr/bin/python
+	--with-python=/usr/bin/python3
 	--with-perl=/usr/bin/perl
 "
 
@@ -32,7 +45,7 @@ PKG_NAMES="
 	python-${PN}
 	tcl-${PN}
 "
-NHI1_CONTENTS="
+nhi1_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
@@ -40,28 +53,28 @@ libmsgque22_CONTENTS="
 	usr/bin/cygmsgque-22.dll
 "
 libmsgque_devel_CONTENTS="
-	usr/include/${PN}/msgque.h
+	usr/include/NHI1/msgque.h
 	usr/lib/libmsgque.*
 "
 libccmsgque22_CONTENTS="
 	usr/bin/cygccmsgque-22.dll
 "
 libccmsgque_devel_CONTENTS="
-	usr/include/${PN}/ccmsgque.h
+	usr/include/NHI1/ccmsgque.h
 	usr/lib/libccmsgque.*
 "
-python_NHI1_CONTENTS="
-	usr/lib/${PN}/py*.dll
+python_nhi1_CONTENTS="
+	usr/lib/NHI1/py*.dll
 "
-tcl_NHI1_CONTENTS="
-	usr/lib/${PN}/*.tcl
-	usr/lib/${PN}/tcl*.dll
+tcl_nhi1_CONTENTS="
+	usr/lib/NHI1/*.tcl
+	usr/lib/NHI1/tcl*.dll
 "
 
-NHI1_SUMMARY="${SUMMARY} (utilities)"
+nhi1_SUMMARY="${SUMMARY} (utilities)"
 libmsgque22_SUMMARY="${SUMMARY} (runtime)"
 libmsgque_devel_SUMMARY="${SUMMARY} (development)"
 libccmsgque22_SUMMARY="${SUMMARY} (runtime / c++)"
 libccmsgque_devel_SUMMARY="${SUMMARY} (development / c++)"
-python_NHI1_SUMMARY="${SUMMARY} (python bindings)"
-tcl_NHI1_SUMMARY="${SUMMARY} (tcl bindings)"
+python_nhi1_SUMMARY="${SUMMARY} (python bindings)"
+tcl_nhi1_SUMMARY="${SUMMARY} (tcl bindings)"

@@ -1,4 +1,4 @@
-PYTHON_WHEEL_VERSIONS="3.9"
+PYTHON_WHEEL_VERSIONS="3.12"
 inherit python-wheel
 
 CATEGORY="Python"
@@ -14,9 +14,21 @@ language. Also supported are callbacks via hooks, recording and playback via
 diversions, and dynamic, chainable filters. The system is highly configurable
 via command line options and embedded commands."
 
-LICENSE="LGPL-2.1-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
-# LICENSE_URI="LICENSE"
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE.md"
+
+BUILD_REQUIRES="
+	python312-pip
+	python312-setuptools
+	python312-wheel
+"
+
+src_test()
+{
+    cd ${B}
+    verbose python3.12 ${S}/em.py --version
+}
 
 src_install()
 {
@@ -27,5 +39,5 @@ src_install()
     newins ${C}/README ${PN}.README
 }
 
-python39_empy_CONTENTS+=" usr/share/doc/Cygwin"
+python312_empy_CONTENTS+=" usr/bin usr/share/doc/Cygwin"
 PKG_NAMES=${PKG_NAMES//python3-empy/}

@@ -1,0 +1,14 @@
+--- origsrc/lovoalign-22.0.3/CMakeLists.txt	2026-11-11 19:36:35.000000000 +0000
++++ src/lovoalign-22.0.3/CMakeLists.txt	2026-12-05 11:32:03.631894300 +0000
+@@ -15,7 +15,10 @@ if(NOT CMAKE_BUILD_TYPE)
+ endif(NOT CMAKE_BUILD_TYPE)
+ 
+ if(CMAKE_Fortran_COMPILER_ID MATCHES GNU)
+-    add_compile_options( -Wall "$<$<CONFIG:Debug>:-Werror>" -frecursive )
++    add_compile_options( -Wall "$<$<CONFIG:Debug>:-Werror>" )
++    if(NOT CYGWIN)
++        add_compile_options( -frecursive )
++    endif()
+ endif()
+ 
+ # Create the output directory

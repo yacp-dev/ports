@@ -5,11 +5,17 @@ CATEGORY="Science"
 SUMMARY="Tools that integrate DNA-seq and RNA-seq data to help interpret mutations in a regulatory and splicing context"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="MIT AND BSD-3-Clause AND LGPL-2.1-or-later AND GPL-2.0-only AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-3-Clause AND LGPL-2.1-or-later AND GPL-2.0-only AND GPL-2.0-or-later"
 LICENSE_URI="LICENSE"
 
+BUILD_REQUIRES="
+	zlib-devel
+"
+
 inherit cmake
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
 
 src_install()
 {

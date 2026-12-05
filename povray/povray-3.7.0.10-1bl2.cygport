@@ -16,7 +16,14 @@ LICENSE="AGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: AGPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libboost-devel libjpeg-devel libopenexr-devel libpng-devel libSDL-devel libtiff-devel zlib-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libjpeg-devel
+	libopenexr-devel
+	libpng-devel
+	libtiff-devel
+	zlib-devel
+"
 
 src_compile()
 {
@@ -26,6 +33,14 @@ src_compile()
 	cd ${B}
 	cygconf COMPILED_BY="Yet Another Cygwin Ports"
 	cygmake
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	verbose rm -f ${D}/usr/share/doc/povray-3.7/{AUTHORS,ChangeLog,NEWS}
 }
 
 DOCS="

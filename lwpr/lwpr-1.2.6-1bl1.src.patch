@@ -1,0 +1,103 @@
+--- origsrc/lwpr-1.2.6/Makefile.am	2014-12-26 22:01:16.000000000 +0000
++++ src/lwpr-1.2.6/Makefile.am	2026-12-05 11:19:16.390810900 +0000
+@@ -3,6 +3,9 @@ SUBDIRS = src include example_c example_
+ EXTRA_DIST = Doxyfile README.TXT INSTALL.TXT
+ TESTS = tests/crosscheck
+ 
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc
++
+ dist-hook:
+ 	mkdir $(distdir)/doc
+ 	cp -p $(top_srcdir)/doc/lwpr_doc.tex $(distdir)/doc
+--- origsrc/lwpr-1.2.6/configure.ac	2014-12-26 21:28:26.000000000 +0000
++++ src/lwpr-1.2.6/configure.ac	2026-12-05 11:19:16.389049400 +0000
+@@ -8,9 +8,10 @@ LT_INIT
+ AC_PROG_CC
+ CFLAGS=-O3 -g
+ AC_PROG_CXX
++AM_PROG_CC_C_O
+ AC_PROG_LIBTOOL
+ 
+-AM_INIT_AUTOMAKE([-Wall -Werror foreign subdir-objects])
++AM_INIT_AUTOMAKE([-Wall foreign subdir-objects])
+ 
+ AC_CHECK_LIB([expat], [XML_ParserCreate])
+ AC_CHECK_LIB([m], [sqrt])
+@@ -61,7 +62,7 @@ else
+       MATLAB_PATH=$with_matlab
+       MEXSUB=mexsrc
+       echo Include path for Matlab MEX files is $with_matlab/extern/include
+-      AC_CONFIG_FILES([mexsrc/Makefile])
++      # AC_CONFIG_FILES([mexsrc/Makefile])
+    else
+       echo ERROR: At least one of the following files 
+       echo *  $with_matlab/extern/include/mex.h 
+@@ -86,7 +87,7 @@ else
+       OCTSUB=mexoct
+       OCTINCLUDEPATH=`$with_octave/bin/octave-config -p OCTINCLUDEDIR`
+       echo Include path for Octave MEX files is $OCTINCLUDEPATH
+-      AC_CONFIG_FILES([mexoct/Makefile])
++      # AC_CONFIG_FILES([mexoct/Makefile])
+    else
+       echo ERROR: At least one of the following files 
+       echo *  $with_octave/bin/mkoctfile
+@@ -125,5 +126,5 @@ AC_SUBST([MEXSUB])
+ AC_SUBST([OCTSUB])
+ AC_SUBST([OCTINCLUDEPATH])
+ 
+-AC_CONFIG_FILES([Makefile src/Makefile include/Makefile example_c/Makefile example_cpp/Makefile tests/Makefile])
++AC_CONFIG_FILES([lwpr.pc Makefile src/Makefile include/Makefile example_c/Makefile example_cpp/Makefile tests/Makefile])
+ AC_OUTPUT
+--- origsrc/lwpr-1.2.6/example_c/Makefile.am	2014-12-26 21:28:26.000000000 +0000
++++ src/lwpr-1.2.6/example_c/Makefile.am	2026-12-05 11:19:16.390810900 +0000
+@@ -1,4 +1,4 @@
+ noinst_PROGRAMS = cross
+ cross_SOURCES = cross.c
+ cross_LDADD = ../src/liblwpr.la
+-cross_CFLAGS = -I$(top_srcdir)/../include
++cross_CFLAGS = -I$(top_srcdir)/include
+--- origsrc/lwpr-1.2.6/lwpr.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/lwpr-1.2.6/lwpr.pc.in	2026-12-05 11:19:16.390810900 +0000
+@@ -0,0 +1,9 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++Name: lwpr
++Description: Locally Weighted Projection Regression Library
++Version: @VERSION@
++Libs: -L${libdir} -llwpr
++Cflags: -I${includedir}
+--- origsrc/lwpr-1.2.6/src/Makefile.am	2014-12-26 21:28:26.000000000 +0000
++++ src/lwpr-1.2.6/src/Makefile.am	2026-12-05 11:19:16.392821700 +0000
+@@ -8,6 +8,4 @@ liblwpr_la_SOURCES = lwpr.c \
+                      lwpr_xml.c
+              
+ liblwpr_la_CFLAGS = -I$(srcdir)/../include
+-liblwpr_la_LDFLAGS = -version-info 1:2:0
+-
+-
++liblwpr_la_LDFLAGS = -no-undefined -version-info 1:2:0
+--- origsrc/lwpr-1.2.6/tests/Makefile.am	2014-12-26 21:28:26.000000000 +0000
++++ src/lwpr-1.2.6/tests/Makefile.am	2026-12-05 11:19:16.392821700 +0000
+@@ -1,4 +1,4 @@
+ check_PROGRAMS = crosscheck
+ crosscheck_SOURCES = cross_check.c
+ crosscheck_LDADD = ../src/liblwpr.la
+-crosscheck_CFLAGS = -I$(top_srcdir)/../include
++crosscheck_CFLAGS = -I$(top_srcdir)/include
+--- origsrc/lwpr-1.2.6/tests/cross_check.c	2014-12-26 21:28:26.000000000 +0000
++++ src/lwpr-1.2.6/tests/cross_check.c	2026-12-05 11:19:16.392821700 +0000
+@@ -23,10 +23,10 @@ Software Foundation, Inc., 675 Mass Ave,
+ #include <stdio.h>
+ #include <math.h>
+ #include <stdlib.h>
++#include <time.h>
+ 
+ #ifdef WIN32
+ 
+-#include <time.h>
+ #define SEED_RAND()     srand(time(NULL))
+ #define URAND()         (((double)rand())/ (double)RAND_MAX)
+ 

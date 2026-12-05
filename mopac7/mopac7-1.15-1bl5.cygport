@@ -1,5 +1,10 @@
 HOMEPAGE="https://sourceforge.net/projects/${PN}/"
-SRC_URI="https://bioinformatics.org/ghemical/download/current/${P}.tar.gz"
+SRC_URI="https://deb.debian.org/debian/pool/main/m/${PN}/${PN}_${PV}.orig.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/m/mopac7/1.15-7/debian/patches/gcc-14.patch
+	https://src.fedoraproject.org/rpms/mopac7/raw/045aea1d3e099f4cd6c3deca9dc5d4069c83a2f9/f/mopac7-1.15-type-size.patch
+	https://src.fedoraproject.org/rpms/mopac7/raw/045aea1d3e099f4cd6c3deca9dc5d4069c83a2f9/f/mopac7-1.15-gcc16-loop-variable-nodouble.patch
+"
 
 CATEGORY="Science"
 SUMMARY="Autotooled, updated version of a powerful, fast semi-empirical package"
@@ -12,7 +17,28 @@ MOPAC7 to other programs."
 # LICENSE_SPDX="SPDX-License-Identifier: Public Domain"
 LICENSE_URI="COPYING"
 
+BUILD_REQUIRES="
+	gcc-fortran
+"
+
 export FFLAGS="${FFLAGS} -std=legacy -fno-automatic"
+
+src_test()
+{
+	local testdir=${T}/smoke-test
+	verbose mkdir -p "${testdir}"
+	cd "${testdir}"
+	verbose cp "${S}/tests/1scf.dat" 1scf.dat
+	FOR005=1scf.dat \
+	FOR006=1scf.out \
+	FOR009=1scf.res \
+	FOR010=1scf.den \
+	FOR011=1scf.log \
+	FOR012=1scf.arc \
+	PATH="${B}/fortran/.libs:${PATH}" \
+		"${B}/fortran/mopac7.exe" > 1scf.OUT || { cat 1scf.OUT; return 1; }
+	grep -q "TOTAL CPU TIME:" 1scf.OUT || { cat 1scf.OUT; return 1; }
+}
 
 PKG_NAMES="
 	${PN}

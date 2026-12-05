@@ -9,12 +9,16 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libboost-devel libhts-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libhts-devel
+"
 
 src_compile()
 {
 	cd ${B}
 	lndirs
+	export LDFLAGS="${LDFLAGS} -lboost_system"
 	cygmake EBROOTHTSLIB=/usr/lib src/${PN}
 }
 

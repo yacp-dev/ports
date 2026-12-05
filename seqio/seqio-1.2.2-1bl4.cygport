@@ -8,15 +8,25 @@ sequence files formatted using various file formats and which can be used to
 perform database searches on biological databases. All of the code is packaged
 together into a single file, making it easy to incorporate into your programs."
 
+# Custom non-SPDX license in README (requires academic acknowledgement; examples are public domain)
 # LICENSE=""
 # LICENSE_SPDX="SPDX-License-Identifier: "
 # LICENSE_URI=""
+
+CFLAGS+=" -std=gnu89"
 
 src_compile()
 {
 	cd ${B}
 	lndirs
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./typeseq.exe --version
+	verbose ./wcseq.exe --version
 }
 
 src_install()

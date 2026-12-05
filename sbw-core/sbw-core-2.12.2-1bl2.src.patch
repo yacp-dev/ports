@@ -1,0 +1,43 @@
+--- origsrc/sbw-core-2.12.2/CMakeLists.txt	2018-08-03 12:01:29.000000000 +0000
++++ src/sbw-core-2.12.2/CMakeLists.txt	2026-12-05 23:16:07.592004100 +0000
+@@ -149,7 +149,7 @@ if(UNIX)
+             endif()
+         endif(ENABLE_UNIVERSAL)
+     else()
+-      set(SBW_LIBS ${SBW_LIBS} 'pthread')
++      set(SBW_LIBS ${SBW_LIBS} pthread)
+     endif(APPLE)
+     add_definitions( -DPACKAGE_VERSION=\"${PACKAGE_VERSION}\"  -DPACKAGE_NAME=\"${PROJECT_NAME}\")
+     set(BUILD_DEFINITIONS "${BUILD_DEFINITIONS} -DPACKAGE_VERSION=\"${PACKAGE_VERSION}\"  -DPACKAGE_NAME=\"${PROJECT_NAME}\"")
+@@ -288,4 +288,18 @@ message(STATUS "  Build SBW Broker
+ else()
+ message(STATUS "  Build SBW Broker                = no")
+ endif()
+-message(STATUS "")
+\ No newline at end of file
++message(STATUS "")
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/sbw-core.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
++
++Name: sbw-core
++Description: C++ Broker library
++Version: ${PACKAGE_VERSION}
++Libs: -L\${libdir} -lSBW
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/sbw-core.pc" DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
+--- origsrc/sbw-core-2.12.2/SBWBroker/CMakeLists.txt	2018-08-03 12:01:32.000000000 +0000
++++ src/sbw-core-2.12.2/SBWBroker/CMakeLists.txt	2026-12-05 23:16:07.594015800 +0000
+@@ -99,7 +99,7 @@ if (MSVC OR USING_INTEL)
+ endif(MSVC OR USING_INTEL)
+ 
+ add_executable (${BROKER_NAME} ${EXECUTABLE_FLAGS} ${SBW_SOURCES} )
+-target_link_libraries(${BROKER_NAME} SBW-static)
++target_link_libraries(${BROKER_NAME} SBW)
+ 
+ if (LIBXML_LIBRARY)
+ target_link_libraries(${BROKER_NAME} ${LIBXML_LIBRARY})

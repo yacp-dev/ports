@@ -12,7 +12,9 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libxml2-devel"
+BUILD_REQUIRES="
+	libxml2-devel
+"
 
 export CXXFLAGS="${CXXFLAGS} -std=gnu++14"
 
@@ -27,9 +29,16 @@ src_patch_hook()
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DPACKAGE_CONFIG_DIR:PATH=/usr/lib/cmake/${PN}
 	-DWITH_BUILD_STATIC:BOOL=OFF
 "
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}/SBWCore:${PATH}" verbose ./SBWBroker/Broker.exe --help
+}
 
 DOCS="
 	ReadMe.txt

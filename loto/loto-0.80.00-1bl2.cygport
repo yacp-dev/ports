@@ -1,0 +1,30 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="Analyzes dipole-dipole interactions in periodic boundary condition systems"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	libfftw3-devel
+	liblapack-devel
+"
+
+DIFF_EXCLUDES="
+	Makefile
+"
+
+src_test()
+{
+	verbose mkdir -p ${B}/test-smoke
+	cd ${B}/test-smoke
+	verbose cp -f ${S}/examples/2d/square .
+	verbose ${B}/src/loto.exe square
+	verbose test -s square.example.gp
+	verbose test -s square.dispersion
+}

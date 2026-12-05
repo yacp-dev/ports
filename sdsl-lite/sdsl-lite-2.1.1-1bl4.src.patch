@@ -1,0 +1,54 @@
+--- origsrc/sdsl-lite-2.1.1/CMakeLists.txt	2026-12-05 12:13:24.434700900 +0000
++++ src/sdsl-lite-2.1.1/CMakeLists.txt	2026-12-05 12:13:25.257810800 +0000
+@@ -124,3 +124,17 @@ ADD_CUSTOM_TARGET(uninstall-sdsl
+ target_include_directories(sdsl PUBLIC include)
+ 
+ add_subdirectory(test)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/sdsl-lite.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: sdsl-lite
++Description: Succinct Data Structure Library
++Version: ${PROJECT_VERSION_FULL}
++Libs: -L\${libdir} -lsdsl
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/sdsl-lite.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/sdsl-lite-2.1.1/VERSION	2016-07-04 16:55:14.000000000 +0000
++++ src/sdsl-lite-2.1.1/VERSION	2026-12-05 12:13:25.259824400 +0000
+@@ -1 +1 @@
+-2.1.0
++2.1.1
+--- origsrc/sdsl-lite-2.1.1/test/CMakeLists.txt	2016-07-04 16:55:14.000000000 +0000
++++ src/sdsl-lite-2.1.1/test/CMakeLists.txt	2026-12-05 12:13:25.259824400 +0000
+@@ -29,12 +29,12 @@ CONFIGURE_FILE("${CMAKE_CURRENT_SOURCE_D
+ 
+ FILE(GLOB test_sources ${CMAKE_CURRENT_SOURCE_DIR}/*_test.cpp)
+ 
+-INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR}/../include
+-                    ${CMAKE_CURRENT_BINARY_DIR}/../external/libdivsufsort/include
+-                    ${gtest_SOURCE_DIR}/include
+-)
++string(REPLACE "-std=c++11" "-std=c++17" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
++find_package(GTest REQUIRED)
+ 
+-LINK_LIBRARIES(sdsl gtest divsufsort divsufsort64)
++INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR}/../include)
++
++LINK_LIBRARIES(sdsl GTest::gtest divsufsort divsufsort64)
+ 
+ ADD_EXECUTABLE(int_vector_generator EXCLUDE_FROM_ALL int_vector_generator.cpp)
+ ADD_EXECUTABLE(bit_vector_generator EXCLUDE_FROM_ALL bit_vector_generator.cpp)
+@@ -53,7 +53,7 @@ FOREACH(test_source ${test_sources})
+     IF(NOT EXISTS ${config_file})
+         ADD_CUSTOM_TARGET(${test_name_hy}
+             COMMAND $<TARGET_FILE:${test_name_we}> ${tmp_dir}
+-            DEPENDS test/${test_name_we} ${test_name_we}
++            DEPENDS ${test_name_we}
+             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+             COMMENT "Execute ${test_name_hy}."
+         )

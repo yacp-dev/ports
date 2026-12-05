@@ -1,9 +1,9 @@
 HOMEPAGE="https://github.com/simongog/${PN}"
 SRC_URI="https://github.com/simongog/${PN}/archive/refs/tags/v${PV}.tar.gz"
 PATCH_URI="
-	https://sources.debian.org/data/main/libs/libsdsl/2.1.1%2Bdfsg-6/debian/patches/0001-Patch-cmake-files.patch
-	https://sources.debian.org/data/main/libs/libsdsl/2.1.1%2Bdfsg-6/debian/patches/typo_caught_by_gcc15.patch
-	https://sources.debian.org/data/main/libs/libsdsl/2.1.1%2Bdfsg-6/debian/patches/cmake-4.patch
+	https://salsa.debian.org/science-team/libsdsl/-/raw/8b19f8c9a20fa80766f8bfacbe6ee1b487d828f9/debian/patches/0001-Patch-cmake-files.patch
+	https://salsa.debian.org/science-team/libsdsl/-/raw/8b19f8c9a20fa80766f8bfacbe6ee1b487d828f9/debian/patches/typo_caught_by_gcc15.patch
+	https://salsa.debian.org/science-team/libsdsl/-/raw/8b19f8c9a20fa80766f8bfacbe6ee1b487d828f9/debian/patches/cmake-4.patch
 "
 
 CATEGORY="Libs"
@@ -23,6 +23,8 @@ LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
 	libdivsufsort-devel
+	libdivsufsort64-devel
+	libgtest-devel
 "
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
@@ -32,6 +34,23 @@ inherit cmake
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
 "
+
+# cygport check takes ~6-10+ min depending on runner speed
+YACP_CHECK_TIMEOUT_MINUTES=20
+
+src_test() {
+	cd ${B}
+	local status=0
+	PATH="${B}/lib:${PATH}" ninja \
+		bits-test coder-test int-vector-test int-vector-buffer-test \
+		int-vector-mapper-test inv-perm-support-test nn-dict-dynamic-test \
+		sd-vector-test sorted-int-stack-test sorted-stack-support-test \
+		bit-vector-test rank-support-test select-support-test \
+		rmq-test k2-treap-test wt-int-test || status=$?
+	verbose rm -f ${S}/test/test_cases/int-vec* ${S}/test/test_cases/bit-vec* ${S}/test/test_cases/k2-*
+	verbose find ${S}/test/tmp -mindepth 1 ! -name .gitignore -delete
+	return ${status}
+}
 
 DIFF_EXCLUDES="
 	Make.helper

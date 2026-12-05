@@ -7,14 +7,14 @@ Actor-Model, Publish-Subscribe and Communicating Sequential Processes.
 Runtime requirements:
   cygwin-3.6.12-1
   libgcc1-14.4.0-1
-  libso5-5.8.6.2-1bl1
+  libso5-5.8.7-1bl1
   libstdc++6-14.4.0-1
 
 Build requirements:
 (besides corresponding -devel packages)
   binutils-2.47-1
   cmake-4.4.5-1
-  cygport-0.37.12-1
+  cygport-0.37.13-1
   gcc-g++-14.4.0-1
   ninja-1.13.2-1
 
@@ -22,22 +22,22 @@ Canonical website:
   https://github.com/Stiffstream/sobjectizer
 
 Canonical download:
-  https://github.com/Stiffstream/sobjectizer/archive/refs/tags/v5.8.6.2.tar.gz
+  https://github.com/Stiffstream/sobjectizer/archive/refs/tags/v5.8.7.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack sobjectizer-5.8.6.2-X-src.tar.xz
+  1. unpack sobjectizer-5.8.7-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./sobjectizer-5.8.6.2-X.cygport all
+        % cygport ./sobjectizer-5.8.7-X.cygport all
 
 This will create:
-  /usr/src/sobjectizer-5.8.6.2-X-src.tar.xz
-  /usr/src/sobjectizer-5.8.6.2-X.tar.xz
-  /usr/src/libso5-5.8.6.2-X.tar.xz
-  /usr/src/libso-devel-5.8.6.2-X.tar.xz
+  /usr/src/sobjectizer-5.8.7-X-src.tar.xz
+  /usr/src/sobjectizer-5.8.7-X.tar.xz
+  /usr/src/libso5-5.8.7-X.tar.xz
+  /usr/src/libso-devel-5.8.7-X.tar.xz
 
 -------------------------------------------
 
@@ -96,6 +96,8 @@ Files included in the binary package:
   /usr/bin/sample.so_5.hardwork_imit_s.exe
   /usr/bin/sample.so_5.hello_all.exe
   /usr/bin/sample.so_5.hello_all_s.exe
+  /usr/bin/sample.so_5.hello_async.exe
+  /usr/bin/sample.so_5.hello_async_s.exe
   /usr/bin/sample.so_5.hello_delay.exe
   /usr/bin/sample.so_5.hello_delay_s.exe
   /usr/bin/sample.so_5.hello_evt_handler.exe
@@ -150,6 +152,10 @@ Files included in the binary package:
   /usr/bin/sample.so_5.parent_coop_s.exe
   /usr/bin/sample.so_5.ping_ping_s.exe
   /usr/bin/sample.so_5.ping_pong.exe
+  /usr/bin/sample.so_5.ping_pong_async_agents.exe
+  /usr/bin/sample.so_5.ping_pong_async_agents_s.exe
+  /usr/bin/sample.so_5.ping_pong_mchain_as_mbox.exe
+  /usr/bin/sample.so_5.ping_pong_mchain_as_mbox_s.exe
   /usr/bin/sample.so_5.ping_pong_minimal.exe
   /usr/bin/sample.so_5.ping_pong_minimal_s.exe
   /usr/bin/sample.so_5.ping_pong_with_owner.exe
@@ -207,6 +213,14 @@ Files included in the binary package:
   /usr/include/so_5/coop.hpp
   /usr/include/so_5/coop_handle.hpp
   /usr/include/so_5/coop_listener.hpp
+  /usr/include/so_5/cpp_coro/details/await_result.hpp
+  /usr/include/so_5/cpp_coro/details/current_coro_handle.hpp
+  /usr/include/so_5/cpp_coro/details/final_awaiter.hpp
+  /usr/include/so_5/cpp_coro/details/top_level_task.hpp
+  /usr/include/so_5/cpp_coro/mchain_select.hpp
+  /usr/include/so_5/cpp_coro/scheduler.hpp
+  /usr/include/so_5/cpp_coro/task.hpp
+  /usr/include/so_5/cpp_coro/this_thread_scheduler.hpp
   /usr/include/so_5/current_thread_id.hpp
   /usr/include/so_5/custom_mbox.hpp
   /usr/include/so_5/declspec.hpp
@@ -276,6 +290,8 @@ Files included in the binary package:
   /usr/include/so_5/impl/agent_ptr_compare.hpp
   /usr/include/so_5/impl/coop_private_iface.hpp
   /usr/include/so_5/impl/coop_repository_basis.hpp
+  /usr/include/so_5/impl/cpp_coro_case_agent_data.hpp
+  /usr/include/so_5/impl/cpp_coro_case_special_queue.hpp
   /usr/include/so_5/impl/delivery_filter_storage.hpp
   /usr/include/so_5/impl/enveloped_msg_details.hpp
   /usr/include/so_5/impl/final_dereg_chain_helpers.hpp
@@ -303,11 +319,13 @@ Files included in the binary package:
   /usr/include/so_5/impl/std_msg_tracer_holder.hpp
   /usr/include/so_5/impl/stop_guard_repo.hpp
   /usr/include/so_5/impl/subscription_storage_iface.hpp
+  /usr/include/so_5/impl/this_agent_scheduler.hpp
   /usr/include/so_5/impl/thread_join_stuff.hpp
   /usr/include/so_5/mbox.hpp
   /usr/include/so_5/mbox_fwd.hpp
   /usr/include/so_5/mbox_namespace_name.hpp
   /usr/include/so_5/mchain.hpp
+  /usr/include/so_5/mchain_as_direct_mbox.hpp
   /usr/include/so_5/mchain_helper_functions.hpp
   /usr/include/so_5/mchain_select.hpp
   /usr/include/so_5/mchain_select_ifaces.hpp
@@ -364,6 +382,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 5.8.7-1bl1 -----
+Version bump.
 
 ----- version 5.8.6.2-1bl1 -----
 Version bump.

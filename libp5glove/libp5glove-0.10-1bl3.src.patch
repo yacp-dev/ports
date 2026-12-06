@@ -1,0 +1,105 @@
+--- origsrc/libp5glove-0.10/Makefile.am	2010-03-30 15:16:19.000000000 +0000
++++ src/libp5glove-0.10/Makefile.am	2026-12-06 08:02:01.144502500 +0000
+@@ -3,3 +3,6 @@ EXTRA_DIST=README linux-2.4.patch
+ ACLOCAL_AMFLAGS=-I m4
+ 
+ SUBDIRS=src demo
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = libp5glove.pc
+--- origsrc/libp5glove-0.10/configure.in	2026-12-06 08:02:00.875321000 +0000
++++ src/libp5glove-0.10/configure.in	2026-12-06 08:02:01.144502500 +0000
+@@ -17,12 +17,11 @@ AC_PATH_X
+ AC_PATH_XTRA
+ 
+ dnl Check for GL libs
+-AC_CHECK_LIB(GL, glAccum)
+-AC_CHECK_LIB(GLU, gluSphere)
++PKG_CHECK_MODULES([GLU], [glu])
+ AC_CHECK_LIB(glut, glutInit)
+ 
+ dnl Replace `main' with a function in -lusb:
+-AC_CHECK_LIB(usb, usb_open)
++PKG_CHECK_MODULES([LIBUSB], [libusb])
+ 
+ AC_CHECK_LIB(usb, usb_interrupt_read, 
+ 	     [AC_DEFINE(HAVE_USB_INTERRUPT_READ,1,[libusb has usb_interrupt_read()])],
+@@ -41,4 +40,5 @@ AC_OUTPUT([
+ 	Makefile
+ 	src/Makefile
+ 	demo/Makefile
++	libp5glove.pc
+ ])
+--- origsrc/libp5glove-0.10/demo/Makefile.am	2010-03-30 15:16:19.000000000 +0000
++++ src/libp5glove-0.10/demo/Makefile.am	2026-12-06 08:02:01.144502500 +0000
+@@ -1,4 +1,4 @@
+-INCLUDES=-I$(top_srcdir)/src
++AM_CPPFLAGS=-I$(top_srcdir)/src
+ 
+ bin_PROGRAMS=p5dump p5hand
+ 
+@@ -6,4 +6,4 @@ p5dump_SOURCES=p5dump.c
+ p5dump_LDADD=$(top_builddir)/src/libp5glove.la 
+ 
+ p5hand_SOURCES=p5hand.c
+-p5hand_LDADD=$(top_builddir)/src/libp5glove.la @X_LIBS@
++p5hand_LDADD=$(top_builddir)/src/libp5glove.la @X_LIBS@ $(GLU_LIBS)
+--- origsrc/libp5glove-0.10/demo/p5hand.c	2010-03-30 15:16:19.000000000 +0000
++++ src/libp5glove-0.10/demo/p5hand.c	2026-12-06 08:02:01.146510600 +0000
+@@ -1,3 +1,4 @@
++#include <stdio.h>
+ #include <stdlib.h>
+ #include <time.h>
+ #include <math.h>
+--- origsrc/libp5glove-0.10/libp5glove.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libp5glove-0.10/libp5glove.pc.in	2026-12-06 08:02:01.146510600 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: libp5glove
++Description: Essential Reality P5 Glove Driver
++Version: @VERSION@
++Libs: -L${libdir} -lp5glove
++Cflags: -I${includedir}
+--- origsrc/libp5glove-0.10/src/Makefile.am	2010-03-30 15:16:19.000000000 +0000
++++ src/libp5glove-0.10/src/Makefile.am	2026-12-06 08:02:01.146510600 +0000
+@@ -3,4 +3,5 @@ lib_LTLIBRARIES=libp5glove.la
+ include_HEADERS=p5glove.h
+ 
+ libp5glove_la_SOURCES=p5glove.h p5glove.c usb_hid_libusb.c usb_hid.h
+-libp5glove_la_LIBADD=-lusb -lm
++libp5glove_la_LIBADD=$(LIBUSB_LIBS) -lm
++libp5glove_la_LDFLAGS=-no-undefined
+--- origsrc/libp5glove-0.10/src/p5glove.c	2010-03-30 15:16:19.000000000 +0000
++++ src/libp5glove-0.10/src/p5glove.c	2026-12-06 08:02:01.148518300 +0000
+@@ -33,6 +33,7 @@
+ #include <stdint.h>
+ #include <string.h> /* for memcpy */
+ #include <math.h>
++#include <sys/time.h>
+ 
+ #include "usb_hid.h"
+ #include <errno.h>
+--- origsrc/libp5glove-0.10/src/p5glove.h	2010-03-30 15:16:19.000000000 +0000
++++ src/libp5glove-0.10/src/p5glove.h	2026-12-06 08:02:01.148518300 +0000
+@@ -88,6 +88,7 @@ int p5glove_sample(P5Glove glove, int ti
+ /* Reference LED positions (in meters)
+  */
+ int p5glove_get_led(P5Glove glove,int led,double position[3]);
++int p5glove_reference_led(P5Glove glove,int led,double position[3]);
+ 
+ /* Button states 
+  */
+--- origsrc/libp5glove-0.10/src/usb_hid_libusb.c	2010-03-30 15:16:19.000000000 +0000
++++ src/libp5glove-0.10/src/usb_hid_libusb.c	2026-12-06 08:02:01.150274100 +0000
+@@ -20,6 +20,7 @@
+  */
+ 
+ #include <stdio.h>
++#include <string.h>
+ #include <errno.h>
+ #include <usb.h>
+ 

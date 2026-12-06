@@ -3,14 +3,25 @@ SRC_URI="https://github.com/ezrec/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Essential Reality P5 Glove Driver"
-DESCRIPTION="The Essential Reality P5 Data Glove is a USB device that reports 5 finger
-positions, and 8 X/Y/Z IR locations. "
+DESCRIPTION="The Essential Reality P5 Data Glove is a USB device that reports
+5 finger positions, and 8 X/Y/Z IR locations."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libGL-devel libGLU-devel libglut-devel libusb-devel"
+BUILD_REQUIRES="
+	libGL-devel
+	libGLU-devel
+	libglut-devel
+	libusb-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook() {
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/^AC_INIT$/AC_INIT([${PN}], [${PV}])/" -e "s/^AM_INIT_AUTOMAKE(libp5glove,0.3)$/AM_INIT_AUTOMAKE/" configure.in
+}
 
 PKG_NAMES="
 	${PN}

@@ -1,5 +1,5 @@
---- origsrc/librxvm-1.0.3/Makefile.am	2017-10-12 14:47:56.000000000 +0900
-+++ src/librxvm-1.0.3/Makefile.am	2025-06-15 07:33:59.324684200 +0900
+--- origsrc/librxvm-1.0.3/Makefile.am	2017-10-12 05:47:56.000000000 +0000
++++ src/librxvm-1.0.3/Makefile.am	2026-12-06 14:06:29.129806900 +0000
 @@ -2,3 +2,6 @@ AUTOMAKE_OPTIONS = foreign
  SUBDIRS = librxvm examples tests/src
  TEST_LOG_DRIVER = env AM_TAP_AWK='$(AWK)' $(SHELL) \
@@ -7,15 +7,9 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = librxvm.pc
---- origsrc/librxvm-1.0.3/configure.ac	2017-10-12 14:47:56.000000000 +0900
-+++ src/librxvm-1.0.3/configure.ac	2025-06-15 07:40:04.467127000 +0900
-@@ -1,15 +1,15 @@
- AC_PREREQ([2.69])
--AC_INIT(rxvm, 1.0, eknyquist@gmail.com)
-+AC_INIT([rxvm], [1.0.3], [eknyquist@gmail.com])
- AC_CONFIG_HEADERS([config.h])
- AC_CONFIG_SRCDIR([librxvm/stack.c])
- AC_CONFIG_AUX_DIR([build-aux])
+--- origsrc/librxvm-1.0.3/configure.ac	2026-12-06 14:06:28.812844400 +0000
++++ src/librxvm-1.0.3/configure.ac	2026-12-06 14:06:29.130284200 +0000
+@@ -6,10 +6,10 @@ AC_CONFIG_AUX_DIR([build-aux])
  AM_INIT_AUTOMAKE
  AC_REQUIRE_AUX_FILE([tap-driver.sh])
  
@@ -40,8 +34,8 @@
  
 -AC_OUTPUT(Makefile librxvm/Makefile tests/src/Makefile examples/Makefile)
 +AC_OUTPUT(librxvm.pc Makefile librxvm/Makefile tests/src/Makefile examples/Makefile)
---- origsrc/librxvm-1.0.3/examples/Makefile.am	2017-10-12 14:47:56.000000000 +0900
-+++ src/librxvm-1.0.3/examples/Makefile.am	2025-06-15 07:33:59.324684200 +0900
+--- origsrc/librxvm-1.0.3/examples/Makefile.am	2017-10-12 05:47:56.000000000 +0000
++++ src/librxvm-1.0.3/examples/Makefile.am	2026-12-06 14:06:29.130284200 +0000
 @@ -1,6 +1,6 @@
  bin_PROGRAMS = rxvm_match rxvm_search
 -LDADD = -lrxvm -L../librxvm
@@ -51,8 +45,8 @@
  AM_DEFAULT_SOURCE_EXT = .c
  
  if NOEXTRAS
---- origsrc/librxvm-1.0.3/librxvm/Makefile.am	2017-10-12 14:47:56.000000000 +0900
-+++ src/librxvm-1.0.3/librxvm/Makefile.am	2025-06-15 07:33:59.324684200 +0900
+--- origsrc/librxvm-1.0.3/librxvm/Makefile.am	2017-10-12 05:47:56.000000000 +0000
++++ src/librxvm-1.0.3/librxvm/Makefile.am	2026-12-06 14:06:29.131814500 +0000
 @@ -3,9 +3,10 @@ rxvminclude_HEADERS = lex.h rxvm_common.
  						 stack.h stage1.h stage2.h vm.h vmcode.h \
  						 string_builder.h setop.h
@@ -74,8 +68,8 @@
 +librxvm_la_SOURCES += bmh.c randinput.c lfix_to_str.c lfix.c
  rxvminclude_HEADERS += bmh.h lfix_to_str.h lfix.h
  endif
---- origsrc/librxvm-1.0.3/librxvm.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/librxvm-1.0.3/librxvm.pc.in	2025-06-15 07:33:59.324684200 +0900
+--- origsrc/librxvm-1.0.3/librxvm.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/librxvm-1.0.3/librxvm.pc.in	2026-12-06 14:06:29.132299900 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -87,8 +81,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lrxvm
 +Cflags: -I${includedir}
---- origsrc/librxvm-1.0.3/tests/src/Makefile.am	2017-10-12 14:47:56.000000000 +0900
-+++ src/librxvm-1.0.3/tests/src/Makefile.am	2025-06-15 07:33:59.324684200 +0900
+--- origsrc/librxvm-1.0.3/tests/src/Makefile.am	2017-10-12 05:47:56.000000000 +0000
++++ src/librxvm-1.0.3/tests/src/Makefile.am	2026-12-06 14:06:29.132299900 +0000
 @@ -9,8 +9,8 @@ rxvm_test_SOURCES = test_run.c test_rxvm
  test_rxvm_search.c test_rxvm_match.c test_rxvm_search_nomatch.c \
  test_rxvm_search_multi.c test_rxvm_api.c test_utils.c randexp.c

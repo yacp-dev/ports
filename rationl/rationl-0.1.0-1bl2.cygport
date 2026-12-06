@@ -1,14 +1,19 @@
-HOMEPAGE="https://github.com/TheNaturLFoundation/${PN}"
-SRC_URI="https://github.com/TheNaturLFoundation/${PN}/archive/refs/tags/v${PV}.tar.gz"
+HOMEPAGE="https://github.com/TheNaturLFoundation/rationL"
+SRC_URI="https://github.com/TheNaturLFoundation/rationL/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="rationL-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Expressive regular expression library"
-DESCRIPTION="rationL is a lightweight and quick regular expression (regexp) dynamic
-library written in C."
+DESCRIPTION="rationL is a lightweight and quick regular expression (regexp)
+dynamic library written in C."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="LICENSE"
+
+DOCS="
+	README.md
+"
 
 PKG_IGNORE="
 	usr/share/man/manm/regex_compile.man.gz
@@ -19,21 +24,27 @@ PKG_IGNORE="
 "
 
 PKG_NAMES="
-	rationL
+	rationl
 	librationl0
 	librationl-devel
 "
-rationL_CONTENTS="
+rationl_CONTENTS="
 	usr/share/doc
 "
 librationl0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygrationl-0.dll
 "
 librationl_devel_CONTENTS="
 	usr/include
 	usr/lib
 	usr/share/man/man3
 "
-rationL_SUMMARY="${SUMMARY} (licensing & readmes)"
+rationl_SUMMARY="${SUMMARY} (licensing & readmes)"
 librationl0_SUMMARY="${SUMMARY} (runtime)"
 librationl_devel_SUMMARY="${SUMMARY} (development)"
+
+src_install() {
+	cd ${B}
+	cyginstall
+	sed -i -e "s/^Version: v/Version: /" ${D}/usr/lib/pkgconfig/rationl.pc
+}

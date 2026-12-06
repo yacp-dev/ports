@@ -1,5 +1,5 @@
---- origsrc/rationL-0.1.0/Makefile.am	2021-04-06 09:26:18.000000000 +0900
-+++ src/rationL-0.1.0/Makefile.am	2022-12-04 16:13:24.965344000 +0900
+--- origsrc/rationL-0.1.0/Makefile.am	2021-04-06 00:26:18.000000000 +0000
++++ src/rationL-0.1.0/Makefile.am	2026-12-06 14:47:59.818361900 +0000
 @@ -1,6 +1,6 @@
  SUBDIRS = include . test docs
  EXTRA_DIST = docs test
@@ -24,22 +24,16 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = rationl.pc
---- origsrc/rationL-0.1.0/configure.ac	2021-04-06 09:26:18.000000000 +0900
-+++ src/rationL-0.1.0/configure.ac	2022-12-04 17:31:02.504132400 +0900
-@@ -1,4 +1,4 @@
--AC_INIT([rationL], [v0.1.0], [simon.scatton@epita.fr])
-+AC_INIT([rationL], [0.1.0], [simon.scatton@epita.fr])
- 
- AC_CONFIG_SRCDIR([src/])
- 
+--- origsrc/rationL-0.1.0/configure.ac	2021-04-06 00:26:18.000000000 +0000
++++ src/rationL-0.1.0/configure.ac	2026-12-06 14:47:59.818361900 +0000
 @@ -64,4 +64,5 @@ AH_TEMPLATE([DEBUG],
  AC_CONFIG_HEADERS([include/config.h])
  AC_CONFIG_FILES([Makefile include/Makefile test/Makefile docs/Makefile ])
  # Output the files
 +AC_CONFIG_FILES([rationl.pc])
  AC_OUTPUT
---- origsrc/rationL-0.1.0/rationl.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/rationL-0.1.0/rationl.pc.in	2022-12-04 16:12:58.639473800 +0900
+--- origsrc/rationL-0.1.0/rationl.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/rationL-0.1.0/rationl.pc.in	2026-12-06 14:47:59.820374800 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -51,3 +45,14 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lrationl
 +Cflags: -I${includedir}
+--- origsrc/rationL-0.1.0/src/automaton/automaton.h	2021-04-06 00:26:18.000000000 +0000
++++ src/rationL-0.1.0/src/automaton/automaton.h	2026-12-06 14:47:59.820374800 +0000
+@@ -88,7 +88,7 @@ State * state_create(int is_terminal);
+  * @date 05/03/2021
+  * @return Pointer on the new automaton allocated on the heap
+ */
+-Automaton * automaton_create();
++Automaton * automaton_create(size_t size);
+ 
+ 
+ /**

@@ -1,8 +1,12 @@
 HOMEPAGE="https://github.com/astromatic/${PN}"
 SRC_URI="https://github.com/astromatic/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/s/stiff/2.4.0-8/debian/patches/Fix-Wformat-security-flag-errors.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/2d25fad95cbaa525c8945d8e582c749d49524f49/sci-astronomy/stiff/files/stiff-2.4.0-autotools.patch
+"
 
 CATEGORY="Science"
-SUMMARY="Converts scientific FITS images to the more popular TIFF format for illustration purposes"
+SUMMARY="Convert scientific FITS images to the TIFF format"
 DESCRIPTION="STIFF is a program that converts scientific FITS images to the more popular
 TIFF format for illustration purposes."
 
@@ -10,9 +14,9 @@ LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libtiff-devel"
-
-export CFLAGS="${CFLAGS//-Werror=format-security/}"
+BUILD_REQUIRES="
+	libtiff-devel
+"
 
 src_test()
 {

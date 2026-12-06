@@ -5,6 +5,19 @@ CATEGORY="Science"
 SUMMARY="Very simple MPI sanity code"
 DESCRIPTION="Very simple MPI sanity code. Nothing more, nothing less."
 
+# LICENSE omitted: COPYRIGHT uses a custom Los Alamos National Security, LLC / DOE license with no SPDX identifier
+
+BUILD_REQUIRES="
+	libopenmpi-devel
+	pkg-config
+"
+
 DIFF_EXCLUDES="
 	Makefile
 "
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe --version
+}

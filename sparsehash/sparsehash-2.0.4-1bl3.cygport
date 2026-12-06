@@ -1,0 +1,32 @@
+HOMEPAGE="https://github.com/${PN}/${PN}"
+SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/7b094e66bdbd28b858a52c7622e84cedb92035fb/dev-cpp/sparsehash/files/sparsehash-2.0.4-c++20.patch
+"
+SRC_DIR="${PN}-${P}"
+
+CATEGORY="Devel"
+SUMMARY="C++ associative containers"
+DESCRIPTION="This directory contains several hash-map implementations, similar
+in API to SGI's hash_map class, but with different performance characteristics.
+sparse_hash_map uses very little space overhead, 1-2 bits per entry.
+dense_hash_map is very fast, particulary on lookup. (sparse_hash_set and
+dense_hash_set are the set versions of these routines.)  On the other hand,
+these classes have requirements that may not make them appropriate for all
+applications."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook() {
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/^AC_INIT(sparsehash, 2\.0\.2,/AC_INIT(sparsehash, ${PV},/" configure.ac
+}
+
+src_install() {
+	cd ${B}
+	cyginstall
+	verbose rm -f ${D}/usr/share/doc/${P}/{AUTHORS,COPYING,ChangeLog,NEWS,README,TODO}
+}

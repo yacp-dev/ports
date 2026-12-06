@@ -3,10 +3,10 @@ SRC_URI="https://github.com/authenticvision/${PN}/archive/refs/tags/${PV}.tar.gz
 
 CATEGORY="Libs"
 SUMMARY="C implementation of Platform-Agnostic Security Tokens"
-DESCRIPTION="libpaseto is a low-level implementation of Platform-Agnostic Security Tokens
-in C. It only supports v2 public and private tokens, v1 is not supported.
-PASETO Registered Claims are not in the scope of this project but can be built
-ontop of libpaseto."
+DESCRIPTION="libpaseto is a low-level implementation of Platform-Agnostic
+Security Tokens in C. It only supports v2 public and private tokens, v1 is not
+supported. PASETO Registered Claims are not in the scope of this project but
+can be built ontop of libpaseto."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
@@ -17,6 +17,11 @@ BUILD_REQUIRES="
 "
 
 inherit cmake
+
+src_test() {
+	cd ${S}
+	PATH="${B}:${PATH}" verbose ${B}/pasetotest.exe
+}
 
 PKG_NAMES="
 	libpaseto

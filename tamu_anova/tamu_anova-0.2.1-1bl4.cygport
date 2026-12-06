@@ -1,15 +1,15 @@
 HOMEPAGE="https://tracker.debian.org/pkg/tamuanova"
 SRC_URI="https://cdn-fastly.deb.debian.org/debian/pool/main/t/tamuanova/tamuanova_${PV[1]}.${PV[2]}.orig.tar.gz"
 PATCH_URI="
-        https://gitweb.gentoo.org/repo/gentoo.git/plain/sci-libs/${PN}/files/0.2-gentoo.patch
-        https://gitweb.gentoo.org/repo/gentoo.git/plain/sci-libs/${PN}/files/tamu_anova-0.2-texinfo5.1.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/e155288972e5439827ac9d0c30f7904a1d753caa/sci-libs/${PN}/files/0.2-gentoo.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/e155288972e5439827ac9d0c30f7904a1d753caa/sci-libs/${PN}/files/tamu_anova-0.2-texinfo5.1.patch
 "
 SRC_DIR="${PN}-${PV[1]}.${PV[2]}"
 
 CATEGORY="Science"
 SUMMARY="ANOVA Extensions to the GNU Scientific Library"
-DESCRIPTION="ANOVA, or Analysis of Variance, is a method for comparing levels of some
-continuous response variable between different groups. The main idea is to
+DESCRIPTION="ANOVA, or Analysis of Variance, is a method for comparing levels of
+some continuous response variable between different groups. The main idea is to
 compare variation within each group to variation between the groups; if the
 groups vary considerably from one group to another in comparison to the within
 group variation, we can reject the null hypothesis that all the groups have
@@ -19,7 +19,9 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libgsl-devel"
+BUILD_REQUIRES="
+	libgsl-devel
+"
 
 DIFF_EXCLUDES="
     stamp-vti
@@ -36,7 +38,7 @@ tamu_anova_CONTENTS="
     usr/share/doc
 "
 libtamuanova0_CONTENTS="
-    usr/bin
+    usr/bin/cygtamuanova-0.dll
 "
 libtamuanova_devel_CONTENTS="
     usr/include
@@ -46,3 +48,9 @@ libtamuanova_devel_CONTENTS="
 tamu_anova_SUMMARY="${SUMMARY} (licensing & readmes)"
 libtamuanova0_SUMMARY="${SUMMARY} (runtime)"
 libtamuanova_devel_SUMMARY="${SUMMARY} (development)"
+
+src_install() {
+	cd ${B}
+	cyginstall
+	sed -i "s/^Version:.*/Version: ${PV}/" ${D}/usr/lib/pkgconfig/tamu_anova.pc
+}

@@ -1,0 +1,31 @@
+HOMEPAGE="https://github.com/astromatic/${PN}"
+SRC_URI="https://github.com/astromatic/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/s/swarp/2.41.5-3/debian/patches/Make-multibuf-and-multiwbuf-static.patch
+	https://sources.debian.org/data/main/s/swarp/2.41.5-3/debian/patches/Remove-suspicious-threshold.patch
+	https://sources.debian.org/data/main/s/swarp/2.41.5-3/debian/patches/Fix-prototype-decl-of-gamma.patch
+"
+
+CATEGORY="Science"
+SUMMARY="Resample and coadd astronomical FITS images"
+DESCRIPTION="SWarp is a program that resamples and co-adds together FITS images using any
+arbitrary astrometric projection defined in the WCS standard."
+
+LICENSE="GPL-3.0-or-later AND LGPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND LGPL-2.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libcfitsio-devel
+"
+
+src_test()
+{
+	cd ${B}
+	./src/${PN}.exe -d
+}
+
+DIFF_EXCLUDES="
+	conf.py
+	${PN}.1
+"

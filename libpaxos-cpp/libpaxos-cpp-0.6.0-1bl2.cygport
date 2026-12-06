@@ -3,14 +3,30 @@ SRC_URI="https://github.com/solatis/${PN}/archive/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++ implementation of the Paxos distributed consensus protocol"
-DESCRIPTION="libpaxos-cpp is a C++ implementation of the Paxos distributed consensus
-protocol."
+DESCRIPTION="libpaxos-cpp is a C++ implementation of the Paxos distributed
+consensus protocol."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libboost-devel
+	liblog4cxx-devel
+	libsqlite3-devel
+"
 
 CYGCONF_ARGS="
 	--program-prefix=paxos-
 	--enable-log4cxx
 	--enable-sqlite
 "
+
+src_test()
+{
+	cd ${B}
+	cygmake -j1 check
+}
 
 PKG_NAMES="
 	libpaxos-cpp
@@ -22,7 +38,7 @@ libpaxos_cpp_CONTENTS="
 	usr/share
 "
 libpaxos_cpp0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygpaxos-0.dll
 "
 libpaxos_cpp_devel_CONTENTS="
 	usr/include

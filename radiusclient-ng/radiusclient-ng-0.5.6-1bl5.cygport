@@ -1,0 +1,59 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}.berlios/"
+SRC_URI="mirror://sourceforge/${PN}.berlios/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/668829bb6868646d1de6d55537f9b2ba953aa908/f/${P}-etc-install.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/e0cd13956a3b5c9c552f936d1e67e229d0fae5e9/net-dialup/${PN}/files/${P}-cross-compile.patch
+	https://raw.githubusercontent.com/pld-linux/radiusclient-ng/5742a4f8c172b66fec775338f16ab24ecd0010e0/radiusclient-ng-link.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="RADIUS Client Library"
+DESCRIPTION="Purpose of this project is to build portable, easy-to-use and
+standard compliant library suitable for developing free and commercial
+software that need support for a RADIUS protocol (RFCs 2138 and 2139)."
+
+LICENSE="BSD-4-Clause AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-4-Clause AND BSD-2-Clause"
+LICENSE_URI="COPYRIGHT"
+
+BUILD_REQUIRES="
+	libcrypt-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/^AC_INIT$/AC_INIT([${PN}], [${PV}])/" -e "s/^AM_INIT_AUTOMAKE(${PN}, .*)/AM_INIT_AUTOMAKE/" configure.in
+}
+
+src_test()
+{
+	cd ${B}
+	local status=0 output
+	output=$(verbose ./src/radiusclient.exe 2>&1) || status=$?
+	echo "${output}"
+	test ${status} -eq 1
+	echo "${output}" | grep -F "usage: radiusclient"
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}2
+	lib${PN}-devel
+"
+radiusclient_ng_CONTENTS="
+	etc
+	usr/sbin
+	usr/share
+"
+libradiusclient_ng2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+libradiusclient_ng_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+radiusclient_ng_SUMMARY="${SUMMARY} (licensing & readmes)"
+libradiusclient_ng2_SUMMARY="${SUMMARY} (runtime)"
+libradiusclient_ng_devel_SUMMARY="${SUMMARY} (development)"

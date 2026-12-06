@@ -1,5 +1,5 @@
---- origsrc/SISL-SISL-4.6.0/CMakeLists.txt	2013-06-07 21:26:29.000000000 +0900
-+++ src/SISL-SISL-4.6.0/CMakeLists.txt	2025-06-10 18:57:23.710536700 +0900
+--- origsrc/SISL-SISL-4.6.0/CMakeLists.txt	2013-06-07 12:26:29.000000000 +0000
++++ src/SISL-SISL-4.6.0/CMakeLists.txt	2026-12-06 00:10:31.749016900 +0000
 @@ -21,6 +21,10 @@ ADD_LIBRARY(sisl ${sisl_SRCS})
  SET_PROPERTY(TARGET sisl
    PROPERTY FOLDER "sisl/Libs")
@@ -20,19 +20,28 @@
    # include
    INSTALL(DIRECTORY include/
      COMPONENT sisl-dev
-@@ -86,3 +90,10 @@ IF(NOT GoTools_ALL_COMPILE)
+@@ -86,3 +90,19 @@ IF(NOT GoTools_ALL_COMPILE)
  ENDIF(NOT GoTools_ALL_COMPILE)
  
  SET(CPACK_STRIP_FILES ${CPACK_STRIP_FILES} libsisl.so)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/sisl.pc.in ${CMAKE_BINARY_DIR}/sisl.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/sisl.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/SISL-SISL-4.6.0/include/sislP.h	2013-06-07 21:26:29.000000000 +0900
-+++ src/SISL-SISL-4.6.0/include/sislP.h	2025-06-10 18:50:01.998069200 +0900
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/sisl.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: sisl
++Description: SINTEF Spline Library
++Version: ${VERSION}
++Libs: -L\${libdir} -lsisl
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/sisl.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/SISL-SISL-4.6.0/include/sislP.h	2026-12-06 00:10:30.413311800 +0000
++++ src/SISL-SISL-4.6.0/include/sislP.h	2026-12-06 00:10:31.749016900 +0000
 @@ -81,7 +81,7 @@
  #include <limits.h>
  
@@ -42,16 +51,3 @@
  #  define MAXDOUBLE   1.79769313486231570e+308
  #  define MAXFLOAT    ((float)3.40282346638528860e+38)
  #  define MINDOUBLE   2.22507385850720140e-308
---- origsrc/SISL-SISL-4.6.0/sisl.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/SISL-SISL-4.6.0/sisl.pc.in	2025-06-10 19:52:21.510987800 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
-+
-+Name: sisl
-+Description: SINTEF Spline Library
-+Version: @VERSION@
-+Libs: -L${libdir} -lsisl
-+Cflags: -I${includedir}

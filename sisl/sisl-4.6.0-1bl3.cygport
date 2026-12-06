@@ -1,5 +1,8 @@
 HOMEPAGE="https://github.com/SINTEF-Geometry/SISL"
 SRC_URI="https://github.com/SINTEF-Geometry/SISL/archive/refs/tags/SISL-${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/s/sisl/4.6.0-3/debian/patches/maxdouble
+"
 SRC_DIR="SISL-SISL-${PV}"
 
 CATEGORY="Science"
@@ -15,6 +18,7 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 	-DVERSION:STRING=${PV}
 "

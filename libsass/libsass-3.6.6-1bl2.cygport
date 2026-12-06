@@ -3,11 +3,12 @@ SRC_URI="https://github.com/sass/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C implementation of a Sass compiler"
-DESCRIPTION="Libsass is a C/C++ port of the Sass CSS precompiler. The original version was
-written in Ruby, but this version is meant for efficiency and portability."
+DESCRIPTION="Libsass is a C/C++ port of the Sass CSS precompiler. The original
+version was written in Ruby, but this version is meant for efficiency and
+portability."
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="MIT AND BSL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSL-1.0"
 LICENSE_URI="LICENSE"
 
 export LIBSASS_VERSION="${PV}"
@@ -19,6 +20,13 @@ DIFF_EXCLUDES="
 DOCS="
 	*.md
 "
+
+src_test() {
+	make -C ${S}/test test
+	status=$?
+	make -C ${S}/test clean
+	return ${status}
+}
 
 PKG_NAMES="
 	${PN}

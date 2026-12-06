@@ -3,12 +3,12 @@ SVN_URI="https://svn.code.sf.net/p/mauve/code/${PN}/trunk/"
 SVN_REV="4736"
 
 CATEGORY="Science"
-SUMMARY="Refactorization of the popular MUSCLE v3.6 alignment software into a development library"
+SUMMARY="Multiple alignment program of protein sequences"
 DESCRIPTION="Refactorization of the popular MUSCLE v3.6 alignment software into a
 development library"
 
-# LICENSE="Public Domain"
-# LICENSE_SPDX="SPDX-License-Identifier: Unlicense"
+LICENSE="Public-Domain"
+LICENSE_SPDX="SPDX-License-Identifier: Public-Domain"
 LICENSE_URI="COPYING"
 
 inherit svn
@@ -32,3 +32,9 @@ libMUSCLE3_7_devel_CONTENTS="
 muscle_SUMMARY="${SUMMARY} (utilities)"
 libMUSCLE3_7_1_SUMMARY="${SUMMARY} (runtime)"
 libMUSCLE3_7_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test()
+{
+	cd ${B}
+	verbose ./libMUSCLE/muscle.exe -version
+}

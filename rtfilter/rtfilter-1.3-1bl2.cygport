@@ -1,20 +1,31 @@
 HOMEPAGE="https://github.com/mmlabs-mindmaze/${PN}"
 SRC_URI="https://github.com/mmlabs-mindmaze/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/rtfilter/raw/bbdc74783fe1d08225ea4df4a1085ddbd4337979/f/gcc15.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="C library providing multichannel scope interface"
-DESCRIPTION="This package provides a library written in C implementing realtime digital
-filtering functions for multichannel signals (i.e. filtering multiple signals
-with the same filter). The core library implements FIR and IIR filtering for
-float and double data type. Additional functions are also provided to design
+DESCRIPTION="This package provides a library written in C implementing realtime
+digital filtering functions for multichannel signals (i.e. filtering multiple
+signals with the same filter). The core library implements FIR and IIR filtering
+for float and double data type. Additional functions are also provided to design
 few usual filters: Butterworth, Chebyshev, windowed sinc..."
 
 LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
+BUILD_REQUIRES="
+	check
+"
+
 DIFF_EXCLUDES="
 	pkg.m4
+"
+
+DOCS="
+	README.md
 "
 
 PKG_NAMES="

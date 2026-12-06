@@ -1,9 +1,9 @@
 HOMEPAGE="https://github.com/simonrharris/SKA"
 SRC_URI="https://github.com/simonrharris/SKA/archive/refs/tags/v${PV}.tar.gz"
-SRC_DIR="SKA-${PV}"
 PATCH_URI="
 	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}%2Bdfsg-4/debian/patches/include_vector.patch
 "
+SRC_DIR="SKA-${PV}"
 
 CATEGORY="Science"
 SUMMARY="Split Kmer Analysis"
@@ -18,11 +18,14 @@ various comparison and summary statistics. Currently all testing has been
 carried out on high-quality Illumina read data, so results for other platforms
 may vary."
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="GPL-3.0-only AND LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only AND LGPL-2.1-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libgtest-devel zlib-devel"
+BUILD_REQUIRES="
+	libgtest-devel
+	zlib-devel
+"
 
 src_compile()
 {
@@ -35,11 +38,9 @@ src_test()
 {
 	cd ${B}/tests
 	cygmake
-	ln -fs ${S}/tests/testFiles .
 	./general_unittest.exe
 	./kmers_unittest.exe
 	./DNA_unittest.exe
-	rm -f testFiles
 }
 
 src_install()

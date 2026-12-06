@@ -1,10 +1,10 @@
 HOMEPAGE="https://github.com/Benson-Genomics-Lab/TRF"
 SRC_URI="https://github.com/Benson-Genomics-Lab/TRF/archive/refs/tags/v${PV}.tar.gz"
-SRC_DIR="TRF-${PV}"
 PATCH_URI="
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-6/debian/patches/fix-exit-code.patch
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-6/debian/patches/typo.patch
+	https://sources.debian.org/data/main/t/trf/4.09.1-6/debian/patches/fix-exit-code.patch
+	https://sources.debian.org/data/main/t/trf/4.09.1-6/debian/patches/typo.patch
 "
+SRC_DIR="TRF-${PV}"
 
 CATEGORY="Science"
 SUMMARY="Tandem repeats finder"
@@ -22,3 +22,8 @@ PKG_CONTENTS="
 	usr/bin/trf.exe
 	usr/share
 "
+
+src_test() {
+	cd ${B}/src
+	verbose ./trf.exe -v
+}

@@ -1,0 +1,54 @@
+HOMEPAGE="https://www.sollya.org/"
+SRC_URI="https://www.sollya.org/releases/${P}/${P}.tar.bz2"
+PATCH_URI="
+	https://sources.debian.org/data/main/s/sollya/8.0+ds-3/debian/patches/upstream-fix-migration_to_C23-cleanup.patch
+"
+
+CATEGORY="Science"
+SUMMARY="Environment for the development of numerical codes"
+DESCRIPTION="Sollya is a tool environment for safe floating-point code development. It is
+particularily targeted to the automatized implementation of libms. Amongst
+other features, it offers a certified infinite norm and a fast Remez
+algorithm."
+
+LICENSE="CECILL-C"
+LICENSE_SPDX="SPDX-License-Identifier: CECILL-C"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libfplll-devel
+	libgmp-devel
+	libmpfi-devel
+	libmpfr-devel
+	libqd-devel
+	libxml2-devel
+"
+
+# cygport check takes ~18 min (compiling and running tests-lib)
+YACP_CHECK_TIMEOUT_MINUTES=30
+
+# tests-lib/tprintf.c passes non-literal format strings to sprintf/snprintf
+export CFLAGS="${CFLAGS} -Wno-error=format-security"
+# Work around fplll/enum/enumerate_base.h including "fplll_config.h" instead of "../fplll_config.h"
+export CPPFLAGS="${CPPFLAGS} -I/usr/include/fplll"
+export LIBS="${LIBS} -lqd"
+
+PKG_NAMES="
+	sollya
+	libsollya${PV[1]}
+	libsollya-devel
+"
+sollya_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libsollya8_CONTENTS="
+	usr/bin/cygsollya-8.dll
+"
+libsollya_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+sollya_SUMMARY="${SUMMARY} (utilities)"
+libsollya8_SUMMARY="${SUMMARY} (runtime)"
+libsollya_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,15 +1,32 @@
 HOMEPAGE="https://github.com/babelouest/${PN}"
 SRC_URI="https://github.com/babelouest/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/r/rhonabwy/1.1.13-2.1/debian/patches/CVE-2024-25714.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="JWK, JWKS, JWS, JWE and JWT C library"
-DESCRIPTION="Create, modify, parse or export Json Web Keys as defined in the RFC 7517"
+DESCRIPTION="Create, modify, parse or export Json Web Keys as defined in the RFC
+7517"
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libcurl-devel libgmp-devel libgnutls-devel libjansson-devel libnettle-devel liborcania-devel libulfius-devel libyder-devel zlib-devel"
+BUILD_REQUIRES="
+	check
+	gnutls
+	libcurl-devel
+	libgmp-devel
+	libgnutls-devel
+	libjansson-devel
+	libnettle-devel
+	liborcania-devel
+	libsubunit-devel
+	libulfius-devel
+	libyder-devel
+	zlib-devel
+"
 
 inherit cmake
 
@@ -21,6 +38,16 @@ DOCS="
 	API.md
 	CHANGELOG.md
 "
+
+src_test() {
+	cd ${S}/test
+	./cert/create-cert.sh
+	cd ${B}
+	local ret=0
+	PATH=${B}:${PATH} ninja_test || ret=$?
+	rm -f ${S}/test/cert/*.key ${S}/test/cert/*.crt ${S}/test/cert/certtool.log
+	return $ret
+}
 
 PKG_NAMES="
 	rhonabwy
@@ -41,3 +68,8 @@ librhonabwy_devel_CONTENTS="
 rhonabwy_SUMMARY="${SUMMARY} (utilities)"
 librhonabwy1_1_SUMMARY="${SUMMARY} (runtime)"
 librhonabwy_devel_SUMMARY="${SUMMARY} (development)"
+librhonabwy_devel_REQUIRES="
+	libcurl-devel
+	libgnutls-devel
+	libjansson-devel
+"

@@ -1,0 +1,1575 @@
+--- origsrc/rhonabwy-1.1.13/CMakeLists.txt	2023-11-14 16:38:17.000000000 +0000
++++ src/rhonabwy-1.1.13/CMakeLists.txt	2026-12-06 16:09:57.934978000 +0000
+@@ -20,7 +20,7 @@ project(rhonabwy C)
+ 
+ set(CMAKE_C_STANDARD 99)
+ if (NOT MSVC)
+-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Werror")
++    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall")
+ endif()
+ 
+ # library info
+@@ -124,6 +124,18 @@ else ()
+     set(R_WITH_CURL OFF)
+ endif ()
+ 
++pkg_check_modules(HOGWEED hogweed)
++if (HOGWEED_FOUND)
++    list(APPEND RHONABWY_LIBS ${HOGWEED_LIBRARIES})
++    include_directories(${HOGWEED_INCLUDE_DIRS})
++endif()
++
++pkg_check_modules(GMP gmp)
++if (GMP_FOUND)
++    list(APPEND RHONABWY_LIBS ${GMP_LIBRARIES})
++    include_directories(${GMP_INCLUDE_DIRS})
++endif()
++
+ # directories and source
+ 
+ set(INC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
+--- origsrc/rhonabwy-1.1.13/src/jwe.c	2023-11-14 16:38:17.000000000 +0000
++++ src/rhonabwy-1.1.13/src/jwe.c	2026-12-06 16:09:57.936989000 +0000
+@@ -89,7 +89,11 @@ pkcs1_eme_oaep_decode (size_t key_size,
+   // lHash = Hash(L)
+   hash_init(ctx);
+   hash_update(ctx, label_length, label);
++#if NETTLE_VERSION_NUMBER >= 0x040000
++  hash_digest(ctx, lHash);
++#else
+   hash_digest(ctx, hlen, lHash);
++#endif
+ 
+   nettle_mpz_get_str_256(key_size, em, m);
+ 
+@@ -230,7 +234,11 @@ pkcs1_eme_oaep_encode (size_t key_size,
+   // lHash = Hash(L)
+   hash_init(ctx);
+   hash_update(ctx, label_length, label);
++#if NETTLE_VERSION_NUMBER >= 0x040000
++  hash_digest(ctx, lHash);
++#else
+   hash_digest(ctx, hlen, lHash);
++#endif
+ 
+   // DB = lHash || PS || 0x01 || M.
+ 
+--- origsrc/rhonabwy-1.1.13/test/cert/certtool.log	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/certtool.log	2026-12-06 16:10:20.786304800 +0000
+@@ -0,0 +1,292 @@
++
++Generate Rhonabwy test certificates
++
++Generating a 3072 bit RSA private key...
++Generating a self signed certificate...
++X.509 Certificate Information:
++	Version: 3
++	Serial Number (hex): 29d920d36b6ba7b0475085c1c6caa3568e6b1651
++	Validity:
++		Not Before: Sun Dec 06 16:10:19 UTC 2026
++		Not After: Sun Nov 05 16:10:19 UTC 2028
++	Subject: CN=rhonabwy_www,O=babelouest
++	Subject Public Key Algorithm: RSA
++	Algorithm Security Level: High (3072 bits)
++		Modulus (bits 3072):
++			00:bc:b7:8e:ac:2b:eb:58:75:83:e3:e4:52:cb:c6:ea
++			60:fb:0c:39:8a:1f:5a:6d:96:50:f6:53:f5:4a:ce:d9
++			bf:12:b5:6e:b4:02:53:57:69:3e:54:a4:fd:0f:a8:35
++			67:07:e4:26:63:60:2c:88:15:29:f5:e3:78:25:bd:0c
++			b8:bf:0b:a0:7d:8e:65:34:3c:02:1f:8c:29:d0:69:32
++			8f:11:e8:7c:6a:2c:ab:f8:44:86:9a:83:78:90:35:a7
++			56:89:0f:95:81:6a:86:66:0f:8a:cd:25:90:9d:82:05
++			5a:14:d3:3e:43:0d:38:2f:dd:2c:1c:24:22:b4:11:d3
++			e2:e5:04:ce:bc:98:45:ad:11:ff:f4:bb:bb:28:c9:2d
++			bf:c6:2e:26:2f:5d:e8:59:8b:14:72:e7:8e:f2:c8:bc
++			9e:86:e5:21:69:19:5b:2e:03:99:ed:a6:89:0a:26:76
++			19:1e:96:c8:5f:62:51:a8:fd:40:34:45:5d:6e:49:1a
++			50:10:f7:19:7c:e1:ee:38:86:54:88:63:c3:7c:ba:19
++			15:12:bc:fb:df:e4:de:10:09:a1:ba:cd:c1:47:d3:46
++			d4:13:53:af:d5:de:ac:6c:87:64:bb:e3:2c:f3:b4:2d
++			4a:fd:9a:e4:24:23:cb:26:f2:a8:a0:71:3e:7d:0a:f9
++			ca:ee:cb:ea:49:4c:b5:56:08:fd:46:85:7e:2b:c3:44
++			ba:36:61:fa:f8:7e:ad:ef:f7:4e:ee:54:43:8c:8b:3e
++			bf:35:ed:ab:b6:c8:a7:00:e1:85:96:c4:90:c6:ff:5c
++			63:92:6a:60:12:43:8c:55:22:3e:33:99:fd:97:3d:e1
++			1e:5d:41:a9:37:0b:9a:42:af:21:fd:52:18:35:08:29
++			64:e6:7c:07:e9:d4:66:7b:08:7d:22:04:75:29:a6:4c
++			d3:23:55:32:76:19:11:a3:7d:32:f8:7f:cf:2c:12:e1
++			1f:51:2a:75:5a:14:8c:47:4c:03:72:71:15:8b:a5:bc
++			51
++		Exponent (bits 24):
++			01:00:01
++	Extensions:
++		Basic Constraints (critical):
++			Certificate Authority (CA): FALSE
++		Key Usage (critical):
++			Digital signature.
++			Key encipherment.
++		Subject Key Identifier (not critical):
++			a587d47107ae5593d1d84d4813a3f1697ced4585
++Other Information:
++	Public Key ID:
++		sha1:a587d47107ae5593d1d84d4813a3f1697ced4585
++		sha256:1836ed19825a00dd7d8d63227bea32afc47454ff091cd0d699383f52cbc58ee6
++	Public Key PIN:
++		pin-sha256:GDbtGYJaAN19jWMie+oyr8R0VP8JHNDWmTg/UsvFjuY=
++
++
++
++Signing certificate...
++Generating a 3072 bit RSA private key...
++Generating a self signed certificate...
++X.509 Certificate Information:
++	Version: 3
++	Serial Number (hex): 30f49edb334d34afcd30a5211b4241c64f40530c
++	Validity:
++		Not Before: Sun Dec 06 16:10:20 UTC 2026
++		Not After: Sun Nov 05 16:10:20 UTC 2028
++	Subject: CN=rhonabwy_1,O=babelouest
++	Subject Public Key Algorithm: RSA
++	Algorithm Security Level: High (3072 bits)
++		Modulus (bits 3072):
++			00:ec:35:e5:b2:35:6c:0a:a9:b3:5d:bd:04:ea:40:bb
++			7e:04:71:3d:f4:01:77:34:24:e6:8a:d5:16:70:11:16
++			2b:49:c6:23:91:49:bc:fc:2e:29:c1:d2:b9:3a:5c:59
++			eb:e8:aa:f4:0b:63:84:e6:a4:5a:51:50:95:bc:8c:03
++			91:1f:12:9c:c2:81:5a:7d:03:9f:c2:1a:ea:2f:fe:b3
++			da:89:c6:f1:41:43:41:51:d7:87:f8:f1:15:81:77:49
++			a9:23:cc:35:4d:d7:ed:83:21:98:3a:a9:5e:b7:cb:bf
++			0d:46:4b:42:b6:af:24:e0:ee:33:ab:20:87:07:5d:a0
++			cd:87:41:18:95:b9:40:c0:8c:56:9d:2e:22:ba:f5:84
++			21:13:db:67:1c:92:67:03:c2:fa:58:17:80:23:0b:9e
++			20:22:05:91:25:b0:a8:fa:bd:7e:25:5b:3b:19:bd:b1
++			15:f0:02:c5:19:17:9b:40:a6:96:95:c2:71:f1:5e:41
++			15:23:38:03:e5:86:17:49:ff:15:25:85:f8:9c:e9:ca
++			c5:6f:e7:19:9e:45:5a:6c:4f:c3:de:7a:b7:11:c6:36
++			4e:02:23:55:84:8b:2d:f5:4b:41:a5:b2:3a:c8:70:f1
++			9a:35:54:a1:2e:ca:34:12:ad:1e:71:a8:98:d9:93:cc
++			41:1c:6a:99:0b:38:98:38:5f:96:e4:08:b2:cb:43:42
++			31:2e:b6:a4:84:56:d6:8e:90:f8:6d:1d:97:45:b2:e3
++			3f:3e:aa:8d:18:64:76:9e:9b:1f:41:7f:6f:b9:1a:c8
++			20:65:11:42:89:f9:11:08:14:8b:6f:d6:d4:bf:2d:41
++			f5:1f:1e:92:63:10:ec:4d:82:98:70:f5:95:67:e3:fc
++			65:04:a5:9e:2f:e3:a1:a0:ca:a0:65:b0:fe:dc:32:80
++			75:55:40:54:9e:09:45:c9:67:a8:65:bc:58:f3:72:19
++			57:d4:20:ca:1e:b9:eb:55:28:cd:27:fa:fd:67:db:36
++			39
++		Exponent (bits 24):
++			01:00:01
++	Extensions:
++		Basic Constraints (critical):
++			Certificate Authority (CA): TRUE
++		Key Usage (critical):
++			Digital signature.
++			Certificate signing.
++		Subject Key Identifier (not critical):
++			8be273e3d4c74034f02e598ab0e0a33fe8ce67ec
++Other Information:
++	Public Key ID:
++		sha1:8be273e3d4c74034f02e598ab0e0a33fe8ce67ec
++		sha256:ab2f5fbafdf3f6bf8ccbcaedd8606532142074ff40a187c60ece8880ac59d131
++	Public Key PIN:
++		pin-sha256:qy9fuv3z9r+My8rt2GBlMhQgdP9AoYfGDs6IgKxZ0TE=
++
++
++
++Signing certificate...
++Generating a 3072 bit RSA private key...
++Generating a signed certificate...
++X.509 Certificate Information:
++	Version: 3
++	Serial Number (hex): 30348d8cbf2e09c7dd0db70508271c41ef37d60e
++	Validity:
++		Not Before: Sun Dec 06 16:10:20 UTC 2026
++		Not After: Sun Nov 21 16:10:20 UTC 2027
++	Subject: CN=Dave Lopper,O=babelouest
++	Subject Public Key Algorithm: RSA
++	Algorithm Security Level: High (3072 bits)
++		Modulus (bits 3072):
++			00:bf:7a:e8:7f:8d:de:66:c4:ce:10:01:0d:24:12:92
++			23:dd:4a:79:55:a6:69:5f:91:21:39:39:d3:d6:bb:77
++			38:57:76:2b:93:34:c1:2b:6f:bd:79:13:b8:0a:79:37
++			62:a4:2b:08:83:6d:20:4c:77:31:7a:58:37:a0:05:69
++			29:70:c5:41:28:6e:a5:cd:69:87:c6:51:ae:16:e8:2b
++			46:03:60:dd:20:be:ef:d0:95:22:99:75:37:7c:ab:cc
++			e5:be:85:d2:f9:12:e1:b7:dc:ca:4d:a0:ec:a4:9e:da
++			64:f0:85:b6:03:d5:36:ad:69:c7:78:e6:95:0b:23:97
++			4c:87:9a:9c:c4:b5:8c:a3:53:76:57:68:f1:3f:d7:68
++			48:c5:e7:0e:0d:22:75:0b:a0:d0:09:4f:78:6e:41:7c
++			16:9d:0e:9c:38:96:b1:95:58:47:b3:48:8e:9e:d1:e9
++			a5:ef:c5:75:72:48:b4:4b:8d:f3:09:be:ee:b0:9a:bd
++			3c:69:75:bd:e0:ee:e7:40:48:13:46:7c:c7:da:3d:9d
++			de:f1:7a:95:0b:11:a5:22:63:19:0e:04:86:06:d6:5d
++			67:22:b9:87:6b:2d:da:27:8a:ff:f6:53:52:3a:dc:9a
++			11:7a:c7:2d:ac:cc:d7:20:6e:83:63:92:f6:29:58:08
++			da:b1:2d:4c:4e:8b:ca:a7:23:ea:95:c5:4d:25:20:94
++			af:7f:d5:bd:3c:09:3d:1f:b7:06:b5:00:9d:3a:ea:31
++			01:20:95:1d:75:0d:2d:df:12:d5:d8:24:39:85:f6:4e
++			92:9b:8d:fc:ab:d0:7f:09:cc:5f:de:ba:58:78:13:53
++			6c:dc:0e:00:d7:fa:07:84:be:09:d8:1f:30:6c:6d:6a
++			63:23:4c:72:cb:32:dd:61:74:38:44:12:ad:06:32:58
++			38:ac:8d:20:a8:04:53:e5:1f:11:2b:78:1d:ad:f6:bd
++			42:6b:2a:79:cc:41:3f:87:18:d0:54:89:6d:33:2c:74
++			99
++		Exponent (bits 24):
++			01:00:01
++	Extensions:
++		Basic Constraints (critical):
++			Certificate Authority (CA): FALSE
++		Key Usage (critical):
++			Digital signature.
++			Key encipherment.
++		Subject Key Identifier (not critical):
++			5c950364c31fe0d0cb010212c438d81a5ed86afb
++		Authority Key Identifier (not critical):
++			8be273e3d4c74034f02e598ab0e0a33fe8ce67ec
++Other Information:
++	Public Key ID:
++		sha1:5c950364c31fe0d0cb010212c438d81a5ed86afb
++		sha256:b6e3f7b2f2bc04577f686507b6f3d9ce149c1e8d3e2364805ea754e0ef678046
++	Public Key PIN:
++		pin-sha256:tuP3svK8BFd/aGUHtvPZzhScHo0+I2SAXqdU4O9ngEY=
++
++
++
++Signing certificate...
++Generating a 3072 bit RSA private key...
++Generating a self signed certificate...
++X.509 Certificate Information:
++	Version: 3
++	Serial Number (hex): 76af4e0b1edf1e50807af3253a30e5073ade1045
++	Validity:
++		Not Before: Sun Dec 06 16:10:20 UTC 2026
++		Not After: Sun Nov 05 16:10:20 UTC 2028
++	Subject: CN=rhonabwy_2,O=babelouest
++	Subject Public Key Algorithm: RSA
++	Algorithm Security Level: High (3072 bits)
++		Modulus (bits 3072):
++			00:a3:65:6b:19:e2:de:21:66:2e:f6:4e:d0:70:70:0a
++			a1:1d:9a:d0:e6:5d:5a:80:9f:39:06:08:7f:37:d4:92
++			4e:08:70:76:f2:19:ad:13:be:5d:27:03:05:21:e3:d2
++			54:c1:17:75:ff:b1:c0:ea:2e:3a:3f:88:d8:ac:7a:80
++			17:b9:23:00:b6:8c:c1:1d:a9:d4:ef:19:51:23:0d:60
++			d4:41:80:10:37:c8:ca:fb:2c:1f:8f:19:d1:c2:5a:aa
++			1d:a0:1c:0d:b4:9f:d9:06:88:0c:f5:85:72:3b:eb:c7
++			22:d4:05:6c:8f:cb:73:7f:3c:e5:5d:af:a9:d9:52:2d
++			cd:c4:aa:44:43:e7:9d:f6:4e:f3:8d:e8:ae:c6:4e:43
++			11:2c:fb:20:25:12:bb:53:0c:ba:28:20:0f:96:97:04
++			23:a6:91:5b:c4:5c:71:07:e8:6f:bc:23:1a:de:86:1d
++			cf:df:cd:b5:15:08:61:ad:63:16:44:ed:be:ba:b7:b6
++			5f:76:1e:6b:4b:b5:39:9f:02:9c:21:d9:38:14:dc:a1
++			10:4c:0d:45:23:a0:1c:e1:bb:42:df:45:3c:b0:30:30
++			f3:ca:db:16:82:54:e7:95:97:3b:26:02:b0:d0:2f:e8
++			79:65:64:23:8b:bc:54:62:b2:76:fd:0c:1e:8c:62:90
++			52:93:2a:36:93:93:1f:ef:36:a4:b3:79:aa:fe:8f:c1
++			25:b1:92:1a:e3:33:9b:e6:23:27:6f:a4:08:0e:68:96
++			10:e4:42:67:20:fa:db:f3:f2:38:ca:d5:5d:3a:71:06
++			27:0b:f9:c4:86:13:e3:ed:f1:3a:91:93:da:d9:98:96
++			fb:cf:cc:ce:e6:20:3a:1c:a8:27:7e:b8:5f:bd:57:8a
++			2a:6c:15:98:80:39:de:87:fd:c5:fb:6a:7a:f2:52:b2
++			82:a3:bf:dc:d7:2f:59:33:43:9c:47:e8:02:2a:70:77
++			46:37:40:91:ca:0d:a5:2c:9e:9b:af:b2:72:ad:d6:72
++			61
++		Exponent (bits 24):
++			01:00:01
++	Extensions:
++		Basic Constraints (critical):
++			Certificate Authority (CA): TRUE
++		Key Usage (critical):
++			Digital signature.
++			Certificate signing.
++		Subject Key Identifier (not critical):
++			2f2bd1d256f54e4bc9f6c298187c68994e5649f5
++Other Information:
++	Public Key ID:
++		sha1:2f2bd1d256f54e4bc9f6c298187c68994e5649f5
++		sha256:5086e629769ba2282b6acccb914b879bab679e469ba8d8305bce4fdd06680b03
++	Public Key PIN:
++		pin-sha256:UIbmKXaboigraszLkUuHm6tnnkabqNgwW85P3QZoCwM=
++
++
++
++Signing certificate...
++Generating a 3072 bit RSA private key...
++Generating a signed certificate...
++X.509 Certificate Information:
++	Version: 3
++	Serial Number (hex): 096089161783d8fcaad648f5d320d93312d78eba
++	Validity:
++		Not Before: Sun Dec 06 16:10:20 UTC 2026
++		Not After: Sun Nov 21 16:10:20 UTC 2027
++	Subject: CN=Dave Lopper,O=babelouest
++	Subject Public Key Algorithm: RSA
++	Algorithm Security Level: High (3072 bits)
++		Modulus (bits 3072):
++			00:b8:ce:f2:1c:dc:e0:e0:4d:16:a2:72:10:31:a6:72
++			c9:08:90:66:45:fe:f3:cc:ff:13:73:e8:93:6c:0a:d3
++			50:98:18:b6:fb:07:a8:37:e0:8f:a9:35:9d:fe:6f:c3
++			22:9b:ed:2c:20:ba:14:10:5a:31:7d:34:00:c3:f5:49
++			8e:19:97:f6:2a:da:df:b1:23:46:7d:ff:86:b5:66:1c
++			a3:26:8d:90:5c:87:cd:10:1f:b6:7e:0e:f7:29:23:00
++			5a:b7:74:54:48:5a:19:e3:c6:c1:bb:96:48:09:e7:18
++			19:81:14:1a:7f:11:79:9e:f3:f4:31:e9:5e:5a:06:d2
++			a2:40:96:8b:0d:3b:27:02:7c:7d:38:a8:d9:d7:9b:d9
++			50:04:c4:0f:0d:67:92:b1:09:f3:ee:3c:9a:f3:6e:6a
++			3a:d6:a1:98:42:64:4b:56:7b:c5:5e:0b:a4:16:1b:91
++			7f:b3:3b:45:f0:f8:28:70:5b:90:d1:ce:81:e4:33:e1
++			9a:cb:99:c3:de:99:9e:58:98:fe:75:c8:c7:37:4c:00
++			3f:d1:7c:93:96:c5:b1:ab:45:68:f4:40:c4:99:4c:c1
++			73:08:65:3f:32:a3:3d:71:28:55:cc:90:0e:6d:49:1e
++			3a:ce:60:f8:dd:8b:66:4e:3c:ec:20:0b:91:e8:e5:6d
++			db:93:96:78:8d:a4:4e:90:bd:3a:72:f1:02:c6:f7:eb
++			39:17:29:27:27:a3:54:0c:58:f4:cc:65:12:0d:00:87
++			1b:ce:33:5c:f6:64:5a:9b:df:ae:d7:7b:f8:3f:d3:e2
++			59:40:9f:47:d0:a8:d6:1d:a6:e7:d4:a3:a4:87:05:e6
++			8c:94:09:c5:b1:d8:34:c3:76:9e:72:b9:0d:b5:39:7e
++			7e:3b:af:e4:ad:4e:6f:a5:f4:d5:d0:e4:1f:2a:13:ea
++			a5:65:fa:39:24:b4:c0:5a:e4:d4:75:84:77:61:22:2b
++			88:54:38:37:de:b1:1f:4c:2d:92:a1:04:87:14:f0:4d
++			b1
++		Exponent (bits 24):
++			01:00:01
++	Extensions:
++		Basic Constraints (critical):
++			Certificate Authority (CA): FALSE
++		Key Usage (critical):
++			Digital signature.
++			Key encipherment.
++		Subject Key Identifier (not critical):
++			56fa3c952a337c68e93531cc6a80796f7e54f0ce
++		Authority Key Identifier (not critical):
++			2f2bd1d256f54e4bc9f6c298187c68994e5649f5
++Other Information:
++	Public Key ID:
++		sha1:56fa3c952a337c68e93531cc6a80796f7e54f0ce
++		sha256:051226de35e693cf4c432ae7ef34bc04ea2af7607467b3e54cd38e9c5a9cfe9d
++	Public Key PIN:
++		pin-sha256:BRIm3jXmk89MQyrn7zS8BOoq92B0Z7PlTNOOnFqc/p0=
++
++
++
++Signing certificate...
+--- origsrc/rhonabwy-1.1.13/test/cert/fullchain-error.crt	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/fullchain-error.crt	2026-12-06 16:10:20.842044900 +0000
+@@ -0,0 +1,50 @@
++-----BEGIN CERTIFICATE-----
++MIIEQzCCAqugAwIBAgIUCWCJFheD2Pyq1kj10yDZMxLXjrowDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMjAe
++Fw0yNjEyMDYxNjEwMjBaFw0yNzExMjExNjEwMjBaMCsxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxFDASBgNVBAMTC0RhdmUgTG9wcGVyMIIBojANBgkqhkiG9w0BAQEFAAOC
++AY8AMIIBigKCAYEAuM7yHNzg4E0WonIQMaZyyQiQZkX+88z/E3Pok2wK01CYGLb7
++B6g34I+pNZ3+b8Mim+0sILoUEFoxfTQAw/VJjhmX9ira37EjRn3/hrVmHKMmjZBc
++h80QH7Z+DvcpIwBat3RUSFoZ48bBu5ZICecYGYEUGn8ReZ7z9DHpXloG0qJAlosN
++OycCfH04qNnXm9lQBMQPDWeSsQnz7jya825qOtahmEJkS1Z7xV4LpBYbkX+zO0Xw
+++ChwW5DRzoHkM+Gay5nD3pmeWJj+dcjHN0wAP9F8k5bFsatFaPRAxJlMwXMIZT8y
++oz1xKFXMkA5tSR46zmD43YtmTjzsIAuR6OVt25OWeI2kTpC9OnLxAsb36zkXKScn
++o1QMWPTMZRINAIcbzjNc9mRam9+u13v4P9PiWUCfR9Co1h2m59SjpIcF5oyUCcWx
++2DTDdp5yuQ21OX5+O6/krU5vpfTV0OQfKhPqpWX6OSS0wFrk1HWEd2EiK4hUODfe
++sR9MLZKhBIcU8E2xAgMBAAGjYDBeMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQD
++AgWgMB0GA1UdDgQWBBRW+jyVKjN8aOk1McxqgHlvflTwzjAfBgNVHSMEGDAWgBQv
++K9HSVvVOS8n2wpgYfGiZTlZJ9TANBgkqhkiG9w0BAQsFAAOCAYEAf60rpAfD7Tw7
++B3UzhLUBHFoiuRiRXvvlV8axuL+uGXl6Q9a9LeGI1CAAfDjG0k0fv1uv6tw5g3Ei
++0MS8ko4R91dwwGylquqSlEB2HiCIubIw4fGgYKf4umQJ71U7i34kLrLaqxagYAJ6
++E9orLUkwjI1kMqxGyJ1HI5kuBluH5wKWMyfGGX8HrDcHNMkg2zqznnEjr+xrBgRy
++pZg4hSlk7f5o/J36l07tz/ASXsO/SRArlIEgk9tXMNESfZybGIdFtbLQS9tninIO
+++ocdq+xvWlFMTVSNjBzzttfEC2sPSpEhffKFF9PmuXMTOqN6qRmGHXY9AQWPX3UF
++4o2LLhuu6UJ8kIi+K4KGrheWE9vHb1NZOdHlDWAQuPm2pmV1Gfrlzg3BHINmpyLT
++2vJFZOpQoN4xENs7ArgYwOSGAtEiYl+I6HKPIFiy1N2NkyzLrPJlIdC/GoP5GLXE
++146xo2CWGfinqkRsE+5N4hGlyZ/4CdikKzkZfGfjI2884xtQ0hgK
++-----END CERTIFICATE-----
++-----BEGIN CERTIFICATE-----
++MIIEJDCCAoygAwIBAgIUMPSe2zNNNK/NMKUhG0JBxk9AUwwwDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMTAe
++Fw0yNjEyMDYxNjEwMjBaFw0yODExMDUxNjEwMjBaMCoxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxEzARBgNVBAMMCnJob25hYnd5XzEwggGiMA0GCSqGSIb3DQEBAQUAA4IB
++jwAwggGKAoIBgQDsNeWyNWwKqbNdvQTqQLt+BHE99AF3NCTmitUWcBEWK0nGI5FJ
++vPwuKcHSuTpcWevoqvQLY4TmpFpRUJW8jAORHxKcwoFafQOfwhrqL/6z2onG8UFD
++QVHXh/jxFYF3SakjzDVN1+2DIZg6qV63y78NRktCtq8k4O4zqyCHB12gzYdBGJW5
++QMCMVp0uIrr1hCET22cckmcDwvpYF4AjC54gIgWRJbCo+r1+JVs7Gb2xFfACxRkX
++m0CmlpXCcfFeQRUjOAPlhhdJ/xUlhfic6crFb+cZnkVabE/D3nq3EcY2TgIjVYSL
++LfVLQaWyOshw8Zo1VKEuyjQSrR5xqJjZk8xBHGqZCziYOF+W5Aiyy0NCMS62pIRW
++1o6Q+G0dl0Wy4z8+qo0YZHaemx9Bf2+5GsggZRFCifkRCBSLb9bUvy1B9R8ekmMQ
++7E2CmHD1lWfj/GUEpZ4v46GgyqBlsP7cMoB1VUBUnglFyWeoZbxY83IZV9Qgyh65
++61UozSf6/WfbNjkCAwEAAaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8E
++BAMCAoQwHQYDVR0OBBYEFIvic+PUx0A08C5ZirDgoz/ozmfsMA0GCSqGSIb3DQEB
++CwUAA4IBgQDG16pH3z1k96pjToaXHdvhX+puRn03e8VshHf78wsq+U/xA8ny/vME
++JsW9MDT3IlR5iqN4m5JR79mehiQBnBzvFNP4ObXCLYxvp4wLJdwb3pz8EX0zCITP
++QI7fVZnJ1jtqsw36C6DDunAGj0H4bb9doNGCG2bb9av8DkC//TAuWHG8bdlqjmqA
++n0pbxUVwwjTeBrLYuf0zLQAK5XGmb3IMkkn49scqwMisunox9MdFE6TTLrfiAOVv
++SL3jKAY2AiJtu995vlhyIgTZMaal1eK2jacsQKuoNWvDD81h3+s9+L71KUPR6tRl
++JlX67ZWxivIjXh5eJtMFPCR9QNHZ+dlcxQvM2Fj5azF8Egebc+VilSsGC23xLp/O
++ZghibiVL+kHUQEtYZFyAfbQ3Ub2ZEf4eIjYVZuVkS7EtSZB2xndwWuDYhJloADtf
++VnsVLtKfa2VElDZ81y4QSQtttr7sini1RmApoLeIfgQnlGO9EmslfHITnbEkdSZv
++a6UhhDzYQ5k=
++-----END CERTIFICATE-----
+--- origsrc/rhonabwy-1.1.13/test/cert/fullchain1.crt	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/fullchain1.crt	2026-12-06 16:10:20.806203400 +0000
+@@ -0,0 +1,50 @@
++-----BEGIN CERTIFICATE-----
++MIIEQzCCAqugAwIBAgIUMDSNjL8uCcfdDbcFCCccQe831g4wDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMTAe
++Fw0yNjEyMDYxNjEwMjBaFw0yNzExMjExNjEwMjBaMCsxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxFDASBgNVBAMTC0RhdmUgTG9wcGVyMIIBojANBgkqhkiG9w0BAQEFAAOC
++AY8AMIIBigKCAYEAv3rof43eZsTOEAENJBKSI91KeVWmaV+RITk509a7dzhXdiuT
++NMErb715E7gKeTdipCsIg20gTHcxelg3oAVpKXDFQShupc1ph8ZRrhboK0YDYN0g
++vu/QlSKZdTd8q8zlvoXS+RLht9zKTaDspJ7aZPCFtgPVNq1px3jmlQsjl0yHmpzE
++tYyjU3ZXaPE/12hIxecODSJ1C6DQCU94bkF8Fp0OnDiWsZVYR7NIjp7R6aXvxXVy
++SLRLjfMJvu6wmr08aXW94O7nQEgTRnzH2j2d3vF6lQsRpSJjGQ4EhgbWXWciuYdr
++Ldoniv/2U1I63JoResctrMzXIG6DY5L2KVgI2rEtTE6Lyqcj6pXFTSUglK9/1b08
++CT0ftwa1AJ066jEBIJUddQ0t3xLV2CQ5hfZOkpuN/KvQfwnMX966WHgTU2zcDgDX
+++geEvgnYHzBsbWpjI0xyyzLdYXQ4RBKtBjJYOKyNIKgEU+UfESt4Ha32vUJrKnnM
++QT+HGNBUiW0zLHSZAgMBAAGjYDBeMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQD
++AgWgMB0GA1UdDgQWBBRclQNkwx/g0MsBAhLEONgaXthq+zAfBgNVHSMEGDAWgBSL
++4nPj1MdANPAuWYqw4KM/6M5n7DANBgkqhkiG9w0BAQsFAAOCAYEAIdMglqeuuT9Q
++G+tkjSy6GV9f8RlhfU7x8fzFi83X35e2aPJWJto5jsqKgT1BR5q40ecIEdcM3xyi
++RwDPw5VBIiMEZo/45FsILxOYQkovMqesvjkuIK4KujKts/HGGkI3M5G5E9jyM9WN
++gwvWGAXYSMk9Jr/tOretukBGUrz6wcStaXPHnoiFipLS3VNkc4wwCoz5kEm1ccNT
++7MlK1538rkuYzrV4VLFf+vR8sh6qkTs/QOsWZIW9L77ReHS1dr+y/7UbOsrqXn58
++ko6QJDG/AoJwgE78ECGcNFh9l+741lnQsKuyaKRmTfUena9ME0KknGtSdDUDo+nl
++YBFH3jSEQUrrXpmSL29CaftSYRo9Sp5Osk7VxJaqnnRbQ3eupC5Xuj5U9PIPdyZp
++OvhshnhCqyqXGQWV+fNxcMv6ugX01zeSxczroYkpptZAzZJ/+LmRrUsLZuHPrXk/
++EOK2ou7ShURlKA3HfGM+HZM+uczPkmOWhj9xqPe6a08oztf36154
++-----END CERTIFICATE-----
++-----BEGIN CERTIFICATE-----
++MIIEJDCCAoygAwIBAgIUMPSe2zNNNK/NMKUhG0JBxk9AUwwwDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMTAe
++Fw0yNjEyMDYxNjEwMjBaFw0yODExMDUxNjEwMjBaMCoxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxEzARBgNVBAMMCnJob25hYnd5XzEwggGiMA0GCSqGSIb3DQEBAQUAA4IB
++jwAwggGKAoIBgQDsNeWyNWwKqbNdvQTqQLt+BHE99AF3NCTmitUWcBEWK0nGI5FJ
++vPwuKcHSuTpcWevoqvQLY4TmpFpRUJW8jAORHxKcwoFafQOfwhrqL/6z2onG8UFD
++QVHXh/jxFYF3SakjzDVN1+2DIZg6qV63y78NRktCtq8k4O4zqyCHB12gzYdBGJW5
++QMCMVp0uIrr1hCET22cckmcDwvpYF4AjC54gIgWRJbCo+r1+JVs7Gb2xFfACxRkX
++m0CmlpXCcfFeQRUjOAPlhhdJ/xUlhfic6crFb+cZnkVabE/D3nq3EcY2TgIjVYSL
++LfVLQaWyOshw8Zo1VKEuyjQSrR5xqJjZk8xBHGqZCziYOF+W5Aiyy0NCMS62pIRW
++1o6Q+G0dl0Wy4z8+qo0YZHaemx9Bf2+5GsggZRFCifkRCBSLb9bUvy1B9R8ekmMQ
++7E2CmHD1lWfj/GUEpZ4v46GgyqBlsP7cMoB1VUBUnglFyWeoZbxY83IZV9Qgyh65
++61UozSf6/WfbNjkCAwEAAaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8E
++BAMCAoQwHQYDVR0OBBYEFIvic+PUx0A08C5ZirDgoz/ozmfsMA0GCSqGSIb3DQEB
++CwUAA4IBgQDG16pH3z1k96pjToaXHdvhX+puRn03e8VshHf78wsq+U/xA8ny/vME
++JsW9MDT3IlR5iqN4m5JR79mehiQBnBzvFNP4ObXCLYxvp4wLJdwb3pz8EX0zCITP
++QI7fVZnJ1jtqsw36C6DDunAGj0H4bb9doNGCG2bb9av8DkC//TAuWHG8bdlqjmqA
++n0pbxUVwwjTeBrLYuf0zLQAK5XGmb3IMkkn49scqwMisunox9MdFE6TTLrfiAOVv
++SL3jKAY2AiJtu995vlhyIgTZMaal1eK2jacsQKuoNWvDD81h3+s9+L71KUPR6tRl
++JlX67ZWxivIjXh5eJtMFPCR9QNHZ+dlcxQvM2Fj5azF8Egebc+VilSsGC23xLp/O
++ZghibiVL+kHUQEtYZFyAfbQ3Ub2ZEf4eIjYVZuVkS7EtSZB2xndwWuDYhJloADtf
++VnsVLtKfa2VElDZ81y4QSQtttr7sini1RmApoLeIfgQnlGO9EmslfHITnbEkdSZv
++a6UhhDzYQ5k=
++-----END CERTIFICATE-----
+--- origsrc/rhonabwy-1.1.13/test/cert/fullchain2.crt	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/fullchain2.crt	2026-12-06 16:10:20.824891600 +0000
+@@ -0,0 +1,50 @@
++-----BEGIN CERTIFICATE-----
++MIIEQzCCAqugAwIBAgIUCWCJFheD2Pyq1kj10yDZMxLXjrowDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMjAe
++Fw0yNjEyMDYxNjEwMjBaFw0yNzExMjExNjEwMjBaMCsxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxFDASBgNVBAMTC0RhdmUgTG9wcGVyMIIBojANBgkqhkiG9w0BAQEFAAOC
++AY8AMIIBigKCAYEAuM7yHNzg4E0WonIQMaZyyQiQZkX+88z/E3Pok2wK01CYGLb7
++B6g34I+pNZ3+b8Mim+0sILoUEFoxfTQAw/VJjhmX9ira37EjRn3/hrVmHKMmjZBc
++h80QH7Z+DvcpIwBat3RUSFoZ48bBu5ZICecYGYEUGn8ReZ7z9DHpXloG0qJAlosN
++OycCfH04qNnXm9lQBMQPDWeSsQnz7jya825qOtahmEJkS1Z7xV4LpBYbkX+zO0Xw
+++ChwW5DRzoHkM+Gay5nD3pmeWJj+dcjHN0wAP9F8k5bFsatFaPRAxJlMwXMIZT8y
++oz1xKFXMkA5tSR46zmD43YtmTjzsIAuR6OVt25OWeI2kTpC9OnLxAsb36zkXKScn
++o1QMWPTMZRINAIcbzjNc9mRam9+u13v4P9PiWUCfR9Co1h2m59SjpIcF5oyUCcWx
++2DTDdp5yuQ21OX5+O6/krU5vpfTV0OQfKhPqpWX6OSS0wFrk1HWEd2EiK4hUODfe
++sR9MLZKhBIcU8E2xAgMBAAGjYDBeMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQD
++AgWgMB0GA1UdDgQWBBRW+jyVKjN8aOk1McxqgHlvflTwzjAfBgNVHSMEGDAWgBQv
++K9HSVvVOS8n2wpgYfGiZTlZJ9TANBgkqhkiG9w0BAQsFAAOCAYEAf60rpAfD7Tw7
++B3UzhLUBHFoiuRiRXvvlV8axuL+uGXl6Q9a9LeGI1CAAfDjG0k0fv1uv6tw5g3Ei
++0MS8ko4R91dwwGylquqSlEB2HiCIubIw4fGgYKf4umQJ71U7i34kLrLaqxagYAJ6
++E9orLUkwjI1kMqxGyJ1HI5kuBluH5wKWMyfGGX8HrDcHNMkg2zqznnEjr+xrBgRy
++pZg4hSlk7f5o/J36l07tz/ASXsO/SRArlIEgk9tXMNESfZybGIdFtbLQS9tninIO
+++ocdq+xvWlFMTVSNjBzzttfEC2sPSpEhffKFF9PmuXMTOqN6qRmGHXY9AQWPX3UF
++4o2LLhuu6UJ8kIi+K4KGrheWE9vHb1NZOdHlDWAQuPm2pmV1Gfrlzg3BHINmpyLT
++2vJFZOpQoN4xENs7ArgYwOSGAtEiYl+I6HKPIFiy1N2NkyzLrPJlIdC/GoP5GLXE
++146xo2CWGfinqkRsE+5N4hGlyZ/4CdikKzkZfGfjI2884xtQ0hgK
++-----END CERTIFICATE-----
++-----BEGIN CERTIFICATE-----
++MIIEJDCCAoygAwIBAgIUdq9OCx7fHlCAevMlOjDlBzreEEUwDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMjAe
++Fw0yNjEyMDYxNjEwMjBaFw0yODExMDUxNjEwMjBaMCoxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxEzARBgNVBAMMCnJob25hYnd5XzIwggGiMA0GCSqGSIb3DQEBAQUAA4IB
++jwAwggGKAoIBgQCjZWsZ4t4hZi72TtBwcAqhHZrQ5l1agJ85Bgh/N9SSTghwdvIZ
++rRO+XScDBSHj0lTBF3X/scDqLjo/iNiseoAXuSMAtozBHanU7xlRIw1g1EGAEDfI
++yvssH48Z0cJaqh2gHA20n9kGiAz1hXI768ci1AVsj8tzfzzlXa+p2VItzcSqREPn
++nfZO843orsZOQxEs+yAlErtTDLooIA+WlwQjppFbxFxxB+hvvCMa3oYdz9/NtRUI
++Ya1jFkTtvrq3tl92HmtLtTmfApwh2TgU3KEQTA1FI6Ac4btC30U8sDAw88rbFoJU
++55WXOyYCsNAv6HllZCOLvFRisnb9DB6MYpBSkyo2k5Mf7zaks3mq/o/BJbGSGuMz
++m+YjJ2+kCA5olhDkQmcg+tvz8jjK1V06cQYnC/nEhhPj7fE6kZPa2ZiW+8/MzuYg
++OhyoJ364X71XiipsFZiAOd6H/cX7anryUrKCo7/c1y9ZM0OcR+gCKnB3RjdAkcoN
++pSyem6+ycq3WcmECAwEAAaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8E
++BAMCAoQwHQYDVR0OBBYEFC8r0dJW9U5LyfbCmBh8aJlOVkn1MA0GCSqGSIb3DQEB
++CwUAA4IBgQChVGsfVT94hnYIVMcV72EBkhXgUiRDVuWEhzeVgXq29OhmILm43y3v
++xgTczsdkd9qwDLFhpt06TcImgL9bmLvZRV5IDzoPLbFp3TwDI1QszUkfiHzPeEVP
++lQKqhBuGee2pRPLmKOV+uaf186MYX4A5ih4epKvd6qNqzt6HdSk8WIT/6YavNHD4
++/jpfRfv1oV9fttNB0UtacGPjAEdrVS8unfi9WQ+czkO19HJzoJ5Bo8IdBp2B+HCB
++k3pdrw1yjn4ZT/HDDl8XmZZszS1s4hsaQE4yDqQJmexZbYuJWJaRRivrTmt8fYtX
++JhYOrZApHlxtdXYTm7nBMqlM5Oun/XPQU5JT0slIx4No69OgoRcCwwnCqGHuvjIY
++Zeu/gISkWOE56kyqxT5IogH/flZGvOaojGFLRQGm9IX8sVAlXkbSDShuztrCZMP4
+++JQCyJCrD1KlnhCTZC5rs+/73/BTJOZNt6PCczY2/piq5N4NmPhCbgChaWWKv6eJ
++KldNLOgyF9E=
++-----END CERTIFICATE-----
+--- origsrc/rhonabwy-1.1.13/test/cert/root1.crt	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/root1.crt	2026-12-06 16:10:20.025436100 +0000
+@@ -0,0 +1,25 @@
++-----BEGIN CERTIFICATE-----
++MIIEJDCCAoygAwIBAgIUMPSe2zNNNK/NMKUhG0JBxk9AUwwwDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMTAe
++Fw0yNjEyMDYxNjEwMjBaFw0yODExMDUxNjEwMjBaMCoxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxEzARBgNVBAMMCnJob25hYnd5XzEwggGiMA0GCSqGSIb3DQEBAQUAA4IB
++jwAwggGKAoIBgQDsNeWyNWwKqbNdvQTqQLt+BHE99AF3NCTmitUWcBEWK0nGI5FJ
++vPwuKcHSuTpcWevoqvQLY4TmpFpRUJW8jAORHxKcwoFafQOfwhrqL/6z2onG8UFD
++QVHXh/jxFYF3SakjzDVN1+2DIZg6qV63y78NRktCtq8k4O4zqyCHB12gzYdBGJW5
++QMCMVp0uIrr1hCET22cckmcDwvpYF4AjC54gIgWRJbCo+r1+JVs7Gb2xFfACxRkX
++m0CmlpXCcfFeQRUjOAPlhhdJ/xUlhfic6crFb+cZnkVabE/D3nq3EcY2TgIjVYSL
++LfVLQaWyOshw8Zo1VKEuyjQSrR5xqJjZk8xBHGqZCziYOF+W5Aiyy0NCMS62pIRW
++1o6Q+G0dl0Wy4z8+qo0YZHaemx9Bf2+5GsggZRFCifkRCBSLb9bUvy1B9R8ekmMQ
++7E2CmHD1lWfj/GUEpZ4v46GgyqBlsP7cMoB1VUBUnglFyWeoZbxY83IZV9Qgyh65
++61UozSf6/WfbNjkCAwEAAaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8E
++BAMCAoQwHQYDVR0OBBYEFIvic+PUx0A08C5ZirDgoz/ozmfsMA0GCSqGSIb3DQEB
++CwUAA4IBgQDG16pH3z1k96pjToaXHdvhX+puRn03e8VshHf78wsq+U/xA8ny/vME
++JsW9MDT3IlR5iqN4m5JR79mehiQBnBzvFNP4ObXCLYxvp4wLJdwb3pz8EX0zCITP
++QI7fVZnJ1jtqsw36C6DDunAGj0H4bb9doNGCG2bb9av8DkC//TAuWHG8bdlqjmqA
++n0pbxUVwwjTeBrLYuf0zLQAK5XGmb3IMkkn49scqwMisunox9MdFE6TTLrfiAOVv
++SL3jKAY2AiJtu995vlhyIgTZMaal1eK2jacsQKuoNWvDD81h3+s9+L71KUPR6tRl
++JlX67ZWxivIjXh5eJtMFPCR9QNHZ+dlcxQvM2Fj5azF8Egebc+VilSsGC23xLp/O
++ZghibiVL+kHUQEtYZFyAfbQ3Ub2ZEf4eIjYVZuVkS7EtSZB2xndwWuDYhJloADtf
++VnsVLtKfa2VElDZ81y4QSQtttr7sini1RmApoLeIfgQnlGO9EmslfHITnbEkdSZv
++a6UhhDzYQ5k=
++-----END CERTIFICATE-----
+--- origsrc/rhonabwy-1.1.13/test/cert/root1.key	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/root1.key	2026-12-06 16:10:20.001475100 +0000
+@@ -0,0 +1,182 @@
++Public Key Info:
++	Public Key Algorithm: RSA
++	Key Security Level: High (3072 bits)
++
++modulus:
++	00:ec:35:e5:b2:35:6c:0a:a9:b3:5d:bd:04:ea:40:bb
++	7e:04:71:3d:f4:01:77:34:24:e6:8a:d5:16:70:11:16
++	2b:49:c6:23:91:49:bc:fc:2e:29:c1:d2:b9:3a:5c:59
++	eb:e8:aa:f4:0b:63:84:e6:a4:5a:51:50:95:bc:8c:03
++	91:1f:12:9c:c2:81:5a:7d:03:9f:c2:1a:ea:2f:fe:b3
++	da:89:c6:f1:41:43:41:51:d7:87:f8:f1:15:81:77:49
++	a9:23:cc:35:4d:d7:ed:83:21:98:3a:a9:5e:b7:cb:bf
++	0d:46:4b:42:b6:af:24:e0:ee:33:ab:20:87:07:5d:a0
++	cd:87:41:18:95:b9:40:c0:8c:56:9d:2e:22:ba:f5:84
++	21:13:db:67:1c:92:67:03:c2:fa:58:17:80:23:0b:9e
++	20:22:05:91:25:b0:a8:fa:bd:7e:25:5b:3b:19:bd:b1
++	15:f0:02:c5:19:17:9b:40:a6:96:95:c2:71:f1:5e:41
++	15:23:38:03:e5:86:17:49:ff:15:25:85:f8:9c:e9:ca
++	c5:6f:e7:19:9e:45:5a:6c:4f:c3:de:7a:b7:11:c6:36
++	4e:02:23:55:84:8b:2d:f5:4b:41:a5:b2:3a:c8:70:f1
++	9a:35:54:a1:2e:ca:34:12:ad:1e:71:a8:98:d9:93:cc
++	41:1c:6a:99:0b:38:98:38:5f:96:e4:08:b2:cb:43:42
++	31:2e:b6:a4:84:56:d6:8e:90:f8:6d:1d:97:45:b2:e3
++	3f:3e:aa:8d:18:64:76:9e:9b:1f:41:7f:6f:b9:1a:c8
++	20:65:11:42:89:f9:11:08:14:8b:6f:d6:d4:bf:2d:41
++	f5:1f:1e:92:63:10:ec:4d:82:98:70:f5:95:67:e3:fc
++	65:04:a5:9e:2f:e3:a1:a0:ca:a0:65:b0:fe:dc:32:80
++	75:55:40:54:9e:09:45:c9:67:a8:65:bc:58:f3:72:19
++	57:d4:20:ca:1e:b9:eb:55:28:cd:27:fa:fd:67:db:36
++	39:
++
++public exponent:
++	01:00:01:
++
++private exponent:
++	00:c4:29:0a:44:d1:7a:94:ec:53:09:80:84:89:69:12
++	8b:57:73:17:89:00:82:96:ea:22:0e:9f:61:4f:d5:d0
++	bc:48:3a:e4:a4:ae:40:e4:88:0d:a3:69:b4:eb:53:70
++	55:aa:55:f5:ef:53:49:36:24:bc:e0:94:74:95:2d:0d
++	75:42:01:b9:ef:09:6f:35:2c:82:4a:b7:01:4e:b4:4d
++	76:2a:3e:ed:71:4e:41:fb:8e:6a:dc:00:91:e4:7f:44
++	cb:d2:ef:ae:40:a4:16:19:75:17:af:77:a2:32:2e:60
++	cd:cc:57:89:e2:9e:56:98:f9:18:2d:80:08:c2:c4:2d
++	5b:21:7c:9c:c7:12:1e:45:09:06:90:e7:94:6e:00:a0
++	26:bc:0f:d3:74:75:dc:58:d2:5e:06:34:15:f4:84:9c
++	5f:81:01:70:85:85:4c:ff:55:c8:61:8b:7e:ec:24:8c
++	e0:73:fe:48:e2:4a:a9:62:aa:35:99:ce:ed:c3:0d:8c
++	2b:42:23:36:df:77:bb:26:cc:c9:11:be:9b:5f:18:45
++	55:ae:55:e0:0b:74:4a:39:04:c0:2c:9c:5e:d6:3e:9a
++	e9:d4:a8:9f:d6:73:27:eb:01:61:5f:3f:eb:c7:2d:78
++	c5:19:59:a8:66:39:0b:9b:c9:03:20:c3:ee:8f:81:3e
++	b5:ad:f3:26:ee:e9:5c:b1:91:b3:19:97:4f:01:71:13
++	e0:31:7b:db:72:29:26:a7:cb:2e:a8:98:44:13:f8:38
++	18:f6:fb:b9:fc:34:a9:2f:9d:24:1b:91:ab:b8:fb:b7
++	42:5a:09:b0:0e:77:60:8c:09:92:f0:e7:27:86:de:30
++	5f:6c:3b:25:b7:f1:79:17:26:b7:fd:d4:79:57:47:5e
++	1e:9f:88:2f:44:de:60:71:80:6f:2c:eb:5f:c6:21:e7
++	f0:8b:8a:1d:c6:01:bd:7f:24:29:ab:c7:25:ea:47:c1
++	e4:83:57:05:54:8d:28:b5:ce:1d:89:5d:0a:ab:68:41
++	d1:
++
++prime1:
++	00:fa:36:cc:b0:ad:77:43:09:67:5f:c8:8b:4b:c0:44
++	93:41:3d:61:49:93:b7:fd:b6:99:f4:c2:1f:50:30:41
++	81:42:f7:32:aa:c0:be:c0:98:5b:88:76:b3:f7:51:dc
++	28:4a:9a:e8:28:cc:ca:38:9e:53:8a:f1:85:b0:38:77
++	42:03:36:95:ca:30:42:e6:64:c6:ff:be:75:72:34:4e
++	54:58:72:c8:5f:7a:b4:75:c9:a3:9f:b5:be:ff:f5:82
++	4c:f3:81:3d:02:ff:ad:1b:ed:b1:4d:e5:62:f7:b7:dd
++	c3:dd:6c:aa:a6:f3:99:f7:1b:a3:c6:07:76:b5:8f:e4
++	0e:c0:6a:d6:a1:63:5c:ae:d8:1d:3d:b1:c4:a3:94:05
++	8c:88:24:2b:63:48:10:14:f5:61:65:dd:d2:f6:72:5e
++	71:b4:14:f4:cd:40:e6:01:37:0a:7f:65:af:69:9d:09
++	6a:01:1b:68:e8:07:a5:9f:d3:b4:52:95:64:81:22:e9
++	4d:
++
++prime2:
++	00:f1:ac:33:57:6a:6b:31:47:83:c6:6d:9f:86:a5:2b
++	3c:56:d3:4e:fd:4d:48:3a:31:bb:92:46:bd:e8:ee:28
++	e0:99:36:13:d4:d7:ac:73:c6:39:85:b5:cf:22:d8:ee
++	c7:18:94:18:1a:df:50:ae:d7:7e:fd:2a:6c:33:70:10
++	a4:71:fb:63:ce:98:26:c2:28:2b:ee:cb:d3:07:e6:67
++	af:8f:dd:3f:a4:46:b3:98:e5:07:46:d5:21:f2:18:c7
++	f5:03:10:6f:5b:e2:a4:8c:1d:c5:0f:a6:ad:8d:c1:9c
++	11:54:7f:cb:b0:2a:d9:a7:82:74:b8:90:ad:c7:95:d0
++	f1:ff:d8:1b:87:51:69:07:0c:0f:2c:09:ad:3c:71:2a
++	7a:7a:bb:b6:e0:3e:20:ae:57:0e:62:7b:9b:c3:7f:e1
++	34:45:f0:0a:42:4d:f9:ec:69:00:4d:47:c1:f2:de:2e
++	92:8d:5d:a5:88:52:8b:af:8d:67:54:eb:e2:36:19:aa
++	9d:
++
++coefficient:
++	63:f8:44:26:34:3c:ba:5b:cd:13:74:26:26:1c:bc:c8
++	f3:c2:bf:fe:e3:24:53:d3:0f:67:22:68:8f:0f:1a:38
++	3a:24:35:81:3a:e3:6e:a4:34:ff:0f:84:a3:9f:98:55
++	a1:14:36:67:d9:51:c2:10:a0:95:57:1d:51:cb:40:33
++	cc:45:5c:e6:9f:b7:3c:88:63:68:fc:09:72:5d:c9:e4
++	5e:a6:a6:81:52:8c:69:18:76:83:da:a3:83:ae:43:a2
++	97:dd:18:62:17:91:1d:f2:81:36:e8:d4:15:e5:ef:48
++	6a:ca:f1:9c:99:5c:1d:6e:42:63:68:11:f8:bc:d8:08
++	6d:c8:b2:42:e0:8b:67:7e:d3:72:79:78:d8:98:54:d0
++	42:41:fe:5e:4d:0a:bb:ad:65:00:19:20:91:db:f3:f0
++	74:06:2c:a0:ae:06:fb:eb:37:79:3f:11:52:5e:2b:22
++	1e:80:e9:6c:3d:c1:61:fa:0d:b8:48:80:9d:10:27:7e
++	
++
++exp1:
++	5a:6e:4f:d0:53:01:55:83:22:8f:65:a5:a2:7d:1c:cb
++	b3:ba:81:5c:dc:3c:95:3f:d7:a8:b4:38:28:fd:27:cf
++	95:ea:4d:af:94:f5:dc:19:b4:8b:3f:8b:8f:89:50:6e
++	67:78:51:0b:dd:e8:00:4a:88:9b:20:eb:56:63:32:06
++	f3:ae:58:b8:b8:74:95:5c:3a:e7:d7:68:0f:1c:84:6a
++	cb:84:c0:92:71:80:a3:49:7b:0f:8f:da:36:1b:ff:39
++	dc:90:0b:02:f8:71:12:34:f7:ed:d5:47:cd:8b:f0:64
++	87:b4:6c:80:e6:6d:f0:f7:56:5b:8d:fb:03:67:bb:de
++	f1:00:2c:0e:2c:21:25:38:0a:69:6f:c4:47:f2:89:86
++	de:f5:63:91:00:4c:7f:a6:a7:ca:ef:3e:fd:bf:1c:0f
++	30:2c:9a:c5:4b:fd:54:d7:15:be:31:7c:12:49:a5:4b
++	60:97:0d:75:3e:be:47:63:76:3a:9a:af:b6:54:6d:c9
++	
++
++exp2:
++	00:b6:8e:a0:11:ee:9f:9e:90:29:28:e1:72:5a:21:b6
++	b1:53:dd:37:93:fc:a7:0c:de:b8:94:5c:bf:e4:8e:d3
++	6e:26:0e:45:98:c8:7a:ca:d1:f8:6d:da:d2:e7:bd:fb
++	51:86:6d:88:6f:f4:35:5c:7e:08:bd:71:28:5f:0a:ce
++	67:8a:7a:9e:00:57:cb:1f:6b:7d:14:5b:ff:c3:bd:f6
++	a1:16:09:c9:a3:6c:8d:0a:78:27:b1:08:1b:26:68:35
++	d4:0d:46:82:f8:64:12:6c:8d:a8:68:94:3e:12:11:28
++	b5:a6:a1:0a:da:be:e3:bf:b7:ba:38:19:82:4c:7c:0d
++	64:61:21:7c:5a:11:d3:46:b1:83:5c:7e:ca:d0:17:a4
++	40:f5:29:8b:91:85:1c:e6:d5:78:56:48:8d:77:76:c8
++	45:d6:76:e7:29:03:02:41:e5:67:86:f9:27:b7:30:c2
++	f9:8d:b4:29:f0:fa:79:ee:58:e0:af:b3:a8:23:b9:eb
++	b9:
++
++
++Public Key PIN:
++	pin-sha256:qy9fuv3z9r+My8rt2GBlMhQgdP9AoYfGDs6IgKxZ0TE=
++Public Key ID:
++	sha256:ab2f5fbafdf3f6bf8ccbcaedd8606532142074ff40a187c60ece8880ac59d131
++	sha1:8be273e3d4c74034f02e598ab0e0a33fe8ce67ec
++
++-----BEGIN RSA PRIVATE KEY-----
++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
++-----END RSA PRIVATE KEY-----
+--- origsrc/rhonabwy-1.1.13/test/cert/root2.crt	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/root2.crt	2026-12-06 16:10:20.647752300 +0000
+@@ -0,0 +1,25 @@
++-----BEGIN CERTIFICATE-----
++MIIEJDCCAoygAwIBAgIUdq9OCx7fHlCAevMlOjDlBzreEEUwDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMjAe
++Fw0yNjEyMDYxNjEwMjBaFw0yODExMDUxNjEwMjBaMCoxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxEzARBgNVBAMMCnJob25hYnd5XzIwggGiMA0GCSqGSIb3DQEBAQUAA4IB
++jwAwggGKAoIBgQCjZWsZ4t4hZi72TtBwcAqhHZrQ5l1agJ85Bgh/N9SSTghwdvIZ
++rRO+XScDBSHj0lTBF3X/scDqLjo/iNiseoAXuSMAtozBHanU7xlRIw1g1EGAEDfI
++yvssH48Z0cJaqh2gHA20n9kGiAz1hXI768ci1AVsj8tzfzzlXa+p2VItzcSqREPn
++nfZO843orsZOQxEs+yAlErtTDLooIA+WlwQjppFbxFxxB+hvvCMa3oYdz9/NtRUI
++Ya1jFkTtvrq3tl92HmtLtTmfApwh2TgU3KEQTA1FI6Ac4btC30U8sDAw88rbFoJU
++55WXOyYCsNAv6HllZCOLvFRisnb9DB6MYpBSkyo2k5Mf7zaks3mq/o/BJbGSGuMz
++m+YjJ2+kCA5olhDkQmcg+tvz8jjK1V06cQYnC/nEhhPj7fE6kZPa2ZiW+8/MzuYg
++OhyoJ364X71XiipsFZiAOd6H/cX7anryUrKCo7/c1y9ZM0OcR+gCKnB3RjdAkcoN
++pSyem6+ycq3WcmECAwEAAaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8E
++BAMCAoQwHQYDVR0OBBYEFC8r0dJW9U5LyfbCmBh8aJlOVkn1MA0GCSqGSIb3DQEB
++CwUAA4IBgQChVGsfVT94hnYIVMcV72EBkhXgUiRDVuWEhzeVgXq29OhmILm43y3v
++xgTczsdkd9qwDLFhpt06TcImgL9bmLvZRV5IDzoPLbFp3TwDI1QszUkfiHzPeEVP
++lQKqhBuGee2pRPLmKOV+uaf186MYX4A5ih4epKvd6qNqzt6HdSk8WIT/6YavNHD4
++/jpfRfv1oV9fttNB0UtacGPjAEdrVS8unfi9WQ+czkO19HJzoJ5Bo8IdBp2B+HCB
++k3pdrw1yjn4ZT/HDDl8XmZZszS1s4hsaQE4yDqQJmexZbYuJWJaRRivrTmt8fYtX
++JhYOrZApHlxtdXYTm7nBMqlM5Oun/XPQU5JT0slIx4No69OgoRcCwwnCqGHuvjIY
++Zeu/gISkWOE56kyqxT5IogH/flZGvOaojGFLRQGm9IX8sVAlXkbSDShuztrCZMP4
+++JQCyJCrD1KlnhCTZC5rs+/73/BTJOZNt6PCczY2/piq5N4NmPhCbgChaWWKv6eJ
++KldNLOgyF9E=
++-----END CERTIFICATE-----
+--- origsrc/rhonabwy-1.1.13/test/cert/root2.key	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/root2.key	2026-12-06 16:10:20.624057000 +0000
+@@ -0,0 +1,182 @@
++Public Key Info:
++	Public Key Algorithm: RSA
++	Key Security Level: High (3072 bits)
++
++modulus:
++	00:a3:65:6b:19:e2:de:21:66:2e:f6:4e:d0:70:70:0a
++	a1:1d:9a:d0:e6:5d:5a:80:9f:39:06:08:7f:37:d4:92
++	4e:08:70:76:f2:19:ad:13:be:5d:27:03:05:21:e3:d2
++	54:c1:17:75:ff:b1:c0:ea:2e:3a:3f:88:d8:ac:7a:80
++	17:b9:23:00:b6:8c:c1:1d:a9:d4:ef:19:51:23:0d:60
++	d4:41:80:10:37:c8:ca:fb:2c:1f:8f:19:d1:c2:5a:aa
++	1d:a0:1c:0d:b4:9f:d9:06:88:0c:f5:85:72:3b:eb:c7
++	22:d4:05:6c:8f:cb:73:7f:3c:e5:5d:af:a9:d9:52:2d
++	cd:c4:aa:44:43:e7:9d:f6:4e:f3:8d:e8:ae:c6:4e:43
++	11:2c:fb:20:25:12:bb:53:0c:ba:28:20:0f:96:97:04
++	23:a6:91:5b:c4:5c:71:07:e8:6f:bc:23:1a:de:86:1d
++	cf:df:cd:b5:15:08:61:ad:63:16:44:ed:be:ba:b7:b6
++	5f:76:1e:6b:4b:b5:39:9f:02:9c:21:d9:38:14:dc:a1
++	10:4c:0d:45:23:a0:1c:e1:bb:42:df:45:3c:b0:30:30
++	f3:ca:db:16:82:54:e7:95:97:3b:26:02:b0:d0:2f:e8
++	79:65:64:23:8b:bc:54:62:b2:76:fd:0c:1e:8c:62:90
++	52:93:2a:36:93:93:1f:ef:36:a4:b3:79:aa:fe:8f:c1
++	25:b1:92:1a:e3:33:9b:e6:23:27:6f:a4:08:0e:68:96
++	10:e4:42:67:20:fa:db:f3:f2:38:ca:d5:5d:3a:71:06
++	27:0b:f9:c4:86:13:e3:ed:f1:3a:91:93:da:d9:98:96
++	fb:cf:cc:ce:e6:20:3a:1c:a8:27:7e:b8:5f:bd:57:8a
++	2a:6c:15:98:80:39:de:87:fd:c5:fb:6a:7a:f2:52:b2
++	82:a3:bf:dc:d7:2f:59:33:43:9c:47:e8:02:2a:70:77
++	46:37:40:91:ca:0d:a5:2c:9e:9b:af:b2:72:ad:d6:72
++	61:
++
++public exponent:
++	01:00:01:
++
++private exponent:
++	00:94:17:29:58:ce:db:d0:9d:92:56:be:db:ff:ec:2c
++	56:16:44:e8:ac:c1:53:73:5b:dc:0c:f1:ca:8b:c9:67
++	c8:bd:b1:60:bc:d0:34:a3:be:57:23:32:83:86:51:bb
++	a2:01:57:c8:24:b4:f0:49:cf:18:0f:d9:71:b7:f1:57
++	03:29:52:e6:24:8d:b1:c1:b6:d9:3c:d3:4f:4c:5b:a5
++	b4:fa:a0:9d:12:52:34:56:2d:89:74:e3:4b:cf:c0:e8
++	89:ed:41:3f:d2:c3:45:a9:bb:c9:33:05:7d:a1:7d:72
++	80:c8:75:1a:0d:c1:b1:ae:52:7c:f7:ca:6c:40:81:50
++	ee:3c:1e:ad:bc:75:c2:1f:29:33:69:1c:c8:bb:06:d7
++	96:4b:94:57:70:02:68:31:3f:49:c1:70:3d:70:98:f2
++	b1:75:18:2d:79:ec:e6:ac:ea:27:ca:f6:6e:35:dc:8c
++	4c:89:65:21:88:2c:8e:8a:dd:51:a3:ab:6e:c0:40:1d
++	53:38:8e:55:34:3c:a3:77:ce:50:21:c8:e1:02:1d:c9
++	58:32:94:ab:8f:6f:5b:9c:0f:3b:d7:43:7a:1b:68:1a
++	0f:9b:c9:9e:3c:18:1f:c5:9d:a6:d6:df:91:c1:90:92
++	48:07:6e:9f:95:12:2c:9d:7a:9d:44:1e:d9:86:76:df
++	fc:e2:a3:6c:e8:20:58:a4:6d:6e:03:af:c7:1f:84:54
++	be:2f:cc:74:9c:ce:67:c4:e1:92:42:11:37:0e:1a:4a
++	e9:72:a2:37:4a:21:da:22:79:fa:3f:85:5b:17:85:af
++	d8:74:81:c1:a3:39:40:58:27:a1:14:62:c3:b0:3c:09
++	f7:4b:b6:80:aa:e8:25:0e:a1:f3:5c:a5:80:6c:d3:43
++	60:71:87:5c:d4:11:2d:71:14:90:7c:6f:99:0f:ea:bf
++	2e:15:9b:cd:52:57:82:94:a5:88:48:85:99:7e:13:70
++	e8:48:7d:0f:dd:1a:e8:fa:ba:b8:29:d0:b7:a4:28:94
++	81:
++
++prime1:
++	00:c0:9d:73:96:9d:63:12:e8:1a:f6:8f:26:52:3b:27
++	13:c8:6a:95:df:cb:d2:1c:f6:62:a8:a5:03:73:f4:f5
++	59:89:b1:8c:74:4b:9b:35:be:f8:43:03:c6:23:36:fe
++	ac:55:ef:b9:48:53:65:74:7f:46:57:02:27:fa:da:fb
++	68:a6:cf:70:67:cd:9f:a7:45:0d:b6:69:b2:ea:c0:a4
++	99:ce:0b:00:cf:20:a4:cd:d8:be:8d:a5:0a:dc:20:cb
++	30:57:53:5b:42:bf:69:c0:f4:86:8c:9e:6b:18:58:b4
++	e7:66:a9:b6:02:0c:3b:c8:cd:86:bf:df:b7:1c:56:b7
++	47:7d:c8:7d:f8:90:67:1a:6d:a2:15:d1:d2:e8:44:61
++	1c:bf:1c:79:78:f4:f1:23:ba:d9:11:cb:23:d5:6c:50
++	01:a9:f4:b9:16:ab:25:e5:f7:28:40:04:d7:7e:63:ff
++	c5:0d:7f:cb:0e:94:6f:5f:e6:ea:b5:ad:78:e5:b4:43
++	c9:
++
++prime2:
++	00:d9:2a:78:00:98:44:1a:6f:57:51:c7:f5:5a:8b:03
++	fd:60:62:a3:86:39:49:36:01:04:49:01:9a:b8:bc:32
++	3b:eb:7e:43:6c:de:b9:c2:d1:ec:7a:b8:55:bc:d0:6b
++	04:a4:67:03:f9:26:b5:67:3e:26:b7:23:e0:38:61:b8
++	b4:4b:f2:71:18:65:b9:15:11:b8:fa:f3:90:31:c1:b2
++	ac:f3:ba:f0:8f:57:7b:4f:09:b8:bf:39:d9:55:10:70
++	b4:d2:fa:d8:e3:94:87:e0:69:a3:9e:0a:f9:37:03:0e
++	15:16:93:83:c8:be:47:35:8b:08:0f:82:29:5d:1c:ef
++	e2:fb:18:71:17:50:0e:13:b4:8b:16:70:8e:b3:8f:f5
++	0d:23:29:09:88:74:56:a3:76:3f:ec:fe:0e:98:b0:a2
++	ae:f3:52:0d:94:cb:08:ba:5d:5e:b4:84:59:3f:10:76
++	50:f2:49:8d:d7:3e:42:43:f7:25:85:dd:13:b0:6d:95
++	d9:
++
++coefficient:
++	47:88:8d:8d:53:6e:cd:be:fd:e2:53:39:3e:d4:32:c1
++	86:42:4b:90:a2:6a:60:ca:07:d3:e7:27:38:b2:1e:81
++	00:e4:04:54:43:11:43:20:6e:15:c9:94:08:56:99:ee
++	b7:fe:2a:1a:ba:3d:c0:ab:9b:7a:ab:3e:68:11:ea:c7
++	d6:75:5f:b6:84:71:50:54:47:bd:aa:e9:fd:0c:d8:17
++	31:a8:54:b7:71:86:2f:2f:03:eb:64:2e:ac:00:5e:e1
++	23:d0:05:78:3c:f3:06:b6:82:4f:a6:04:cd:a1:21:75
++	e8:60:74:ae:ab:de:82:62:ad:a7:ac:79:50:d1:23:6f
++	e2:b4:1c:c7:3d:49:58:13:2c:07:32:d8:53:a4:8d:33
++	70:1e:32:a9:e5:ff:fc:82:14:1b:18:90:44:91:27:fc
++	bd:60:8e:82:ad:82:ef:82:c8:70:25:66:b0:00:a4:7d
++	73:96:b1:e2:ea:f6:c1:e9:1b:44:fc:af:e9:24:19:0b
++	
++
++exp1:
++	77:32:b9:2e:73:15:b5:c4:97:b3:0f:a1:8a:6f:fa:dd
++	de:40:3f:a1:b0:73:c5:e2:9f:e9:77:bc:ec:4c:a2:6d
++	17:ae:1d:9a:76:93:85:ae:39:da:d7:02:0e:16:e1:81
++	ea:e8:a0:83:e6:c0:39:58:ee:41:b8:1e:df:ba:16:ad
++	8b:d5:81:dd:6b:3d:aa:f9:2b:e4:40:03:2e:0d:ab:8f
++	57:18:2e:17:00:3f:9c:f7:cd:ec:c0:3f:39:3c:be:21
++	9b:59:05:78:08:16:bd:07:56:20:bd:84:cf:1b:4e:50
++	89:92:eb:04:d7:67:43:fc:14:b0:b7:14:8d:60:08:aa
++	20:68:2b:b4:e0:40:3d:f5:ac:c1:ce:08:b4:1e:64:ee
++	b2:42:3f:d6:1f:d6:fe:e2:89:a4:de:4e:bd:ab:fa:d3
++	1c:c7:4a:a7:81:a0:c1:70:b3:a2:f2:9c:1d:26:6b:49
++	19:f2:84:c9:f0:08:00:94:59:99:b6:d1:c3:6d:4c:29
++	
++
++exp2:
++	00:90:8c:2a:10:0b:49:d9:66:9e:f2:7a:6c:1f:76:44
++	93:94:62:53:81:f6:03:7b:04:b6:3b:79:eb:e8:66:ab
++	f1:22:50:8a:c4:9e:83:7a:df:8b:ce:2b:80:36:0b:6c
++	10:4c:f5:9c:b9:6c:40:76:95:f1:e3:18:e8:17:df:43
++	b8:0e:8d:33:26:10:1f:5f:9c:ca:49:8f:71:3d:0d:36
++	c6:d3:fc:6c:3e:9c:f6:20:a7:d1:e6:c6:b4:98:60:37
++	04:c5:21:de:d7:ac:77:bc:b1:d4:0c:50:35:8d:9e:64
++	f3:38:71:bb:d8:14:7f:05:6e:a3:50:df:4c:75:03:db
++	d0:73:5d:d3:78:b6:fa:87:b7:36:95:1b:1a:80:fe:a3
++	17:b9:7d:89:30:e0:6f:02:a2:a4:ee:34:34:b7:01:6b
++	67:93:e1:db:d4:5c:48:54:f3:ed:23:ae:ac:50:c3:be
++	5d:26:c8:3a:b7:38:63:97:25:9c:3e:3b:e6:ed:1a:24
++	11:
++
++
++Public Key PIN:
++	pin-sha256:UIbmKXaboigraszLkUuHm6tnnkabqNgwW85P3QZoCwM=
++Public Key ID:
++	sha256:5086e629769ba2282b6acccb914b879bab679e469ba8d8305bce4fdd06680b03
++	sha1:2f2bd1d256f54e4bc9f6c298187c68994e5649f5
++
++-----BEGIN RSA PRIVATE KEY-----
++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
++-----END RSA PRIVATE KEY-----
+--- origsrc/rhonabwy-1.1.13/test/cert/server.crt	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/server.crt	2026-12-06 16:10:19.843159900 +0000
+@@ -0,0 +1,25 @@
++-----BEGIN CERTIFICATE-----
++MIIEJTCCAo2gAwIBAgIUKdkg02trp7BHUIXBxsqjVo5rFlEwDQYJKoZIhvcNAQEL
++BQAwLDETMBEGA1UEChMKYmFiZWxvdWVzdDEVMBMGA1UEAwwMcmhvbmFid3lfd3d3
++MB4XDTI2MTIwNjE2MTAxOVoXDTI4MTEwNTE2MTAxOVowLDETMBEGA1UEChMKYmFi
++ZWxvdWVzdDEVMBMGA1UEAwwMcmhvbmFid3lfd3d3MIIBojANBgkqhkiG9w0BAQEF
++AAOCAY8AMIIBigKCAYEAvLeOrCvrWHWD4+RSy8bqYPsMOYofWm2WUPZT9UrO2b8S
++tW60AlNXaT5UpP0PqDVnB+QmY2AsiBUp9eN4Jb0MuL8LoH2OZTQ8Ah+MKdBpMo8R
++6HxqLKv4RIaag3iQNadWiQ+VgWqGZg+KzSWQnYIFWhTTPkMNOC/dLBwkIrQR0+Ll
++BM68mEWtEf/0u7soyS2/xi4mL13oWYsUcueO8si8noblIWkZWy4Dme2miQomdhke
++lshfYlGo/UA0RV1uSRpQEPcZfOHuOIZUiGPDfLoZFRK8+9/k3hAJobrNwUfTRtQT
++U6/V3qxsh2S74yzztC1K/ZrkJCPLJvKooHE+fQr5yu7L6klMtVYI/UaFfivDRLo2
++Yfr4fq3v907uVEOMiz6/Ne2rtsinAOGFlsSQxv9cY5JqYBJDjFUiPjOZ/Zc94R5d
++Qak3C5pCryH9Uhg1CClk5nwH6dRmewh9IgR1KaZM0yNVMnYZEaN9Mvh/zywS4R9R
++KnVaFIxHTANycRWLpbxRAgMBAAGjPzA9MAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/
++BAQDAgWgMB0GA1UdDgQWBBSlh9RxB65Vk9HYTUgTo/FpfO1FhTANBgkqhkiG9w0B
++AQsFAAOCAYEAO8XMs1MIaOgkjLq4ypXUXn6g5tKPkS9lx+6+tWq/p739iiqRgOHy
++qdVbU11HkFknminhCtfxMnG++b1GvgDJzcmLiUwd15p09M3pgJT5q4GCi/HpEJdS
++51M8q+fjyJdG0/D/+PKF8UKJukbYSr5SXQWefQ5BUh3gqvwAilU0vu+6NakNyXjq
++LNLEhS8Xm0wMq9HrALM51+BJTmLXskHJaWV1IRlvEn2syFjxLqh/deQ4eWOMY+5W
++TQeW8+J5wokhw5HSoY4MiDoNikaDPqSmn4G9igh2IBAePhC/votVU9UhqDmi8Iyu
++z3B9rADgsosdxX+Kshl7mPN3vLlwDTJ8V4aD4HA5K8j6xaEFWsX48NqBp+ALal9P
++9RKiFmONEsx3Kt0BgsAuAQsHl3AJ4tZ+My3pIrB9aA4/At5Td/JpW4tptHLPHOoP
++a95y4qq4lwdvT03jRQMo7Ot3DbM5AOpOeoJCftwsr73ABW7Tw5nwYY95McT6C3dm
++HfNl4sl6KOzI
++-----END CERTIFICATE-----
+--- origsrc/rhonabwy-1.1.13/test/cert/server.key	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/server.key	2026-12-06 16:10:19.818246300 +0000
+@@ -0,0 +1,182 @@
++Public Key Info:
++	Public Key Algorithm: RSA
++	Key Security Level: High (3072 bits)
++
++modulus:
++	00:bc:b7:8e:ac:2b:eb:58:75:83:e3:e4:52:cb:c6:ea
++	60:fb:0c:39:8a:1f:5a:6d:96:50:f6:53:f5:4a:ce:d9
++	bf:12:b5:6e:b4:02:53:57:69:3e:54:a4:fd:0f:a8:35
++	67:07:e4:26:63:60:2c:88:15:29:f5:e3:78:25:bd:0c
++	b8:bf:0b:a0:7d:8e:65:34:3c:02:1f:8c:29:d0:69:32
++	8f:11:e8:7c:6a:2c:ab:f8:44:86:9a:83:78:90:35:a7
++	56:89:0f:95:81:6a:86:66:0f:8a:cd:25:90:9d:82:05
++	5a:14:d3:3e:43:0d:38:2f:dd:2c:1c:24:22:b4:11:d3
++	e2:e5:04:ce:bc:98:45:ad:11:ff:f4:bb:bb:28:c9:2d
++	bf:c6:2e:26:2f:5d:e8:59:8b:14:72:e7:8e:f2:c8:bc
++	9e:86:e5:21:69:19:5b:2e:03:99:ed:a6:89:0a:26:76
++	19:1e:96:c8:5f:62:51:a8:fd:40:34:45:5d:6e:49:1a
++	50:10:f7:19:7c:e1:ee:38:86:54:88:63:c3:7c:ba:19
++	15:12:bc:fb:df:e4:de:10:09:a1:ba:cd:c1:47:d3:46
++	d4:13:53:af:d5:de:ac:6c:87:64:bb:e3:2c:f3:b4:2d
++	4a:fd:9a:e4:24:23:cb:26:f2:a8:a0:71:3e:7d:0a:f9
++	ca:ee:cb:ea:49:4c:b5:56:08:fd:46:85:7e:2b:c3:44
++	ba:36:61:fa:f8:7e:ad:ef:f7:4e:ee:54:43:8c:8b:3e
++	bf:35:ed:ab:b6:c8:a7:00:e1:85:96:c4:90:c6:ff:5c
++	63:92:6a:60:12:43:8c:55:22:3e:33:99:fd:97:3d:e1
++	1e:5d:41:a9:37:0b:9a:42:af:21:fd:52:18:35:08:29
++	64:e6:7c:07:e9:d4:66:7b:08:7d:22:04:75:29:a6:4c
++	d3:23:55:32:76:19:11:a3:7d:32:f8:7f:cf:2c:12:e1
++	1f:51:2a:75:5a:14:8c:47:4c:03:72:71:15:8b:a5:bc
++	51:
++
++public exponent:
++	01:00:01:
++
++private exponent:
++	05:dc:dd:fd:d3:4f:78:6c:0e:30:e2:43:00:39:a9:c6
++	61:86:3b:b3:62:cd:f8:61:97:1a:4f:f9:6a:dd:8a:3e
++	39:62:91:91:de:10:a0:c2:90:41:28:ef:03:b1:82:17
++	35:53:8d:2d:c1:2b:20:ff:27:52:90:42:87:49:9c:3f
++	91:0f:d7:68:8f:27:ed:bb:7f:85:63:61:59:2c:2b:79
++	ee:60:7e:9c:fd:ce:49:e4:37:1a:4d:c3:4d:17:9d:9f
++	3e:9a:d1:56:37:ec:fc:f6:b6:a5:30:e9:91:3b:1c:d7
++	73:96:2c:75:00:d0:22:0c:88:f6:46:d9:1d:27:00:a2
++	27:e3:42:58:f1:92:18:92:5a:95:4b:cf:c0:b0:9f:4f
++	39:e4:ed:22:c3:94:18:54:0d:ca:94:0f:08:d3:db:a8
++	41:20:95:2d:22:b0:86:79:6e:2a:c7:e5:b1:ff:07:e4
++	37:e3:0f:4e:87:4b:6a:28:93:fa:0b:bd:9f:53:7e:11
++	b9:02:a4:f0:e0:23:33:b1:e0:8d:14:50:ab:bf:60:25
++	59:99:36:aa:e1:f2:d7:f7:bd:a9:9b:b8:cb:88:e2:93
++	11:76:31:a1:69:8c:79:2a:46:df:0f:73:00:1a:f5:e8
++	d5:15:bc:6e:d1:03:0e:67:f4:84:d8:c0:4a:74:ee:7e
++	e0:b9:8a:55:b2:69:7e:15:23:3b:e8:6f:e7:d5:d0:23
++	f2:c8:e6:95:da:c6:30:bc:9a:ac:30:93:b9:85:1d:86
++	0c:12:f4:66:2b:c5:5d:cb:22:f4:87:4d:ce:bf:7f:91
++	4c:ed:a4:6c:82:9a:fa:d9:2f:ef:eb:71:62:c3:92:d9
++	d8:4c:23:5a:50:94:14:85:d7:db:e9:18:ce:a2:41:d1
++	0a:b8:c3:01:3e:e3:38:bd:dd:14:61:23:af:a4:46:3a
++	50:75:3f:bb:b4:d0:81:04:a2:57:12:94:3d:82:24:f4
++	87:b9:96:77:f6:90:1a:02:ea:8f:3e:c4:c9:c1:12:c1
++	
++
++prime1:
++	00:ed:67:7a:90:45:9f:d9:9e:7c:31:bd:a8:67:5c:cd
++	aa:da:e9:23:9e:f4:ee:dd:15:b5:db:b2:c5:6c:c3:7f
++	e2:c6:55:e3:de:bf:75:9f:d4:b8:a8:35:82:a6:80:b1
++	be:42:72:ee:a5:f1:7e:41:e7:03:9e:46:43:3e:34:dc
++	62:ed:b6:8a:03:02:c6:f6:7c:e2:82:8b:0d:d3:43:d1
++	e1:d6:67:71:07:10:62:f5:7f:b7:4e:5a:9f:f6:22:2e
++	f4:8c:ce:10:17:98:3b:34:de:23:0c:58:9a:f4:b4:f0
++	e4:28:24:23:79:0c:57:b5:04:fe:a5:00:2f:ff:f1:7f
++	b9:5e:e4:53:97:35:d7:15:05:7a:d8:6b:61:ae:35:59
++	60:8a:df:8b:1e:f3:c1:dc:a0:8c:12:f5:6e:10:e1:41
++	07:6f:6f:19:89:08:40:83:c9:d7:0a:71:09:5b:98:a5
++	10:ed:1e:94:81:3e:f9:2d:f4:10:61:f9:c8:0b:86:4a
++	25:
++
++prime2:
++	00:cb:7f:c8:ba:ae:e7:ca:66:8e:89:56:6b:8c:0d:d7
++	a5:58:b3:1e:a7:76:01:10:6d:6d:f7:12:a2:6c:b4:7a
++	80:22:15:0b:e3:9c:35:f4:96:80:a7:c1:86:25:38:c2
++	fe:86:06:12:17:69:e4:5a:db:ff:f0:e8:73:0b:e2:91
++	9c:68:a3:53:4b:39:6f:91:82:e2:ce:94:dd:f4:31:ff
++	72:ea:2e:ac:4c:cb:d5:da:6e:1c:4d:96:10:f7:5f:a0
++	3e:23:36:af:18:60:c3:1c:ec:a8:7e:11:22:d4:23:66
++	de:e9:a7:22:ad:74:a1:14:46:23:c1:79:f4:0a:5a:42
++	89:50:18:79:87:33:02:69:45:84:b9:26:7f:3c:81:47
++	4d:b8:6d:ff:cf:2a:84:7a:0e:b0:e7:0c:00:75:d1:e3
++	3c:06:6f:e1:7b:54:b0:33:ac:e6:c7:b7:d9:6b:15:d6
++	a0:a9:b0:91:b0:78:04:b1:5b:65:f7:a7:94:da:6b:53
++	bd:
++
++coefficient:
++	75:65:71:e1:28:24:37:12:3d:35:57:fe:7b:94:3e:82
++	62:ad:a8:61:4d:97:16:0b:e0:e8:a9:3f:4b:0c:25:43
++	68:2b:f0:d8:a0:b7:6a:ec:1b:f1:dc:f6:4e:dc:b9:ea
++	53:6c:6c:01:1f:da:97:0a:9d:1c:f6:9d:c8:a2:8e:fd
++	51:0f:a6:ae:e0:b9:3e:5b:87:42:8e:0e:67:b6:03:be
++	0e:64:e3:ee:7a:16:8d:07:50:3a:b7:97:ca:2d:c6:5a
++	e6:76:e4:77:1b:1d:26:73:70:85:97:e6:04:08:0b:de
++	fd:18:52:16:b7:d1:de:d6:f2:67:dd:ad:f2:96:bf:f9
++	f5:ff:33:27:ce:f4:44:1a:08:98:69:9e:1c:19:48:e7
++	46:3a:c3:67:03:06:de:c7:60:34:5f:f9:a7:6f:c7:61
++	38:a8:fc:67:6c:8a:67:51:74:48:b8:04:84:e4:d8:82
++	2f:f7:17:10:9a:ef:44:35:18:5e:79:07:00:31:79:aa
++	
++
++exp1:
++	0a:94:c7:20:b1:09:bb:e0:55:76:be:16:48:6d:19:79
++	99:02:35:25:3b:93:7d:e5:1e:d2:e8:f7:e5:ae:1d:00
++	15:88:f4:7c:14:1a:81:02:31:2c:c6:1d:c9:a0:08:cc
++	0b:18:26:4c:dd:23:9c:7a:58:6d:f0:81:c4:bf:04:67
++	a0:62:b7:6a:04:f0:ab:41:cb:b2:b7:d1:e8:ed:a7:e8
++	21:ef:40:59:69:40:8f:e2:9e:5f:ee:a8:1c:87:4f:82
++	74:d8:26:5d:76:da:84:b3:b5:ea:31:f4:ce:1d:56:73
++	44:da:bf:7e:00:af:d4:10:a1:ec:e6:c2:3c:ed:1d:9d
++	3c:7e:7e:bf:49:96:09:88:d1:fd:dd:63:60:29:5e:8f
++	70:01:20:a9:43:82:0b:7c:58:61:eb:f0:78:ee:21:40
++	dc:95:9e:14:be:7a:69:a5:50:61:55:c2:6e:03:b2:af
++	bb:71:d6:7a:a0:3c:e8:f0:6c:de:81:0c:8a:7e:f4:c5
++	
++
++exp2:
++	00:81:3b:36:2b:2f:b5:ed:78:31:9e:8f:ee:1e:74:0f
++	f5:66:1d:e2:22:b0:b2:be:4e:f0:1d:8e:8c:ed:81:b3
++	a5:b9:7f:2a:1c:b2:70:25:52:8a:83:7e:47:85:4d:c5
++	af:43:47:89:a7:aa:cc:a4:d2:bf:77:aa:f6:9c:9e:96
++	a0:00:67:70:16:fe:73:96:b1:ca:fd:2b:d6:c4:24:18
++	38:4e:f5:b2:df:d6:36:89:cf:91:53:c8:30:20:18:6f
++	37:e6:be:ec:75:0b:c5:fc:91:61:f3:25:48:bb:f5:7b
++	77:a6:64:48:86:64:e1:82:71:84:75:72:d0:02:df:0d
++	10:0c:78:6e:7c:e8:6c:e8:93:88:54:d8:58:c7:00:c6
++	5a:59:fc:29:0e:d3:ce:6b:80:f6:e0:d3:63:5b:6f:1d
++	e2:59:a8:25:46:60:22:c1:be:54:94:92:71:95:2a:ba
++	31:2f:71:fd:23:57:24:8b:c9:22:39:23:08:49:a9:0c
++	f5:
++
++
++Public Key PIN:
++	pin-sha256:GDbtGYJaAN19jWMie+oyr8R0VP8JHNDWmTg/UsvFjuY=
++Public Key ID:
++	sha256:1836ed19825a00dd7d8d63227bea32afc47454ff091cd0d699383f52cbc58ee6
++	sha1:a587d47107ae5593d1d84d4813a3f1697ced4585
++
++-----BEGIN RSA PRIVATE KEY-----
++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
++-----END RSA PRIVATE KEY-----
+--- origsrc/rhonabwy-1.1.13/test/cert/user1.crt	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/user1.crt	2026-12-06 16:10:20.168177200 +0000
+@@ -0,0 +1,25 @@
++-----BEGIN CERTIFICATE-----
++MIIEQzCCAqugAwIBAgIUMDSNjL8uCcfdDbcFCCccQe831g4wDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMTAe
++Fw0yNjEyMDYxNjEwMjBaFw0yNzExMjExNjEwMjBaMCsxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxFDASBgNVBAMTC0RhdmUgTG9wcGVyMIIBojANBgkqhkiG9w0BAQEFAAOC
++AY8AMIIBigKCAYEAv3rof43eZsTOEAENJBKSI91KeVWmaV+RITk509a7dzhXdiuT
++NMErb715E7gKeTdipCsIg20gTHcxelg3oAVpKXDFQShupc1ph8ZRrhboK0YDYN0g
++vu/QlSKZdTd8q8zlvoXS+RLht9zKTaDspJ7aZPCFtgPVNq1px3jmlQsjl0yHmpzE
++tYyjU3ZXaPE/12hIxecODSJ1C6DQCU94bkF8Fp0OnDiWsZVYR7NIjp7R6aXvxXVy
++SLRLjfMJvu6wmr08aXW94O7nQEgTRnzH2j2d3vF6lQsRpSJjGQ4EhgbWXWciuYdr
++Ldoniv/2U1I63JoResctrMzXIG6DY5L2KVgI2rEtTE6Lyqcj6pXFTSUglK9/1b08
++CT0ftwa1AJ066jEBIJUddQ0t3xLV2CQ5hfZOkpuN/KvQfwnMX966WHgTU2zcDgDX
+++geEvgnYHzBsbWpjI0xyyzLdYXQ4RBKtBjJYOKyNIKgEU+UfESt4Ha32vUJrKnnM
++QT+HGNBUiW0zLHSZAgMBAAGjYDBeMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQD
++AgWgMB0GA1UdDgQWBBRclQNkwx/g0MsBAhLEONgaXthq+zAfBgNVHSMEGDAWgBSL
++4nPj1MdANPAuWYqw4KM/6M5n7DANBgkqhkiG9w0BAQsFAAOCAYEAIdMglqeuuT9Q
++G+tkjSy6GV9f8RlhfU7x8fzFi83X35e2aPJWJto5jsqKgT1BR5q40ecIEdcM3xyi
++RwDPw5VBIiMEZo/45FsILxOYQkovMqesvjkuIK4KujKts/HGGkI3M5G5E9jyM9WN
++gwvWGAXYSMk9Jr/tOretukBGUrz6wcStaXPHnoiFipLS3VNkc4wwCoz5kEm1ccNT
++7MlK1538rkuYzrV4VLFf+vR8sh6qkTs/QOsWZIW9L77ReHS1dr+y/7UbOsrqXn58
++ko6QJDG/AoJwgE78ECGcNFh9l+741lnQsKuyaKRmTfUena9ME0KknGtSdDUDo+nl
++YBFH3jSEQUrrXpmSL29CaftSYRo9Sp5Osk7VxJaqnnRbQ3eupC5Xuj5U9PIPdyZp
++OvhshnhCqyqXGQWV+fNxcMv6ugX01zeSxczroYkpptZAzZJ/+LmRrUsLZuHPrXk/
++EOK2ou7ShURlKA3HfGM+HZM+uczPkmOWhj9xqPe6a08oztf36154
++-----END CERTIFICATE-----
+--- origsrc/rhonabwy-1.1.13/test/cert/user1.key	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/user1.key	2026-12-06 16:10:20.142936800 +0000
+@@ -0,0 +1,182 @@
++Public Key Info:
++	Public Key Algorithm: RSA
++	Key Security Level: High (3072 bits)
++
++modulus:
++	00:bf:7a:e8:7f:8d:de:66:c4:ce:10:01:0d:24:12:92
++	23:dd:4a:79:55:a6:69:5f:91:21:39:39:d3:d6:bb:77
++	38:57:76:2b:93:34:c1:2b:6f:bd:79:13:b8:0a:79:37
++	62:a4:2b:08:83:6d:20:4c:77:31:7a:58:37:a0:05:69
++	29:70:c5:41:28:6e:a5:cd:69:87:c6:51:ae:16:e8:2b
++	46:03:60:dd:20:be:ef:d0:95:22:99:75:37:7c:ab:cc
++	e5:be:85:d2:f9:12:e1:b7:dc:ca:4d:a0:ec:a4:9e:da
++	64:f0:85:b6:03:d5:36:ad:69:c7:78:e6:95:0b:23:97
++	4c:87:9a:9c:c4:b5:8c:a3:53:76:57:68:f1:3f:d7:68
++	48:c5:e7:0e:0d:22:75:0b:a0:d0:09:4f:78:6e:41:7c
++	16:9d:0e:9c:38:96:b1:95:58:47:b3:48:8e:9e:d1:e9
++	a5:ef:c5:75:72:48:b4:4b:8d:f3:09:be:ee:b0:9a:bd
++	3c:69:75:bd:e0:ee:e7:40:48:13:46:7c:c7:da:3d:9d
++	de:f1:7a:95:0b:11:a5:22:63:19:0e:04:86:06:d6:5d
++	67:22:b9:87:6b:2d:da:27:8a:ff:f6:53:52:3a:dc:9a
++	11:7a:c7:2d:ac:cc:d7:20:6e:83:63:92:f6:29:58:08
++	da:b1:2d:4c:4e:8b:ca:a7:23:ea:95:c5:4d:25:20:94
++	af:7f:d5:bd:3c:09:3d:1f:b7:06:b5:00:9d:3a:ea:31
++	01:20:95:1d:75:0d:2d:df:12:d5:d8:24:39:85:f6:4e
++	92:9b:8d:fc:ab:d0:7f:09:cc:5f:de:ba:58:78:13:53
++	6c:dc:0e:00:d7:fa:07:84:be:09:d8:1f:30:6c:6d:6a
++	63:23:4c:72:cb:32:dd:61:74:38:44:12:ad:06:32:58
++	38:ac:8d:20:a8:04:53:e5:1f:11:2b:78:1d:ad:f6:bd
++	42:6b:2a:79:cc:41:3f:87:18:d0:54:89:6d:33:2c:74
++	99:
++
++public exponent:
++	01:00:01:
++
++private exponent:
++	4d:9c:c0:08:93:b4:85:eb:57:aa:dd:02:3a:90:dc:73
++	75:0a:ee:cb:6c:bc:61:64:2e:17:47:fd:39:98:9a:e6
++	57:6d:2a:94:6c:59:b0:05:86:c3:40:de:e4:3f:e5:d7
++	31:bb:cf:a3:95:e3:f5:9a:8a:8f:90:9a:5b:5e:56:15
++	da:03:da:39:4d:40:1f:56:9b:16:23:9d:70:e3:82:46
++	ca:af:c4:71:b5:72:f7:14:bc:05:7f:a1:92:03:00:f6
++	4e:97:67:c0:55:8a:f0:3f:aa:30:74:fd:f6:6b:fd:11
++	d4:fc:1d:9e:c8:19:75:88:de:b5:7e:a1:02:f6:d6:28
++	ca:fe:3c:74:ef:31:a6:31:fa:51:cb:d3:9d:90:ee:50
++	31:07:4a:86:c0:64:b8:e5:e1:ed:24:2d:28:63:9a:ac
++	7f:d4:a0:35:bf:bf:13:4d:c9:22:3e:52:b0:c5:5c:f3
++	49:90:bb:de:2a:e2:09:8d:eb:e9:13:5f:24:6e:54:2d
++	27:99:74:c9:b4:d4:19:f2:60:5b:6c:f2:a9:b7:3d:37
++	52:00:0d:99:1d:2b:ef:52:11:1e:1b:19:34:62:72:06
++	0a:3a:55:a9:e1:1f:3a:6d:cc:71:fd:3e:76:a5:c5:6f
++	09:52:c8:66:1a:09:4a:00:be:27:e2:81:f2:72:45:4c
++	41:09:70:8b:c1:d9:a8:33:70:50:9e:32:18:b9:ac:97
++	60:d4:99:47:96:57:17:4c:b1:1f:df:73:ed:a9:61:78
++	77:ab:1d:9d:d9:cd:dd:0b:fd:4b:8a:21:9d:4d:48:9b
++	5d:a6:a0:ec:b2:b9:e3:67:03:b3:3c:11:e1:2b:70:d0
++	57:41:39:95:be:10:07:9e:41:37:e0:8f:03:7e:ae:9d
++	4c:5e:3f:3b:c5:8a:69:16:80:b7:84:93:bc:7e:ef:d3
++	ac:09:63:ac:10:39:af:0d:63:f8:b0:39:14:79:03:00
++	5f:3c:f4:a2:cd:88:58:f0:d1:e0:90:2a:3a:a9:b8:01
++	
++
++prime1:
++	00:c3:35:f5:88:71:da:40:e8:a7:9f:a6:15:d0:2a:a6
++	b9:7c:3c:e2:ed:35:7a:80:0d:a3:1e:a2:62:4b:9e:ba
++	1e:6a:93:12:57:41:f0:ee:2d:01:b6:fb:62:a2:82:67
++	4d:dc:6a:25:6f:29:39:67:c3:5b:0a:df:b0:85:f0:a3
++	e1:6e:90:1a:94:f5:a0:f2:f5:ae:f2:38:ba:60:c8:a5
++	7a:48:05:c8:17:dd:19:4b:36:74:87:e9:ca:b3:f6:af
++	48:cf:a9:9b:06:8c:17:e7:62:53:1a:95:19:0c:c3:e3
++	df:5f:c6:20:eb:57:74:d2:39:28:90:b5:7b:22:8d:a3
++	55:eb:89:c3:6a:ec:88:96:04:54:d8:a9:84:c5:39:f4
++	19:60:ae:bc:67:a4:13:b8:09:25:1e:d3:d9:ab:9c:f6
++	a9:42:dd:46:d8:11:4f:fb:66:b5:41:44:e4:a9:30:d0
++	9d:ce:8f:6c:f3:21:06:ac:8d:49:95:75:37:43:d3:b5
++	41:
++
++prime2:
++	00:fb:1b:8b:19:ad:73:3d:5f:8d:70:f9:54:92:84:62
++	98:39:61:a0:73:41:b1:65:05:c6:e2:95:4c:ca:54:e9
++	52:64:7f:1e:a6:74:ab:8d:0b:bd:df:a6:6a:86:ed:1b
++	02:b2:1f:07:9d:90:0a:14:a0:21:98:2e:e1:0e:69:84
++	5d:c5:9f:af:43:fd:a6:d9:cb:14:db:ce:3b:cf:e9:04
++	97:94:71:c3:73:5a:c1:fa:79:79:58:73:57:29:57:d1
++	6b:98:01:da:ed:f3:6c:53:b9:a9:a3:ee:0f:7a:a2:44
++	11:80:4c:f0:f5:c0:05:6a:a4:9c:2a:0e:38:9a:d1:cd
++	45:da:2e:93:c8:cd:24:36:3f:cf:13:1a:2a:d2:e6:09
++	59:ba:a4:13:a8:16:e1:93:34:a0:85:86:e1:38:8e:dd
++	01:70:bb:25:f8:4f:79:e0:c9:2c:f1:5e:43:a6:bb:c0
++	af:3a:c1:ca:e4:e6:99:b3:b7:2c:af:19:a8:5b:a1:31
++	59:
++
++coefficient:
++	00:bf:77:bb:ec:4b:d4:cd:70:be:32:6e:33:ec:a6:a1
++	0b:9f:05:1c:13:f8:ec:2e:df:f5:0f:2f:39:61:08:05
++	6c:95:9c:00:1c:63:51:03:3e:1d:d0:5e:e1:36:0f:9e
++	0b:63:de:1a:13:69:a1:84:4f:5f:dd:6f:92:f2:d0:28
++	44:66:ef:c0:0d:8d:2e:43:1b:6a:a3:4c:ea:c6:3f:da
++	33:ca:08:cb:ca:26:14:09:95:5c:5b:ca:a9:a7:15:a9
++	15:01:c1:ee:cf:b9:d0:2a:0a:f0:6a:55:83:58:d5:c3
++	dd:5f:3b:e4:ec:c0:35:88:5d:32:06:5b:c0:41:4c:62
++	b1:4f:3b:80:8e:55:82:22:0b:27:fc:3b:e3:62:c6:19
++	ae:cf:fa:bf:ef:49:83:ef:89:dd:dd:d6:ca:06:2a:20
++	aa:f8:d3:3b:e7:53:98:a7:51:c9:61:3f:cb:40:42:13
++	5d:b9:85:b3:73:b3:6f:93:e8:42:51:89:ef:2d:a8:09
++	12:
++
++exp1:
++	00:a4:1d:e7:51:51:36:c6:bf:52:bd:bb:ea:36:da:c4
++	d4:c8:88:7f:d8:21:cf:dd:7c:99:99:15:b8:42:0f:2e
++	36:88:2f:21:8a:4e:9b:fa:01:c8:a1:47:f3:82:e0:d3
++	6c:f8:54:1d:28:b9:a5:d3:80:c0:38:02:1b:ec:5f:85
++	c7:ef:26:23:d2:fc:36:d6:4c:8b:4a:85:3a:dc:47:94
++	27:9c:09:90:51:cf:c6:86:1f:40:15:4c:0e:e9:02:0a
++	17:d2:ce:aa:d0:f4:52:dc:6b:23:a7:03:96:cd:ce:9a
++	f3:9f:17:79:71:a2:53:4a:b2:57:52:61:e1:26:09:a2
++	3a:88:0d:88:47:8a:98:c2:56:dd:e6:51:8e:98:29:c2
++	f8:da:f9:cc:d7:ed:6f:ce:97:91:a7:bb:40:13:31:a1
++	86:67:fa:94:a6:ee:d7:29:6b:0e:13:d3:91:d2:54:81
++	ef:4a:4b:f6:b2:e9:1f:2d:4e:93:80:9d:cd:5a:ae:d0
++	81:
++
++exp2:
++	27:25:97:1c:ec:ae:7f:8d:ea:f6:06:d8:c9:72:bc:10
++	31:39:e8:12:af:d6:21:02:b2:8b:d6:6c:bf:4a:57:89
++	91:c3:43:9a:fd:ab:54:f4:d4:a8:0e:40:a3:42:49:a8
++	b4:ee:23:78:cb:e0:d6:70:54:6c:6e:3a:85:cd:ab:66
++	17:0e:1a:fb:c5:8a:82:7f:a7:83:d0:f6:00:26:ba:a1
++	8a:f1:e5:5f:91:71:96:43:e3:c8:07:4b:3a:55:c7:7f
++	37:96:6a:74:18:33:f6:25:86:ad:d8:ca:2e:fb:27:13
++	77:66:07:56:b8:95:df:97:44:05:46:6c:4a:ae:94:8a
++	e4:45:c8:a2:50:60:e9:d8:2e:c7:32:98:24:82:da:48
++	53:d1:8a:82:f4:f6:3b:c5:c3:94:ad:7f:65:1a:d8:97
++	85:e4:97:39:cb:e2:1b:4a:21:a8:8b:62:8e:96:cc:a6
++	44:c9:bb:80:cd:f6:7e:4e:fb:37:5d:0f:a3:21:51:19
++	
++
++
++Public Key PIN:
++	pin-sha256:tuP3svK8BFd/aGUHtvPZzhScHo0+I2SAXqdU4O9ngEY=
++Public Key ID:
++	sha256:b6e3f7b2f2bc04577f686507b6f3d9ce149c1e8d3e2364805ea754e0ef678046
++	sha1:5c950364c31fe0d0cb010212c438d81a5ed86afb
++
++-----BEGIN RSA PRIVATE KEY-----
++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
++-----END RSA PRIVATE KEY-----
+--- origsrc/rhonabwy-1.1.13/test/cert/user2.crt	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/user2.crt	2026-12-06 16:10:20.790330800 +0000
+@@ -0,0 +1,25 @@
++-----BEGIN CERTIFICATE-----
++MIIEQzCCAqugAwIBAgIUCWCJFheD2Pyq1kj10yDZMxLXjrowDQYJKoZIhvcNAQEL
++BQAwKjETMBEGA1UEChMKYmFiZWxvdWVzdDETMBEGA1UEAwwKcmhvbmFid3lfMjAe
++Fw0yNjEyMDYxNjEwMjBaFw0yNzExMjExNjEwMjBaMCsxEzARBgNVBAoTCmJhYmVs
++b3Vlc3QxFDASBgNVBAMTC0RhdmUgTG9wcGVyMIIBojANBgkqhkiG9w0BAQEFAAOC
++AY8AMIIBigKCAYEAuM7yHNzg4E0WonIQMaZyyQiQZkX+88z/E3Pok2wK01CYGLb7
++B6g34I+pNZ3+b8Mim+0sILoUEFoxfTQAw/VJjhmX9ira37EjRn3/hrVmHKMmjZBc
++h80QH7Z+DvcpIwBat3RUSFoZ48bBu5ZICecYGYEUGn8ReZ7z9DHpXloG0qJAlosN
++OycCfH04qNnXm9lQBMQPDWeSsQnz7jya825qOtahmEJkS1Z7xV4LpBYbkX+zO0Xw
+++ChwW5DRzoHkM+Gay5nD3pmeWJj+dcjHN0wAP9F8k5bFsatFaPRAxJlMwXMIZT8y
++oz1xKFXMkA5tSR46zmD43YtmTjzsIAuR6OVt25OWeI2kTpC9OnLxAsb36zkXKScn
++o1QMWPTMZRINAIcbzjNc9mRam9+u13v4P9PiWUCfR9Co1h2m59SjpIcF5oyUCcWx
++2DTDdp5yuQ21OX5+O6/krU5vpfTV0OQfKhPqpWX6OSS0wFrk1HWEd2EiK4hUODfe
++sR9MLZKhBIcU8E2xAgMBAAGjYDBeMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQD
++AgWgMB0GA1UdDgQWBBRW+jyVKjN8aOk1McxqgHlvflTwzjAfBgNVHSMEGDAWgBQv
++K9HSVvVOS8n2wpgYfGiZTlZJ9TANBgkqhkiG9w0BAQsFAAOCAYEAf60rpAfD7Tw7
++B3UzhLUBHFoiuRiRXvvlV8axuL+uGXl6Q9a9LeGI1CAAfDjG0k0fv1uv6tw5g3Ei
++0MS8ko4R91dwwGylquqSlEB2HiCIubIw4fGgYKf4umQJ71U7i34kLrLaqxagYAJ6
++E9orLUkwjI1kMqxGyJ1HI5kuBluH5wKWMyfGGX8HrDcHNMkg2zqznnEjr+xrBgRy
++pZg4hSlk7f5o/J36l07tz/ASXsO/SRArlIEgk9tXMNESfZybGIdFtbLQS9tninIO
+++ocdq+xvWlFMTVSNjBzzttfEC2sPSpEhffKFF9PmuXMTOqN6qRmGHXY9AQWPX3UF
++4o2LLhuu6UJ8kIi+K4KGrheWE9vHb1NZOdHlDWAQuPm2pmV1Gfrlzg3BHINmpyLT
++2vJFZOpQoN4xENs7ArgYwOSGAtEiYl+I6HKPIFiy1N2NkyzLrPJlIdC/GoP5GLXE
++146xo2CWGfinqkRsE+5N4hGlyZ/4CdikKzkZfGfjI2884xtQ0hgK
++-----END CERTIFICATE-----
+--- origsrc/rhonabwy-1.1.13/test/cert/user2.key	1970-01-01 00:00:00.000000000 +0000
++++ src/rhonabwy-1.1.13/test/cert/user2.key	2026-12-06 16:10:20.766663300 +0000
+@@ -0,0 +1,182 @@
++Public Key Info:
++	Public Key Algorithm: RSA
++	Key Security Level: High (3072 bits)
++
++modulus:
++	00:b8:ce:f2:1c:dc:e0:e0:4d:16:a2:72:10:31:a6:72
++	c9:08:90:66:45:fe:f3:cc:ff:13:73:e8:93:6c:0a:d3
++	50:98:18:b6:fb:07:a8:37:e0:8f:a9:35:9d:fe:6f:c3
++	22:9b:ed:2c:20:ba:14:10:5a:31:7d:34:00:c3:f5:49
++	8e:19:97:f6:2a:da:df:b1:23:46:7d:ff:86:b5:66:1c
++	a3:26:8d:90:5c:87:cd:10:1f:b6:7e:0e:f7:29:23:00
++	5a:b7:74:54:48:5a:19:e3:c6:c1:bb:96:48:09:e7:18
++	19:81:14:1a:7f:11:79:9e:f3:f4:31:e9:5e:5a:06:d2
++	a2:40:96:8b:0d:3b:27:02:7c:7d:38:a8:d9:d7:9b:d9
++	50:04:c4:0f:0d:67:92:b1:09:f3:ee:3c:9a:f3:6e:6a
++	3a:d6:a1:98:42:64:4b:56:7b:c5:5e:0b:a4:16:1b:91
++	7f:b3:3b:45:f0:f8:28:70:5b:90:d1:ce:81:e4:33:e1
++	9a:cb:99:c3:de:99:9e:58:98:fe:75:c8:c7:37:4c:00
++	3f:d1:7c:93:96:c5:b1:ab:45:68:f4:40:c4:99:4c:c1
++	73:08:65:3f:32:a3:3d:71:28:55:cc:90:0e:6d:49:1e
++	3a:ce:60:f8:dd:8b:66:4e:3c:ec:20:0b:91:e8:e5:6d
++	db:93:96:78:8d:a4:4e:90:bd:3a:72:f1:02:c6:f7:eb
++	39:17:29:27:27:a3:54:0c:58:f4:cc:65:12:0d:00:87
++	1b:ce:33:5c:f6:64:5a:9b:df:ae:d7:7b:f8:3f:d3:e2
++	59:40:9f:47:d0:a8:d6:1d:a6:e7:d4:a3:a4:87:05:e6
++	8c:94:09:c5:b1:d8:34:c3:76:9e:72:b9:0d:b5:39:7e
++	7e:3b:af:e4:ad:4e:6f:a5:f4:d5:d0:e4:1f:2a:13:ea
++	a5:65:fa:39:24:b4:c0:5a:e4:d4:75:84:77:61:22:2b
++	88:54:38:37:de:b1:1f:4c:2d:92:a1:04:87:14:f0:4d
++	b1:
++
++public exponent:
++	01:00:01:
++
++private exponent:
++	13:41:1c:60:7d:72:c0:6b:c7:ab:ed:0e:5a:dd:e8:9f
++	a1:50:ca:17:08:d5:05:ca:9d:90:39:ef:02:16:ae:a5
++	7a:f3:38:3d:37:33:03:7f:55:f8:5f:29:b2:d4:9a:14
++	05:02:d4:d2:24:10:eb:13:3a:8c:bc:da:47:90:4a:b5
++	8f:5d:11:bc:ad:49:18:ff:7f:dc:a8:be:b4:2f:8b:54
++	44:34:03:92:60:63:b1:06:5c:d1:0d:66:1a:d7:16:b6
++	5c:de:b5:d9:43:e9:e6:9d:52:99:e4:b2:64:b5:bb:01
++	0d:3d:b6:f4:fe:31:19:aa:79:0a:aa:31:b6:57:77:a2
++	87:f0:27:54:9d:91:16:e5:39:76:a9:c0:e8:81:c8:46
++	59:f8:c3:48:b6:3d:c6:4c:2f:29:e7:0e:8d:c6:37:33
++	22:21:7b:e7:8e:e3:7a:83:32:b0:f5:ad:86:d0:20:7c
++	99:83:d7:69:9f:b1:36:e3:93:57:08:98:e7:d9:af:eb
++	6f:59:f7:63:09:13:53:62:b4:cd:d8:0a:c9:9e:e9:e1
++	a1:4f:f6:c6:c3:71:de:09:52:61:d8:90:e4:b3:29:90
++	1d:db:e8:63:30:54:c4:d3:b5:0d:8e:7e:d9:96:1d:8a
++	58:6e:45:71:fb:83:c6:bd:6d:5f:f5:ca:98:7a:7b:d2
++	f8:10:32:cf:11:b4:0e:fe:5a:da:ca:e5:af:15:8d:33
++	f0:39:4a:a0:48:30:cc:3c:8e:a0:ec:03:0e:b0:f9:69
++	97:56:78:9f:9a:06:81:fd:ad:03:65:bb:2b:1a:6e:60
++	2d:cc:f6:5b:2a:8c:b6:57:d6:93:ea:15:60:51:3d:b5
++	30:3c:79:87:03:ef:52:e7:35:80:56:17:80:55:5a:ad
++	8c:86:64:35:dc:79:d9:18:53:fc:99:fc:84:da:4b:00
++	46:4c:4d:c6:e4:d3:4c:fb:3e:11:d2:6d:d5:fe:3b:77
++	b1:66:58:c6:52:98:8b:0d:15:49:de:92:13:12:b7:41
++	
++
++prime1:
++	00:e7:60:da:f7:dd:47:3d:31:50:c8:0b:86:d1:6d:ab
++	54:6b:bd:b6:7d:c3:59:71:49:4b:af:93:c3:d1:e9:f6
++	36:5c:37:73:08:4e:86:df:a8:09:e2:75:7d:93:9d:8b
++	5e:a2:2f:f5:0e:c3:c3:2c:8b:5c:65:ee:6a:e6:1b:80
++	af:1a:0c:f4:b7:56:68:7a:9c:c6:75:1e:01:22:a8:c4
++	ad:61:cb:27:02:e5:2c:49:5d:b9:7a:e3:f0:a4:ba:52
++	ae:e7:31:ea:5a:6b:be:0f:1b:6c:cd:0e:ce:46:9e:4f
++	31:de:64:09:cc:9f:1c:5d:7e:eb:45:ea:8b:a1:ac:9d
++	74:7b:ab:5c:da:10:7a:dd:25:12:17:ef:1d:2a:c4:1c
++	19:b6:51:e2:7e:f0:22:a4:79:25:09:f2:78:02:97:e2
++	58:4c:82:12:e0:5f:32:ee:15:d2:88:f7:26:88:e5:80
++	cc:04:48:14:bf:c4:11:db:58:a6:e8:0d:71:33:e0:9b
++	ed:
++
++prime2:
++	00:cc:79:71:c9:79:5d:63:76:f7:e4:bf:2d:70:73:df
++	05:ac:2c:09:fc:94:d7:a5:64:ed:9b:d9:24:46:42:50
++	bc:eb:50:ce:72:e3:c9:6b:d7:35:85:7d:87:ff:ba:00
++	eb:d8:7c:14:71:e9:76:f4:a8:42:4a:44:59:50:e2:0f
++	76:6a:1f:13:fc:87:12:00:70:c4:a1:f9:fb:1e:69:fc
++	0c:54:70:a3:da:40:70:7b:3e:9c:71:a6:2c:8d:c4:06
++	bc:f5:66:87:87:06:a1:32:c6:fe:a9:e4:71:c7:35:84
++	f5:6f:d6:01:92:a0:4c:fd:06:0f:03:60:1d:c1:41:f6
++	d1:af:a0:7b:02:2a:c4:e4:1f:be:29:76:b6:42:e3:f3
++	27:d0:0e:0b:eb:74:a8:47:70:1a:2b:f3:42:b7:a6:a1
++	2c:ce:9c:bd:51:48:b8:ff:af:3f:d2:70:3b:fb:a0:a4
++	83:bd:a3:de:db:e9:a5:4c:a0:b7:df:36:86:72:0d:a8
++	55:
++
++coefficient:
++	50:32:4e:99:25:f9:92:cf:4d:af:7c:3c:6a:67:e4:f5
++	2d:f3:e4:29:b4:b9:99:49:2a:fe:88:7e:2c:a6:5e:e4
++	92:0f:32:15:d5:36:b4:f0:c6:b4:12:14:03:93:8e:cd
++	ee:ad:bf:9b:71:be:a3:f5:a9:1d:fa:91:10:8b:1f:e4
++	4e:76:16:49:34:59:f4:b1:ab:ee:47:d2:a2:71:80:b9
++	9e:cd:47:6b:f7:98:45:51:cb:50:0b:13:21:4a:1c:35
++	0b:b5:52:74:4f:6c:9e:8e:80:11:cb:5a:b0:65:df:cc
++	c5:56:e1:64:25:ec:a3:17:d3:ee:47:0f:cb:6f:81:4f
++	9e:85:5e:b0:4d:77:70:b8:90:10:53:b3:19:92:5d:0b
++	69:3c:6c:7d:a3:91:e5:d5:e1:e2:a6:ea:07:e3:8f:ea
++	14:bf:3e:1f:85:58:0a:58:6a:e5:7b:fa:e5:67:34:bc
++	df:d5:44:a0:e1:7a:e0:6e:fb:71:1c:ab:34:9f:cf:17
++	
++
++exp1:
++	00:a0:e7:f2:5f:3d:3b:35:8a:fe:2a:a0:19:79:bb:52
++	d2:ba:ba:8c:16:99:ab:b1:e4:cf:05:a3:35:22:de:19
++	a3:64:2e:0b:89:53:52:e8:66:eb:b8:d9:0c:23:84:04
++	50:23:6a:46:79:a6:1a:2c:f8:1d:a1:a5:54:22:02:2e
++	53:97:42:3b:4c:e4:82:74:02:62:e1:3f:a4:7a:7d:f3
++	88:bf:e1:8f:97:ab:d8:48:8d:2d:58:10:fc:61:12:52
++	3d:df:fa:0e:88:23:35:61:3c:29:45:d1:6e:12:1e:35
++	e4:f0:4b:91:a5:03:61:ae:83:7d:0a:7a:39:f0:8d:22
++	52:c7:4e:3c:9c:49:a9:a7:f1:07:cc:2d:35:93:70:1e
++	3a:a3:57:fe:b3:58:3c:3f:35:20:54:f2:92:12:fb:9d
++	24:da:cf:fa:60:9e:d3:c4:4e:d8:c2:f7:5d:8d:06:4d
++	b3:93:a6:ad:07:4f:4b:3b:c7:43:0b:4d:8d:d4:0d:f7
++	61:
++
++exp2:
++	00:b8:80:10:b3:4a:06:81:5c:74:db:fb:c1:45:89:d8
++	40:67:15:a9:c1:36:90:ca:d5:a2:2d:11:26:d1:1a:bf
++	7d:68:1b:96:dd:46:3a:96:4b:2f:29:0f:97:2a:a1:ac
++	79:22:f2:fb:03:ba:34:b3:18:2c:10:95:51:be:50:ec
++	c0:dd:8a:c3:5f:06:85:b0:ce:10:2f:53:c0:4a:b6:39
++	4e:ea:d6:64:92:e7:b8:57:0c:ac:df:43:a1:4a:1e:0a
++	32:70:80:1e:64:31:10:3d:20:1f:e4:2e:94:97:ba:ec
++	09:06:eb:a4:a9:a8:69:2f:9a:4a:eb:b1:cb:c7:78:fc
++	fc:41:ab:dd:b2:9b:e2:e3:30:dd:46:ce:ae:30:f7:3c
++	8d:bd:07:1f:ac:4a:ac:19:21:c7:0b:c7:49:79:2b:2a
++	9d:a2:a4:fd:92:9d:bb:08:43:1a:a4:88:cf:27:02:d1
++	cf:69:cb:b6:a8:da:4f:64:30:55:19:5d:3a:bd:29:23
++	ad:
++
++
++Public Key PIN:
++	pin-sha256:BRIm3jXmk89MQyrn7zS8BOoq92B0Z7PlTNOOnFqc/p0=
++Public Key ID:
++	sha256:051226de35e693cf4c432ae7ef34bc04ea2af7607467b3e54cd38e9c5a9cfe9d
++	sha1:56fa3c952a337c68e93531cc6a80796f7e54f0ce
++
++-----BEGIN RSA PRIVATE KEY-----
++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
++-----END RSA PRIVATE KEY-----

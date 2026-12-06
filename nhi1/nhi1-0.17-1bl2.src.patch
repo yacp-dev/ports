@@ -1,5 +1,5 @@
---- origsrc/NHI1-0.17/Makefile.am	2013-04-23 22:51:53.000000000 +0900
-+++ src/NHI1-0.17/Makefile.am	2015-04-27 16:10:17.769047100 +0900
+--- origsrc/NHI1-0.17/Makefile.am	2013-04-23 13:51:53.000000000 +0000
++++ src/NHI1-0.17/Makefile.am	2026-12-05 23:59:34.955328900 +0000
 @@ -32,11 +32,11 @@ endif
  CTAGSFLAGS = --c-kinds=+p
  EXTRA_DIST = README_windows
@@ -22,8 +22,26 @@
  
  all-local: $(patsubst $(srcdir)/%.in, %, $(wildcard $(srcdir)/*.in))
 -
---- origsrc/NHI1-0.17/configure.ac	2013-04-30 19:53:13.000000000 +0900
-+++ src/NHI1-0.17/configure.ac	2015-04-27 15:57:57.589572700 +0900
+--- origsrc/NHI1-0.17/configure.ac	2013-04-30 10:53:13.000000000 +0000
++++ src/NHI1-0.17/configure.ac	2026-12-05 23:59:34.957340600 +0000
+@@ -13,7 +13,7 @@
+ # set NHI1 VERSION information also in:
+ AC_INIT([NHI1],[0.17],[aotto1968@users.berlios.de],[NHI1],[http://developer.berlios.de/projects/nhi1/])
+ AC_CANONICAL_TARGET
+-AM_INIT_AUTOMAKE([gnu tar-ustar no-dist-gzip dist-bzip2 -Wno-portability])
++AM_INIT_AUTOMAKE([gnu tar-ustar no-dist-gzip dist-bzip2 serial-tests -Wno-portability])
+ #missing AM_EXTRA_RECURSIVE_TARGETS([perf])
+ AC_CONFIG_HEADER([mqconfig.h])
+ AC_PREFIX_DEFAULT([/opt/nhi1])
+@@ -100,7 +100,7 @@ SC_WITH_TOOL_ROOT
+ 
+ SC_ENABLE_CACHE
+ 
+-if test "$build_os" = "cygwin"; then
++if test "$host_os" = "mingw32"; then
+   CYGPATH_M='cygpath -m'
+ else
+   CYGPATH_M='echo'
 @@ -237,6 +237,8 @@ AC_SUBST([abs_top_srcdir_m], "$($CYGPATH
  AC_SUBST([path],[$PATH])
  AC_SUBST([ld_library_path],[$LD_LIBRARY_PATH])
@@ -38,8 +56,28 @@
  
  AC_OUTPUT
 -
---- origsrc/NHI1-0.17/theBrain/abrain/Makefile.am	2013-04-23 22:35:25.000000000 +0900
-+++ src/NHI1-0.17/theBrain/abrain/Makefile.am	2015-04-27 16:07:02.333180500 +0900
+--- origsrc/NHI1-0.17/tests/tool-proc.test	2013-04-23 13:35:25.000000000 +0000
++++ src/NHI1-0.17/tests/tool-proc.test	2026-12-05 23:59:34.971213800 +0000
+@@ -19,7 +19,7 @@ if {[info exists env(TS_LIBRARY)]} {
+ test tool-proc-arg {check using '--with-tcl=PATH'} \
+     -setup		  { 
+ 	  set env(NHI1_TOOL_ROOT) .
+-	  set env(PATH) {/bin:/usr/bin} 
++	  set env(PATH) {/usr/bin} 
+ 	} \
+     -body         { configure --with-tcl=$TCLSH } \
+ 	-cleanup	  { 
+@@ -34,7 +34,7 @@ test tool-proc-with-environment {check u
+     -setup		  { 
+ 	  set env(TCLSH) $TCLSH
+ 	  set env(NHI1_TOOL_ROOT) .
+-	  set env(PATH) {/bin:/usr/bin} 
++	  set env(PATH) {/usr/bin} 
+ 	} \
+     -body         { configure --with-tcl } \
+ 	-cleanup	  { 
+--- origsrc/NHI1-0.17/theBrain/abrain/Makefile.am	2013-04-23 13:35:25.000000000 +0000
++++ src/NHI1-0.17/theBrain/abrain/Makefile.am	2026-12-05 23:59:34.957340600 +0000
 @@ -12,9 +12,8 @@
  
  bin_PROGRAMS = abrain
@@ -55,8 +93,8 @@
 +abrain_CFLAGS =
 +abrain_LDFLAGS =
 +abrain_LDADD = ../../theLink/libmsgque/libmsgque.la $(SQLITE3_LIBS)
---- origsrc/NHI1-0.17/theBrain/atrans/Makefile.am	2013-04-23 22:35:25.000000000 +0900
-+++ src/NHI1-0.17/theBrain/atrans/Makefile.am	2015-04-27 16:07:09.018033900 +0900
+--- origsrc/NHI1-0.17/theBrain/atrans/Makefile.am	2013-04-23 13:35:25.000000000 +0000
++++ src/NHI1-0.17/theBrain/atrans/Makefile.am	2026-12-05 23:59:34.959360600 +0000
 @@ -14,7 +14,6 @@ bin_PROGRAMS = atrans
  
  atrans_SOURCES = atrans.cc
@@ -67,8 +105,8 @@
 +atrans_LDFLAGS =
  atrans_LDADD = ../../theLink/ccmsgque/libccmsgque.la
 -
---- origsrc/NHI1-0.17/theLink/Makefile.am	2013-04-23 22:35:25.000000000 +0900
-+++ src/NHI1-0.17/theLink/Makefile.am	2015-04-27 15:57:06.574350400 +0900
+--- origsrc/NHI1-0.17/theLink/Makefile.am	2013-04-23 13:35:25.000000000 +0000
++++ src/NHI1-0.17/theLink/Makefile.am	2026-12-05 23:59:34.959360600 +0000
 @@ -10,7 +10,7 @@
  #:              please contact AUTHORS for additional information
  #:
@@ -78,8 +116,8 @@
  SUBDIRS += example/c
  if USE_CXX
  SUBDIRS += ccmsgque
---- origsrc/NHI1-0.17/theLink/acmds/Makefile.am	2013-04-23 22:51:53.000000000 +0900
-+++ src/NHI1-0.17/theLink/acmds/Makefile.am	2015-04-27 16:01:45.198925000 +0900
+--- origsrc/NHI1-0.17/theLink/acmds/Makefile.am	2013-04-23 13:51:53.000000000 +0000
++++ src/NHI1-0.17/theLink/acmds/Makefile.am	2026-12-05 23:59:34.959360600 +0000
 @@ -48,7 +48,6 @@ html-local: $(HTMLFILES)
  CLEANFILES = $(HTMLFILES)
  
@@ -90,8 +128,8 @@
 +atool_LDFLAGS = 
  atool_LDADD = ../libmsgque/libmsgque.la
 -
---- origsrc/NHI1-0.17/theLink/ccmsgque/Makefile.am	2013-04-23 22:35:25.000000000 +0900
-+++ src/NHI1-0.17/theLink/ccmsgque/Makefile.am	2015-04-27 16:12:10.403472100 +0900
+--- origsrc/NHI1-0.17/theLink/ccmsgque/Makefile.am	2013-04-23 13:35:25.000000000 +0000
++++ src/NHI1-0.17/theLink/ccmsgque/Makefile.am	2026-12-05 23:59:34.961369700 +0000
 @@ -46,7 +46,7 @@ CC_FILES = buffer.cc cache.cc event.cc \
      \
      ccmsgque.cc ccsend.cc ccmisc.cc ccservice.cc
@@ -121,8 +159,19 @@
  
  endif
 -
---- origsrc/NHI1-0.17/theLink/ccmsgque/sys.cc	2013-04-23 22:35:22.000000000 +0900
-+++ src/NHI1-0.17/theLink/ccmsgque/sys.cc	2015-04-27 16:03:47.601154200 +0900
+--- origsrc/NHI1-0.17/theLink/ccmsgque/error.cc	2013-04-27 13:42:30.000000000 +0000
++++ src/NHI1-0.17/theLink/ccmsgque/error.cc	2026-12-05 23:59:34.962378300 +0000
+@@ -383,7 +383,7 @@ MqErrorSetEXITP (
+ )
+ {
+   MqDLogV(context, 3, "called from %s\n", prefix);
+-  return MqErrorSGenV(context,prefix,MQ_ERROR,MqMessageNum(MQ_ERROR_EXIT),MqMessageText[MQ_ERROR_EXIT]);
++  return MqErrorSGenV(context,prefix,MQ_ERROR,MqMessageNum(MQ_ERROR_EXIT),"%s",MqMessageText[MQ_ERROR_EXIT]);
+ }
+ 
+ mq_bool
+--- origsrc/NHI1-0.17/theLink/ccmsgque/sys.cc	2013-04-23 13:35:22.000000000 +0000
++++ src/NHI1-0.17/theLink/ccmsgque/sys.cc	2026-12-05 23:59:34.962378300 +0000
 @@ -493,6 +493,9 @@ static enum MqErrorE SysServerSpawn (
        cmd="posix_spawnattr_init";
        goto error;
@@ -138,8 +187,8 @@
  
  END_C_DECLS
 -
---- origsrc/NHI1-0.17/theLink/example/c/Makefile.am	2013-04-23 22:35:23.000000000 +0900
-+++ src/NHI1-0.17/theLink/example/c/Makefile.am	2015-04-27 16:01:24.822067200 +0900
+--- origsrc/NHI1-0.17/theLink/example/c/Makefile.am	2013-04-23 13:35:23.000000000 +0000
++++ src/NHI1-0.17/theLink/example/c/Makefile.am	2026-12-05 23:59:34.964387200 +0000
 @@ -15,8 +15,8 @@ noinst_PROGRAMS = mulclient mulserver ma
  			Filter1 Filter2 Filter3 Filter4 Filter5 \
  			    Filter6 server client
@@ -156,8 +205,8 @@
  
  CLEANFILES = $(HTMLFILES)
 -
---- origsrc/NHI1-0.17/theLink/example/cc/Makefile.am	2013-04-23 22:35:23.000000000 +0900
-+++ src/NHI1-0.17/theLink/example/cc/Makefile.am	2015-04-27 16:01:13.203734600 +0900
+--- origsrc/NHI1-0.17/theLink/example/cc/Makefile.am	2013-04-23 13:35:23.000000000 +0000
++++ src/NHI1-0.17/theLink/example/cc/Makefile.am	2026-12-05 23:59:34.964387200 +0000
 @@ -19,8 +19,8 @@ noinst_PROGRAMS = Filter1 mulserver mulc
        testserver testclient MyClient  MyServer Filter2 \
  	Filter3 Filter4 Filter5 Filter6 server
@@ -174,8 +223,8 @@
  testserver_SOURCES = testserver.cc
  server_SOURCES = server.cc
 -
---- origsrc/NHI1-0.17/theLink/libmsgque/Makefile.am	2013-04-23 22:51:53.000000000 +0900
-+++ src/NHI1-0.17/theLink/libmsgque/Makefile.am	2015-04-27 16:12:23.380016300 +0900
+--- origsrc/NHI1-0.17/theLink/libmsgque/Makefile.am	2013-04-23 13:51:53.000000000 +0000
++++ src/NHI1-0.17/theLink/libmsgque/Makefile.am	2026-12-05 23:59:34.966396500 +0000
 @@ -13,8 +13,7 @@
  C_FILES = buffer.c cache.c event.c log.c \
      send.c swap.c sys_com.c token.c uds_io.c bufferL.c error.c generic_io.c \
@@ -207,8 +256,34 @@
  
  endif
 -
---- origsrc/NHI1-0.17/theLink/libmsgque/sys.c	2013-04-23 22:35:22.000000000 +0900
-+++ src/NHI1-0.17/theLink/libmsgque/sys.c	2015-04-27 15:55:55.928284100 +0900
+--- origsrc/NHI1-0.17/theLink/libmsgque/error.c	2013-04-27 13:42:30.000000000 +0000
++++ src/NHI1-0.17/theLink/libmsgque/error.c	2026-12-05 23:59:34.966396500 +0000
+@@ -383,7 +383,7 @@ MqErrorSetEXITP (
+ )
+ {
+   MqDLogV(context, 3, "called from %s\n", prefix);
+-  return MqErrorSGenV(context,prefix,MQ_ERROR,MqMessageNum(MQ_ERROR_EXIT),MqMessageText[MQ_ERROR_EXIT]);
++  return MqErrorSGenV(context,prefix,MQ_ERROR,MqMessageNum(MQ_ERROR_EXIT),"%s",MqMessageText[MQ_ERROR_EXIT]);
+ }
+ 
+ mq_bool
+--- origsrc/NHI1-0.17/theLink/libmsgque/main.h	2013-04-23 13:35:22.000000000 +0000
++++ src/NHI1-0.17/theLink/libmsgque/main.h	2026-12-05 23:59:34.966396500 +0000
+@@ -509,10 +509,10 @@ enum MqErrorE MQ_DECL pErrorSetExitWithC
+ void pErrorReset (struct MqS * const);
+ 
+ #define MqErrorDb(item) \
+-    MqErrorSGenV(MQ_CONTEXT_S,__func__,MQ_ERROR,MqMessageNum(item),MqMessageText[item])
++    MqErrorSGenV(MQ_CONTEXT_S,__func__,MQ_ERROR,MqMessageNum(item),"%s",MqMessageText[item])
+ 
+ #define MqErrorDb2(context,item) \
+-    MqErrorSGenV(context,__func__,MQ_ERROR,MqMessageNum(item),MqMessageText[item])
++    MqErrorSGenV(context,__func__,MQ_ERROR,MqMessageNum(item),"%s",MqMessageText[item])
+ 
+ #define MqErrorDbV(item, ...) \
+     MqErrorSGenV(MQ_CONTEXT_S,__func__,MQ_ERROR,MqMessageNum(item),MqMessageText[item], __VA_ARGS__)
+--- origsrc/NHI1-0.17/theLink/libmsgque/sys.c	2013-04-23 13:35:22.000000000 +0000
++++ src/NHI1-0.17/theLink/libmsgque/sys.c	2026-12-05 23:59:34.968406000 +0000
 @@ -493,6 +493,9 @@ static enum MqErrorE SysServerSpawn (
        cmd="posix_spawnattr_init";
        goto error;
@@ -224,3 +299,43 @@
  
  END_C_DECLS
 -
+--- origsrc/NHI1-0.17/theLink/perlmsgque/Net-PerlMsgque/PerlMsgque.xs	2013-04-23 13:35:22.000000000 +0000
++++ src/NHI1-0.17/theLink/perlmsgque/Net-PerlMsgque/PerlMsgque.xs	2026-12-05 23:59:34.968406000 +0000
+@@ -363,7 +363,7 @@ static enum MqErrorE FactoryCreate (
+     if (create != MQ_FACTORY_NEW_INIT) {
+       return ProcError (aTHX_ tmpl, ERRSV);
+     } else {
+-      croak(SvPV_nolen(ERRSV));
++      croak("%s", SvPV_nolen(ERRSV));
+       return MQ_ERROR;
+     }
+ 
+--- origsrc/NHI1-0.17/theLink/pymsgque/error_python.c	2013-04-23 13:35:25.000000000 +0000
++++ src/NHI1-0.17/theLink/pymsgque/error_python.c	2026-12-05 23:59:34.970416200 +0000
+@@ -105,20 +105,13 @@ PyObject* NS(ErrorSet)(
+   SETUP_context
+   PyObject *typeO = NULL, *valueO=NULL, *tbO = NULL, *retO = Py_None;
+ 
+-  PyThreadState *tstate = PyThreadState_Get();
+-
+-  if (tstate->curexc_type == NULL || tstate->curexc_type == Py_None) {
+-    typeO = tstate->exc_type;
+-    valueO = tstate->exc_value;
+-    tbO = tstate->exc_traceback;
+-  } else {
+-    typeO = tstate->curexc_type;
+-    valueO = tstate->curexc_value;
+-    tbO = tstate->curexc_traceback;
++  PyErr_Fetch(&typeO, &valueO, &tbO);
++  if (typeO == NULL || typeO == Py_None) {
++    Py_XDECREF(typeO);
++    Py_XDECREF(valueO);
++    Py_XDECREF(tbO);
++    PyErr_GetExcInfo(&typeO, &valueO, &tbO);
+   }
+-  Py_XINCREF(typeO);
+-  Py_XINCREF(valueO);
+-  Py_XINCREF(tbO);
+   PyErr_Clear();
+ 
+   {

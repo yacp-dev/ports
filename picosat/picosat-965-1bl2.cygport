@@ -1,8 +1,9 @@
 HOMEPAGE="https://fmv.jku.at/${PN}/"
 SRC_URI="
 	https://fmv.jku.at/${PN}/${P}.tar.gz
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/picosat.1
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/picomus.1
+	https://src.fedoraproject.org/rpms/${PN}/raw/a8a3e7f486c1a1ec95ac0b2f7028c2263d1f4d83/f/picosat.1
+	https://src.fedoraproject.org/rpms/${PN}/raw/a8a3e7f486c1a1ec95ac0b2f7028c2263d1f4d83/f/picomus.1
+	CMakeLists.txt
 "
 PATCH_URI="
 	https://sources.debian.org/data/main/p/picosat/965-2/debian/patches/verbose_output.patch
@@ -27,6 +28,12 @@ src_patch_hook()
 	echo "#define PICOSAT_CC \"${CC}\"" > config.h
 	echo "#define PICOSAT_CFLAGS \"${CFLAGS}\"" >> config.h
 	echo "#define PICOSAT_VERSION \"${PV}\"" >> config.h
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./picosat.exe --version
 }
 
 src_install()

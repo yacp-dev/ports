@@ -1,0 +1,26 @@
+--- origsrc/libpagekite-0.91.251215/libpagekite/pkmanager.c	2025-12-15 13:07:59.000000000 +0000
++++ src/libpagekite-0.91.251215/libpagekite/pkmanager.c	2026-12-06 08:17:36.213103500 +0000
+@@ -1248,11 +1248,11 @@ struct pk_pagekite* pkm_add_kite(struct
+ 
+   /* FIXME: This is O(N), we'll need a nicer data structure for tunnels */
+   PK_KITE_ITER(pkm, k) {
+-    which++;
+     if (k->protocol[0] == '\0') {
+       kite = k;
+       break;
+     }
++    which++;
+   }
+   if (which >= pkm->kite_max)
+     return pk_err_null(ERR_NO_MORE_KITES);
+--- origsrc/libpagekite-0.91.251215/libpagekite/pkproto.c	2025-12-15 13:07:59.000000000 +0000
++++ src/libpagekite-0.91.251215/libpagekite/pkproto.c	2026-12-06 08:17:36.215113000 +0000
+@@ -422,7 +422,7 @@ ssize_t pk_format_chunk(char* buf, size_
+ {
+   size_t bytes = 0;
+   size_t hlen = pk_reply_overhead(chunk->sid, maxbytes);
+-  char* tbuf = malloc(maxbytes - hlen);
++  char* tbuf = malloc(maxbytes - hlen + 2);
+   if (tbuf == NULL) return (pk_error = ERR_PARSE_NO_MEMORY);
+ 
+   #define free_and_return(rv) { free(tbuf); return rv; }

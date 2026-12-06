@@ -1,0 +1,79 @@
+HOMEPAGE="https://github.com/apache/${PN}"
+SRC_URI="https://github.com/apache/${PN}/archive/${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/qpid-dispatch/raw/81a16967beeaaf0e77c42a4210dfa8939c69c897/f/qpid-dispatch-1.19.0.patch
+	https://src.fedoraproject.org/rpms/qpid-dispatch/raw/81a16967beeaaf0e77c42a4210dfa8939c69c897/f/qpid-dispatch-1.19.0-1.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="High-performance, lightweight AMQP 1.0 message router"
+DESCRIPTION="A high-performance, lightweight AMQP 1.0 message router,
+written in C and built on Qpid Proton. It provides flexible and scalable
+interconnect between any AMQP endpoints, whether they be clients, brokers or
+other AMQP-enabled services."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libqpid-proton-core-devel
+	libqpid-proton-devel
+	libqpid-proton-proactor-devel
+	libssl-devel
+	libwebsockets-devel
+	python3-devel
+	python312-qpid-proton
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE="
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_ENABLE_EXPORTS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DLIB_SUFFIX:STRING=''
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
+
+DIFF_EXCLUDES="
+	tests
+	tools
+	*.py
+"
+
+PKG_NAMES="
+	qpid-dispatch
+	libqpid-dispatch2.0
+	libqpid-dispatch-devel
+	python312-qpid-dispatch
+"
+qpid_dispatch_CONTENTS="
+	etc
+	usr/bin/qd*
+	usr/lib/${PN}/tests
+	usr/sbin
+	usr/share
+"
+libqpid_dispatch2_0_CONTENTS="
+	usr/bin/cygqpid-dispatch-2.0.dll
+"
+libqpid_dispatch_devel_CONTENTS="
+	usr/include
+	usr/lib/*.dll.a
+	usr/lib/pkgconfig
+"
+python312_qpid_dispatch_CONTENTS="
+	usr/lib/python3.12
+	usr/lib/${PN}/python
+"
+qpid_dispatch_SUMMARY="${SUMMARY} (utilities)"
+libqpid_dispatch2_0_SUMMARY="${SUMMARY} (runtime)"
+libqpid_dispatch_devel_SUMMARY="${SUMMARY} (development)"
+python312_qpid_dispatch_SUMMARY="${SUMMARY} (python312 bindings)"

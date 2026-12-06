@@ -1,0 +1,42 @@
+HOMEPAGE="https://github.com/h2o/${PN}"
+GIT_URI="https://github.com/h2o/${PN}.git"
+GIT_TAG="v${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Tiny HTTP parser"
+DESCRIPTION="PicoHTTPParser is a tiny, primitive, fast HTTP request/response
+parser."
+
+LICENSE="MIT OR GPL-1.0-or-later OR Artistic-1.0-Perl"
+LICENSE_SPDX="SPDX-License-Identifier: MIT OR GPL-1.0-or-later OR Artistic-1.0-Perl"
+LICENSE_URI="https://spdx.org/licenses/MIT.txt"
+
+inherit cmake
+inherit git
+
+SRC_URI+="
+	CMakeLists.txt
+"
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+PKG_NAMES="
+	picohttpparser
+	libpicohttpparser1
+	libpicohttpparser-devel
+"
+picohttpparser_CONTENTS="
+	usr/share
+"
+libpicohttpparser1_CONTENTS="
+	usr/bin/cygpicohttpparser-1.dll
+"
+libpicohttpparser_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+picohttpparser_SUMMARY="${SUMMARY} (licensing & readmes)"
+libpicohttpparser1_SUMMARY="${SUMMARY} (runtime)"
+libpicohttpparser_devel_SUMMARY="${SUMMARY} (development)"

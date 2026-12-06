@@ -1,16 +1,21 @@
 HOMEPAGE="https://github.com/gt1/${PN}"
 SRC_URI="https://github.com/gt1/${PN}/archive/refs/tags/${PN}_${PV//./_}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/b/bambamc/0.0.50-7/debian/patches/gcc-15.patch
+"
 SRC_DIR="${PN}-${PN}_${PV//./_}"
 
 CATEGORY="Libs"
-SUMMARY="Lightweight C implementation of name collating BAM file input and BAM file output"
+SUMMARY="Runtime library for reading and writing BAM (genome alignment) files"
 DESCRIPTION="${SUMMARY}"
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="GPLv3"
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	zlib-devel
+"
 
 DOCS="
 	GPLv3
@@ -35,3 +40,8 @@ libbambamc_devel_CONTENTS="
 bambamc_SUMMARY="${SUMMARY} (licensing & readmes)"
 libbambamc0_SUMMARY="${SUMMARY} (runtime)"
 libbambamc_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	verbose bash -c 'set -o pipefail; ./src/bamwritertest | ./src/bamreadertest'
+}

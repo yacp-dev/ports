@@ -2,15 +2,19 @@ HOMEPAGE="https://github.com/hroptatyr/${PN}"
 SRC_URI="https://github.com/hroptatyr/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
-SUMMARY="Stateless ad-hoc message propagation using multicast as transport and zmtp as wire protocol"
-DESCRIPTION="Pimmel is a simple pub-sub messaging library, much like 0mq or nanomsg,
-without all the transports they support and without the reliability promise."
+SUMMARY="Stateless ad-hoc message propagation via multicast and ZMTP"
+DESCRIPTION="Pimmel is a simple pub-sub messaging library, much like 0mq or
+nanomsg, without all the transports they support and without the reliability
+promise."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
-# LICENSE_URI=""
+LICENSE_URI="https://spdx.org/licenses/BSD-3-Clause.txt"
 
-BUILD_REQUIRES="libev-devel"
+BUILD_REQUIRES="
+	gengetopt
+	libev-devel
+"
 
 CYGCONF_ARGS="
 	--disable-static
@@ -20,6 +24,15 @@ DIFF_EXCLUDES="
 	ltmain.sh
 	l*.m4
 "
+
+DOCS="
+	README.md
+"
+
+src_test() {
+	cd ${B}
+	verbose ./src/pimmel-noti.exe --version
+}
 
 PKG_NAMES="
 	${PN}

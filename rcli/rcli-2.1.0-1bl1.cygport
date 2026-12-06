@@ -11,16 +11,20 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="License.txt"
 
-inherit cmake
-
-CYGCMAKE_ARGS="
-	-DBUILD_SHARED_LIBS:BOOL=ON
+BUILD_REQUIRES="
+	doctest
 "
+
+inherit cmake
 
 src_install()
 {
 	cd ${B}
 	ninja_install
+
+	verbose mkdir -p ${D}/usr/lib/cmake
+	verbose mv ${D}/usr/share/cmake/rcli ${D}/usr/lib/cmake/
+	verbose rmdir ${D}/usr/share/cmake
 
 	cd ${S}
 	docinto images
@@ -34,22 +38,3 @@ DOCS="
 DIFF_EXCLUDES="
 	PKGBUILD
 "
-
-PKG_NAMES="
-	rcli
-	librcli2
-	librcli-devel
-"
-rcli_CONTENTS="
-	usr/share
-"
-librcli2_CONTENTS="
-	usr/bin/cyg*-2.dll
-"
-librcli_devel_CONTENTS="
-	usr/include
-	usr/lib
-"
-rcli_SUMMARY="${SUMMARY} (licensing & readmes)"
-librcli2_SUMMARY="${SUMMARY} (runtime)"
-librcli_devel_SUMMARY="${SUMMARY} (development)"

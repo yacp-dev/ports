@@ -1,0 +1,179 @@
+--- origsrc/criterion-2.5.0/meson.build	2026-10-03 19:37:37.000000000 +0000
++++ src/criterion-2.5.0/meson.build	2026-12-06 16:43:11.856913300 +0000
+@@ -203,7 +203,7 @@ if (not nanopb.found()
+ 	nanopb_opts.add_cmake_defines({
+ 		'nanopb_BUILD_GENERATOR': false,
+ 		'BUILD_SHARED_LIBS': false,
+-		'CMAKE_C_FLAGS': '-DPB_ENABLE_MALLOC=1 -DPB_NO_PACKED_STRUCTS=1',
++		'CMAKE_C_FLAGS': '-DPB_ENABLE_MALLOC=1 -DPB_NO_PACKED_STRUCTS=1 -fPIC',
+ 		'CMAKE_POSITION_INDEPENDENT_CODE': true,
+ 	})
+ 	nanopb_proj = cmake.subproject('nanopb-cmake', options: nanopb_opts)
+--- origsrc/criterion-2.5.0/src/compat/processor.c	2026-10-03 19:37:37.000000000 +0000
++++ src/criterion-2.5.0/src/compat/processor.c	2026-12-06 16:43:11.858937900 +0000
+@@ -46,7 +46,7 @@ size_t get_processor_count(void)
+     if (count < 1 || res == -1)
+         count = 1;
+     return (size_t) count;
+-#elif defined (__linux__)
++#elif defined (__linux__) || defined (__CYGWIN__)
+     long count = sysconf(_SC_NPROCESSORS_ONLN);
+     return count < 1 ? 1 : (size_t) count;
+ #else
+--- origsrc/criterion-2.5.0/src/compat/section-pe.c	2026-10-03 19:37:37.000000000 +0000
++++ src/criterion-2.5.0/src/compat/section-pe.c	2026-12-06 16:43:11.858937900 +0000
+@@ -21,6 +21,7 @@
+  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+  * THE SOFTWARE.
+  */
++#include <stdint.h>
+ #include <windows.h>
+ #include <tlhelp32.h>
+ 
+--- origsrc/criterion-2.5.0/src/compat/section.c	2026-10-03 19:37:37.000000000 +0000
++++ src/criterion-2.5.0/src/compat/section.c	2026-12-06 16:43:11.860972100 +0000
+@@ -26,7 +26,7 @@
+ # include "section-elf.c"
+ #elif defined (__APPLE__)
+ # include "section-mach-o.c"
+-#elif defined (_WIN32)
++#elif defined (_WIN32) || defined (__CYGWIN__)
+ # include "section-pe.c"
+ #else
+ # error Unsupported executable format
+--- origsrc/criterion-2.5.0/subprojects/boxfort/meson.build	2026-09-09 20:33:17.000000000 +0000
++++ src/criterion-2.5.0/subprojects/boxfort/meson.build	2026-12-06 16:43:11.860972100 +0000
+@@ -106,6 +106,8 @@ os_family = 'posix'
+ if os == 'windows'
+ 	binfmt = 'pe'
+ 	os_family = 'windows'
++elif os == 'cygwin'
++	binfmt = 'pe'
+ elif os == 'darwin'
+ 	binfmt = 'mach-o'
+ 
+--- origsrc/criterion-2.5.0/subprojects/boxfort/src/exe.h	2026-09-09 20:33:17.000000000 +0000
++++ src/criterion-2.5.0/subprojects/boxfort/src/exe.h	2026-12-06 16:43:11.860972100 +0000
+@@ -25,6 +25,7 @@
+ #define EXE_H_
+ 
+ #include <stddef.h>
++#include <stdint.h>
+ 
+ #include "config.h"
+ 
+--- origsrc/criterion-2.5.0/subprojects/boxfort/src/sandbox-posix.c	2026-09-09 20:33:17.000000000 +0000
++++ src/criterion-2.5.0/subprojects/boxfort/src/sandbox-posix.c	2026-12-06 16:43:11.863004100 +0000
+@@ -91,7 +91,7 @@ static struct {
+     .cond = PTHREAD_COND_INITIALIZER,
+ };
+ 
+-static struct bxfi_sandbox *reap_child(pid_t pid,
++static struct bxfi_sandbox *reap_child_status(pid_t pid, int status,
+         uint64_t ts_end, uint64_t mts_end)
+ {
+     struct bxfi_sandbox *s;
+@@ -109,11 +109,6 @@ static struct bxfi_sandbox *reap_child(p
+ 
+     bxfi_cancel_timeout(s);
+ 
+-    int status;
+-    pid_t rc = waitpid(pid, &status, WNOHANG);
+-    if (rc != pid)
+-        return NULL;
+-
+     pthread_mutex_lock(&s->sync);
+     s->props.time.end = ts_end;
+     s->props.time.elapsed = mts_end - s->start_monotonic;
+@@ -148,8 +143,62 @@ static void remove_alive_by_pid(bxf_pid
+     }
+ }
+ 
++#ifndef __CYGWIN__
++static struct bxfi_sandbox *reap_child(pid_t pid,
++        uint64_t ts_end, uint64_t mts_end)
++{
++    int status;
++    pid_t rc = waitpid(pid, &status, WNOHANG);
++    if (rc != pid)
++        return NULL;
++    return reap_child_status(pid, status, ts_end, mts_end);
++}
++#endif
++
+ static void *child_pump_fn(void *nil)
+ {
++#ifdef __CYGWIN__
++    for (;;) {
++        pthread_mutex_lock(&self.sync);
++        while (!self.alive)
++            pthread_cond_wait(&self.cond, &self.sync);
++        pthread_mutex_unlock(&self.sync);
++
++        int status;
++        pid_t pid;
++        for (;;) {
++            pid = waitpid(-1, &status, 0);
++            if (pid != -1 || errno != EINTR)
++                break;
++        }
++        if (pid == -1)
++            continue;
++
++        uint64_t mts_end = bxfi_timestamp_monotonic();
++        uint64_t ts_end  = bxfi_timestamp();
++
++        do {
++            struct bxfi_sandbox *instance = reap_child_status(pid, status,
++                    ts_end, mts_end);
++            if (instance) {
++                int alive;
++                pthread_mutex_lock(&self.sync);
++                remove_alive_by_pid((bxf_pid) pid);
++                alive = !!self.alive;
++                pthread_mutex_unlock(&self.sync);
++
++                pthread_mutex_lock(&instance->sync);
++                instance->waited = 1;
++                pthread_cond_broadcast(&instance->cond);
++                pthread_mutex_unlock(&instance->sync);
++
++                if (!alive)
++                    goto end;
++            }
++            pid = waitpid(-1, &status, WNOHANG);
++        } while (pid > 0);
++    }
++#else
+     int wflags = WEXITED | WNOWAIT;
+ 
+     for (;;) {
+@@ -200,6 +249,7 @@ static void *child_pump_fn(void *nil)
+                 goto end;
+         }
+     }
++#endif
+ end:
+     return nil;
+ }
+@@ -311,7 +361,7 @@ int bxfi_term_sandbox_ctx(struct bxfi_ma
+ 
+ static int get_exe_path(char *buf, size_t sz)
+ {
+-#if defined (__linux__)
++#if defined (__linux__) || defined (__CYGWIN__)
+     const char *self = "/proc/self/exe";
+ #elif defined __NetBSD__
+     const char *self = "/proc/curproc/exe";
+@@ -420,9 +470,11 @@ static int setup_limits(bxf_sandbox *san
+     if (errnum < 0)
+         return errnum;
+ 
++#ifdef RLIMIT_NPROC
+     errnum = setup_limit(RLIMIT_NPROC, subprocesses);
+     if (errnum < 0)
+         return errnum;
++#endif
+ 
+     return 0;
+ }

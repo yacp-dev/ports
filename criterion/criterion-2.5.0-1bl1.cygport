@@ -1,0 +1,48 @@
+HOMEPAGE="https://github.com/Snaipe/Criterion"
+SRC_URI="https://github.com/Snaipe/Criterion/releases/download/v${PV}/criterion-${PV}.tar.xz"
+
+CATEGORY="Devel"
+SUMMARY="A cross-platform C and C++ unit testing framework for the 21st century"
+DESCRIPTION="Criterion is a cross-platform C and C++ unit testing framework for
+the 21st century."
+
+LICENSE="MIT AND BSD-2-Clause AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-2-Clause AND Zlib"
+LICENSE_URI="LICENSE"
+
+DOCS="
+	subprojects/debugbreak/COPYING
+	subprojects/nanopb/LICENSE.txt
+"
+
+BUILD_REQUIRES="
+	cmake
+	gcc-g++
+	gettext-devel
+	libffi-devel
+	libgit2-devel
+	libintl-devel
+	libnanomsg-devel
+"
+
+inherit meson
+
+PKG_NAMES="
+	criterion
+	libcriterion4
+	libcriterion-devel
+"
+criterion_CONTENTS="
+	usr/share/doc
+	usr/share/locale
+"
+libcriterion4_CONTENTS="
+	usr/bin/cygcriterion-4.dll
+"
+libcriterion_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+criterion_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcriterion4_SUMMARY="${SUMMARY} (runtime)"
+libcriterion_devel_SUMMARY="${SUMMARY} (development)"

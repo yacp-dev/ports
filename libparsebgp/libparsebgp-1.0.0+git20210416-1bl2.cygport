@@ -1,17 +1,28 @@
 HOMEPAGE="https://github.com/CAIDA/${PN}"
 GIT_URI="https://github.com/CAIDA/${PN}.git"
+GIT_REV="5daad75be00e57ef6ddad28f44844563f0eb5de0"
 
 CATEGORY="Libs"
 SUMMARY="Lightweight parser for binary BGP, BMP and MRT routing data"
-DESCRIPTION="LIBPARSEBGP is an open-source library for the parsing of BGP(Border Gateway
-Protocol) data from both MRT(Multi Threaded Routing Toolkit) and BMP(BGP
-Monitoring Protocol)."
+DESCRIPTION="LIBPARSEBGP is an open-source library for the parsing of BGP(Border
+Gateway Protocol) data from both MRT(Multi Threaded Routing Toolkit) and
+BMP(BGP Monitoring Protocol)."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="LICENSE"
 
+BUILD_REQUIRES="
+	git
+"
+
 inherit git
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}/lib/.libs:${PATH}" verbose ./tools/parsebgp.exe --version
+}
 
 PKG_NAMES="
 	libparsebgp

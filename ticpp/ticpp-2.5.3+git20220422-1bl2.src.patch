@@ -1,5 +1,5 @@
---- origsrc/ticpp/CMakeLists.txt	2025-12-12 08:10:10.000000000 +0900
-+++ src/ticpp/CMakeLists.txt	2025-12-12 08:18:02.949126900 +0900
+--- origsrc/ticpp/CMakeLists.txt	2026-12-06 14:49:52.000000000 +0000
++++ src/ticpp/CMakeLists.txt	2026-12-06 14:49:53.391883600 +0000
 @@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.21)
  
  project(ticpp VERSION 2.5.3 LANGUAGES CXX)
@@ -22,7 +22,7 @@
  )
  
  target_sources(ticpp_ticpp
-@@ -94,6 +100,14 @@ install(TARGETS ticpp_ticpp
+@@ -94,6 +100,22 @@ install(TARGETS ticpp_ticpp
      DESTINATION ${CMAKE_INSTALL_LIBDIR}
    ARCHIVE
      DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -32,22 +32,17 @@
 +  ${excludeFromAllTag}
  )
  unset(excludeFromAllTag)
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/ticpp.pc.in ${CMAKE_BINARY_DIR}/ticpp.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/ticpp.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/ticpp/ticpp.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/ticpp/ticpp.pc.in	2025-12-12 12:04:26.531898300 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ticpp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: ticpp
 +Description: Completely new interface to TinyXML
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -lticpp
-+Cflags: -I${includedir}
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lticpp
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ticpp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

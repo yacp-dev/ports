@@ -1,0 +1,89 @@
+--- origsrc/librs232/bindings/lua/Makefile.am	2026-12-06 14:28:52.000000000 +0000
++++ src/librs232/bindings/lua/Makefile.am	2026-12-06 14:28:53.279938900 +0000
+@@ -8,6 +8,6 @@ AM_CPPFLAGS = $(all_includes) -I$(top_sr
+ 
+ luaexec_LTLIBRARIES = luars232.la
+ luars232_la_LIBADD = ../../src/librs232.la $(LUA_LFLAGS) $(LUA_LIB)
+-luars232_la_LDFLAGS = -Wc,-nostartfiles -avoid-version -module
++luars232_la_LDFLAGS = -no-undefined -Wc,-nostartfiles -avoid-version -module
+ luars232_la_SOURCES = luars232.c
+ 
+--- origsrc/librs232/src/Makefile.am	2026-12-06 14:28:52.000000000 +0000
++++ src/librs232/src/Makefile.am	2026-12-06 14:28:53.279938900 +0000
+@@ -9,7 +9,7 @@ endif
+ AM_CFLAGS = $(all_includes) -I$(top_srcdir)/include -Wall -ansi -pedantic -W -Wmissing-prototypes -Wmissing-declarations -Werror -std=gnu99 $(LUA_CFLAGS) $(AM_CFLAGS_EXTRA)
+ 
+ lib_LTLIBRARIES = librs232.la
+-librs232_la_LDFLAGS = -Wc,-nostartfiles -version-info $(LIBVERSION)
++librs232_la_LDFLAGS = -no-undefined -Wc,-nostartfiles -version-info $(LIBVERSION)
+ librs232_la_SOURCES = rs232.c rs232_posix.c setspeed.c
+ 
+ if ENABLE_DEBUG
+--- origsrc/librs232/src/rs232_posix.c	2026-12-06 14:28:52.000000000 +0000
++++ src/librs232/src/rs232_posix.c	2026-12-06 14:28:53.279938900 +0000
+@@ -39,6 +39,10 @@
+ 
+ #include "librs232/rs232.h"
+ 
++#if defined(TIOCINQ) && !defined(FIONREAD)
++#define FIONREAD TIOCINQ
++#endif
++
+ struct rs232_port_t *
+ rs232_init(void)
+ {
+@@ -663,14 +667,18 @@ rs232_set_baud(struct rs232_port_t *p, e
+ 		cfsetispeed(&term, B3000000);
+ 		cfsetospeed(&term, B3000000);
+ 		break;
++#ifdef B3500000
+ 	case RS232_BAUD_3500000:
+ 		cfsetispeed(&term, B3500000);
+ 		cfsetospeed(&term, B3500000);
+ 		break;
++#endif
++#ifdef B4000000
+ 	case RS232_BAUD_4000000:
+ 		cfsetispeed(&term, B4000000);
+ 		cfsetospeed(&term, B4000000);
+ 		break;
++#endif
+ 	default:
+ 		standard_baudrate = false;
+ 		break;
+--- origsrc/librs232/src/setspeed.c	2026-12-06 14:28:52.000000000 +0000
++++ src/librs232/src/setspeed.c	2026-12-06 14:28:53.281946300 +0000
+@@ -1,4 +1,5 @@
+ #ifndef WIN32
++#ifdef __linux__
+ #include <errno.h>
+ 
+ #define termios asmtermios
+@@ -7,6 +8,8 @@
+ #include <asm-generic/ioctls.h>
+ #include <asm-generic/termbits.h>
+ 
++int setspeed(int fd, int baudrate);
++
+ int setspeed(int fd, int baudrate)
+ {
+     struct termios2 tio;
+@@ -24,5 +27,18 @@ int setspeed(int fd, int baudrate)
+ 
+     return status;
+ }
++#else
++#include <errno.h>
++
++int setspeed(int fd, int baudrate);
++
++int setspeed(int fd, int baudrate)
++{
++    (void)fd;
++    (void)baudrate;
++    errno = ENOTSUP;
++    return -1;
++}
++#endif
+ 
+ #endif

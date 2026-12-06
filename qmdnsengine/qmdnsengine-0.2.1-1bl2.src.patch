@@ -1,0 +1,22 @@
+--- origsrc/qmdnsengine-0.2.1/CMakeLists.txt	2025-05-01 04:27:44.000000000 +0000
++++ src/qmdnsengine-0.2.1/CMakeLists.txt	2026-12-06 12:13:07.055553700 +0000
+@@ -84,3 +84,19 @@ set(CPACK_COMPONENT_EXAMPLES_DISPLAY_NAM
+ set(CPACK_COMPONENT_EXAMPLES_DESCRIPTION "Sample applications using the library")
+ 
+ include(CPack)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/qmdnsengine.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: qmdnsengine
++Description: ${PROJECT_DESCRIPTION}
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lqmdnsengine
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/qmdnsengine.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

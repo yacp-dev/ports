@@ -1,0 +1,45 @@
+--- origsrc/rg_etc1_v104/CMakeLists.txt	1970-01-01 00:00:00.000000000 +0000
++++ src/rg_etc1_v104/CMakeLists.txt	2026-12-06 15:42:37.139838700 +0000
+@@ -0,0 +1,30 @@
++cmake_minimum_required(VERSION 3.28)
++project(rg_etc1
++  DESCRIPTION "Fast, high quality ETC1 (Ericsson Texture Compression) block packer/unpacker"
++  HOMEPAGE_URL "https://code.google.com/archive/p/rg-etc1/")
++
++include(GNUInstallDirs)
++
++add_library(rg_etc1 SHARED rg_etc1.cpp)
++set_target_properties(rg_etc1 PROPERTIES SOVERSION 1)
++
++install(TARGETS rg_etc1
++  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
++
++install(FILES rg_etc1.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rg_etc1.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: rg_etc1
++Description: Fast, high quality ETC1 (Ericsson Texture Compression) block packer/unpacker
++Version: ${VERSION}
++Libs: -L\${libdir} -lrg_etc1
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rg_etc1.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/rg_etc1_v104/rg_etc1.cpp	2013-05-15 22:34:56.000000000 +0000
++++ src/rg_etc1_v104/rg_etc1.cpp	2026-12-06 15:42:37.139838700 +0000
+@@ -17,7 +17,9 @@
+ //#include <stdio.h>
+ #include <math.h>
+ 
++#if defined(_MSC_VER)
+ #pragma warning (disable: 4201) //  nonstandard extension used : nameless struct/union
++#endif
+ 
+ #if defined(_DEBUG) || defined(DEBUG)
+ #define RG_ETC1_BUILD_DEBUG

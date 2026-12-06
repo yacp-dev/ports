@@ -5,11 +5,16 @@ CATEGORY="Libs"
 SUMMARY="Realtime safe OSC Messaging"
 DESCRIPTION="A realtime safe library for handling OSC messages."
 
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DRTOSC_BUILD_SHARED_LIBS:BOOL=ON
 	-DSOVERSION:STRING=${PV[1]}
 "
@@ -34,7 +39,8 @@ rtosc_CONTENTS="
 	usr/share
 "
 librtosc0_CONTENTS="
-	usr/bin
+	usr/bin/cygrtosc-0.dll
+	usr/bin/cygrtosc-cpp-0.dll
 "
 librtosc_devel_CONTENTS="
 	usr/include

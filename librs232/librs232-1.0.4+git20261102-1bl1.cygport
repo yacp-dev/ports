@@ -1,0 +1,47 @@
+HOMEPAGE="https://github.com/srdgame/${PN}"
+GIT_URI="https://github.com/srdgame/${PN}.git"
+GIT_REV="64d1af8fe61c29432543f1182457ad8a201b7c45"
+
+CATEGORY="Libs"
+SUMMARY="Multiplatform library for serial communications over RS-232"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	liblua-devel
+	lua
+"
+
+inherit git
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}_1
+	${PN}-devel
+	lua-${PN}
+"
+librs232_CONTENTS="
+	usr/share
+"
+librs232_1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+librs232_devel_CONTENTS="
+	usr/include
+	usr/lib/librs232.dll.a
+	usr/lib/pkgconfig
+"
+lua_librs232_CONTENTS="
+	usr/lib/lua
+"
+librs232_SUMMARY="${SUMMARY} (licensing & readmes)"
+librs232_1_SUMMARY="${SUMMARY} (runtime)"
+librs232_devel_SUMMARY="${SUMMARY} (development)"
+lua_librs232_SUMMARY="${SUMMARY} (lua bindings)"

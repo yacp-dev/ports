@@ -1,9 +1,9 @@
---- origsrc/libxtend-0.2.1/CMakeLists.txt	1970-01-01 09:00:00.000000000 +0900
-+++ src/libxtend-0.2.1/CMakeLists.txt	2025-12-24 19:03:09.993600100 +0900
-@@ -0,0 +1,275 @@
+--- origsrc/libxtend-0.2.1/CMakeLists.txt	1970-01-01 00:00:00.000000000 +0000
++++ src/libxtend-0.2.1/CMakeLists.txt	2026-12-06 06:17:46.821429700 +0000
+@@ -0,0 +1,281 @@
 +cmake_minimum_required(VERSION 3.16)
 +
-+project(libxtend VERSION 0.2.1 LANGUAGES C)
++project(libxtend LANGUAGES C)
 +
 +include(GNUInstallDirs)
 +
@@ -179,7 +179,6 @@
 +set(LIBXTEND_COMMON_DEFS LIBXTEND_LIBRARY_BUILD)
 +
 +set(LIBXTEND_COMMON_INCLUDES
-+  "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
 +  "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>" # for generated ff-dsv.*
 +  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/xtend>"
 +  "${LOCALBASE}/include"
@@ -206,7 +205,7 @@
 +  target_include_directories(${LIB_NAME} PUBLIC ${LIBXTEND_COMMON_INCLUDES})
 +
 +  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
-+    target_compile_options(${LIB_NAME} PRIVATE -Wall)
++    target_compile_options(${LIB_NAME} PRIVATE -Wall -idirafter "${CMAKE_CURRENT_SOURCE_DIR}")
 +  endif()
 +
 +  # Makefile links with ${LDFLAGS}; CMake users can pass extra link flags via CMAKE_SHARED_LINKER_FLAGS.
@@ -216,11 +215,18 @@
 +# pkg-config file (libxtend.pc)
 +
 +set(LIBXTEND_PC "${CMAKE_CURRENT_BINARY_DIR}/libxtend.pc")
-+configure_file(
-+  "${CMAKE_CURRENT_SOURCE_DIR}/libxtend.pc.in"
-+  "${LIBXTEND_PC}"
-+  @ONLY
-+)
++file(WRITE "${LIBXTEND_PC}"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libxtend
++Description: Miscellaneous generic C utility functions
++Version: ${LIBXTEND_VERSION}
++Libs: -L\${libdir} -l${LIB_NAME}
++Cflags: -I\${includedir}
++")
 +
 +install(FILES "${LIBXTEND_PC}" DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
 +
@@ -276,21 +282,8 @@
 +  COMMAND "${CMAKE_COMMAND}" -E rm -f "${CMAKE_CURRENT_BINARY_DIR}/CMakeCache.txt"
 +  COMMENT "Remove CMake-generated build files (run in build dir)"
 +)
---- origsrc/libxtend-0.2.1/libxtend.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libxtend-0.2.1/libxtend.pc.in	2025-12-24 19:07:07.763790600 +0900
-@@ -0,0 +1,10 @@
-+prefix=@CMAKE_INSTALL_PREFIX@
-+exec_prefix=${prefix}
-+libdir=${exec_prefix}/@CMAKE_INSTALL_LIBDIR@
-+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
-+
-+Name: libxtend
-+Description: Miscellaneous generic C utility functions
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -l@LIB_NAME@
-+Cflags: -I${includedir}
---- origsrc/libxtend-0.2.1/stdlib.h	2025-03-02 06:19:50.000000000 +0900
-+++ src/libxtend-0.2.1/stdlib.h	2025-12-24 18:55:22.317230700 +0900
+--- origsrc/libxtend-0.2.1/stdlib.h	2025-03-01 21:19:50.000000000 +0000
++++ src/libxtend-0.2.1/stdlib.h	2026-12-06 06:17:46.821429700 +0000
 @@ -10,7 +10,7 @@ extern "C" {
  #endif
  

@@ -3,12 +3,31 @@ SRC_URI="https://gitlab.com/Humpelstilzchen/${PN}/-/archive/${PV}/${P}.tar.bz2"
 
 CATEGORY="Libs"
 SUMMARY="Fischertechnik ROBO Interface Library"
-DESCRIPTION="Open Source version of the fischertechnik ROBO Interface Library for Unix
-like systems"
+DESCRIPTION="Open Source version of the fischertechnik ROBO Interface Library
+for Unix like systems"
 
-BUILD_REQUIRES="libusb-devel"
+LICENSE="LGPL-2.1-or-later AND GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-3.0-or-later"
+LICENSE_URI="license.txt"
+
+BUILD_REQUIRES="
+	libusb1.0-devel
+"
+
+DOCS="
+	license.txt
+"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test() {
+	cd ${B}
+	PATH="${B}/lib:${PATH}" verbose ./src/ftuploader.exe --version
+}
 
 PKG_NAMES="
 	libroboint
@@ -20,7 +39,7 @@ libroboint_CONTENTS="
 	usr/share
 "
 libroboint0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygroboint-0.dll
 "
 libroboint_devel_CONTENTS="
 	usr/include

@@ -1,0 +1,33 @@
+--- origsrc/libroboint-0.5.7/CMakeLists.txt	2026-12-05 06:58:20.000000000 +0000
++++ src/libroboint-0.5.7/CMakeLists.txt	2026-12-06 14:06:44.310410700 +0000
+@@ -83,3 +83,19 @@ add_compile_options(-Wall -Wno-unused-fu
+ add_subdirectory(lib)
+ add_subdirectory(examples)
+ add_subdirectory(src)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libroboint.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libroboint
++Description: 
++Version: ${CPACK_PACKAGE_VERSION_MAJOR}.${CPACK_PACKAGE_VERSION_MINOR}.${CPACK_PACKAGE_VERSION_PATCH}
++Libs: -L\${libdir} -lroboint
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libroboint.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libroboint-0.5.7/lib/CMakeLists.txt	2026-12-05 06:58:20.000000000 +0000
++++ src/libroboint-0.5.7/lib/CMakeLists.txt	2026-12-06 14:06:44.311368500 +0000
+@@ -4,7 +4,7 @@ find_package(PkgConfig REQUIRED)
+ pkg_check_modules(LIBUSB1 REQUIRED libusb-1.0)
+ 
+ add_library(roboint SHARED libroboint.c crc.c)
+-install(TARGETS roboint DESTINATION lib)
++install(TARGETS roboint RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+ install(FILES roboint.h DESTINATION include/)
+ TARGET_LINK_LIBRARIES(roboint ${CMAKE_THREAD_LIBS_INIT} ${LIBUSB1_LIBRARIES})
+ INCLUDE_DIRECTORIES(${LIBUSB1_INCLUDE_DIRS})

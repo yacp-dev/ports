@@ -5,9 +5,9 @@ CATEGORY="Science"
 SUMMARY="Toolkit for processing TAB-delimited format"
 DESCRIPTION="Tabtk is a fast and lightweight tool for processing TAB-delimited formats."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="MIT AND LPL-1.02"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND LPL-1.02"
+LICENSE_URI="https://spdx.org/licenses/MIT.txt"
 
 BUILD_REQUIRES="
 	zlib-devel
@@ -24,4 +24,14 @@ src_install()
 {
 	cd ${B}
 	dobin ${PN}.exe
+}
+
+src_test()
+{
+	cd ${B}
+	local out rc=0
+	out=$(verbose ./${PN}.exe 2>&1) || rc=$?
+	echo "${out}"
+	[ "${rc}" -eq 1 ] || error "expected exit 1, got ${rc}"
+	echo "${out}" | grep -q "Usage: tabtk-" || error "unexpected usage output"
 }

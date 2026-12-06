@@ -1,5 +1,5 @@
---- origsrc/r3-1.3.4/Makefile.am	2015-11-17 19:27:25.000000000 +0900
-+++ src/r3-1.3.4/Makefile.am	2024-02-10 08:07:45.047717600 +0900
+--- origsrc/r3-1.3.4/Makefile.am	2015-11-17 10:27:25.000000000 +0000
++++ src/r3-1.3.4/Makefile.am	2026-12-06 14:16:44.621944800 +0000
 @@ -3,7 +3,7 @@ SUBDIRS=3rdparty src . tests examples
  lib_LTLIBRARIES = libr3.la
  libr3_la_SOURCES =
@@ -9,16 +9,8 @@
  
  AM_CFLAGS=$(DEPS_CFLAGS) $(GVC_DEPS_CFLAGS) -I$(top_builddir) -I$(top_builddir)/include -I$(top_builddir)/3rdparty -Wall -std=c99
  AM_LDFLAGS=$(DEPS_LIBS) $(GVC_DEPS_LIBS)
---- origsrc/r3-1.3.4/configure.ac	2015-11-17 19:27:25.000000000 +0900
-+++ src/r3-1.3.4/configure.ac	2024-02-10 08:50:29.530930600 +0900
-@@ -1,4 +1,4 @@
--AC_INIT([r3], 1.3.3)
-+AC_INIT([r3], [1.3.4])
- AC_PREREQ([2.64])
- AC_USE_SYSTEM_EXTENSIONS
- AC_CONFIG_HEADERS(config.h)
---- origsrc/r3-1.3.4/examples/Makefile.am	2015-11-17 19:27:25.000000000 +0900
-+++ src/r3-1.3.4/examples/Makefile.am	2024-02-10 08:08:56.208974600 +0900
+--- origsrc/r3-1.3.4/examples/Makefile.am	2015-11-17 10:27:25.000000000 +0000
++++ src/r3-1.3.4/examples/Makefile.am	2026-12-06 14:16:44.623952200 +0000
 @@ -1,5 +1,5 @@
 -AM_CFLAGS=$(DEPS_CFLAGS) $(GVC_DEPS_CFLAGS) -I$(top_builddir)/include -Wall -std=c99
 -AM_CXXFLAGS=$(DEPS_CFLAGS) $(GVC_DEPS_CFLAGS) -I$(top_builddir)/include -Wall
@@ -27,8 +19,8 @@
  AM_LDFLAGS=$(DEPS_LIBS) $(GVC_DEPS_LIBS) $(top_builddir)/libr3.la
  
  noinst_PROGRAMS = simple simple_cpp
---- origsrc/r3-1.3.4/include/r3_str.h	2015-11-17 19:27:25.000000000 +0900
-+++ src/r3-1.3.4/include/r3_str.h	2024-02-10 08:14:09.525500600 +0900
+--- origsrc/r3-1.3.4/include/r3_str.h	2015-11-17 10:27:25.000000000 +0000
++++ src/r3-1.3.4/include/r3_str.h	2026-12-06 14:16:44.623952200 +0000
 @@ -48,7 +48,7 @@ void print_indent(int level);
  char *strdup(const char *s);
  #endif
@@ -38,16 +30,16 @@
  char *strndup(const char *s, int n);
  #endif
  
---- origsrc/r3-1.3.4/src/Makefile.am	2015-11-17 19:27:25.000000000 +0900
-+++ src/r3-1.3.4/src/Makefile.am	2024-02-10 08:10:25.539942100 +0900
+--- origsrc/r3-1.3.4/src/Makefile.am	2015-11-17 10:27:25.000000000 +0000
++++ src/r3-1.3.4/src/Makefile.am	2026-12-06 14:16:44.623952200 +0000
 @@ -1,4 +1,4 @@
 -AM_CFLAGS=$(DEPS_CFLAGS) $(GVC_DEPS_CFLAGS) $(JSONC_CFLAGS) -I$(top_builddir) -I$(top_builddir)/include -I$(top_builddir)/3rdparty  -Wall -std=c99
 +AM_CFLAGS=$(DEPS_CFLAGS) $(GVC_DEPS_CFLAGS) $(JSONC_CFLAGS) -I$(top_builddir) -I$(top_srcdir)/include -I$(top_srcdir)/3rdparty  -Wall -std=c99
  AM_LDFLAGS=$(DEPS_LIBS) $(GVC_DEPS_LIBS) $(JSONC_LIBS)
  MAYBE_COVERAGE=--coverage
  
---- origsrc/r3-1.3.4/tests/Makefile.am	2015-11-17 19:27:25.000000000 +0900
-+++ src/r3-1.3.4/tests/Makefile.am	2024-02-10 08:11:00.549223700 +0900
+--- origsrc/r3-1.3.4/tests/Makefile.am	2015-11-17 10:27:25.000000000 +0000
++++ src/r3-1.3.4/tests/Makefile.am	2026-12-06 14:16:44.625703500 +0000
 @@ -1,6 +1,6 @@
  TESTS =
  

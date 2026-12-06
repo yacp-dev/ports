@@ -3,19 +3,35 @@ SRC_URI="https://github.com/c9s/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="High-performance path dispatching library"
-DESCRIPTION="R3 is an URL router library with high performance, thus, it's implemented in
-C. It compiles your route paths into a prefix trie."
+DESCRIPTION="R3 is an URL router library with high performance, thus, it's
+implemented in C. It compiles your route paths into a prefix trie."
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="MIT AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="check libgvc-devel libjson-c-devel libpcre-devel"
+BUILD_REQUIRES="
+	check
+	libgvc-devel
+	libjson-c-devel
+	libpcre-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "s/^AC_INIT(\[r3\], .*)/AC_INIT([r3], [${PV}])/" configure.ac
+}
 
 CYGCONF_ARGS="
 	--enable-graphviz
 	--enable-json
 	--enable-check
+"
+
+DOCS="
+	README.md
 "
 
 PKG_NAMES="

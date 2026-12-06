@@ -3,9 +3,9 @@ SRC_URI="https://github.com/rcnbapp/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Everything can be encoded into RCNB"
-DESCRIPTION="librcnb is a library of ANSI C routines for fast encoding/decoding data into
-and from a rcnb-encoded format. C++ wrappers are included, as well as the
-source code for standalone encoding and decoding executables."
+DESCRIPTION="librcnb is a library of ANSI C routines for fast encoding/decoding
+data into and from a rcnb-encoded format. C++ wrappers are included, as well as
+the source code for standalone encoding and decoding executables."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
@@ -36,3 +36,12 @@ librcnb_devel_CONTENTS="
 librcnb_SUMMARY="${SUMMARY} (licensing & readmes)"
 librcnb1_SUMMARY="${SUMMARY} (runtime)"
 librcnb_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	local out rc=0
+	out=$(verbose ./rcnb.exe 2>&1) || rc=$?
+	echo "${out}"
+	[ "${rc}" -eq 255 ]
+	echo "${out}" | grep -q "Usage: rcnb"
+}

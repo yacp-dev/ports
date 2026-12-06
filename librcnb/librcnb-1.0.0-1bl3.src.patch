@@ -1,5 +1,5 @@
---- origsrc/librcnb-1.0.0/CMakeLists.txt	2019-10-16 18:13:51.000000000 +0900
-+++ src/librcnb-1.0.0/CMakeLists.txt	2026-03-29 05:18:30.339675600 +0900
+--- origsrc/librcnb-1.0.0/CMakeLists.txt	2019-10-16 09:13:51.000000000 +0000
++++ src/librcnb-1.0.0/CMakeLists.txt	2026-12-06 13:30:37.222496100 +0000
 @@ -22,30 +22,20 @@ endif()
  include_directories(include)
  
@@ -48,7 +48,7 @@
  
  set(CONFIG_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/include")
  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/${PROJECT_NAME}-config.cmake.in
-@@ -76,6 +66,13 @@ configure_file(${CMAKE_CURRENT_SOURCE_DI
+@@ -76,6 +66,21 @@ configure_file(${CMAKE_CURRENT_SOURCE_DI
  
  install(TARGETS rcnb EXPORT ${PROJECT_NAME}-config
          RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -58,22 +58,17 @@
 -install(EXPORT ${PROJECT_NAME}-config DESTINATION share/${PROJECT_NAME}/cmake)
 +install(EXPORT ${PROJECT_NAME}-config DESTINATION lib/cmake/${PROJECT_NAME})
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/librcnb.pc.in ${CMAKE_BINARY_DIR}/librcnb.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/librcnb.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/librcnb-1.0.0/librcnb.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/librcnb-1.0.0/librcnb.pc.in	2026-03-29 05:18:42.780912400 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/librcnb.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: librcnb
 +Description: Everything can be encoded into RCNB
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -lrcnb
-+Cflags: -I${includedir}
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lrcnb
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/librcnb.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

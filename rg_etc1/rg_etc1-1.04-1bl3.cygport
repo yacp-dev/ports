@@ -4,17 +4,21 @@ SRC_DIR="${PN}_v${PV/./}"
 
 CATEGORY="Libs"
 SUMMARY="Fast, high quality ETC1 (Ericsson Texture Compression) block packer/unpacker"
-DESCRIPTION="rg_etc1.cpp is a ZLIB licensed, performant, easy to use, and high quality 4x4
-pixel block packer/unpacker for the ETC1 (Ericsson Texture Compression) texture
-compression format written in a single C++ source file. It has no external
-compile-time or run-time dependencies on any other library or API, allowing it
-to be trivially dropped in to other projects."
+DESCRIPTION="rg_etc1.cpp is a ZLIB licensed, performant, easy to use, and high
+quality 4x4 pixel block packer/unpacker for the ETC1 (Ericsson Texture
+Compression) texture compression format written in a single C++ source file. It
+has no external compile-time or run-time dependencies on any other library or
+API, allowing it to be trivially dropped in to other projects."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: Zlib"
+LICENSE_URI="https://spdx.org/licenses/Zlib.txt"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
 
 PKG_NAMES="
 	${PN}
@@ -25,7 +29,7 @@ rg_etc1_CONTENTS="
 	usr/share
 "
 librg_etc1_1_CONTENTS="
-	usr/bin
+	usr/bin/cygrg_etc1-1.dll
 "
 librg_etc1_devel_CONTENTS="
 	usr/include

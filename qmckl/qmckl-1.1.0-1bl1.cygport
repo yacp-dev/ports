@@ -1,0 +1,65 @@
+HOMEPAGE="https://github.com/TREX-CoE/${PN}"
+SRC_URI="https://github.com/TREX-CoE/${PN}/releases/download/v${PV}/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Quantum Monte Carlo Kernel Library"
+DESCRIPTION="The ultimate goal of the QMCkl library is to provide a
+high-performance implementation of the main kernels of Quantum Monte Carlo
+methods. In this particular implementation of the library, we focus on the
+definition of the API and the tests, and on a pedagogical presentation of the
+algorithms. We expect the HPC experts to use this repository as a reference for
+re-writing optimized libraries."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	liblapack-devel
+	libtrexio-devel
+"
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	cygconf
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	# tests/test_qmckl_mo.c allocates ~4.2 MB of VLAs on the stack, exceeding Cygwin's 2 MB default
+	cygmake check LDFLAGS="${LDFLAGS} -Wl,--stack,8388608"
+}
+
+DIFF_EXCLUDES="
+	generated.mk
+	org
+	src
+"
+
+PKG_NAMES="
+	qmckl
+	libqmckl1
+	libqmckl-devel
+"
+qmckl_CONTENTS="
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}/[ACLRT]*
+"
+libqmckl1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libqmckl_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/doc/${PN}/html
+	usr/share/doc/${PN}/text
+"
+qmckl_SUMMARY="${SUMMARY} (licensing & readmes)"
+libqmckl1_SUMMARY="${SUMMARY} (runtime)"
+libqmckl_devel_SUMMARY="${SUMMARY} (development)"

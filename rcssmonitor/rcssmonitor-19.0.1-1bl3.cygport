@@ -1,25 +1,33 @@
 HOMEPAGE="https://github.com/rcsoccersim/${PN}"
 SRC_URI="https://github.com/rcsoccersim/${PN}/archive/refs/tags/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/rcssmonitor/raw/31b765944d99b26490336818c10de1c217c307b0/f/rcssmonitor-19.0.0-simdjson-pr2187-no-member-in-template-class.patch
+"
 SRC_DIR="${PN}-${P}"
 
 CATEGORY="Libs"
 SUMMARY="The RoboCup Soccer Simulator Monitor"
-DESCRIPTION="The RoboCup Soccer Simulator Monitor (rcssmonitor) is used to view the
-simulation as it takes place by connecting to the rcssserver or to view the
+DESCRIPTION="The RoboCup Soccer Simulator Monitor (rcssmonitor) is used to view
+the simulation as it takes place by connecting to the rcssserver or to view the
 playback of a simulation by connecting to the rcsslogplayer."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND Apache-2.0"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libQt5Core-devel libQt5Gui-devel libsimdjson-devel zlib-devel"
+BUILD_REQUIRES="
+	libQt5Core-devel
+	libQt5Gui-devel
+	libsimdjson-devel
+	zlib-devel
+"
 
 inherit cmake
 
 src_test()
 {
     cd ${B}
-    PATH=${B}/rcss/rcg:${PATH} ./${PN}.exe --help
+    PATH=${B}/rcss/rcg:${PATH} QT_QPA_PLATFORM=offscreen ./${PN}.exe --help
 }
 
 PKG_NAMES="

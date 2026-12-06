@@ -1,0 +1,185 @@
+--- origsrc/libpaxos-cpp-0.6.0/Makefile.am	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/Makefile.am	2026-12-06 09:16:02.727592500 +0000
+@@ -2,3 +2,6 @@
+ AM_CPPFLAGS = -I($top_srcdir)
+ 
+ SUBDIRS = paxos++ examples test
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = paxos-cpp.pc
+--- origsrc/libpaxos-cpp-0.6.0/configure.ac	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/configure.ac	2026-12-06 09:16:02.725584400 +0000
+@@ -9,7 +9,7 @@ AC_CONFIG_HEADER([config.h])
+ LT_INIT([shared static])
+ 
+ # Makefile initialization.
+-AM_INIT_AUTOMAKE([-Wall -Werror subdir-objects])
++AM_INIT_AUTOMAKE([-Wall subdir-objects])
+ 
+ # Checks for programs.
+ AC_ARG_ENABLE([debug],
+@@ -54,7 +54,7 @@ AS_IF([test "x$enable_debug" == "xyes"],
+         DEBUG="-Wall -Werror -g -ggdb -DDEBUG"
+ ])
+ 
+-CXXFLAGS="$CXXFLAGS -std=c++11 $INCLUDEDIRS $DEBUG $BOOST_LOG"
++CXXFLAGS="$CXXFLAGS $INCLUDEDIRS $DEBUG $BOOST_LOG"
+ LDFLAGS="$LDFLAGS $LIBDIRS"
+ 
+ AC_PROG_CC
+@@ -67,5 +67,5 @@ AC_PROG_CXX
+ # Checks for typedefs, structures, and compiler characteristics.
+ 
+ # Checks for library functions.
+-AC_CONFIG_FILES([Makefile paxos++/Makefile examples/Makefile examples/introduction_1/Makefile examples/lock_service_1/Makefile test/Makefile])
++AC_CONFIG_FILES([paxos-cpp.pc Makefile paxos++/Makefile examples/Makefile examples/introduction_1/Makefile examples/lock_service_1/Makefile test/Makefile])
+ AC_OUTPUT
+--- origsrc/libpaxos-cpp-0.6.0/examples/introduction_1/Makefile.am	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/examples/introduction_1/Makefile.am	2026-12-06 09:16:02.727079500 +0000
+@@ -8,3 +8,5 @@ bin_PROGRAMS = client server
+ 
+ server_SOURCES = server.cpp
+ client_SOURCES = client.cpp
++
++AM_CPPFLAGS = -I$(top_srcdir)
+--- origsrc/libpaxos-cpp-0.6.0/examples/lock_service_1/Makefile.am	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/examples/lock_service_1/Makefile.am	2026-12-06 09:16:02.727592500 +0000
+@@ -8,3 +8,5 @@ bin_PROGRAMS = client server
+ 
+ server_SOURCES = server.cpp 
+ client_SOURCES = client.cpp
++
++AM_CPPFLAGS = -I$(top_srcdir)
+--- origsrc/libpaxos-cpp-0.6.0/paxos++/Makefile.am	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/paxos++/Makefile.am	2026-12-06 09:16:02.732851200 +0000
+@@ -1,4 +1,4 @@
+-include_HEADERS = \
++nobase_pkginclude_HEADERS = \
+ 	detail/client/protocol/request.hpp \
+ 	detail/client/protocol/initiate_request.hpp \
+ 	detail/quorum/client_view.hpp \
+@@ -58,8 +58,11 @@ libpaxos_la_SOURCES = \
+ 	configuration.cpp \
+ 	server.cpp
+ 
++libpaxos_la_LIBADD = -lboost_serialization -lboost_system -lboost_thread
++libpaxos_la_LDFLAGS = -no-undefined
++
+ if HAVE_SQLITE
+-include_HEADERS += durable/sqlite.hpp
++nobase_pkginclude_HEADERS += durable/sqlite.hpp
+ libpaxos_la_SOURCES += durable/sqlite.cpp
++libpaxos_la_LIBADD += -lsqlite3
+ endif
+-
+--- origsrc/libpaxos-cpp-0.6.0/paxos++/client.cpp	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/paxos++/client.cpp	2026-12-06 09:16:02.729600100 +0000
+@@ -13,7 +13,19 @@
+ namespace paxos {
+ 
+ client::client ()
+-   : client (io_thread_.io_service ())
++   : io_thread_ (),
++     io_service_ (io_thread_.io_service ()),
++     quorum_ (io_thread_.io_service ()),
++     request_queue_ (
++        []
++        (detail::client::protocol::request const &                                              request,
++         detail::request_queue::queue <detail::client::protocol::request>::guard::pointer       guard)
++        {
++           detail::client::protocol::initiate_request::step1 (request.byte_array_,
++                                                              request.quorum_,
++                                                              request.callback_,
++                                                              guard);
++        })
+ {
+    io_thread_.launch ();
+ }
+--- origsrc/libpaxos-cpp-0.6.0/paxos++/detail/io_thread.cpp	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/paxos++/detail/io_thread.cpp	2026-12-06 09:16:02.731096200 +0000
+@@ -36,6 +36,11 @@ void
+ io_thread::stop ()
+ {
+    io_service_.stop ();
++
++   if (thread_.joinable () && boost::this_thread::get_id () != thread_.get_id ())
++   {
++      thread_.join ();
++   }
+ }
+ 
+ boost::asio::io_service &
+--- origsrc/libpaxos-cpp-0.6.0/paxos++/detail/quorum/server.hpp	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/paxos++/detail/quorum/server.hpp	2026-12-06 09:16:02.731607900 +0000
+@@ -9,6 +9,7 @@
+ #include <boost/date_time/posix_time/ptime.hpp>
+ 
+ #include <boost/optional.hpp>
++#include <boost/asio/io_service.hpp>
+ #include <boost/asio/ip/tcp.hpp>
+ 
+ #include "../tcp_connection_fwd.hpp"
+--- origsrc/libpaxos-cpp-0.6.0/paxos++/detail/quorum/view.hpp	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/paxos++/detail/quorum/view.hpp	2026-12-06 09:16:02.731607900 +0000
+@@ -10,6 +10,7 @@
+ 
+ #include <boost/noncopyable.hpp>
+ #include <boost/optional.hpp>
++#include <boost/asio/io_service.hpp>
+ #include <boost/asio/ip/tcp.hpp>
+ 
+ #include "../../configuration.hpp"
+--- origsrc/libpaxos-cpp-0.6.0/paxos++/detail/tcp_connection.hpp	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/paxos++/detail/tcp_connection.hpp	2026-12-06 09:16:02.732851200 +0000
+@@ -9,6 +9,7 @@
+ 
+ #include <boost/function.hpp>
+ #include <boost/optional.hpp>
++#include <boost/asio/io_service.hpp>
+ #include <boost/asio/ip/tcp.hpp>
+ #include <boost/shared_ptr.hpp>
+ #include <boost/enable_shared_from_this.hpp>
+--- origsrc/libpaxos-cpp-0.6.0/paxos++/server.cpp	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/paxos++/server.cpp	2026-12-06 09:16:02.734859600 +0000
+@@ -21,12 +21,20 @@ server::server (
+    uint16_t                             port,
+    callback_type const &                processor,
+    paxos::configuration                 configuration)
+-   : server (io_thread_.io_service (),
+-             host,
+-             port,
+-             processor,
++   : io_thread_ (),
++     acceptor_ (io_thread_.io_service (),
++                boost::asio::ip::tcp::endpoint (
++                   boost::asio::ip::address::from_string (host), port)),
++
++     quorum_ (io_thread_.io_service (),
++              boost::asio::ip::tcp::endpoint (
++                 boost::asio::ip::address::from_string (host), port),
++              configuration),
++
++     state_ (processor,
+              configuration)
+ {
++   accept ();
+    io_thread_.launch ();
+ }
+ 
+--- origsrc/libpaxos-cpp-0.6.0/paxos-cpp.pc.in	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/paxos-cpp.pc.in	2026-12-06 09:16:02.729600100 +0000
+@@ -7,5 +7,5 @@ Name: @PACKAGE_NAME@
+ Description: libpaxos-cpp is a c++ implementation of the paxos distributed concensus protocol
+ Version: @PACKAGE_VERSION@
+ URL: @PACKAGE_URL@
+-Libs: -L${libdir} -lpaxos-@EXAMPLE_API_VERSION@
+-Cflags: -I${includedir}/paxos++-@EXAMPLE_API_VERSION@ -I${libdir}/libpaxos++-@EXAMPLE_API_VERSION@/include
++Libs: -L${libdir} -lpaxos
++Cflags: -I${includedir}/libpaxos-cpp
+--- origsrc/libpaxos-cpp-0.6.0/test/Makefile.am	2012-10-29 12:15:34.000000000 +0000
++++ src/libpaxos-cpp-0.6.0/test/Makefile.am	2026-12-06 09:16:02.735622600 +0000
+@@ -36,3 +36,4 @@ TESTS= \
+ 	durability1 \
+ 	durability2
+ 
++AM_CPPFLAGS = -I$(top_srcdir)

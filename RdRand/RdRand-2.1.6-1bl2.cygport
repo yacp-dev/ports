@@ -3,26 +3,35 @@ SRC_URI="https://github.com/jirka-h/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Library for RNG with Intel's RdRand usage"
-DESCRIPTION="RdRand is an instruction for returning random numbers from an Intel on-chip
-hardware random number generator.RdRand is available in Ivy Bridge and later
-processors."
+DESCRIPTION="RdRand is an instruction for returning random numbers from an Intel
+on-chip hardware random number generator. RdRand is available in Ivy Bridge and
+later processors."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libssl-devel"
+BUILD_REQUIRES="
+	libssl-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -f config.status
+	sed -i "s/^AC_INIT(\\[LibRdRand\\],\\[[^]]*\\]/AC_INIT([LibRdRand],[${PV}]/" configure.ac
 }
 
 DIFF_EXCLUDES="
 	Makefile
 "
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/.libs:${PATH} verbose ./rdrand-gen.exe --version
+}
 
 PKG_NAMES="
 	RdRand

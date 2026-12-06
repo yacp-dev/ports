@@ -1,0 +1,35 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${PN}c_${PV}.tar"
+SRC_DIR="${PN}c"
+
+CATEGORY="Science"
+SUMMARY="Genetic sequence assembler"
+DESCRIPTION="VCAKE is a genetic sequence assembler capable of assembling
+millions of small nucleotide reads even in the presence of sequencing error.
+This software is currently geared towards de novo assembly of Illumina's Solexa
+Sequencing data."
+
+LICENSE="GPL-2.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND MIT"
+LICENSE_URI="https://spdx.org/licenses/GPL-2.0-or-later.html"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	local rc=0
+	verbose ./src/${PN}.exe --help || rc=$?
+	test $rc -eq 1
+}
+
+src_install()
+{
+	cd ${B}
+	dobin src/${PN}.exe
+}

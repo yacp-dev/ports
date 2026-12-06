@@ -3,11 +3,11 @@ SRC_URI="https://github.com/nerdmaennchen/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Jinja templates for C++"
-DESCRIPTION="qrqma is a C++ implementaion of Jinja templates that tries to go as far as
-possible to reach Jinja's flexibility while retaining as much C++ mentality as
-possible. Please bear in mind that qrqma is not a 1to1 drop in replacement for
-Jinja since some of Jinja's features simply cannot be realized in C++. Also
-qrqma is still missing some features."
+DESCRIPTION="qrqma is a C++ implementaion of Jinja templates that tries to go as
+far as possible to reach Jinja's flexibility while retaining as much C++
+mentality as possible. Please bear in mind that qrqma is not a 1to1 drop in
+replacement for Jinja since some of Jinja's features simply cannot be realized
+in C++. Also qrqma is still missing some features."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
@@ -20,9 +20,11 @@ CYGCMAKE_ARGS="
 	-DVERSION:STRING=${PV}
 "
 
-PKG_IGNORE="
-	usr/share/licenses/qrqma/LICENSE
-"
+src_install() {
+	cd ${B}
+	ninja_install
+	verbose rm -rf ${D}/usr/share/licenses
+}
 
 PKG_NAMES="
 	qrqma

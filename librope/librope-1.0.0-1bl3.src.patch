@@ -1,0 +1,52 @@
+--- origsrc/librope-1.0.0/CMakeLists.txt	1970-01-01 00:00:00.000000000 +0000
++++ src/librope-1.0.0/CMakeLists.txt	2026-12-06 13:48:09.531865600 +0000
+@@ -0,0 +1,38 @@
++cmake_minimum_required(VERSION 3.28)
++project(librope
++  DESCRIPTION "UTF-8 rope library for C"
++  HOMEPAGE_URL "https://github.com/josephg/librope")
++
++include(GNUInstallDirs)
++
++add_library(rope SHARED rope.c)
++set_target_properties(rope PROPERTIES SOVERSION ${LIBROPE_SOVERSION})
++
++install(TARGETS rope
++  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
++
++install(FILES rope.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/librope.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: librope
++Description: UTF-8 rope library for C
++Version: ${LIBROPE_VERSION}
++Libs: -L\${libdir} -lrope
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/librope.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
++include(CTest)
++if(BUILD_TESTING)
++  add_executable(rope_tests test/tests.c test/benchmark.c test/slowstring.c)
++  target_include_directories(rope_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
++  target_link_libraries(rope_tests PRIVATE rope)
++  add_test(NAME tests COMMAND rope_tests)
++endif()
+--- origsrc/librope-1.0.0/rope.c	2014-12-13 00:46:22.000000000 +0000
++++ src/librope-1.0.0/rope.c	2026-12-06 13:48:09.531865600 +0000
+@@ -3,6 +3,8 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
++#include <sys/types.h>
++
+ // Needed for VC++, which always compiles in C++ mode and doesn't have stdbool.
+ #ifndef __cplusplus
+ #include <stdbool.h>

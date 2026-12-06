@@ -1,5 +1,5 @@
---- origsrc/rtosc-0.3.1/CMakeLists.txt	2022-01-23 03:45:16.000000000 +0900
-+++ src/rtosc-0.3.1/CMakeLists.txt	2022-06-25 22:32:14.942204800 +0900
+--- origsrc/rtosc-0.3.1/CMakeLists.txt	2022-01-22 18:45:16.000000000 +0000
++++ src/rtosc-0.3.1/CMakeLists.txt	2026-12-06 22:06:03.826278900 +0000
 @@ -83,6 +83,10 @@ add_library(rtosc-cpp src/cpp/ports.cpp
      src/cpp/undo-history.cpp
      src/cpp/subtree-serialize.cpp)
@@ -31,21 +31,13 @@
  endif()
  
  
---- origsrc/rtosc-0.3.1/src/pretty-format.c	2022-01-23 03:45:16.000000000 +0900
-+++ src/rtosc-0.3.1/src/pretty-format.c	2022-06-25 22:55:26.965714700 +0900
+--- origsrc/rtosc-0.3.1/src/pretty-format.c	2022-01-22 18:45:16.000000000 +0000
++++ src/rtosc-0.3.1/src/pretty-format.c	2026-12-06 22:06:03.828297500 +0000
 @@ -29,6 +29,7 @@
  static const rtosc_print_options* default_print_options
   = &((rtosc_print_options) { true, 2, " ", 80, true});
  
-+#if !defined(__CYGWIN__)
++#define asnprintf rtosc_asnprintf
  /** Call snprintf and assert() that it did fit into the buffer */
  static int asnprintf(char* str, size_t size, const char* format, ...)
  {
-@@ -42,6 +43,7 @@ static int asnprintf(char* str, size_t s
-     va_end(args);
-     return written;
- }
-+#endif
- 
- //! return the offset of the next arg from cur, arrays seen as one arg and
- //! delta args (from ranges) seen as @p additional_for_delta args

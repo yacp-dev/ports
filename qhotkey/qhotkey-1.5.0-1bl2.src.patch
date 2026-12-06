@@ -1,0 +1,20 @@
+--- origsrc/QHotkey-1.5.0/CMakeLists.txt	2021-10-28 21:25:12.000000000 +0000
++++ src/QHotkey-1.5.0/CMakeLists.txt	2026-12-06 11:53:19.475832600 +0000
+@@ -94,3 +94,17 @@ if(QHOTKEY_INSTALL)
+ 
+     export(TARGETS qhotkey FILE QHotkeyConfig.cmake)
+ endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/QHotkey.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: QHotkey
++Description: Global shortcut/hotkey for Desktop Qt-Applications
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lqhotkey
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/QHotkey.pc" DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

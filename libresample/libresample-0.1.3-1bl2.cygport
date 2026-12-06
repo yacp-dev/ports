@@ -1,10 +1,10 @@
 HOMEPAGE="https://ccrma.stanford.edu/~jos/resample/Free_Resampling_Software.html"
 SRC_URI="
 	https://ccrma.stanford.edu/~jos/gz/${P}.tgz
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${PN}.pc
+	https://src.fedoraproject.org/rpms/${PN}/raw/921ed70dd8baaa8b59cb8ff52a3887145f041fcb/f/${PN}.pc
 "
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${P}-shlib-cmake.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/6befe4b0de593f009901a7580420e2202df97ea8/f/${P}-shlib-cmake.patch
 "
 
 CATEGORY="Libs"
@@ -15,9 +15,16 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="LICENSE.txt"
 
-BUILD_REQUIRES="libsamplerate-devel libsndfile-devel"
+BUILD_REQUIRES="
+	libsamplerate-devel
+	libsndfile-devel
+"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 PKG_NAMES="
 	libresample

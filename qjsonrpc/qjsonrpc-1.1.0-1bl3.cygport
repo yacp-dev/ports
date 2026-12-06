@@ -4,11 +4,23 @@ SRC_DIR="devonit-${PN}-fc3866b43134"
 
 CATEGORY="Libs"
 SUMMARY="Qt implementation of the JSON-RPC protocol"
-DESCRIPTION="QJsonRpc is a Qt implementation of the JSON-RPC protocol. It integrates nicely
-with Qt, leveraging Qt's meta object system in order to provide services over
-the JSON-RPC protocol."
+DESCRIPTION="QJsonRpc is a Qt implementation of the JSON-RPC protocol. It
+integrates nicely with Qt, leveraging Qt's meta object system in order to
+provide services over the JSON-RPC protocol."
+
+# LICENSE omitted: LICENSE is LGPL-2.0, while source headers and README.md
+# state LGPL-2.1-or-later (and src/http-parser/ is MIT).
+
+BUILD_REQUIRES="
+	libQt5Core-devel
+"
 
 inherit qt5-qmake
+
+src_test() {
+	cd ${B}
+	PATH="${B}/src:${PATH}" cygmake check
+}
 
 PKG_NAMES="
 	qjsonrpc
@@ -20,7 +32,7 @@ qjsonrpc_CONTENTS="
 	usr/share
 "
 libqjsonrpc1_CONTENTS="
-	usr/bin
+	usr/bin/cygqjsonrpc-1.dll
 "
 libqjsonrpc_devel_CONTENTS="
 	usr/include

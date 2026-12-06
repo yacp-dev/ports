@@ -15,6 +15,29 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+"
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} ninja_test
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	sed -i 's|^prefix=.*|prefix=/usr|' ${D}/usr/lib/pkgconfig/rudeconfig.pc
+}
+
 PKG_NAMES="
 	${PN}
 	lib${PN}3

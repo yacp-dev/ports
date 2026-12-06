@@ -1,0 +1,92 @@
+--- origsrc/libSavitar-5.3.0/CMakeLists.txt	2023-09-08 18:09:36.000000000 +0000
++++ src/libSavitar-5.3.0/CMakeLists.txt	2026-12-06 22:34:44.102942400 +0000
+@@ -1,7 +1,6 @@
+ cmake_policy(SET CMP0091 NEW)
+ project(libsavitar)
+ cmake_minimum_required(VERSION 3.20)
+-find_package(standardprojectsettings REQUIRED)
+ 
+ find_package(pugixml REQUIRED)
+ 
+@@ -20,13 +19,16 @@ if(BUILD_SHARED_LIBS)
+     if(WIN32)
+         set_target_properties(Savitar PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+     endif()
++    if (DEFINED SOVERSION)
++        set_target_properties(Savitar PROPERTIES SOVERSION "${SOVERSION}")
++    endif()
+ else()
+     add_library(Savitar STATIC ${savitar_SRCS})
+ endif()
++install(TARGETS Savitar RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++install(DIRECTORY ${CMAKE_SOURCE_DIR}/include/Savitar DESTINATION include)
+ 
+-set_project_warnings(Savitar)
+-
+-target_link_libraries(Savitar PUBLIC pugixml::pugixml)
++target_link_libraries(Savitar PUBLIC pugixml)
+ 
+ target_include_directories(Savitar
+         PUBLIC
+@@ -41,3 +43,19 @@ if (ENABLE_TESTING)
+     enable_testing()
+     add_subdirectory(tests)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libSavitar.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libSavitar
++Description: C++ implementation of 3mf loading with SIP python bindings
++Version: ${VERSION}
++Libs: -L\${libdir} -lSavitar
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libSavitar.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libSavitar-5.3.0/tests/CMakeLists.txt	2023-09-08 18:09:36.000000000 +0000
++++ src/libSavitar-5.3.0/tests/CMakeLists.txt	2026-12-06 22:34:44.102942400 +0000
+@@ -9,6 +9,7 @@ set(savitar_TEST
+ 
+ foreach (test ${savitar_TEST})
+     add_executable(${test} main.cpp ${test}.cpp)
++    target_compile_definitions(${test} PRIVATE TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+     target_link_libraries(${test} Savitar GTest::gtest GTest::gmock)
+     add_test(${test} ${test})
+ endforeach()
+\ No newline at end of file
+--- origsrc/libSavitar-5.3.0/tests/NamespaceTest.cpp	2023-09-08 18:09:36.000000000 +0000
++++ src/libSavitar-5.3.0/tests/NamespaceTest.cpp	2026-12-06 22:34:44.104465200 +0000
+@@ -20,7 +20,7 @@ public:
+ 
+     void SetUp()
+     {
+-        std::ifstream test_model_file(std::filesystem::path(__FILE__).parent_path().append("namespaces.xml").string());
++        std::ifstream test_model_file(std::filesystem::path(TEST_DATA_DIR).append("namespaces.xml").string());
+         if (test_model_file.is_open())
+         {
+             const std::string xml_string(std::istreambuf_iterator<char>{ test_model_file }, {});
+--- origsrc/libSavitar-5.3.0/tests/ThreeMFParserTest.cpp	2023-09-08 18:09:36.000000000 +0000
++++ src/libSavitar-5.3.0/tests/ThreeMFParserTest.cpp	2026-12-06 22:34:44.104961900 +0000
+@@ -30,7 +30,7 @@ public:
+     void SetUp() override
+     {
+         xml_string = "";
+-        std::ifstream test_model_file(std::filesystem::path(__FILE__).parent_path().append("test_model.xml").string());
++        std::ifstream test_model_file(std::filesystem::path(TEST_DATA_DIR).append("test_model.xml").string());
+         if (test_model_file.is_open())
+         {
+             xml_string = std::string(std::istreambuf_iterator<char>{ test_model_file }, {});
+@@ -120,7 +120,7 @@ TEST_F(ThreeMFParserTest, decimalSeparat
+ {
+     // Don't accept a model that uses ','s for decimal separators.
+     std::string xml_string_septest;
+-    std::ifstream test_model_file(std::filesystem::path(__FILE__).parent_path().append("problem_model.xml").string());
++    std::ifstream test_model_file(std::filesystem::path(TEST_DATA_DIR).append("problem_model.xml").string());
+     if (test_model_file.is_open())
+     {
+         xml_string_septest = std::string(std::istreambuf_iterator<char>{ test_model_file }, {});

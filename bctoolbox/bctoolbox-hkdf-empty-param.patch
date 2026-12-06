@@ -1,0 +1,70 @@
+Omit empty salt/info OSSL_PARAM entries in HMAC_KDF().
+
+OpenSSL's EVP_KDF_derive() fails with "passed a null parameter" when
+OSSL_PARAM_construct_octet_string() is given a NULL pointer (such as
+std::vector::data() on a default-constructed empty vector {}).
+
+Omit OSSL_KDF_PARAM_INFO and OSSL_KDF_PARAM_SALT when empty, and fall
+back to a non-null empty buffer for OSSL_KDF_PARAM_KEY if ikm is empty.
+
+diff --git a/src/crypto/openssl.cc b/src/crypto/openssl.cc
+--- a/src/crypto/openssl.cc
++++ b/src/crypto/openssl.cc
+@@ -124,11 +124,17 @@
+ 
+ 	auto kctx = std::shared_ptr<EVP_KDF_CTX>(EVP_KDF_CTX_new(kdf.get()), EVP_KDF_CTX_free);
+ 
+-	OSSL_PARAM params[] = {
+-	    OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST, (char *)hashAlgorithm.data(), hashAlgorithm.size()),
+-	    OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_KEY, (void *)ikm, ikmSize),
+-	    OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_INFO, (void *)info, infoSize),
+-	    OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_SALT, (void *)salt, saltSize), OSSL_PARAM_END};
++	static const uint8_t empty = 0;
++	size_t idx = 0;
++	OSSL_PARAM params[5];
++	params[idx++] =
++	    OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST, (char *)hashAlgorithm.data(), hashAlgorithm.size());
++	params[idx++] = OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_KEY, (void *)(ikm ? ikm : &empty), ikmSize);
++	if (info != nullptr && infoSize > 0)
++		params[idx++] = OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_INFO, (void *)info, infoSize);
++	if (salt != nullptr && saltSize > 0)
++		params[idx++] = OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_SALT, (void *)salt, saltSize);
++	params[idx] = OSSL_PARAM_END;
+ 
+ 	if (EVP_KDF_derive(kctx.get(), output, outputSize, params) <= 0) {
+ 		bctbx_error("EVP_KDF_derive failed.");
+@@ -154,11 +160,18 @@
+ 
+ 	auto kctx = std::shared_ptr<EVP_KDF_CTX>(EVP_KDF_CTX_new(kdf.get()), EVP_KDF_CTX_free);
+ 
+-	OSSL_PARAM params[] = {
+-	    OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST, (char *)hashAlgorithm.data(), hashAlgorithm.size()),
+-	    OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_KEY, (void *)ikm.data(), ikm.size()),
+-	    OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_INFO, (void *)info.data(), info.size()),
+-	    OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_SALT, (void *)salt.data(), salt.size()), OSSL_PARAM_END};
++	static const uint8_t empty = 0;
++	size_t idx = 0;
++	OSSL_PARAM params[5];
++	params[idx++] =
++	    OSSL_PARAM_construct_utf8_string(OSSL_KDF_PARAM_DIGEST, (char *)hashAlgorithm.data(), hashAlgorithm.size());
++	params[idx++] =
++	    OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_KEY, (void *)(ikm.empty() ? &empty : ikm.data()), ikm.size());
++	if (!info.empty())
++		params[idx++] = OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_INFO, (void *)info.data(), info.size());
++	if (!salt.empty())
++		params[idx++] = OSSL_PARAM_construct_octet_string(OSSL_KDF_PARAM_SALT, (void *)salt.data(), salt.size());
++	params[idx] = OSSL_PARAM_END;
+ 
+ 	if (EVP_KDF_derive(kctx.get(), out.data(), out.size(), params) <= 0) {
+ 		out.clear();
+diff --git a/tester/crypto.cc b/tester/crypto.cc
+--- a/tester/crypto.cc
++++ b/tester/crypto.cc
+@@ -907,6 +907,7 @@
+ 	            0x5a, 0x31, 0xb8, 0xa1, 0x1f, 0x5c, 0x5e, 0xe1, 0x87, 0x9e, 0xc3, 0x45, 0x4e, 0x5f,
+ 	            0x3c, 0x73, 0x8d, 0x2d, 0x9d, 0x20, 0x13, 0x95, 0xfa, 0xa4, 0xb6, 0x1a, 0x96, 0xc8});
+ 	BC_ASSERT_TRUE(OKM == bctoolbox::HKDF<SHA256>(salt, IKM, info, OKM.size()));
++	BC_ASSERT_TRUE(OKM == bctoolbox::HKDF<SHA256>({}, IKM, std::vector<uint8_t>{}, OKM.size()));
+ 
+ 	/* test A.4 */
+ 	IKM.assign({0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b});

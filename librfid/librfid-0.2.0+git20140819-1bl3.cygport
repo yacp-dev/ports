@@ -4,18 +4,22 @@ GIT_REV="074b2fde2b5ccffbc55b04f7c1a4ec3a3da832dc"
 
 CATEGORY="Libs"
 SUMMARY="Free Software RFID library"
-DESCRIPTION="librfid is a Free Software RFID library. It implements the PCD (reader) side
-protocol stack of ISO 14443 A, ISO 14443 B, ISO 15693, Mifare Ultralight and
-Mifare Classic. Support for iCODE*1 and other 13.56MHz based transponders is
-planned."
+DESCRIPTION="librfid is a Free Software RFID library. It implements the PCD
+(reader) side protocol stack of ISO 14443 A, ISO 14443 B, ISO 15693, Mifare
+Ultralight and Mifare Classic. Support for iCODE*1 and other 13.56MHz based
+transponders is planned."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libusb-devel"
+BUILD_REQUIRES="
+	libusb-devel
+"
 
 inherit git
+
+CFLAGS+=" -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration"
 
 CYGCONF_ARGS="
 	--enable-ccid
@@ -26,6 +30,11 @@ CYGCONF_ARGS="
 DOCS="
 	LICENSING
 "
+
+src_test() {
+	cd ${B}/utils
+	verbose ./librfid-tool.exe --version
+}
 
 PKG_NAMES="
 	${PN}

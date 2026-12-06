@@ -1,5 +1,5 @@
---- origsrc/bctoolbox-5.4.130/CMakeLists.txt	2026-12-06 11:09:51.356710000 +0000
-+++ src/bctoolbox-5.4.130/CMakeLists.txt	2026-12-06 11:09:51.604190500 +0000
+--- origsrc/bctoolbox-5.4.130/CMakeLists.txt	2026-12-06 12:10:35.121774300 +0000
++++ src/bctoolbox-5.4.130/CMakeLists.txt	2026-12-06 12:10:35.437933600 +0000
 @@ -64,7 +64,7 @@ if(NOT CPACK_GENERATOR AND NOT CMAKE_INS
  	message(STATUS "Setting install rpath to ${CMAKE_INSTALL_RPATH}")
  endif()
@@ -19,7 +19,7 @@
  	INSTALL_DESTINATION "${CMAKE_MODULES_INSTALL_DIR}"
  	PATH_VARS CMAKE_MODULES_INSTALL_DIR
 --- origsrc/bctoolbox-5.4.130/src/CMakeLists.txt	2026-11-05 09:45:52.000000000 +0000
-+++ src/bctoolbox-5.4.130/src/CMakeLists.txt	2026-12-06 11:09:51.604560400 +0000
++++ src/bctoolbox-5.4.130/src/CMakeLists.txt	2026-12-06 12:10:35.439944800 +0000
 @@ -144,6 +144,10 @@ if(APPLE)
  	endif()
  endif()
@@ -31,8 +31,8 @@
  if(WIN32)
  	set_target_properties(bctoolbox PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS TRUE)
  	if(NOT CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
---- origsrc/bctoolbox-5.4.130/src/utils/port.c	2026-12-06 11:09:51.279538300 +0000
-+++ src/bctoolbox-5.4.130/src/utils/port.c	2026-12-06 11:09:51.605778700 +0000
+--- origsrc/bctoolbox-5.4.130/src/utils/port.c	2026-12-06 12:10:34.942644400 +0000
++++ src/bctoolbox-5.4.130/src/utils/port.c	2026-12-06 12:10:35.439944800 +0000
 @@ -361,7 +361,9 @@ void bctbx_set_self_thread_name(const ch
  	prctl(PR_SET_NAME, name, NULL, NULL, NULL);
  #elif TARGET_OS_MAC

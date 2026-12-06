@@ -1,5 +1,5 @@
---- origsrc/libparsebgp/Makefile.am	2024-10-14 11:12:40.000000000 +0900
-+++ src/libparsebgp/Makefile.am	2024-10-14 11:16:28.704912000 +0900
+--- origsrc/libparsebgp/Makefile.am	2026-12-06 08:41:11.000000000 +0000
++++ src/libparsebgp/Makefile.am	2026-12-06 08:41:12.068751500 +0000
 @@ -38,3 +38,6 @@ format:
  		clang-format -style=file -i {} \;
  
@@ -7,16 +7,16 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libparsebgp/configure.ac	2024-10-14 11:12:40.000000000 +0900
-+++ src/libparsebgp/configure.ac	2024-10-14 11:16:28.704912000 +0900
+--- origsrc/libparsebgp/configure.ac	2026-12-06 08:41:11.000000000 +0000
++++ src/libparsebgp/configure.ac	2026-12-06 08:41:12.070760900 +0000
 @@ -90,4 +90,5 @@ AC_CONFIG_FILES([Makefile
                  lib/mrt/Makefile
  		tools/Makefile
  		])
 +AC_CONFIG_FILES([libparsebgp.pc])
  AC_OUTPUT
---- origsrc/libparsebgp/lib/Makefile.am	2024-10-14 11:12:40.000000000 +0900
-+++ src/libparsebgp/lib/Makefile.am	2024-10-14 11:13:22.042245600 +0900
+--- origsrc/libparsebgp/lib/Makefile.am	2026-12-06 08:41:11.000000000 +0000
++++ src/libparsebgp/lib/Makefile.am	2026-12-06 08:41:12.070760900 +0000
 @@ -54,6 +54,6 @@ libparsebgp_la_LIBADD = 			\
  	$(top_builddir)/lib/bmp/libparsebgp_bmp.la	\
  	$(top_builddir)/lib/mrt/libparsebgp_mrt.la
@@ -25,8 +25,8 @@
 +libparsebgp_la_LDFLAGS = -no-undefined -version-info @LIBPARSEBGP_SHLIB_CURRENT@:@LIBPARSEBGP_SHLIB_REVISION@:@LIBPARSEBGP_SHLIB_AGE@
  
  CLEANFILES = *~
---- origsrc/libparsebgp/libparsebgp.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libparsebgp/libparsebgp.pc.in	2024-10-14 11:16:28.673710100 +0900
+--- origsrc/libparsebgp/libparsebgp.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libparsebgp/libparsebgp.pc.in	2026-12-06 08:41:12.070760900 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -38,3 +38,15 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lparsebgp
 +Cflags: -I${includedir}
+--- origsrc/libparsebgp/tools/Makefile.am	2026-12-06 08:41:11.000000000 +0000
++++ src/libparsebgp/tools/Makefile.am	2026-12-06 08:41:12.072768600 +0000
+@@ -24,7 +24,8 @@
+ # POSSIBILITY OF SUCH DAMAGE.
+ #
+ 
+-AM_CPPFLAGS =	-I$(top_srcdir)/lib	\
++AM_CPPFLAGS =	-I$(top_builddir)/lib	\
++		-I$(top_srcdir)/lib	\
+ 		-I$(top_srcdir)/lib/bgp	\
+ 		-I$(top_srcdir)/lib/bmp	\
+ 		-I$(top_srcdir)/lib/mrt

@@ -1,0 +1,30 @@
+--- origsrc/postquantumcryptoengine-5.4.126/CMakeLists.txt	2026-12-06 13:18:58.480676500 +0000
++++ src/postquantumcryptoengine-5.4.126/CMakeLists.txt	2026-12-06 13:18:58.777249700 +0000
+@@ -74,7 +74,7 @@ if(ENABLE_UNIT_TESTS AND NOT ANDROID AND
+ endif()
+ 
+ include(CMakePackageConfigHelpers)
+-set(CMAKE_MODULES_INSTALL_DIR "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/cmake")
++set(CMAKE_MODULES_INSTALL_DIR "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/cmake" CACHE PATH "")
+ configure_package_config_file("${PROJECT_NAME}Config.cmake.in" "${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
+ 	INSTALL_DESTINATION "${CMAKE_MODULES_INSTALL_DIR}"
+ 	NO_SET_AND_CHECK_MACRO
+@@ -93,3 +93,18 @@ install(EXPORT ${PROJECT_NAME}Targets
+ 	FILE "${PROJECT_NAME}Targets.cmake"
+ 	DESTINATION ${CMAKE_MODULES_INSTALL_DIR}
+ )
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/postquantumcryptoengine.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: postquantumcryptoengine
++Description: Extension to the bctoolbox lib providing Post Quantum Cryptography
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lpostquantumcryptoengine
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/postquantumcryptoengine.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

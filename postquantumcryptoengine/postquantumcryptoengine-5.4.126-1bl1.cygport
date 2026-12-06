@@ -17,6 +17,13 @@ BUILD_REQUIRES="
 	liboqs-devel
 "
 
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i "s/project(PostQuantumCryptoEngine VERSION .*)/project(PostQuantumCryptoEngine VERSION ${PV})/" CMakeLists.txt
+}
+
 inherit cmake
 
 CYGCMAKE_ARGS="

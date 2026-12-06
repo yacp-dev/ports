@@ -3,8 +3,8 @@ SRC_URI="https://github.com/outpaddling/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Functions you wish were in libc"
-DESCRIPTION="libxtend is a library of miscellaneous generic C functions, the likes of which
-you might find in libc or libm."
+DESCRIPTION="libxtend is a library of miscellaneous generic C functions, the
+likes of which you might find in libc or libm."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
@@ -13,6 +13,10 @@ LICENSE_URI="LICENSE"
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DLIBXTEND_VERSION:STRING=${PV}
+"
 
 DIFF_EXCLUDES="
 	Man

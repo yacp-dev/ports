@@ -2,12 +2,12 @@ HOMEPAGE="https://www.gaia-gis.it/fossil/${PN}/index"
 SRC_URI="https://www.gaia-gis.it/gaia-sins/${P}.tar.gz"
 
 CATEGORY="Libs"
-SUMMARY="Open source library to extract valid data from within an Open Street Map input file"
+SUMMARY="Simple library to parse OpenStreetMap files"
 DESCRIPTION="ReadOSM is an open source library to extract valid data from within an Open
 Street Map input file."
 
-LICENSE="MPL-1.1"
-LICENSE_SPDX="SPDX-License-Identifier: MPL-1.1"
+LICENSE="MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
@@ -15,9 +15,12 @@ BUILD_REQUIRES="
 	zlib-devel
 "
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+src_test()
+{
+	cd ${B}
+	verbose cp -r ${S}/tests/testdata ${B}/tests/
+	cygtest
+}
 
 PKG_NAMES="
 	${PN}

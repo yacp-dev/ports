@@ -1,13 +1,13 @@
---- origsrc/SPR-3.3.2/Makefile.am	2009-04-16 05:03:42.000000000 +0900
-+++ src/SPR-3.3.2/Makefile.am	2024-10-30 22:06:32.510077000 +0900
+--- origsrc/SPR-3.3.2/Makefile.am	2009-04-15 20:03:42.000000000 +0000
++++ src/SPR-3.3.2/Makefile.am	2026-12-06 01:54:31.186088100 +0000
 @@ -1,2 +1,5 @@
  ACLOCAL_AMFLAGS = -I m4
  SUBDIRS = math src include data
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = SPR.pc
---- origsrc/SPR-3.3.2/SPR.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/SPR-3.3.2/SPR.pc.in	2024-10-30 22:05:33.554815500 +0900
+--- origsrc/SPR-3.3.2/SPR.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/SPR-3.3.2/SPR.pc.in	2026-12-06 01:54:31.188259500 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -19,16 +19,16 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lSPR
 +Cflags: -I${includedir}
---- origsrc/SPR-3.3.2/configure.ac	2009-05-29 03:30:56.000000000 +0900
-+++ src/SPR-3.3.2/configure.ac	2024-10-30 22:05:33.586065500 +0900
+--- origsrc/SPR-3.3.2/configure.ac	2009-05-28 18:30:56.000000000 +0000
++++ src/SPR-3.3.2/configure.ac	2026-12-06 01:54:31.188259500 +0000
 @@ -135,4 +135,5 @@ AC_CONFIG_FILES(include/Makefile)
  AC_CONFIG_FILES(include/StatPatternRecognition/Makefile)
  AC_CONFIG_FILES(data/Makefile)
  
 +AC_CONFIG_FILES([SPR.pc])
  AC_OUTPUT
---- origsrc/SPR-3.3.2/src/Makefile.am	2009-04-16 05:03:46.000000000 +0900
-+++ src/SPR-3.3.2/src/Makefile.am	2024-10-30 21:50:37.475741300 +0900
+--- origsrc/SPR-3.3.2/src/Makefile.am	2009-04-15 20:03:46.000000000 +0000
++++ src/SPR-3.3.2/src/Makefile.am	2026-12-06 01:54:31.189970300 +0000
 @@ -3,7 +3,7 @@ lib_LTLIBRARIES = libSPR.la
  AM_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)
  AM_LDFLAGS  = -L/usr/lib -L$(top_srcdir)/src

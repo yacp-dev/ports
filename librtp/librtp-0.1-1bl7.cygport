@@ -9,7 +9,9 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libglib2.0-devel"
+BUILD_REQUIRES="
+	libglib2.0-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -17,6 +19,16 @@ src_patch_hook()
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -f aclocal.m4 configure
 	find . -name Makefile.in | xargs rm -f
+}
+
+src_compile()
+{
+	cd ${S}
+	sed -i "s/@PV@/${PV}/" configure.in
+	cygautoreconf
+	cd ${B}
+	cygconf
+	cygmake
 }
 
 PKG_NAMES="

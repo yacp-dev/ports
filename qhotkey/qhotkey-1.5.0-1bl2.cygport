@@ -1,0 +1,51 @@
+HOMEPAGE="https://github.com/Skycoder42/QHotkey"
+SRC_URI="https://github.com/Skycoder42/QHotkey/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/d9d329566a9b3854248a617876740846d9a79c7d/dev-libs/qhotkey/files/qhotkey-1.5.0-wayland-crash.patch
+"
+SRC_DIR="QHotkey-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Global shortcut/hotkey for Desktop Qt-Applications"
+DESCRIPTION="The QHotkey is a class that can be used to create hotkeys/global
+shortcuts, aka shortcuts that work everywhere, independent of the application
+state. This means your application can be active, inactive, minimized or not
+visible at all and still receive the shortcuts."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libQt5Core-devel
+	libQt5Gui-devel
+	libQt5X11Extras-devel
+	libX11-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DQHOTKEY_EXAMPLES:BOOL=ON
+"
+
+PKG_NAMES="
+	qhotkey
+	libqhotkey1
+	libqhotkey-devel
+"
+qhotkey_CONTENTS="
+	usr/share
+"
+libqhotkey1_CONTENTS="
+	usr/bin/cygqhotkey-1.dll
+"
+libqhotkey_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+qhotkey_SUMMARY="${SUMMARY} (licensing & readmes)"
+libqhotkey1_SUMMARY="${SUMMARY} (runtime)"
+libqhotkey_devel_SUMMARY="${SUMMARY} (development)"

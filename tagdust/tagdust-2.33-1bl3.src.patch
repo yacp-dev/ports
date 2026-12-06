@@ -1,0 +1,54 @@
+--- origsrc/tagdust-2.33/src/Makefile.am	2015-04-01 07:01:54.000000000 +0000
++++ src/tagdust-2.33/src/Makefile.am	2026-12-06 05:40:42.732484500 +0000
+@@ -82,7 +82,7 @@ TESTS_ENVIRONMENT = \
+ check_PROGRAMS = tagdust_rtest simreads_rtest evalres_rtest tagdustiotest
+ 
+ 
+-tagdustiotest_SOURCES = io.c misc.c interface.c kslib.c
++tagdustiotest_SOURCES = io.c misc.c interface.c kslib.c nuc_code.c
+ tagdustiotest_LDADD = $(tagdust_LDADD)
+ tagdustiotest_CPPFLAGS  =  -DUTEST -DTAGDUST
+ 
+--- origsrc/tagdust-2.33/src/nuc_code.c	2015-02-02 05:24:57.000000000 +0000
++++ src/tagdust-2.33/src/nuc_code.c	2026-12-06 05:40:42.732484500 +0000
+@@ -39,6 +39,10 @@
+ #include "nuc_code.h"
+ 
+ 
++unsigned int nuc_code[256];
++unsigned int rev_nuc_code[5];
++
++
+ /** \fn void init_nuc_code()
+  \brief Initializes nucleotide conversion arrays. 
+  
+--- origsrc/tagdust-2.33/src/nuc_code.h	2014-12-15 01:26:55.000000000 +0000
++++ src/tagdust-2.33/src/nuc_code.h	2026-12-06 05:40:42.732484500 +0000
+@@ -27,20 +27,21 @@
+  \bug No known bugs.
+  */
+ 
++#ifndef TAGDUST2_NUC_CODE_H
++#define TAGDUST2_NUC_CODE_H
++
+ /**
+  * @brief Converts nucleotides in ASCII to 0-5. 
+- *
+- *
+  */
+-unsigned int nuc_code[256];
++extern unsigned int nuc_code[256];
+ 
+ /**
+  * @brief Converts 0-5 nucleotides into printable ASCII to.
+- *
+- *
+  */
+-unsigned int rev_nuc_code[5];
++extern unsigned int rev_nuc_code[5];
+ 
+ int init_nuc_code(void);
+ 
++#endif
++
+ 

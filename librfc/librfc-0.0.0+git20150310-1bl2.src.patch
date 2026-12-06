@@ -1,5 +1,5 @@
---- origsrc/librfc/Makefile.am	2025-04-30 12:31:03.000000000 +0900
-+++ src/librfc/Makefile.am	2025-04-30 14:31:51.197764800 +0900
+--- origsrc/librfc/Makefile.am	2026-12-06 13:28:38.000000000 +0000
++++ src/librfc/Makefile.am	2026-12-06 13:28:39.561994000 +0000
 @@ -1,3 +1,6 @@
  SUBDIRS         = src test #doc
  EXTRA_DIST      = AUTHORS CREDITS README UNLICENSE VERSION
@@ -7,16 +7,16 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/librfc/configure.ac	2025-04-30 12:31:03.000000000 +0900
-+++ src/librfc/configure.ac	2025-04-30 14:31:51.214424500 +0900
+--- origsrc/librfc/configure.ac	2026-12-06 13:28:38.000000000 +0000
++++ src/librfc/configure.ac	2026-12-06 13:28:39.562475500 +0000
 @@ -119,4 +119,5 @@ AC_SUBST([PACKAGE_VERSION_MINOR], ["VERS
  AC_SUBST([PACKAGE_VERSION_PATCH], ["VERSION_PATCH"])
  AC_CONFIG_FILES([src/rfc/version.h])
  dnl AH_BOTTOM([#include "rfc/prelude.h"])
 +AC_CONFIG_FILES([librfc.pc])
  AC_OUTPUT
---- origsrc/librfc/librfc.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/librfc/librfc.pc.in	2025-04-30 14:33:31.720829700 +0900
+--- origsrc/librfc/librfc.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/librfc/librfc.pc.in	2026-12-06 13:28:39.562475500 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -28,8 +28,8 @@
 +Version: @PACKAGE_VERSION_MAJOR@.@PACKAGE_VERSION_MINOR@.@PACKAGE_VERSION_PATCH@
 +Libs: -L${libdir} -lrfc
 +Cflags: -I${includedir}
---- origsrc/librfc/src/rfc/Makefile.am	2025-04-30 12:31:03.000000000 +0900
-+++ src/librfc/src/rfc/Makefile.am	2025-04-30 12:43:03.273116900 +0900
+--- origsrc/librfc/src/rfc/Makefile.am	2026-12-06 13:28:38.000000000 +0000
++++ src/librfc/src/rfc/Makefile.am	2026-12-06 13:28:39.564487700 +0000
 @@ -1,5 +1,8 @@
  lib_LTLIBRARIES = librfc.la
  
@@ -39,8 +39,8 @@
  librfc_la_SOURCES =       \
    feature.cc              \
    module.cc               \
---- origsrc/librfc/test/Makefile.am	2025-04-30 12:31:03.000000000 +0900
-+++ src/librfc/test/Makefile.am	2025-04-30 14:17:38.544321300 +0900
+--- origsrc/librfc/test/Makefile.am	2026-12-06 13:28:38.000000000 +0000
++++ src/librfc/test/Makefile.am	2026-12-06 13:28:39.564487700 +0000
 @@ -1,8 +1,8 @@
 -AM_CPPFLAGS += $(TEST_CPPFLAGS)
 +AM_CPPFLAGS += $(TEST_CPPFLAGS) -I$(top_builddir)/src -I$(top_builddir)/src/rfc

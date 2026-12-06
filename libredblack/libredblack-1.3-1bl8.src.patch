@@ -1,5 +1,5 @@
---- origsrc/libredblack-1.3/Makefile.am	2003-10-23 13:40:19.000000000 +0900
-+++ src/libredblack-1.3/Makefile.am	2026-03-30 13:35:59.524313800 +0900
+--- origsrc/libredblack-1.3/Makefile.am	2003-10-23 04:40:19.000000000 +0000
++++ src/libredblack-1.3/Makefile.am	2026-12-06 12:38:21.119981600 +0000
 @@ -1,7 +1,7 @@
  lib_LTLIBRARIES=libredblack.la
  include_HEADERS=redblack.h
@@ -23,7 +23,7 @@
  	echo 'int main() { return(0); }' > example4.c
  if USE_RBGEN
 -	./rbgen $<
-+	sed -e 's:"/share/redblack"]:"/share/redblack", "../src/libredblack-1.3"]:' rbgen > rbgen.py
++	sed -e 's:"/share/redblack"]:"/share/redblack", "$(srcdir)"]:' rbgen > rbgen.py
 +	chmod u+x rbgen.py
 +	./rbgen.py $<
  endif
@@ -34,16 +34,16 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libredblack-1.3/configure.in	2003-10-23 13:18:47.000000000 +0900
-+++ src/libredblack-1.3/configure.in	2026-03-30 13:12:57.023490700 +0900
+--- origsrc/libredblack-1.3/configure.in	2003-10-23 04:18:47.000000000 +0000
++++ src/libredblack-1.3/configure.in	2026-12-06 12:38:21.119981600 +0000
 @@ -76,4 +76,4 @@ AC_CHECK_FUNCS(strdup)
  
  AM_CONDITIONAL(USE_RBGEN, test "$with_rbgen" = "yes")
  
 -AC_OUTPUT(Makefile libredblack.spec rbgen, [chmod a+x rbgen])
 +AC_OUTPUT(libredblack.pc Makefile libredblack.spec rbgen, [chmod a+x rbgen])
---- origsrc/libredblack-1.3/libredblack.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libredblack-1.3/libredblack.pc.in	2026-03-30 13:12:57.025486200 +0900
+--- origsrc/libredblack-1.3/libredblack.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libredblack-1.3/libredblack.pc.in	2026-12-06 12:38:21.119981600 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -55,8 +55,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lredblack
 +Cflags: -I${includedir}
---- origsrc/libredblack-1.3/rbgen.in	2003-10-24 10:31:21.000000000 +0900
-+++ src/libredblack-1.3/rbgen.in	2026-03-30 13:26:11.855454700 +0900
+--- origsrc/libredblack-1.3/rbgen.in	2003-10-24 01:31:21.000000000 +0000
++++ src/libredblack-1.3/rbgen.in	2026-12-06 12:38:21.121999400 +0000
 @@ -6,7 +6,7 @@
  #
  # $Log: rbgen.in,v $

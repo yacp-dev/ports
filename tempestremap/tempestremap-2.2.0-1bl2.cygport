@@ -3,19 +3,26 @@ SRC_URI="https://github.com/ClimateGlobalChange/${PN}/archive/refs/tags/v${PV}.t
 
 CATEGORY="Science"
 SUMMARY="Remapping software for climate applications"
-DESCRIPTION="TempestRemap is a conservative, consistent and monotone remapping package for
-arbitrary grid geometry with support for finite volumes and finite elements.
-There is still quite a bit of work to be done, but any feedback is
+DESCRIPTION="TempestRemap is a conservative, consistent and monotone remapping
+package for arbitrary grid geometry with support for finite volumes and finite
+elements. There is still quite a bit of work to be done, but any feedback is
 appreciated on the software in its current form."
 
-LICENSE="BSD-3-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE="BSD-3-Clause AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-2-Clause"
 LICENSE_URI="LICENSE"
 
 BUILD_REQUIRES="
 	liblapack-devel
 	libnetcdf-devel
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/^AC_INIT(\[TempestRemap\],\[[^]]*\]/AC_INIT([TempestRemap],[${PV}]/" configure.ac
+}
 
 src_install()
 {
@@ -27,6 +34,13 @@ src_install()
 	verbose mv usr/bin/test usr/share/${PN}/
 	verbose mkdir -p usr/include/${PN}
 	verbose mv usr/include/*.{h,hh} usr/include/${PN}/
+}
+
+src_test()
+{
+	cd ${B}
+	verbose sh -e ${S}/test/run.sh
+	rm -f gravitySam.000000.3d.*
 }
 
 PKG_NAMES="

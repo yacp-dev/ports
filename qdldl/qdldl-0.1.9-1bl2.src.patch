@@ -1,0 +1,54 @@
+--- origsrc/qdldl-0.1.9/CMakeLists.txt	2025-08-28 23:13:26.000000000 +0000
++++ src/qdldl-0.1.9/CMakeLists.txt	2026-12-06 11:29:12.991345800 +0000
+@@ -23,7 +23,7 @@ cmake_dependent_option( QDLDL_BUILD_DEMO
+ cmake_dependent_option( QDLDL_UNITTESTS
+                         "Build the unit testing suite"
+                         OFF    # Default to off
+-                        QDLDL_BUILD_STATIC_LIB OFF ) # Force off if the static library isn't built
++                        "QDLDL_BUILD_STATIC_LIB OR QDLDL_BUILD_SHARED_LIB" OFF )
+ 
+ # Dev options
+ option( QDLDL_DEV_COVERAGE "Include coverage information in the library" OFF )
+@@ -205,6 +205,10 @@ message( STATUS "Shared library build is
+ if( QDLDL_BUILD_SHARED_LIB )
+     add_library (qdldl SHARED ${qdldl_src} ${qdldl_headers})
+ 
++    if (DEFINED SOVERSION)
++      set_target_properties(qdldl PROPERTIES SOVERSION "${SOVERSION}")
++    endif()
++
+     # Declare that we are building the shared library to get proper symbol exports.
+     # Shared library consumers should also define QDLDL_SHARED_LIB to get the library
+     # exports properly, so we do it for them in the CMake interface by defining it as
+@@ -297,10 +301,30 @@ if( QDLDL_UNITTESTS )
+     add_executable(qdldl_tester
+                 ${PROJECT_SOURCE_DIR}/tests/qdldl_tester.c ${PROJECT_SOURCE_DIR}/tests/minunit.h
+                 ${test_headers})
+-    target_link_libraries (qdldl_tester qdldlstatic)
++    if( QDLDL_BUILD_STATIC_LIB )
++        target_link_libraries (qdldl_tester qdldlstatic)
++    else()
++        target_link_libraries (qdldl_tester qdldl)
++    endif()
+ 
+     # Add testing
+     include(CTest)
+     enable_testing()
+     add_test(NAME tester COMMAND $<TARGET_FILE:qdldl_tester>)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/qdldl.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: qdldl
++Description: Free LDL factorisation routine
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lqdldl
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/qdldl.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

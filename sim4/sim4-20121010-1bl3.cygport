@@ -1,9 +1,9 @@
 HOMEPAGE="https://globin.bx.psu.edu/html/docs/${PN}.html"
 SRC_URI="https://globin.bx.psu.edu/ftp/dist/${PN}/${PN}.tar.gz"
-SRC_DIR="${PN}.2012-10-10"
 PATCH_URI="
-    https://gitweb.gentoo.org/repo/gentoo.git/plain/sci-biology/${PN}/files/${PN}-20030921-fix-build-system.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/f261f34b716be67fe47b1c5c31f1743fbdc9048e/sci-biology/${PN}/files/${PN}-20030921-fix-build-system.patch
 "
+SRC_DIR="${PN}.2012-10-10"
 
 CATEGORY="Science"
 SUMMARY="Align an expressed DNA sequence with a genomic sequence, allowing for introns"
@@ -21,6 +21,16 @@ src_compile()
     cd ${B}
     lndirs
     cygmake
+}
+
+src_test()
+{
+    local out rc=0
+    cd ${B}
+    out=$(verbose ./${PN}.exe 2>&1) || rc=$?
+    printf '%s\n' "${out}"
+    [ "${rc}" -eq 1 ] || error "expected exit 1, got ${rc}"
+    printf '%s\n' "${out}" | grep -q "seq1 seq2_db" || error "unexpected output: ${out}"
 }
 
 src_install()

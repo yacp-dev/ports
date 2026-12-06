@@ -1,0 +1,20 @@
+HOMEPAGE="https://www.chokkan.org/software/${PN}/"
+SRC_URI="https://www.chokkan.org/software/dist/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/s/simstring/1.0-3.1/debian/patches/0001-To-use-standard-library-correctly.patch
+"
+
+CATEGORY="Science"
+SUMMARY="Fast and simple algorithm for approximate string matching/retrieval"
+DESCRIPTION="SimString is an implementation of a simple and efficient algorithm for
+approximate string matching."
+
+LICENSE="BSD-3-Clause AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND Zlib"
+LICENSE_URI="COPYING"
+
+src_test()
+{
+	cd ${B}
+	verbose ./frontend/${PN}.exe --version
+}

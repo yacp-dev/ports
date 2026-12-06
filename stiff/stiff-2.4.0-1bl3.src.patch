@@ -1,5 +1,5 @@
---- origsrc/stiff-2.4.0/src/Makefile.am	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/Makefile.am	2024-10-21 10:09:31.321495000 +0900
+--- origsrc/stiff-2.4.0/src/Makefile.am	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/Makefile.am	2026-12-06 01:42:48.482284000 +0000
 @@ -33,6 +33,6 @@ stiff_SOURCES		= datamem.c field.c image
  			  datamem.h define.h field.h globals.h image.h \
  			  key.h prefs.h preflist.h threads.h tiff.h types.h \
@@ -8,8 +8,8 @@
 +stiff_LDADD		= $(builddir)/fits/libfits.a
  DATE=`date +"%Y-%m-%d"`
  
---- origsrc/stiff-2.4.0/src/field.c	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/field.c	2024-10-21 10:35:30.741920000 +0900
+--- origsrc/stiff-2.4.0/src/field.c	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/field.c	2026-12-06 01:42:48.482284000 +0000
 @@ -41,6 +41,9 @@
  #include "field.h"
  #include "prefs.h"
@@ -20,8 +20,8 @@
  /****** load_field ***********************************************************
  PROTO   fieldstruct *load_field(char *filename)
  PURPOSE Load field infos.
---- origsrc/stiff-2.4.0/src/fits/fitscat.c	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/fits/fitscat.c	2024-10-21 10:32:09.561384700 +0900
+--- origsrc/stiff-2.4.0/src/fits/fitscat.c	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/fits/fitscat.c	2026-12-06 01:42:48.482284000 +0000
 @@ -42,6 +42,8 @@
  #include	"fitscat_defs.h"
  #include	"fitscat.h"
@@ -31,8 +31,8 @@
  /****** about_cat **************************************************************
  PROTO	int about_cat(catstruct *cat, FILE *stream)
  PURPOSE	Print some info about a catalog.
---- origsrc/stiff-2.4.0/src/fits/fitscat.h	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/fits/fitscat.h	2024-10-21 10:32:11.470640200 +0900
+--- origsrc/stiff-2.4.0/src/fits/fitscat.h	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/fits/fitscat.h	2026-12-06 01:42:48.484291800 +0000
 @@ -332,7 +332,4 @@ extern  void	error(int, char *, char *),
  		swapbytes(void *ptr, int nb, int n),
  		warning(char *msg1, char *msg2);
@@ -41,8 +41,8 @@
 -int		bswapflag;
 -
  #endif
---- origsrc/stiff-2.4.0/src/fits/fitscat_defs.h	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/fits/fitscat_defs.h	2024-10-21 10:34:40.869000100 +0900
+--- origsrc/stiff-2.4.0/src/fits/fitscat_defs.h	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/fits/fitscat_defs.h	2026-12-06 01:42:48.484291800 +0000
 @@ -86,7 +86,7 @@ typedef	unsigned char	BYTE;			/* a byte
  typedef	int		LONG;			/* for DEC-Alpha... */
  	
@@ -52,8 +52,8 @@
  
  /*----------------------------- External constants --------------------------*/
  
---- origsrc/stiff-2.4.0/src/globals.h	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/globals.h	2024-10-21 10:35:23.963674000 +0900
+--- origsrc/stiff-2.4.0/src/globals.h	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/globals.h	2026-12-06 01:42:48.484291800 +0000
 @@ -28,9 +28,6 @@
  
  #include	"types.h"
@@ -64,8 +64,8 @@
  /*------------------------------- functions ---------------------------------*/
  extern double	counter_seconds();
  
---- origsrc/stiff-2.4.0/src/image.c	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/image.c	2024-10-21 10:40:09.356625500 +0900
+--- origsrc/stiff-2.4.0/src/image.c	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/image.c	2026-12-06 01:42:48.486301400 +0000
 @@ -65,7 +65,7 @@
  			pthread_nbuflines, pthread_bufline, pthread_width,
  			pthread_nchan, pthread_bypp, pthread_fflag,
@@ -75,8 +75,8 @@
  #endif
  
  /****** image_convert_single **************************************************
---- origsrc/stiff-2.4.0/src/prefs.c	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/prefs.c	2024-10-21 10:38:04.218376800 +0900
+--- origsrc/stiff-2.4.0/src/prefs.c	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/prefs.c	2026-12-06 01:42:48.486301400 +0000
 @@ -47,9 +47,12 @@
  #include	"define.h"
  #include	"globals.h"
@@ -90,8 +90,8 @@
  /********************************* dumpprefs ********************************/
  /*
  Print the default preference parameters.
---- origsrc/stiff-2.4.0/src/prefs.h	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/prefs.h	2024-10-21 10:38:01.191809400 +0900
+--- origsrc/stiff-2.4.0/src/prefs.h	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/prefs.h	2026-12-06 01:42:48.486301400 +0000
 @@ -106,7 +106,7 @@ typedef struct
    double	time_diff;		/* Execution time */
    }	prefstruct;
@@ -101,8 +101,8 @@
  
  /*----------------------------- Internal constants --------------------------*/
  
---- origsrc/stiff-2.4.0/src/threads.h	2014-03-19 22:29:54.000000000 +0900
-+++ src/stiff-2.4.0/src/threads.h	2024-10-21 10:38:36.384858500 +0900
+--- origsrc/stiff-2.4.0/src/threads.h	2014-03-19 13:29:54.000000000 +0000
++++ src/stiff-2.4.0/src/threads.h	2026-12-06 01:42:48.486301400 +0000
 @@ -129,7 +129,7 @@ typedef struct _threads_gate_t
    } threads_gate_t;
  

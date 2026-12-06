@@ -12,7 +12,9 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libsigc2.0-devel"
+BUILD_REQUIRES="
+	libsigc2.0-devel
+"
 
 DOCS="
 	PORTING
@@ -37,3 +39,10 @@ libpar2_devel_CONTENTS="
 libpar2_SUMMARY="${SUMMARY} (licensing & readmes)"
 libpar2_1_SUMMARY="${SUMMARY} (runtime)"
 libpar2_devel_SUMMARY="${SUMMARY} (development)"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "/^AC_INIT/s/\[0\.3\.1\]/[${PV}]/" configure.ac
+}

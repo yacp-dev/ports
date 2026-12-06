@@ -1,0 +1,58 @@
+HOMEPAGE="https://github.com/peti/${PN}"
+GIT_URI="https://github.com/peti/${PN}.git"
+GIT_REV="1373081bd15facd5daa3862144159fb9a308eb34"
+
+CATEGORY="Libs"
+SUMMARY="C++ Parsers for Internet Messages"
+DESCRIPTION="The C++ library rfc2822 is a collection of Boost.Spirit parsers for
+e-mail addresses, e-mail headers, and other syntactic constructs commonly found
+in Internet messages."
+
+LICENSE="FSFAP"
+LICENSE_SPDX="SPDX-License-Identifier: FSFAP"
+LICENSE_URI="https://spdx.org/licenses/FSFAP.txt"
+
+BUILD_REQUIRES="
+	libboost-devel
+"
+
+export LIBS="${LIBS} -lboost_system"
+
+inherit git 
+
+DOCS="
+	.todo
+"
+
+src_test() {
+	verbose mkdir -p ${B}/test
+	cd ${B}/test
+	verbose ${CXX} ${CXXFLAGS} ${CPPFLAGS} -DBOOST_TEST_DYN_LINK -I${S} ${S}/test/address.cpp -L${B}/.libs -lrfc2822 -lboost_unit_test_framework -lboost_system -o address.exe || return 1
+	verbose ${CXX} ${CXXFLAGS} ${CPPFLAGS} -DBOOST_TEST_DYN_LINK -I${S} ${S}/test/date.cpp -L${B}/.libs -lrfc2822 -lboost_unit_test_framework -lboost_system -o date.exe || return 1
+	verbose ${CXX} ${CXXFLAGS} ${CPPFLAGS} -DBOOST_TEST_DYN_LINK -I${S} ${S}/test/linkage.cpp ${S}/test/linkage1.cpp ${S}/test/linkage2.cpp -L${B}/.libs -lrfc2822 -lboost_unit_test_framework -lboost_system -o linkage.exe || return 1
+	# non-UTC TZ: test/date.cpp treats mktime() == time_t(-1) as an error, which 1969-12-31 23:59:59 hits under UTC
+	local rc=0
+	PATH="${B}/.libs:${PATH}" TZ="UTC-1" verbose ./address.exe || rc=1
+	PATH="${B}/.libs:${PATH}" TZ="UTC-1" verbose ./date.exe || rc=1
+	PATH="${B}/.libs:${PATH}" TZ="UTC-1" verbose ./linkage.exe || rc=1
+	return ${rc}
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}_2
+	${PN}-devel
+"
+librfc2822_CONTENTS="
+	usr/share
+"
+librfc2822_2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+librfc2822_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+librfc2822_SUMMARY="${SUMMARY} (licensing & readmes)"
+librfc2822_2_SUMMARY="${SUMMARY} (runtime)"
+librfc2822_devel_SUMMARY="${SUMMARY} (development)"

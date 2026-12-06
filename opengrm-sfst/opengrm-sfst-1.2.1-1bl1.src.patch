@@ -1,0 +1,122 @@
+diff -ruN origsrc/sfst-1.2.1/configure.ac src/sfst-1.2.1/configure.ac
+--- origsrc/sfst-1.2.1/configure.ac	2024-01-26 02:26:43.000000000 +0900
++++ src/sfst-1.2.1/configure.ac	2026-12-06 09:18:56.135932385 +0900
+@@ -21,6 +21,7 @@
+   src/lib/Makefile
+   src/bin/Makefile
+   src/test/Makefile
++  opengrm-sfst.pc
+ ])
+ AC_CONFIG_MACRO_DIR([m4])
+ AC_LANG([C++])
+diff -ruN origsrc/sfst-1.2.1/Makefile.am src/sfst-1.2.1/Makefile.am
+--- origsrc/sfst-1.2.1/Makefile.am	2024-01-26 02:26:24.000000000 +0900
++++ src/sfst-1.2.1/Makefile.am	2026-12-06 09:18:56.135811260 +0900
+@@ -2,3 +2,6 @@
+ ACLOCAL_AMFLAGS = -I m4
+ 
+ EXTRA_DIST = AUTHORS CONTRIBUTING LICENSE NEWS README.md WORKSPACE.bazel BUILD.bazel .bazelrc
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = opengrm-sfst.pc
+diff -ruN origsrc/sfst-1.2.1/opengrm-sfst.pc.in src/sfst-1.2.1/opengrm-sfst.pc.in
+--- origsrc/sfst-1.2.1/opengrm-sfst.pc.in	1970-01-01 09:00:00.000000000 +0900
++++ src/sfst-1.2.1/opengrm-sfst.pc.in	2026-12-06 09:18:56.136028343 +0900
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: opengrm-sfst
++Description: Stochastic Finite-State Transducer Library
++Version: @VERSION@
++Libs: -L${libdir} -lopengrm-sfst
++Cflags: -I${includedir}/opengrm-sfst
+diff -ruN origsrc/sfst-1.2.1/src/bin/Makefile.am src/sfst-1.2.1/src/bin/Makefile.am
+--- origsrc/sfst-1.2.1/src/bin/Makefile.am	2024-01-26 02:26:24.000000000 +0900
++++ src/sfst-1.2.1/src/bin/Makefile.am	2026-12-06 09:18:56.136273592 +0900
+@@ -16,35 +16,35 @@
+                sfsttrim
+ 
+ sfstapprox_SOURCES = sfstapprox.cc
+-sfstapprox_LDADD = ../lib/libsfst.la
++sfstapprox_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfstcount_SOURCES = sfstcount.cc
+-sfstcount_LDADD = ../lib/libsfst.la
++sfstcount_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfstinfo_SOURCES = sfstinfo.cc
+-sfstinfo_LDADD = ../lib/libsfst.la
++sfstinfo_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfstintersect_SOURCES = sfstintersect.cc
+-sfstintersect_LDADD = ../lib/libsfst.la
++sfstintersect_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfstngramapprox_SOURCES = sfstngramapprox.cc
+-sfstngramapprox_LDADD = ../lib/libsfst.la
++sfstngramapprox_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfstnormalize_SOURCES = sfstnormalize.cc
+-sfstnormalize_LDADD = ../lib/libsfst.la
++sfstnormalize_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfstperplexity_SOURCES = sfstperplexity.cc
+-sfstperplexity_LDADD = ../lib/libsfst.la
++sfstperplexity_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfstrandgen_SOURCES = sfstrandgen.cc
+-sfstrandgen_LDADD = ../lib/libsfst.la
++sfstrandgen_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfstshortestdistance_SOURCES = sfstshortestdistance.cc
+-sfstshortestdistance_LDADD = ../lib/libsfst.la
++sfstshortestdistance_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfsttopology_SOURCES = sfsttopology.cc
+-sfsttopology_LDADD = ../lib/libsfst.la
++sfsttopology_LDADD = ../lib/libopengrm-sfst.la
+ 
+ sfsttrim_SOURCES = sfsttrim.cc
+-sfsttrim_LDADD = ../lib/libsfst.la
++sfsttrim_LDADD = ../lib/libopengrm-sfst.la
+ 
+diff -ruN origsrc/sfst-1.2.1/src/include/Makefile.am src/sfst-1.2.1/src/include/Makefile.am
+--- origsrc/sfst-1.2.1/src/include/Makefile.am	2024-01-26 02:26:24.000000000 +0900
++++ src/sfst-1.2.1/src/include/Makefile.am	2026-12-06 09:18:56.136121260 +0900
+@@ -1,4 +1,5 @@
+-nobase_include_HEADERS = sfst/approx.h \
++opengrm_sfstincludedir = $(includedir)/opengrm-sfst
++nobase_opengrm_sfstinclude_HEADERS = sfst/approx.h \
+                          sfst/backoff.h \
+                          sfst/canonical.h \
+                          sfst/count.h \
+diff -ruN origsrc/sfst-1.2.1/src/lib/Makefile.am src/sfst-1.2.1/src/lib/Makefile.am
+--- origsrc/sfst-1.2.1/src/lib/Makefile.am	2024-01-26 02:26:24.000000000 +0900
++++ src/sfst-1.2.1/src/lib/Makefile.am	2026-12-06 09:18:56.136178968 +0900
+@@ -1,8 +1,8 @@
+ AM_CPPFLAGS = -I$(srcdir)/../include
+ 
+-lib_LTLIBRARIES = libsfst.la
++lib_LTLIBRARIES = libopengrm-sfst.la
+ 
+-libsfst_la_SOURCES = stationary-distrib.cc
++libopengrm_sfst_la_SOURCES = stationary-distrib.cc
+ 
+-libsfst_la_LDFLAGS = -version-info 121:0:0 -lfst -lm
+-libsfst_la_LIBADD = $(DL_LIBS)
++libopengrm_sfst_la_LDFLAGS = -no-undefined -version-info 121:0:0 -lfst -lm
++libopengrm_sfst_la_LIBADD = $(DL_LIBS)
+diff -ruN origsrc/sfst-1.2.1/src/test/Makefile.am src/sfst-1.2.1/src/test/Makefile.am
+--- origsrc/sfst-1.2.1/src/test/Makefile.am	2024-01-26 02:26:24.000000000 +0900
++++ src/sfst-1.2.1/src/test/Makefile.am	2026-12-06 09:18:56.136369925 +0900
+@@ -4,6 +4,6 @@
+ bin_PROGRAMS = sfst_algo_test
+ 
+ sfst_algo_test_SOURCES = algo_test.cc
+-sfst_algo_test_LDADD = ../lib/libsfst.la
++sfst_algo_test_LDADD = ../lib/libopengrm-sfst.la
+ 
+ TESTS = sfst_algo_test

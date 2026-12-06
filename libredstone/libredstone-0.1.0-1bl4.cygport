@@ -1,0 +1,64 @@
+HOMEPAGE="https://github.com/agrif/${PN}"
+SRC_URI="https://github.com/agrif/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="C library for all things Minecraft"
+DESCRIPTION="C library for interfacing with Minecraft file formats and
+protocols"
+
+LICENSE="LGPL-3.0-or-later AND GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	python3-devel
+	zlib-devel
+"
+
+export PYTHON=python3
+
+CYGCONF_ARGS="
+	--disable-doxygen-doc
+"
+
+src_test() {
+	local t
+	t=$(mktemp -d)
+	(
+		export PATH="${B}/src/.libs:${PATH}"
+		verbose ${B}/tools/nbtwritetest.exe "${t}/test.nbt"
+		verbose ${B}/tools/nbttool.exe "${t}/test.nbt"
+		verbose ${B}/tools/mapgen.exe "${t}/world"
+		verbose ${B}/tools/mcrtool.exe "${t}/world/region/r.0.0.mcr"
+	)
+	local status=$?
+	verbose rm -rf "${t}"
+	return ${status}
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+	python312-${PN}
+"
+libredstone_CONTENTS="
+	usr/bin/*.exe
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}/[CR]*
+"
+libredstone1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libredstone_devel_CONTENTS="
+	usr/include
+	usr/lib/${PN}.dll.a
+	usr/lib/pkgconfig
+"
+python312_libredstone_CONTENTS="
+	usr/lib/python3.12
+"
+libredstone_SUMMARY="${SUMMARY} (utilities)"
+libredstone1_SUMMARY="${SUMMARY} (runtime)"
+libredstone_devel_SUMMARY="${SUMMARY} (development)"
+python312_libredstone_SUMMARY="${SUMMARY} (python312 bindings)"

@@ -1,16 +1,25 @@
-HOMEPAGE="https://github.com/Shark-ML/${PN}"
-SRC_URI="https://github.com/Shark-ML/${PN}/archive/v${PV}.tar.gz"
+HOMEPAGE="https://github.com/Shark-ML/Shark"
+SRC_URI="https://github.com/Shark-ML/Shark/archive/v${PV}.tar.gz"
+SRC_DIR="Shark-${PV}"
 
 CATEGORY="Science"
 SUMMARY="Machine leaning library"
 DESCRIPTION="Shark is a fast, modular, general open-source C++ machine learning library."
 
-BUILD_REQUIRES="libboost-devel liblapack-devel"
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="COPYING.LESSER"
+
+BUILD_REQUIRES="
+	libboost-devel
+	liblapack-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 src_test()
@@ -20,22 +29,23 @@ src_test()
 }
 
 PKG_NAMES="
-	Shark
+	shark
 	libshark0
 	libshark-devel
 "
-Shark_CONTENTS="
+shark_CONTENTS="
 	usr/bin/*.exe
 	usr/share/doc
 "
 libshark0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygshark-0.dll
 "
 libshark_devel_CONTENTS="
 	usr/include
 	usr/lib
 	usr/share/shark
 "
-Shark_SUMMARY="${SUMMARY} (utilities)"
+shark_SUMMARY="${SUMMARY} (utilities)"
 libshark0_SUMMARY="${SUMMARY} (runtime)"
 libshark_devel_SUMMARY="${SUMMARY} (development)"
+libshark_devel_REQUIRES="libboost-devel liblapack-devel"

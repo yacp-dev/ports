@@ -1,0 +1,37 @@
+HOMEPAGE="https://salsa.debian.org/med-team/suitename"
+GIT_URI="https://salsa.debian.org/med-team/suitename.git"
+GIT_TAG="upstream/${PV}.ebb1325"
+PATCH_URI="
+	https://sources.debian.org/data/main/s/suitename/0.4.130509+git20210223.ebb1325-1/debian/patches/hardening.patch
+	https://sources.debian.org/data/main/s/suitename/0.4.130509+git20210223.ebb1325-1/debian/patches/make-crossbuildable.patch
+"
+
+CATEGORY="Science"
+SUMMARY="ROC RNA Ontology nomenclature and conformer-list development"
+DESCRIPTION="Suitename is a new C program that supports the ROC RNA Ontology Consortium
+consensus RNA backbone nomenclature and conformer-list development."
+
+# LICENSE is intentionally left undefined: upstream uses a custom Richardson Lab
+# license (free redistribution/modification if the notice is kept and modified
+# versions are also available for free) with no corresponding SPDX identifier.
+
+inherit git
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake -f Makefile.linux
+}
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe -help
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

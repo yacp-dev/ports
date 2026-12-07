@@ -1,0 +1,73 @@
+HOMEPAGE="https://lfortran.org/"
+SRC_URI="https://github.com/lfortran/lfortran/releases/download/v${PV}/${P}.tar.gz"
+
+CATEGORY="Devel"
+SUMMARY="Modern interactive LLVM-based Fortran compiler"
+DESCRIPTION="LFortran is a modern open-source interactive Fortran compiler
+built on top of LLVM. It can execute user's code interactively to allow
+exploratory work (much like Python, MATLAB or Julia) as well as compile to
+binaries with the goal to run user's code on modern architectures such as
+multi-core CPUs and GPUs."
+
+LICENSE="BSD-3-Clause AND Apache-2.0 WITH LLVM-exception AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND Apache-2.0 WITH LLVM-exception AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	clang
+	libkokkos-devel
+	libllvm-devel
+	libpolly-devel
+	python3
+	python312-tomli
+	rapidjson-devel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DWITH_JSON:BOOL=ON
+	-DWITH_KOKKOS:BOOL=ON
+	-DWITH_LLVM:BOOL=ON
+	-DWITH_LSP:BOOL=ON
+	-DWITH_ZSTD:BOOL=OFF
+	-DZLIB_LIBRARY:FILEPATH=/usr/lib/libz.dll.a
+"
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src/runtime:${PATH} ninja_test
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	# GPU runtime sources, installed outside the FHS directories
+	verbose rm -rf ${D}/usr/libasr
+}
+
+PKG_NAMES="
+	lfortran
+	liblfortran_runtime0
+"
+lfortran_CONTENTS="
+	usr/bin/*.exe
+	usr/include
+	usr/lib/*.a
+	usr/lib/*.mod
+	usr/share
+"
+liblfortran_runtime0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+lfortran_SUMMARY="${SUMMARY}"
+liblfortran_runtime0_SUMMARY="${SUMMARY} (runtime)"
+lfortran_REQUIRES="clang libkokkos-devel"

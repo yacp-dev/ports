@@ -1,0 +1,21 @@
+--- origsrc/libkml-1.3.0/cmake/LibKMLConfig.cmake.in	2015-12-21 17:23:05.000000000 +0000
++++ src/libkml-1.3.0/cmake/LibKMLConfig.cmake.in	2026-12-07 13:11:29.540386900 +0000
+@@ -7,16 +7,7 @@ if(NOT TARGET foo AND NOT LIBKML_BINARY_
+   include("${LIBKML_CMAKE_DIR}/LibKMLTargets.cmake")
+ endif()
+ 
+-set(LIBKML_LIBRARIES)
+-
+-foreach(targ @LIBKML_TARGETS@)
+-  get_target_property(LIB_LIB_FILENAME ${targ} IMPORTED_LOCATION_@CONFIG_TYPE@)
+-  get_target_property(LIB_LINK_FILENAME ${targ} IMPORTED_LINK_INTERFACE_LIBRARIES_@CONFIG_TYPE@)
+-  string(REGEX MATCH "^kml" matched ${LIB_LINK_FILENAME})
+-  if(NOT matched)
+-    list(APPEND LIBKML_LIBRARIES ${LIB_LINK_FILENAME})
+-  endif()
+-  list(APPEND LIBKML_LIBRARIES ${LIB_LIB_FILENAME})
+-endforeach()
++# The imported targets carry what they link against.
++set(LIBKML_LIBRARIES @LIBKML_TARGETS@)
+ 
+ set(LIBKML_FOUND TRUE)

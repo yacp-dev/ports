@@ -1,0 +1,20 @@
+--- origsrc/nanopb-0.4.9.2/CMakeLists.txt	2026-08-24 13:49:03.000000000 +0000
++++ src/nanopb-0.4.9.2/CMakeLists.txt	2026-12-07 07:39:27.664234200 +0000
+@@ -185,3 +185,17 @@ if(nanopb_BUILD_RUNTIME)
+     install(FILES pb.h pb_common.h pb_encode.h pb_decode.h
+         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/nanopb)
+ endif()
++
++file(WRITE ${CMAKE_BINARY_DIR}/nanopb.pc
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=${CMAKE_INSTALL_PREFIX}
++libdir=${CMAKE_INSTALL_PREFIX}/lib
++includedir=${CMAKE_INSTALL_PREFIX}/include
++
++Name: nanopb
++Description: Protocol Buffers with small code size
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lprotobuf-nanopb
++Cflags: -I\${includedir}
++")
++install(FILES ${CMAKE_BINARY_DIR}/nanopb.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)

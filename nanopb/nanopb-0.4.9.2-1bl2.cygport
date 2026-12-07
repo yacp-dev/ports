@@ -3,8 +3,8 @@ SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Protocol Buffers with small code size"
-DESCRIPTION="Nanopb is a small code-size Protocol Buffers implementation in ansi C. It is
-especially suitable for use in microcontrollers, but fits any memory
+DESCRIPTION="Nanopb is a small code-size Protocol Buffers implementation in ansi
+C. It is especially suitable for use in microcontrollers, but fits any memory
 restricted system."
 
 LICENSE="Zlib"
@@ -15,6 +15,8 @@ BUILD_REQUIRES="
 	libprotobuf-devel
 	python3
 "
+
+CFLAGS+=" -DPB_ENABLE_MALLOC=1 -DPB_NO_PACKED_STRUCTS=1"
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON

@@ -1,0 +1,126 @@
+HOMEPAGE="https://github.com/mctools/mcpl"
+SRC_URI="https://github.com/mctools/mcpl/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="Monte Carlo Particle Lists"
+DESCRIPTION="MCPL is a binary format for lists of particle state information,
+used to interchange or reuse particles between various Monte Carlo simulation
+applications."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	python3-devel
+	python312-matplotlib
+	python312-numpy
+	python312-pip
+	python312-setuptools
+	python312-wheel
+	zlib-devel
+"
+
+# upstream builds with -Werror, and visibility("hidden") is not supported on PE
+export CFLAGS="${CFLAGS} -Wno-error=attributes"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DMCPL_ENABLE_TESTING:BOOL=ON
+"
+
+src_compile()
+{
+	: ${CYGCMAKE_GENERATOR=Ninja}
+
+	cd ${B}
+	cygcmake
+	cygninja
+
+	# mcpl_python is a separate pure Python project; build it from a copy so
+	# that setuptools leaves nothing behind in ${S}
+	verbose cp -r ${S}/mcpl_python ${B}/pybuild
+	verbose python3.12 -m pip --disable-pip-version-check wheel --no-deps --no-build-isolation -w ${B}/dist ${B}/pybuild || error "pip wheel failed"
+}
+
+src_test()
+{
+	cd ${B}
+	# upstream adds the DLL directories to PATH only on WIN32
+	PATH=${B}/mcpl_core:${B}/mcpl_extra:${PATH} ninja_test
+
+	# mcpl-config locates files relative to its own path, so check its output
+	# against a throwaway install
+	DESTDIR=${T}/inst cygninja install
+	local config=${T}/inst/usr/bin/mcpl-config.exe
+	local item name out
+	for item in \
+		bindir:bin \
+		cmakedir:lib/cmake/MCPL \
+		includedir:include \
+		libdir:lib \
+		libpath:lib/libmcpl.dll.a \
+		shlibdir:bin \
+		shlibpath:bin/cygmcpl-2.dll
+	do
+		name=${item%%:*}
+		out=$(${config} --show ${name}) || error "mcpl-config --show ${name} failed"
+		echo "mcpl-config --show ${name}: ${out}"
+		[ "${out}" -ef ${T}/inst/usr/${item#*:} ] || error "mcpl-config --show ${name} is wrong"
+	done
+	out=$(${config} --version) || error "mcpl-config --version failed"
+	echo "mcpl-config --version: ${out}"
+	[ "${out}" = "${PV}" ] || error "mcpl-config --version is wrong"
+	# the build flags must be enough to build a client
+	out=$(${config} --show buildflags) || error "mcpl-config --show buildflags failed"
+	verbose ${CC:-gcc} -o ${T}/example_writemcpl.exe ${S}/examples/example_writemcpl.c ${out} || error "building with mcpl-config's flags failed"
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	verbose python3.12 -m pip --disable-pip-version-check install -I ${B}/dist/*.whl --root ${D} --prefix /usr --no-compile --no-deps --no-warn-script-location || error "pip install failed"
+	# cygport installs LICENSE itself
+	verbose rm -r ${D}/usr/lib/python3.12/site-packages/mcpl_python-${PV}.dist-info/licenses
+}
+
+DOCS="
+	NOTICE.md
+	README.md
+"
+
+PKG_NAMES="
+	mcpl
+	libmcpl2
+	libmcpl-devel
+	python312-mcpl
+"
+mcpl_CONTENTS="
+	usr/bin/mcpl2phits.exe
+	usr/bin/mcpl2ssw.exe
+	usr/bin/mcpltool.exe
+	usr/bin/phits2mcpl.exe
+	usr/bin/ssw2mcpl.exe
+	usr/share/doc
+"
+libmcpl2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+libmcpl_devel_CONTENTS="
+	usr/bin/mcpl-config.exe
+	usr/include
+	usr/lib/cmake
+	usr/lib/lib*
+	usr/lib/pkgconfig
+"
+python312_mcpl_CONTENTS="
+	usr/bin/pymcpltool
+	usr/lib/python3.12
+"
+mcpl_SUMMARY="${SUMMARY} (utilities)"
+libmcpl2_SUMMARY="${SUMMARY} (runtime)"
+libmcpl_devel_SUMMARY="${SUMMARY} (development)"
+python312_mcpl_SUMMARY="${SUMMARY} (Python module)"
+python312_mcpl_REQUIRES="python312-numpy"

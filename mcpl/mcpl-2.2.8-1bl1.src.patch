@@ -1,0 +1,55 @@
+--- origsrc/mcpl-2.2.8/mcpl_core/CMakeLists.txt	2026-02-18 10:00:06.000000000 +0000
++++ src/mcpl-2.2.8/mcpl_core/CMakeLists.txt	2026-12-07 13:22:56.618576400 +0000
+@@ -143,7 +143,7 @@ function( mcplfind_relinstpath resultvar
+ endfunction()
+ 
+ set(mcpl_skbuild_shlib_in_wheel_scripts "OFF")
+-if ( WIN32 )
++if ( WIN32 OR CYGWIN )
+   #dll's must be in %PATH% so we put them in bin (same as seems to be the way
+   #most packages do it on conda-forge).
+   set(MCPL_SHLIBDIR "${MCPL_BINDIR}")
+@@ -244,6 +244,7 @@ if ( MCPL_BUILD_STRICT )
+ endif()
+ 
+ set_target_properties( mcpl PROPERTIES C_VISIBILITY_PRESET "hidden" )
++set_target_properties( mcpl PROPERTIES SOVERSION ${PROJECT_VERSION_MAJOR} )
+ 
+ add_executable( mcpltool "app_tool/mcpltool_app.c" ${mcpl_src_files} )
+ target_compile_definitions( mcpltool PRIVATE mcpl_LIB_IS_STATIC )
+@@ -353,6 +354,24 @@ install(
+   DESTINATION ${MCPL_CMAKEDIR}
+ )
+ 
++file( WRITE "${PROJECT_BINARY_DIR}/mcpl.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: mcpl
++Description: ${PROJECT_DESCRIPTION}
++Version: ${PROJECT_VERSION}
++Requires.private: zlib
++Libs: -L\${libdir} -lmcpl
++Cflags: -I\${includedir}
++")
++install(
++  FILES "${PROJECT_BINARY_DIR}/mcpl.pc"
++  DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
++)
++
+ set( mcplcfg_expects_shlibdir_override OFF )
+ if ( DEFINED SKBUILD_PROJECT_NAME )
+   #Only if installed via scikit-build will we generate an appropriate
+--- origsrc/mcpl-2.2.8/mcpl_core/cmake/modules/mcpl_cfgapp.cmake	2026-02-18 10:00:06.000000000 +0000
++++ src/mcpl-2.2.8/mcpl_core/cmake/modules/mcpl_cfgapp.cmake	2026-12-07 13:22:56.618576400 +0000
+@@ -29,7 +29,7 @@ function( mcplcfgapp_create_mcplconfig_h
+   else()
+     set( mcplcfgapp_expect_shlibdir_override_01 "0" )
+   endif()
+-  if ( UNIX )
++  if ( UNIX AND NOT CYGWIN )
+     set( MCPL_libname_genexp "$<TARGET_FILE_NAME:mcpl>" )
+     set( MCPL_shlibname_genexp "$<TARGET_FILE_NAME:mcpl>" )
+   else()

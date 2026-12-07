@@ -13,6 +13,15 @@ BUILD_REQUIRES="
 	libigraph-devel
 "
 
+src_test() {
+	cd ${B}
+	local out rc=0
+	out=$(verbose ./${PN}.exe 2>&1) || rc=$?
+	[ "${rc}" -eq 255 ] || error "unexpected exit status ${rc}"
+	printf '%s\n' "${out}"
+	printf '%s\n' "${out}" | grep -q "Usage: rw \[--format filename\]" || error "missing usage output"
+}
+
 PKG_NAMES="
 	rw
 	librw0

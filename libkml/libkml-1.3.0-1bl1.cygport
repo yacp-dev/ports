@@ -1,0 +1,110 @@
+ZLIB_PV="1.4"
+
+HOMEPAGE="https://github.com/libkml/libkml"
+SRC_URI="
+	https://github.com/libkml/libkml/archive/refs/tags/${PV}.tar.gz
+	https://github.com/madler/zlib/releases/download/v${ZLIB_PV}/zlib-${ZLIB_PV}.tar.gz
+"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/libkml/raw/66089b01f54936be3e5be57c45d2c6cd1d301779/f/0001-Fix-build-failure-due-to-failure-to-convert-pointer-.patch
+	https://src.fedoraproject.org/rpms/libkml/raw/66089b01f54936be3e5be57c45d2c6cd1d301779/f/libkml_test_strcmp.patch
+	https://src.fedoraproject.org/rpms/libkml/raw/66089b01f54936be3e5be57c45d2c6cd1d301779/f/libkml_boost.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Reference implementation of OGC KML 2.2"
+DESCRIPTION="libkml is Google's reference implementation of OGC KML 2.2. It
+also includes implementations of Google's gx: extensions used by Google Earth,
+as well as several utility libraries for working with other formats."
+
+LICENSE="BSD-3-Clause AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND Zlib"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libexpat-devel
+	libgtest-devel
+	liburiparser-devel
+	zlib-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -DGTEST_HAS_PTHREAD=1 -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_TESTING:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+DOCS="
+	README.md
+"
+
+src_compile()
+{
+	# Cygwin's libminizip is minizip-ng, which lacks the <minizip/*.h> headers
+	# libkml includes, so link zlib's contrib/minizip statically instead.
+	local minizip=${srcdir}/zlib-${ZLIB_PV}/contrib/minizip
+	local f
+
+	mkdir -p ${B}/minizip/include/minizip
+	cp ${minizip}/{crypt,ints,ioapi,skipset,unzip,zip}.h ${B}/minizip/include/minizip
+
+	# Compile copies under ${B}, so that the debuginfo package gets the sources.
+	cp ${minizip}/{ioapi,zip}.c ${B}/minizip
+
+	cd ${B}/minizip
+	# Cygwin has no fopen64 and friends; its off_t is 64-bit as it is.
+	for f in ioapi zip
+	do
+		verbose ${CC} ${CFLAGS} -DMINIZIP_FOPEN_NO_64 -Iinclude/minizip -c ${B}/minizip/${f}.c -o ${f}.o
+	done
+	verbose ar rcs libminizip.a ioapi.o zip.o
+
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	# BUILD_INTERFACE keeps the build tree out of LibKMLTargets.cmake, and
+	# zip.o needs zlib after it on the link line.
+	cygcmake \
+		-DMINIZIP_INCLUDE_DIR:PATH=${B}/minizip/include \
+		"-DMINIZIP_LIBRARY:STRING=\$<BUILD_INTERFACE:${B}/minizip/libminizip.a>;z"
+	cygninja
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	cd ${srcdir}/zlib-${ZLIB_PV}
+	docinto minizip
+	dodoc LICENSE
+}
+
+PKG_NAMES="
+	libkml
+	libkml1
+	libkml-devel
+"
+libkml_CONTENTS="
+	usr/share
+"
+libkml1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libkml_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libkml_SUMMARY="${SUMMARY} (licensing & readmes)"
+libkml1_SUMMARY="${SUMMARY} (runtime)"
+libkml_devel_SUMMARY="${SUMMARY} (development)"
+
+libkml_devel_REQUIRES="
+	libboost-devel
+	libexpat-devel
+	liburiparser-devel
+	zlib-devel
+"

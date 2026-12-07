@@ -1,6 +1,6 @@
---- origsrc/ls-hpack-2.3.5/CMakeLists.txt	2026-05-24 05:00:10.000000000 +0000
-+++ src/ls-hpack-2.3.5/CMakeLists.txt	2026-10-20 13:21:18.573916000 +0000
-@@ -18,6 +18,10 @@ ELSE()
+--- origsrc/ls-hpack-2.4.0/CMakeLists.txt	2026-12-05 14:31:59.000000000 +0000
++++ src/ls-hpack-2.4.0/CMakeLists.txt	2026-12-07 11:28:58.025016100 +0000
+@@ -19,6 +19,10 @@ ELSE()
  ENDIF()
  INCLUDE_DIRECTORIES(${CMAKE_SOURCE_DIR})
  
@@ -11,7 +11,7 @@
  IF (NOT DEFINED XXH_HEADER_NAME)
      SET(XXH_HEADER_NAME "xxhash.h")
  ENDIF()
-@@ -30,6 +34,8 @@ ENDIF()
+@@ -31,6 +35,8 @@ ENDIF()
  
  IF (LSHPACK_XXH)
      TARGET_SOURCES(ls-hpack PRIVATE deps/xxhash/xxhash.c)
@@ -20,7 +20,7 @@
  ENDIF()
  
  check_include_files("sys/queue.h" HAVE_SYS_QUEUE_H)
-@@ -57,11 +63,14 @@ IF (CMAKE_C_COMPILER_ID STREQUAL GNU
+@@ -62,11 +68,14 @@ IF (CMAKE_C_COMPILER_ID STREQUAL GNU
          IF (CMAKE_BUILD_TYPE STREQUAL Release)
              SET(MY_CMAKE_FLAGS "${MY_CMAKE_FLAGS} -g0 -O3")
          ELSE()
@@ -37,7 +37,7 @@
      SET(MY_CMAKE_FLAGS "${MY_CMAKE_FLAGS} -DLS_HPACK_EMIT_TEST_CODE=1")
  ENDIF()
  
-@@ -79,12 +88,22 @@ SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${MY
+@@ -84,13 +93,13 @@ SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${MY
  
  MESSAGE(STATUS "Compiler flags: ${CMAKE_C_FLAGS}")
  
@@ -52,18 +52,28 @@
 +IF (CMAKE_SYSTEM_NAME STREQUAL Linux OR CYGWIN)
      ADD_SUBDIRECTORY(bin)
  ENDIF()
+ 
+@@ -116,4 +125,18 @@ IF (LSHPACK_INSTALL)
+         INSTALL(FILES compat/queue/sys/queue.h
+             DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/sys)
+     ENDIF()
++    FILE(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ls-hpack.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
-+INSTALL(TARGETS ls-hpack RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
-+INSTALL(FILES lshpack.h lsxpack_header.h DESTINATION include/ls-hpack)
-+
-+SET(prefix ${CMAKE_INSTALL_PREFIX})
-+SET(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+SET(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+SET(includedir ${CMAKE_INSTALL_PREFIX}/include/ls-hpack)
-+CONFIGURE_FILE(${CMAKE_SOURCE_DIR}/ls-hpack.pc.in ${CMAKE_BINARY_DIR}/ls-hpack.pc @ONLY)
-+INSTALL(FILES ${CMAKE_BINARY_DIR}/ls-hpack.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/ls-hpack-2.3.5/bin/CMakeLists.txt	2026-05-24 05:00:10.000000000 +0000
-+++ src/ls-hpack-2.3.5/bin/CMakeLists.txt	2026-10-20 13:21:18.575692300 +0000
++Name: ls-hpack
++Description: LiteSpeed HPACK (RFC7541) Library
++Version: ${VERSION}
++Libs: -L\${libdir} -lls-hpack
++Cflags: -I\${includedir}
++")
++    INSTALL(FILES ${CMAKE_CURRENT_BINARY_DIR}/ls-hpack.pc
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ ENDIF()
+--- origsrc/ls-hpack-2.4.0/bin/CMakeLists.txt	2026-12-05 14:31:59.000000000 +0000
++++ src/ls-hpack-2.4.0/bin/CMakeLists.txt	2026-12-07 11:28:58.023798400 +0000
 @@ -1,16 +1,41 @@
 -add_executable(encode-qif encode-qif.c ../deps/xxhash/xxhash.c)
 +add_executable(encode-qif encode-qif.c)
@@ -113,8 +123,8 @@
 +else()
 +    target_link_libraries(find-xxh PRIVATE xxhash)
 +endif()
---- origsrc/ls-hpack-2.3.5/bin/calc-xxh.c	2026-05-24 05:00:10.000000000 +0000
-+++ src/ls-hpack-2.3.5/bin/calc-xxh.c	2026-10-20 13:21:18.575692300 +0000
+--- origsrc/ls-hpack-2.4.0/bin/calc-xxh.c	2026-12-05 14:31:59.000000000 +0000
++++ src/ls-hpack-2.4.0/bin/calc-xxh.c	2026-12-07 11:28:58.022998000 +0000
 @@ -14,7 +14,7 @@ main (int argc, char **argv)
      uint32_t seed, name_hash, nameval_hash;
      size_t name_len, value_len;
@@ -148,21 +158,8 @@
 +    XXH32_freeState(hash_state);
      return 0;
  }
---- origsrc/ls-hpack-2.3.5/ls-hpack.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/ls-hpack-2.3.5/ls-hpack.pc.in	2026-10-20 13:21:18.577718700 +0000
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
-+
-+Name: ls-hpack
-+Description: LiteSpeed HPACK (RFC7541) Library
-+Version: @VERSION@
-+Libs: -L${libdir} -lls-hpack
-+Cflags: -I${includedir}
---- origsrc/ls-hpack-2.3.5/test/CMakeLists.txt	2026-05-24 05:00:10.000000000 +0000
-+++ src/ls-hpack-2.3.5/test/CMakeLists.txt	2026-10-20 13:21:18.577718700 +0000
+--- origsrc/ls-hpack-2.4.0/test/CMakeLists.txt	2026-12-05 14:31:59.000000000 +0000
++++ src/ls-hpack-2.4.0/test/CMakeLists.txt	2026-12-07 11:28:58.025824300 +0000
 @@ -2,13 +2,24 @@ ENABLE_TESTING()
  
  FOREACH(HASH 0 1)

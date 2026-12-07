@@ -1,5 +1,5 @@
---- origsrc/luau-0.748/CMakeLists.txt	2026-11-20 23:03:57.000000000 +0000
-+++ src/luau-0.748/CMakeLists.txt	2026-11-23 15:30:42.756225000 +0000
+--- origsrc/luau-0.749/CMakeLists.txt	2026-12-04 20:48:39.000000000 +0000
++++ src/luau-0.749/CMakeLists.txt	2026-12-07 12:32:31.340981100 +0000
 @@ -32,6 +32,9 @@ endif()
  
  project(Luau LANGUAGES CXX C)
@@ -32,7 +32,7 @@
  endif()
  
  if(LUAU_BUILD_CLI)
-@@ -106,6 +113,7 @@ target_link_libraries(Luau.Ast PUBLIC Lu
+@@ -107,6 +114,7 @@ target_link_libraries(Luau.Ast PUBLIC Lu
  target_compile_features(Luau.Bytecode PUBLIC cxx_std_17)
  target_include_directories(Luau.Bytecode PUBLIC Bytecode/include)
  target_link_libraries(Luau.Bytecode PUBLIC Luau.Common)
@@ -40,7 +40,7 @@
  
  target_compile_features(Luau.Inliner PUBLIC cxx_std_17)
  target_include_directories(Luau.Inliner PUBLIC Inliner/include)
-@@ -140,7 +148,9 @@ target_compile_features(Luau.Require PUB
+@@ -141,7 +149,9 @@ target_compile_features(Luau.Require PUB
  target_include_directories(Luau.Require PUBLIC Require/include)
  target_link_libraries(Luau.Require PUBLIC Luau.Config Luau.VM)
  
@@ -51,7 +51,7 @@
  
  target_include_directories(Luau.VM.Internals INTERFACE VM/src)
  
-@@ -193,7 +203,9 @@ target_compile_options(Luau.Analysis PRI
+@@ -194,7 +204,9 @@ target_compile_options(Luau.Analysis PRI
  target_compile_options(Luau.CLI.lib PRIVATE ${LUAU_OPTIONS})
  target_compile_options(Luau.CodeGen PRIVATE ${LUAU_OPTIONS})
  target_compile_options(Luau.VM PRIVATE ${LUAU_OPTIONS})
@@ -62,7 +62,7 @@
  
  if(LUAU_EXTERN_C)
      # enable extern "C" for VM (lua.h, lualib.h) and Compiler (luacode.h) to make Luau friendlier to use from non-C++ languages
-@@ -283,9 +295,18 @@ if(LUAU_BUILD_CLI)
+@@ -284,9 +296,18 @@ if(LUAU_BUILD_CLI)
      target_compile_options(Luau.Compile.CLI PRIVATE ${LUAU_OPTIONS})
      target_compile_options(Luau.Bytecode.CLI PRIVATE ${LUAU_OPTIONS})
  
@@ -83,8 +83,8 @@
  
      target_link_libraries(Luau.Repl.CLI PRIVATE osthreads)
      target_link_libraries(Luau.Reduce.CLI PRIVATE osthreads)
---- origsrc/luau-0.748/Sources.cmake	2026-11-20 23:03:57.000000000 +0000
-+++ src/luau-0.748/Sources.cmake	2026-11-23 15:30:42.757740300 +0000
+--- origsrc/luau-0.749/Sources.cmake	2026-12-04 20:48:39.000000000 +0000
++++ src/luau-0.749/Sources.cmake	2026-12-07 12:32:31.342994600 +0000
 @@ -442,10 +442,12 @@ target_sources(Luau.VM PRIVATE
      VM/src/lvm.h
  )

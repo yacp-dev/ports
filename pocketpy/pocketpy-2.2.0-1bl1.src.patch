@@ -1,0 +1,116 @@
+--- origsrc/pocketpy-2.2.0/CMakeLists.txt	2026-09-02 09:48:37.000000000 +0000
++++ src/pocketpy-2.2.0/CMakeLists.txt	2026-12-07 22:25:34.934782900 +0000
+@@ -1,6 +1,10 @@
+ cmake_minimum_required(VERSION 3.10)
+ 
+-project(pocketpy)
++file(STRINGS include/pocketpy/config.h PK_VERSION_LINE
++     REGEX "^#define PK_VERSION[ \t]+\"")
++string(REGEX REPLACE ".*\"(.*)\".*" "\\1" PK_VERSION "${PK_VERSION_LINE}")
++
++project(pocketpy VERSION ${PK_VERSION})
+ 
+ if(PK_BUILD_SHARED_LIB OR NOT PK_BUILD_STATIC_MAIN)
+     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+@@ -111,7 +115,6 @@ endif()
+ 
+ 
+ if(PK_BUILD_MODULE_LZ4)
+-    add_subdirectory(3rd/lz4)
+     add_definitions(-DPK_BUILD_MODULE_LZ4)
+ endif()
+ 
+@@ -193,4 +196,42 @@ endif()
+ 
+ if(PK_ENABLE_MIMALLOC)
+     target_link_libraries(${PROJECT_NAME} mimalloc-static)
+-endif()
+\ No newline at end of file
++endif()
++
++include(GNUInstallDirs)
++
++set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION ${PROJECT_VERSION_MAJOR})
++install(TARGETS ${PROJECT_NAME}
++        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
++
++if(TARGET main)
++    set_target_properties(main PROPERTIES OUTPUT_NAME ${PROJECT_NAME})
++    install(TARGETS main RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
++endif()
++
++install(FILES include/pocketpy.h
++        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++install(FILES
++        include/pocketpy/config.h
++        include/pocketpy/export.h
++        include/pocketpy/pocketpy.h
++        include/pocketpy/vmath.h
++        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/pocketpy)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pocketpy.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: pocketpy
++Description: Portable Python 3.x interpreter in modern C
++Version: ${PROJECT_VERSION}
++Requires.private: liblz4
++Libs: -L\${libdir} -lpocketpy
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/pocketpy.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/pocketpy-2.2.0/include/pocketpy/common/threads.h	2026-09-02 09:48:37.000000000 +0000
++++ src/pocketpy-2.2.0/include/pocketpy/common/threads.h	2026-12-07 22:25:34.936802100 +0000
+@@ -7,7 +7,7 @@
+ #include <stdatomic.h>
+ #include <stdbool.h>
+ 
+-#if __EMSCRIPTEN__ || __APPLE__ || __linux__ || __MINGW32__
++#if __EMSCRIPTEN__ || __APPLE__ || __linux__ || __MINGW32__ || __CYGWIN__
+ #include <pthread.h>
+ #define PK_USE_PTHREADS 1
+ typedef pthread_t c11_thrd_t;
+--- origsrc/pocketpy-2.2.0/include/pocketpy/export.h	2026-09-02 09:48:37.000000000 +0000
++++ src/pocketpy-2.2.0/include/pocketpy/export.h	2026-12-07 22:25:34.936802100 +0000
+@@ -44,6 +44,11 @@
+     #define PK_EXPORT __attribute__((visibility("default")))
+     #define PY_SYS_PLATFORM     5
+     #define PY_SYS_PLATFORM_STRING "linux"
++#elif defined(__CYGWIN__)
++    #define PK_API
++    #define PK_EXPORT __declspec(dllexport)
++    #define PY_SYS_PLATFORM     5
++    #define PY_SYS_PLATFORM_STRING "cygwin"
+ #else
+     #define PK_API
+     #define PY_SYS_PLATFORM     6
+--- origsrc/pocketpy-2.2.0/src/modules/lz4.c	2026-09-02 09:48:37.000000000 +0000
++++ src/pocketpy-2.2.0/src/modules/lz4.c	2026-12-07 22:25:34.938815300 +0000
+@@ -4,7 +4,7 @@
+ #include <assert.h>
+ #include "pocketpy/common/utils.h"
+ #include "pocketpy/pocketpy.h"
+-#include "lz4/lib/lz4.h"
++#include <lz4.h>
+ 
+ static bool lz4_compress(int argc, py_Ref argv) {
+     PY_CHECK_ARGC(1);
+--- origsrc/pocketpy-2.2.0/src/public/PyException.c	2026-09-02 09:48:37.000000000 +0000
++++ src/pocketpy-2.2.0/src/public/PyException.c	2026-12-07 22:25:34.938815300 +0000
+@@ -28,6 +28,10 @@ void py_BaseException__stpush(py_Frame*
+             py_newdict(&frame_dump->locals);
+             py_newdict(&frame_dump->globals);
+         }
++    } else {
++        // the GC marks both even without a debugger
++        py_newnil(&frame_dump->locals);
++        py_newnil(&frame_dump->globals);
+     }
+ }
+ 

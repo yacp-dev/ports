@@ -1,0 +1,63 @@
+HOMEPAGE="https://github.com/pocketpy/pocketpy"
+SRC_URI="https://github.com/pocketpy/pocketpy/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Interpreters"
+SUMMARY="Portable Python 3.x interpreter in modern C"
+DESCRIPTION="pocketpy is a portable Python 3.x interpreter, written in C11. It
+aims to be an alternative to Lua for game scripting, with elegant syntax,
+powerful features and competitive performance. pocketpy has no dependencies
+other than the C standard library, which can be easily integrated into your
+C/C++ project."
+
+LICENSE="MIT AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	liblz4-devel
+	python3
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DPK_BUILD_MODULE_LZ4:BOOL=ON
+	-DPK_BUILD_MODULE_MSGPACK:BOOL=ON
+"
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	# upstream's runner runs ./main and "python" from the source root and
+	# writes there, so give it a copy of what it reads
+	verbose rm -rf ${B}/check
+	verbose mkdir -p ${B}/check/bin
+	verbose cp -r ${S}/compileall.py ${S}/python ${S}/scripts ${S}/tests ${B}/check/
+	verbose cp ${B}/pocketpy.exe ${B}/check/main.exe
+	verbose ln -s /usr/bin/python3 ${B}/check/bin/python
+	cd ${B}/check
+	PATH=${B}/check/bin:${B}:${PATH} verbose python3 scripts/run_tests.py
+}
+
+PKG_NAMES="
+	pocketpy
+	libpocketpy${PV[1]}
+	libpocketpy-devel
+"
+pocketpy_CONTENTS="
+	usr/bin/pocketpy.exe
+	usr/share/doc
+"
+libpocketpy2_CONTENTS="
+	usr/bin/cyg*-${PV[1]}.dll
+"
+libpocketpy_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+pocketpy_SUMMARY="${SUMMARY} (interpreter)"
+libpocketpy2_SUMMARY="${SUMMARY} (runtime)"
+libpocketpy_devel_SUMMARY="${SUMMARY} (development)"

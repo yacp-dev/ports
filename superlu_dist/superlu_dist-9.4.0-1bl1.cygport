@@ -3,9 +3,9 @@ SRC_URI="https://github.com/xiaoyeli/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Distributed memory, MPI based SuperLU"
-DESCRIPTION="SuperLU_DIST contains a set of subroutines to solve a sparse linear system
-A*X=B. It uses Gaussian elimination with static pivoting (GESP). Static
-pivoting is a technique that combines the numerical stability of partial
+DESCRIPTION="SuperLU_DIST contains a set of subroutines to solve a sparse
+linear system A*X=B. It uses Gaussian elimination with static pivoting (GESP).
+Static pivoting is a technique that combines the numerical stability of partial
 pivoting with the scalability of Cholesky (no pivoting), to run accurately and
 efficiently on large numbers of processors."
 
@@ -26,6 +26,7 @@ inherit cmake
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
 	-DBUILD_STATIC_LIBS:BOOL=OFF
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DCMAKE_INSTALL_INCLUDEDIR:STRING=include/${PN}
 	-DTPL_PARMETIS_INCLUDE_DIRS:STRING=/usr/include/scotch/metis
 	-DTPL_PARMETIS_LIBRARIES:STRING=ptscotchparmetisv3;metis
@@ -48,7 +49,7 @@ src_install()
 	cyginstall
 
 	cd ${D}
-	mv usr/lib/EXAMPLE/*.exe usr/bin/
+	verbose mv usr/lib/EXAMPLE/*.exe usr/bin/
 }
 
 DOCS="

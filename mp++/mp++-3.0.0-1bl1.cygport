@@ -1,17 +1,23 @@
-HOMEPAGE="https://github.com/bluescarni/${PN}"
-SRC_URI="https://github.com/bluescarni/${PN}/archive/refs/tags/v${PV}.tar.gz"
+HOMEPAGE="https://github.com/bluescarni/mppp"
+SRC_URI="https://github.com/bluescarni/mppp/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="mppp-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Multiprecision for modern C++"
-DESCRIPTION="mp++ is a C++11 library for multiprecision arithmetic, currently supporting
-arbitrary-precision integers, rationals and floats, and quadruple-precision
-floats."
+DESCRIPTION="mp++ is a C++20 library for multiprecision arithmetic, currently
+supporting arbitrary-precision integers, rationals, floats and complex numbers,
+and quadruple-precision floats and complex numbers."
 
 LICENSE="MPL-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libboost-devel libgmp-devel libmpc-devel libmpfr-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libgmp-devel
+	libmpc-devel
+	libmpfr-devel
+"
 
 inherit cmake
 
@@ -38,20 +44,21 @@ DIFF_EXCLUDES="
 "
 
 PKG_NAMES="
-	mppp
-	libmp++16
+	mp++
+	libmp++17
 	libmp++-devel
 "
-mppp_CONTENTS="
+mp___CONTENTS="
 	usr/share
 "
-libmp__16_CONTENTS="
-	usr/bin/cyg*-16.dll
+libmp__17_CONTENTS="
+	usr/bin/cyg*-17.dll
 "
 libmp___devel_CONTENTS="
 	usr/include
 	usr/lib
 "
-mppp_SUMMARY="${SUMMARY} (licensing & readmes)"
-libmp__16_SUMMARY="${SUMMARY} (runtime)"
+mp___SUMMARY="${SUMMARY} (licensing & readmes)"
+libmp__17_SUMMARY="${SUMMARY} (runtime)"
 libmp___devel_SUMMARY="${SUMMARY} (development)"
+libmp___devel_REQUIRES="libboost-devel"

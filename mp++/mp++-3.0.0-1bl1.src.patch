@@ -1,0 +1,22 @@
+--- origsrc/mppp-3.0.0/CMakeLists.txt	2026-11-27 12:54:28.000000000 +0000
++++ src/mppp-3.0.0/CMakeLists.txt	2026-12-08 11:48:40.381319300 +0000
+@@ -484,3 +484,19 @@ endif()
+ 
+ unset(_MPPP_MIN_BOOST_VERSION)
+ unset(_MPPP_MIN_FMT_VERSION)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mp++.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${MPPP_INSTALL_LIBDIR}
++includedir=\${prefix}/include
++
++Name: mp++
++Description: Multiprecision for modern C++
++Version: ${PROJECT_VERSION}
++Requires: gmp mpfr mpc
++Libs: -L\${libdir} -lmp++
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mp++.pc"
++        DESTINATION "${MPPP_INSTALL_LIBDIR}/pkgconfig")

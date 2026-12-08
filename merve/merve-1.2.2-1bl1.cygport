@@ -1,0 +1,62 @@
+HOMEPAGE="https://github.com/nodejs/${PN}"
+SRC_URI="https://github.com/nodejs/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Fast C++ lexer for extracting named exports from CommonJS modules"
+DESCRIPTION="A fast C++ lexer for extracting named exports from CommonJS
+modules. This library performs static analysis to detect CommonJS export
+patterns without executing the code."
+
+LICENSE="Apache-2.0 OR MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 OR MIT"
+LICENSE_URI="LICENSE-APACHE"
+
+BUILD_REQUIRES="
+	libgtest-devel
+	libsimdutf-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+# Upstream runs find_package(Git) only when GTest is not installed, yet adds
+# the tests only if Git_FOUND.
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE:STRING=PRE_TEST
+	-DGit_FOUND:BOOL=ON
+	-DMERVE_TESTING:BOOL=ON
+	-DMERVE_USE_SIMDUTF:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
+
+DOCS="
+	CHANGELOG.md
+	LICENSE-*
+	README.md
+"
+
+PKG_NAMES="
+	merve
+	libmerve1
+	libmerve-devel
+"
+merve_CONTENTS="
+	usr/share
+"
+libmerve1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libmerve_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+merve_SUMMARY="${SUMMARY} (licensing & readmes)"
+libmerve1_SUMMARY="${SUMMARY} (runtime)"
+libmerve_devel_SUMMARY="${SUMMARY} (development)"

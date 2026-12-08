@@ -12,21 +12,21 @@ Runtime requirements:
   liblapack0-3.12.0-1
   libmctc-lib-devel-0.7.0-1bl1
   libmctc-lib0-0.7.0-1bl1
-  libxtb-devel-6.7.1-1bl1
-  libxtb6-6.7.1-1bl1
-  pkg-config-3.0.10-1
+  libxtb-devel-6.8.0-1bl1
+  libxtb6-6.8.0-1bl1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
   binutils-2.47-1
-  cygport-0.37.12-1
+  cygport-0.37.13-1
   gcc-core-14.4.0-1
   gcc-fortran-14.4.0-1
   libcpx-devel-1.1.0-1bl2
-  libdftd4-devel-4.3.0-1bl1
+  libdftd4-devel-4.3.1-1bl1
   liblapack-devel-3.12.0-1
   libmctc-lib-devel-0.7.0-1bl1
-  libmulticharge-devel-0.5.0-1bl2
+  libmulticharge-devel-0.6.0-1bl1
   libtest-drive-devel-0.6.1-1bl1
   meson-1.10.2-1
   ninja-1.13.2-1
@@ -35,22 +35,22 @@ Canonical website:
   https://github.com/grimme-lab/xtb
 
 Canonical download:
-  https://github.com/grimme-lab/xtb/archive/v6.7.1.tar.gz
+  https://github.com/grimme-lab/xtb/archive/v6.8.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack xtb-6.7.1-X-src.tar.xz
+  1. unpack xtb-6.8.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./xtb-6.7.1-X.cygport all
+        % cygport ./xtb-6.8.0-X.cygport all
 
 This will create:
-  /usr/src/xtb-6.7.1-X-src.tar.xz
-  /usr/src/xtb-6.7.1-X.tar.xz
-  /usr/src/libxtb6-6.7.1-X.tar.xz
-  /usr/src/libxtb-devel-6.7.1-X.tar.xz
+  /usr/src/xtb-6.8.0-X-src.tar.xz
+  /usr/src/xtb-6.8.0-X.tar.xz
+  /usr/src/libxtb6-6.8.0-X.tar.xz
+  /usr/src/libxtb-devel-6.8.0-X.tar.xz
 
 -------------------------------------------
 
@@ -62,7 +62,7 @@ Files included in the binary package:
   /usr/share/doc/xtb/CONTRIBUTING.md
   /usr/share/doc/xtb/COPYING
   /usr/share/doc/xtb/README.md
-  /usr/share/modules/modulefiles/xtb/6.7.1
+  /usr/share/modules/modulefiles/xtb/6.8.0
   /usr/share/xtb/.param_gfnff.xtb
   /usr/share/xtb/config_env.bash
   /usr/share/xtb/config_env.csh
@@ -102,9 +102,11 @@ Files included in the binary package:
   /usr/include/xtb/xtb_bfgs.mod
   /usr/include/xtb/xtb_biaspath.mod
   /usr/include/xtb/xtb_blowsy.mod
+  /usr/include/xtb/xtb_bmatrix.mod
   /usr/include/xtb/xtb_broyden.mod
   /usr/include/xtb/xtb_chargemodel.mod
   /usr/include/xtb/xtb_coffee.mod
+  /usr/include/xtb/xtb_compliance.mod
   /usr/include/xtb/xtb_constrain_param.mod
   /usr/include/xtb/xtb_constrainpot.mod
   /usr/include/xtb/xtb_coulomb_ewald.mod
@@ -122,6 +124,7 @@ Files included in the binary package:
   /usr/include/xtb/xtb_dipro_version.mod
   /usr/include/xtb/xtb_dipro_xtb.mod
   /usr/include/xtb/xtb_disp_coordinationnumber.mod
+  /usr/include/xtb/xtb_disp_cutoff.mod
   /usr/include/xtb/xtb_disp_dftd3.mod
   /usr/include/xtb/xtb_disp_dftd3param.mod
   /usr/include/xtb/xtb_disp_dftd4.mod
@@ -144,6 +147,7 @@ Files included in the binary package:
   /usr/include/xtb/xtb_freq_io.mod
   /usr/include/xtb/xtb_freq_project.mod
   /usr/include/xtb/xtb_freq_utils.mod
+  /usr/include/xtb/xtb_geometry_terms.mod
   /usr/include/xtb/xtb_geoopt.mod
   /usr/include/xtb/xtb_gfn0param.mod
   /usr/include/xtb/xtb_gfnff_calculator.mod
@@ -172,6 +176,9 @@ Files included in the binary package:
   /usr/include/xtb/xtb_iff_ifflmo.mod
   /usr/include/xtb/xtb_iff_iffprepare.mod
   /usr/include/xtb/xtb_iniq.mod
+  /usr/include/xtb/xtb_internals_graph.mod
+  /usr/include/xtb/xtb_internals_redundant.mod
+  /usr/include/xtb/xtb_internals_type.mod
   /usr/include/xtb/xtb_intgrad.mod
   /usr/include/xtb/xtb_intmodes.mod
   /usr/include/xtb/xtb_intpack.mod
@@ -233,15 +240,25 @@ Files included in the binary package:
   /usr/include/xtb/xtb_mdoptim.mod
   /usr/include/xtb/xtb_metadynamic.mod
   /usr/include/xtb/xtb_modef.mod
-  /usr/include/xtb/xtb_modelhessian.mod
+  /usr/include/xtb/xtb_modelhessian_eeq.mod
+  /usr/include/xtb/xtb_modelhessian_gff.mod
+  /usr/include/xtb/xtb_modelhessian_internal.mod
+  /usr/include/xtb/xtb_modelhessian_lindh.mod
+  /usr/include/xtb/xtb_modelhessian_shared.mod
+  /usr/include/xtb/xtb_modelhessian_swart.mod
+  /usr/include/xtb/xtb_modelhessian_type.mod
+  /usr/include/xtb/xtb_o1numhess.mod
   /usr/include/xtb/xtb_onetri.mod
   /usr/include/xtb/xtb_oniom.mod
   /usr/include/xtb/xtb_optimizer.mod
   /usr/include/xtb/xtb_param_atomicmass.mod
   /usr/include/xtb/xtb_param_atomicrad.mod
+  /usr/include/xtb/xtb_param_covalentrad.mod
   /usr/include/xtb/xtb_param_covalentradd3.mod
+  /usr/include/xtb/xtb_param_model_hessian.mod
   /usr/include/xtb/xtb_param_paulingen.mod
   /usr/include/xtb/xtb_param_sqrtzr4r2.mod
+  /usr/include/xtb/xtb_param_uffvdwrad.mod
   /usr/include/xtb/xtb_param_vdwradcosmo.mod
   /usr/include/xtb/xtb_param_vdwradd3.mod
   /usr/include/xtb/xtb_paramset.mod
@@ -272,6 +289,7 @@ Files included in the binary package:
   /usr/include/xtb/xtb_ptb_property.mod
   /usr/include/xtb/xtb_ptb_response.mod
   /usr/include/xtb/xtb_ptb_scf.mod
+  /usr/include/xtb/xtb_ptb_solver.mod
   /usr/include/xtb/xtb_ptb_vdzp.mod
   /usr/include/xtb/xtb_readin.mod
   /usr/include/xtb/xtb_readparam.mod
@@ -357,6 +375,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 6.8.0-1bl1 -----
+Version bump.
 
 ----- version 6.7.1-1bl1 -----
 Version bump.

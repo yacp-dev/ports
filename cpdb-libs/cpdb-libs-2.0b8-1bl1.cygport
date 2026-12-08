@@ -1,0 +1,52 @@
+HOMEPAGE="https://github.com/OpenPrinting/${PN}"
+SRC_URI="https://github.com/OpenPrinting/${PN}/releases/download/${PV}/${P}.tar.xz"
+PATCH_URI="
+	https://sources.debian.org/data/main/c/cpdb-libs/2.0~b5-2/debian/patches/spelling.patch
+	https://sources.debian.org/data/main/c/cpdb-libs/2.0~b5-2/debian/patches/dont_link_libcrypt.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Frontend and Backend Libraries for the common printing dialog"
+DESCRIPTION="Frontend and backend libraries for the Common Print Dialog
+Backends (CPDB) project. They allow CPDB frontends (the print dialogs) and
+backends (the modules communicating with the different printing systems) to
+communicate with each other via D-Bus."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	dbus
+	gettext-devel
+	libglib2.0-devel
+"
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	${PN}
+	libcpdb3
+	libcpdb-frontend3
+	libcpdb-devel
+"
+cpdb_libs_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libcpdb3_CONTENTS="
+	usr/bin/cygcpdb-3.dll
+"
+libcpdb_frontend3_CONTENTS="
+	usr/bin/cygcpdb-frontend-3.dll
+"
+libcpdb_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+cpdb_libs_SUMMARY="${SUMMARY} (utilities)"
+libcpdb3_SUMMARY="${SUMMARY} (runtime)"
+libcpdb_frontend3_SUMMARY="${SUMMARY} (runtime / frontend)"
+libcpdb_devel_SUMMARY="${SUMMARY} (development)"

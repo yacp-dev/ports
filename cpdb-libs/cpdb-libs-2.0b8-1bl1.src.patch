@@ -1,0 +1,61 @@
+--- origsrc/cpdb-libs-2.0b8/configure.ac	2025-12-09 23:38:01.000000000 +0000
++++ src/cpdb-libs-2.0b8/configure.ac	2026-12-08 02:42:56.516257200 +0000
+@@ -34,6 +34,3 @@ AC_CONFIG_FILES([Makefile
+                  cpdb.pc])
+ 
+ AC_OUTPUT
+-
+-dnl Make sure m4 scripts are executable
+-chmod +x m4
+--- origsrc/cpdb-libs-2.0b8/cpdb/Makefile.am	2026-12-08 02:42:56.193548200 +0000
++++ src/cpdb-libs-2.0b8/cpdb/Makefile.am	2026-12-08 02:42:56.518271600 +0000
+@@ -11,7 +11,7 @@ nodist_libcpdb_la_SOURCES = backend-inte
+ libcpdb_la_CPPFLAGS  = $(GLIB_CFLAGS)
+ libcpdb_la_CPPFLAGS += $(GIO_CFLAGS)
+ libcpdb_la_CPPFLAGS += $(GIOUNIX_CFLAGS)
+-libcpdb_la_CPPFLAGS += -I..
++libcpdb_la_CPPFLAGS += -I.. -I$(top_srcdir)
+ 
+ libcpdb_la_LIBADD  = $(GLIB_LIBS)
+ libcpdb_la_LIBADD += $(GIO_LIBS)
+@@ -26,9 +26,9 @@ libcpdb_frontend_la_SOURCES = cpdb-front
+ libcpdb_frontend_la_CPPFLAGS  = $(GLIB_CFLAGS)
+ libcpdb_frontend_la_CPPFLAGS += $(GIO_CFLAGS)
+ libcpdb_frontend_la_CPPFLAGS += $(GIOUNIX_CFLAGS)
+-libcpdb_frontend_la_CPPFLAGS += -I..
++libcpdb_frontend_la_CPPFLAGS += -I.. -I$(top_srcdir)
+ 
+-libcpdb_frontend_la_LIBADD  = -lpthread -lm
++libcpdb_frontend_la_LIBADD  = libcpdb.la -lpthread -lm
+ libcpdb_frontend_la_LIBADD += $(GLIB_LIBS)
+ libcpdb_frontend_la_LIBADD += $(GIO_LIBS)
+ libcpdb_frontend_la_LIBADD += $(GIOUNIX_LIBS)
+@@ -47,7 +47,7 @@ nodist_cpdb_headers_HEADERS = backend-in
+ backend-interface.c backend-interface.h: interface/org.openprinting.Backend.xml
+ 	$(AM_V_GEN)gdbus-codegen --generate-c-code backend-interface \
+ 	--interface-prefix org.openprinting \
+-	interface/org.openprinting.Backend.xml
++	$(srcdir)/interface/org.openprinting.Backend.xml
+ 
+ 
+ genfiles = *-interface.*
+--- origsrc/cpdb-libs-2.0b8/tools/Makefile.am	2025-12-09 23:38:01.000000000 +0000
++++ src/cpdb-libs-2.0b8/tools/Makefile.am	2026-12-08 02:42:56.518271600 +0000
+@@ -11,7 +11,7 @@ cpdb_text_frontend_LDADD = \
+ 	$(GLIB_LIBS)
+ cpdb_text_frontend_CFLAGS = \
+ 	-Wno-unused-result \
+-	-I .. \
++	-I .. -I $(top_srcdir) \
+ 	$(GLIB_CFLAGS)
+ 
+ cpdb_pickle_print_SOURCES = cpdb-pickle-print.c
+@@ -21,7 +21,7 @@ cpdb_pickle_print_LDADD = \
+ 	../cpdb/libcpdb.la \
+ 	$(GLIB_LIBS)
+ cpdb_pickle_print_CFLAGS = \
+-	-I .. \
++	-I .. -I $(top_srcdir) \
+ 	$(GLIB_CFLAGS)
+ 
+ # ================================

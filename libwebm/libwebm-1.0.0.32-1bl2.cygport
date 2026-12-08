@@ -2,10 +2,10 @@ HOMEPAGE="https://chromium.googlesource.com/webm/${PN}"
 GIT_URI="https://chromium.googlesource.com/webm/${PN}"
 GIT_TAG="${P}"
 PATCH_URI="
-	https://sources.debian.org/data/main/${PN:0:4}/${PN}/${PV}-1/debian/patches/0001-Build-with-cxx17-instead-of-cxx11.patch
-	https://sources.debian.org/data/main/${PN:0:4}/${PN}/${PV}-1/debian/patches/0002-Provide-SOVERSION-for-correct-symlinking.patch
-	https://sources.debian.org/data/main/${PN:0:4}/${PN}/${PV}-1/debian/patches/0003-Build-and-install-system-tools.patch
-	https://sources.debian.org/data/main/${PN:0:4}/${PN}/${PV}-1/debian/patches/0004-Use-system-googletest.patch
+	https://sources.debian.org/data/main/libw/libwebm/1.0.0.32-1/debian/patches/0001-Build-with-cxx17-instead-of-cxx11.patch
+	https://sources.debian.org/data/main/libw/libwebm/1.0.0.32-1/debian/patches/0002-Provide-SOVERSION-for-correct-symlinking.patch
+	https://sources.debian.org/data/main/libw/libwebm/1.0.0.32-1/debian/patches/0003-Build-and-install-system-tools.patch
+	https://sources.debian.org/data/main/libw/libwebm/1.0.0.32-1/debian/patches/0004-Use-system-googletest.patch
 "
 
 CATEGORY="Libs"
@@ -15,6 +15,16 @@ DESCRIPTION="${SUMMARY}"
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE.TXT"
+
+BUILD_REQUIRES="
+	libgmock-devel
+	libgtest-devel
+	pkg-config
+"
+
+# gtest.pc adds -DGTEST_HAS_PTHREAD=1, but CMakeLists.txt doesn't use it; without
+# it the test code and the gmock DLL disagree and webm_parser_tests segfaults.
+export CPPFLAGS="${CPPFLAGS} -DGTEST_HAS_PTHREAD=1 -D_GNU_SOURCE"
 
 inherit cmake
 inherit git
@@ -29,6 +39,7 @@ CYGCMAKE_ARGS="
 src_test()
 {
 	cd ${B}
+	export LIBWEBM_TEST_DATA_PATH=${S}/testing/testdata
 	for t in `ls *_tests.exe`
 	do
 		./${t} || :

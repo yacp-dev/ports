@@ -1,0 +1,36 @@
+HOMEPAGE="https://github.com/renaudallard/sniproxy"
+SRC_URI="https://github.com/renaudallard/sniproxy/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Net"
+SUMMARY="Proxy routing TLS, DTLS, HTTP, XMPP and Minecraft by hostname"
+DESCRIPTION="Proxies incoming TLS, DTLS, HTTP, XMPP and Minecraft connections
+based on the hostname contained in the initial request of the session. This
+enables HTTPS name-based virtual hosting to separate backend servers without
+installing the private key on the proxy machine."
+
+LICENSE="BSD-2-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	curl
+	libcares-devel
+	libev-devel
+	libpcre2-devel
+	libssl-devel
+"
+
+src_install() {
+	cd ${B}
+	cyginstall
+
+	insinto /etc
+	doins ${S}/scripts/sniproxy.conf
+	# sniproxy refuses a config that others can read
+	verbose chmod 600 ${D}/etc/sniproxy.conf
+	# the log directory the config writes to
+	keepdir /var/log/sniproxy
+
+	# keep the user's sniproxy.conf across updates
+	make_etc_defaults /etc/sniproxy.conf
+}

@@ -1,0 +1,90 @@
+--- origsrc/sniproxy-0.26.0/scripts/sniproxy.conf	2026-11-05 10:41:36.000000000 +0000
++++ src/sniproxy-0.26.0/scripts/sniproxy.conf	2026-12-08 22:53:11.772197400 +0000
+@@ -2,6 +2,7 @@
+ # lines that start with # are comments
+ # lines with only white space are ignored
+ 
++# Set this to the account that starts sniproxy: Cygwin has no daemon user
+ user daemon
+ 
+ # PID file
+--- origsrc/sniproxy-0.26.0/src/ipc_crypto.c	2026-11-05 10:41:36.000000000 +0000
++++ src/sniproxy-0.26.0/src/ipc_crypto.c	2026-12-08 22:53:11.773386400 +0000
+@@ -949,6 +949,32 @@ ipc_crypto_send_msg(struct ipc_crypto_st
+     return 0;
+ }
+ 
++#ifdef __CYGWIN__
++/* Cygwin's recvmsg(MSG_WAITALL) spins forever once the peer has closed: read
++ * the rest of the single iovec by hand */
++static ssize_t
++recvmsg_waitall(int sockfd, struct msghdr *msg) {
++    ssize_t got = recvmsg(sockfd, msg, 0);
++    if (got <= 0)
++        return got;
++
++    char *buf = msg->msg_iov[0].iov_base;
++    size_t len = msg->msg_iov[0].iov_len;
++    while ((size_t)got < len) {
++        ssize_t ret = recv(sockfd, buf + got, len - got, 0);
++        if (ret < 0 && errno == EINTR)
++            continue;
++        if (ret <= 0)
++            break;
++        got += ret;
++    }
++
++    return got;
++}
++#else
++#define recvmsg_waitall(sockfd, msg) recvmsg(sockfd, msg, MSG_WAITALL)
++#endif
++
+ /* Walk the ancillary data of a recvmsg result.  Capture the first
+  * SCM_RIGHTS fd into *out_fd (if NULL there); close every other fd
+  * that arrived (multi-fd payloads, additional SCM_RIGHTS cmsgs).
+@@ -1005,7 +1031,7 @@ ipc_crypto_recv_msg(struct ipc_crypto_st
+ 
+         ssize_t prefix_ret;
+         do {
+-            prefix_ret = recvmsg(sockfd, &prefix_msg, MSG_WAITALL);
++            prefix_ret = recvmsg_waitall(sockfd, &prefix_msg);
+         } while (prefix_ret < 0 && errno == EINTR);
+ 
+         /* Extract any fd from ancillary data before error checks.
+@@ -1071,7 +1097,7 @@ ipc_crypto_recv_msg(struct ipc_crypto_st
+ 
+     ssize_t ret;
+     do {
+-        ret = recvmsg(sockfd, &msg, MSG_WAITALL);
++        ret = recvmsg_waitall(sockfd, &msg);
+     } while (ret < 0 && errno == EINTR);
+ 
+     if (ret <= 0) {
+--- origsrc/sniproxy-0.26.0/src/resolv.c	2026-11-05 10:41:36.000000000 +0000
++++ src/sniproxy-0.26.0/src/resolv.c	2026-12-08 22:53:11.775038200 +0000
+@@ -579,7 +579,8 @@ resolv_init(struct ev_loop *loop, char *
+     int sockets[2];
+     /* Use SOCK_SEQPACKET for message boundaries with reliable delivery.
+      * Falls back to SOCK_DGRAM if SEQPACKET is not available. */
+-#ifdef SOCK_SEQPACKET
++#if defined(SOCK_SEQPACKET) && !defined(__CYGWIN__)
++    /* Cygwin defines SOCK_SEQPACKET but AF_UNIX rejects it with EINVAL */
+     int socket_type = SOCK_SEQPACKET;
+     resolver_send_flags = MSG_EOR;
+ #else
+--- origsrc/sniproxy-0.26.0/src/udp_connection.c	2026-11-05 10:41:36.000000000 +0000
++++ src/sniproxy-0.26.0/src/udp_connection.c	2026-12-08 22:53:11.775394200 +0000
+@@ -63,6 +63,12 @@
+ #include "fd_util.h"
+ #include "util.h"
+ 
++#ifdef __CYGWIN__
++/* struct in_pktinfo has only ipi_addr: the destination of a received datagram,
++ * the source of a sent one */
++#define ipi_spec_dst ipi_addr
++#endif
++
+ enum udp_session_state {
+     UDP_VALIDATING,     /* awaiting a second datagram from the same source */
+     UDP_RESOLVING,

@@ -1,0 +1,76 @@
+HOMEPAGE="https://github.com/libxsmm/libxsmm"
+SRC_URI="https://github.com/libxsmm/libxsmm/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Math"
+SUMMARY="Library for dense and sparse matrix operations and deep learning primitives"
+DESCRIPTION="LIBXSMM is a high performance library for small dense and sparse
+linear algebra operations, including GEMM and element-wise primitives often
+seen in deep learning applications. It also serves as the reference
+implementation of Tensor Processing Primitives (TPP), a programming abstraction
+for efficient and portable deep learning and HPC workloads. Code generation is
+mainly based on Just-In-Time (JIT) code specialization."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE.md"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	python3
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DBUILD_TESTING:BOOL=ON
+"
+
+DOCS="
+	LICENSE.md
+	README.md
+"
+
+# `ninja install` would run the test script generators again, which takes
+# very long on Cygwin
+src_install()
+{
+	cd ${B}
+	DESTDIR=${D} verbose cmake --install . || error "cmake --install failed"
+}
+
+# the eltwise kernel tests take 20 minutes with AVX2, and over CTest's default
+# limit of 1500 seconds on a runner with more instruction sets
+YACP_CHECK_TIMEOUT_MINUTES=90
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} verbose ctest --output-on-failure --timeout 3600 \
+		|| error "ctest failed"
+}
+
+PKG_NAMES="
+	libxsmm
+	libxsmm2
+	libxsmmf2
+	libxsmm-devel
+"
+libxsmm_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libxsmm2_CONTENTS="
+	usr/bin/cygxsmm-2.dll
+"
+libxsmmf2_CONTENTS="
+	usr/bin/cygxsmmf-2.dll
+"
+libxsmm_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libxsmm_SUMMARY="${SUMMARY} (utilities)"
+libxsmm2_SUMMARY="${SUMMARY} (runtime)"
+libxsmmf2_SUMMARY="${SUMMARY} (Fortran runtime)"
+libxsmm_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,77 @@
+HOMEPAGE="https://github.com/epsilonrt/libmodbuspp"
+SRC_URI="https://github.com/epsilonrt/libmodbuspp/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Much more than a C++ wrapper for libmodbus"
+DESCRIPTION="libmodbuspp is a C++ library on top of libmodbus to implement
+MODBUS clients and servers over RTU (serial) and TCP (Ethernet) communications."
+
+LICENSE="LGPL-2.1-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND MIT"
+LICENSE_URI="COPYING.LESSER"
+
+BUILD_REQUIRES="
+	libUnitTest++-devel
+	libUnitTest++2
+	libmodbus-devel
+	libmodbus5
+	nlohmann_json
+	pkg-config
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_DISABLE_FIND_PACKAGE_Git:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DMODBUSPP_USE_EXTERNAL_JSON:BOOL=ON
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/set(str v1\.0-0)/set(str v${PV})/" dev/cmake/GitVersion.cmake
+}
+
+DOCS="
+	3rdparty/popl/LICENSE
+	COPYING.LESSER
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/lib:${PATH} ninja_test
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	# cygport installs these into /usr/share/doc/${PN} itself
+	verbose rm -rf ${D}/usr/share/doc/modbuspp ${D}/usr/share/modbuspp
+	# project templates for the CodeLite IDE, which Cygwin doesn't have
+	verbose rm -rf ${D}/usr/share/codelite
+}
+
+PKG_NAMES="
+	libmodbuspp
+	libmodbuspp1
+	libmodbuspp-devel
+"
+libmodbuspp_CONTENTS="
+	usr/share/doc
+"
+libmodbuspp1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libmodbuspp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libmodbuspp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libmodbuspp1_SUMMARY="${SUMMARY} (runtime)"
+libmodbuspp_devel_SUMMARY="${SUMMARY} (development)"

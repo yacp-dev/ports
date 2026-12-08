@@ -1,0 +1,61 @@
+HOMEPAGE="https://github.com/nodejs/ncrypto"
+SRC_URI="https://github.com/nodejs/ncrypto/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library supporting OpenSSL and crypto functions for node:crypto"
+DESCRIPTION="ncrypto extracts the base internal implementation of Node.js crypto
+operations that support both node:crypto and Web Crypto implementations, and
+makes them available for use in other projects that need to emulate the behavior
+of Node.js."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libgtest-devel
+	libssl-devel
+"
+
+# upstream builds with -std=c++20, which hides fileno() and fdopen() that
+# gtest's headers need.
+CXXFLAGS+=" -D_GNU_SOURCE"
+
+inherit cmake
+
+# gtest_discover_tests() would run the test at build time, where it can't find
+# the DLL; PRE_TEST leaves that to ctest, which src_test runs with it on PATH.
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DNCRYPTO_SHARED_LIBS:BOOL=ON
+	-DCMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE:STRING=PRE_TEST
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	ncrypto
+	libncrypto0
+	libncrypto-devel
+"
+ncrypto_CONTENTS="
+	usr/share
+"
+libncrypto0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libncrypto_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+ncrypto_SUMMARY="${SUMMARY} (licensing & readmes)"
+libncrypto0_SUMMARY="${SUMMARY} (runtime)"
+libncrypto_devel_SUMMARY="${SUMMARY} (development)"

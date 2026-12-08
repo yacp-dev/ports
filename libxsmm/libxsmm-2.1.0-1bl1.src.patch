@@ -1,0 +1,258 @@
+--- origsrc/libxsmm-2.1.0/include/libxsmm_macros.h	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/include/libxsmm_macros.h	2026-12-08 05:15:34.728328900 +0000
+@@ -989,10 +989,10 @@ LIBXSMM_API_INLINE int libxsmm_nonconst_
+ # endif
+ #endif
+ 
+-#if (0 != LIBXSMM_SYNC) && !defined(_WIN32) && !defined(__CYGWIN__)
++#if (0 != LIBXSMM_SYNC) && !defined(_WIN32)
+ # include <pthread.h>
+ #endif
+-#if defined(_WIN32) || defined(__CYGWIN__)
++#if defined(_WIN32)
+ # include <windows.h>
+ #else
+ # include <unistd.h>
+--- origsrc/libxsmm-2.1.0/include/libxsmm_sync.h	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/include/libxsmm_sync.h	2026-12-08 05:15:34.730385000 +0000
+@@ -378,8 +378,7 @@ typedef enum libxsmm_atomic_kind {
+ # define LIBXSMM_LOCK_ATTR_TYPE(KIND) LIBXSMM_CONCATENATE(LIBXSMM_LOCK_ATTR_TYPE_, KIND)
+ # define LIBXSMM_LOCK_ATTR_INIT(KIND, ATTR) LIBXSMM_CONCATENATE(LIBXSMM_LOCK_ATTR_INIT_, KIND)(ATTR)
+ # define LIBXSMM_LOCK_ATTR_DESTROY(KIND, ATTR) LIBXSMM_CONCATENATE(LIBXSMM_LOCK_ATTR_DESTROY_, KIND)(ATTR)
+-  /* Cygwin's Pthread implementation appears to be broken; use Win32 */
+-# if !defined(LIBXSMM_WIN32_THREADS) && (defined(_WIN32) || defined(__CYGWIN__))
++# if !defined(LIBXSMM_WIN32_THREADS) && defined(_WIN32)
+ #   define LIBXSMM_WIN32_THREADS _WIN32_WINNT
+ #   if defined(__CYGWIN__) || defined(__MINGW32__) /* hack: make SRW-locks available */
+ #     if defined(_WIN32_WINNT)
+--- origsrc/libxsmm-2.1.0/samples/eltwise/eltwise_unary_simple.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/samples/eltwise/eltwise_unary_simple.c	2026-12-08 05:15:34.730385000 +0000
+@@ -10,6 +10,7 @@
+ /* Evangelos Georganas, Alexander Heinecke (Intel Corp.), Antonio Noack (FSU Jena)
+ ******************************************************************************/
+ #include "eltwise_common.h"
++#undef _N /* Cygwin's <ctype.h> defines it as a macro */
+ 
+ #define EPS 1.19209290e-03F
+ 
+--- origsrc/libxsmm-2.1.0/samples/xgemm/kernel_test/generate_gemm_test_scripts.sh	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/samples/xgemm/kernel_test/generate_gemm_test_scripts.sh	2026-12-08 05:15:34.732395800 +0000
+@@ -15,4 +15,5 @@ echo "wait" >> ${HERE}/generate_gemm_tes
+ echo "sync" >> ${HERE}/generate_gemm_test_scripts_gen_parallel.sh
+ chmod 755 ${HERE}/generate_gemm_test_scripts_gen_parallel.sh
+ 
+-${HERE}/generate_gemm_test_scripts_gen_parallel.sh
++# starting all of them at once can hang on Cygwin
++sed -n 's/ &$//p' ${HERE}/generate_gemm_test_scripts_gen_parallel.sh | xargs -n 1 -P $(nproc) bash
+--- origsrc/libxsmm-2.1.0/samples/xgemm/kernel_test/generate_spmm_test_scripts.sh	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/samples/xgemm/kernel_test/generate_spmm_test_scripts.sh	2026-12-08 05:15:34.732395800 +0000
+@@ -24,5 +24,6 @@ echo "wait" >> ${HERE}/generate_spmm_tes
+ echo "sync" >> ${HERE}/generate_spmm_test_scripts_gen_parallel.sh
+ chmod 755 ${HERE}/generate_spmm_test_scripts_gen_parallel.sh
+ 
+-${HERE}/generate_spmm_test_scripts_gen_parallel.sh
++# starting all of them at once can hang on Cygwin
++sed -n 's/ &$//p' ${HERE}/generate_spmm_test_scripts_gen_parallel.sh | xargs -n 1 -P $(nproc) bash
+ 
+--- origsrc/libxsmm-2.1.0/src/generator_gemm_amx.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/generator_gemm_amx.c	2026-12-08 05:15:34.734022000 +0000
+@@ -5810,7 +5810,7 @@ void libxsmm_generator_gemm_amx_kernel_m
+   unsigned int l_is_Ahf8_Bbf16_gemm = libxsmm_x86_is_Ahf8_Bbf16_gemm(i_xgemm_desc);
+   unsigned int l_sw_pipeline_A_preproc = ((l_is_Ai4_Bi8_gemm > 0 || l_is_Ai2_Bi8_gemm > 0 || l_is_Abf8_Bbf16_gemm > 0 || l_is_Abf8_Bf16_gemm > 0 || l_is_Ahf8_Bbf16_gemm > 0 || l_is_Amxfp4_Bbf16_gemm > 0 || i_micro_kernel_config->avnni_gemm_sw_pipeline > 0 || i_micro_kernel_config->atrans_gemm_sw_pipeline > 0) && ( (i_xgemm_desc->flags & LIBXSMM_GEMM_FLAG_DECOMPRESS_A_VIA_BITMASK) == 0)) ? 1 : 0;
+ 
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   unsigned int l_sw_pipeline_B_preproc = ((i_micro_kernel_config->btrans_gemm_sw_pipeline > 0) || (i_micro_kernel_config->fp32_to_bf16_b_sw_pipeline > 0)) ? 1 : 0;
+   unsigned int l_sw_pipeline_panels = (libxsmm_cpuid_x86_amx_gemm_panel_sw_pipeline_granularity() > 0 && i_micro_kernel_config->n_gemm_code_blocks == 1) ? 1 : 0;
+   unsigned int l_a_dtype_size_adjusted = (l_is_Abf8_Bbf16_gemm > 0 || l_is_Abf8_Bf16_gemm > 0 || l_is_Ahf8_Bbf16_gemm > 0 || l_is_Amxfp4_Bbf16_gemm > 0) ? 2 : i_micro_kernel_config->datatype_size_in;
+--- origsrc/libxsmm-2.1.0/src/generator_mateltwise_gather_scatter_aarch64.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/generator_mateltwise_gather_scatter_aarch64.c	2026-12-08 05:15:34.736031000 +0000
+@@ -43,7 +43,7 @@ void libxsmm_generator_gather_scatter_co
+ #if defined(USE_ENV_TUNING)
+   const char *const l_env_max_m_unroll = getenv("MAX_M_UNROLL_GATHER_SCATTER");
+ #endif
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+ #if defined(USE_ENV_TUNING)
+@@ -315,7 +315,7 @@ void libxsmm_generator_gather_scatter_ro
+   const char *const l_env_max_m_unroll = getenv("MAX_M_UNROLL_GATHER_SCATTER");
+   const char *const l_env_max_n_unroll = getenv("MAX_N_UNROLL_GATHER_SCATTER");
+ #endif
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+ #if defined(USE_ENV_TUNING)
+@@ -612,7 +612,7 @@ void libxsmm_generator_gather_scatter_of
+   const char *const l_env_max_m_unroll = getenv("MAX_M_UNROLL_GATHER_SCATTER");
+   const char *const l_env_max_n_unroll = getenv("MAX_N_UNROLL_GATHER_SCATTER");
+ #endif
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+ #if defined(USE_ENV_TUNING)
+--- origsrc/libxsmm-2.1.0/src/generator_mateltwise_gather_scatter_avx_avx512.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/generator_mateltwise_gather_scatter_avx_avx512.c	2026-12-08 05:15:34.738039300 +0000
+@@ -197,7 +197,7 @@ void libxsmm_generator_gather_scatter_of
+   const char *const env_max_m_unroll = getenv("MAX_M_UNROLL_GATHER_SCATTER");
+   const char *const env_max_n_unroll = getenv("MAX_N_UNROLL_GATHER_SCATTER");
+ #endif
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+ #if defined(USE_ENV_TUNING)
+@@ -748,7 +748,7 @@ void libxsmm_generator_gather_scatter_co
+   const char *const env_nts     = getenv("NTS_GATHER_SCATTER");
+   int l_offset_ptr_a = (int)sizeof(libxsmm_matrix_op_arg);
+   int l_offset_ptr_b = (int)(sizeof(libxsmm_matrix_op_arg) + sizeof(libxsmm_matrix_arg));
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+   if ( 0 == env_max_m_unroll ) {
+@@ -974,7 +974,7 @@ void libxsmm_generator_gather_scatter_ro
+   unsigned int gp_idx_mat_reg = 0, gp_reg_mat_reg = 0;
+   int l_offset_ptr_a = (int)sizeof(libxsmm_matrix_op_arg);
+   int l_offset_ptr_b = (int)(sizeof(libxsmm_matrix_op_arg) + sizeof(libxsmm_matrix_arg));
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+   i_gp_reg_mapping->gp_reg_ind_base = LIBXSMM_X86_GP_REG_R9;
+@@ -1101,7 +1101,7 @@ void libxsmm_generator_gather_scatter_of
+   unsigned int gp_idx_mat_reg = 0, gp_reg_mat_reg = 0;
+   int l_offset_ptr_a = (int)sizeof(libxsmm_matrix_op_arg);
+   int l_offset_ptr_b = (int)(sizeof(libxsmm_matrix_op_arg) + sizeof(libxsmm_matrix_arg));
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+   i_gp_reg_mapping->gp_reg_ind_base = LIBXSMM_X86_GP_REG_R9;
+@@ -1237,7 +1237,7 @@ void libxsmm_generator_gather_scatter_ro
+   const char *const env_max_m_unroll = getenv("MAX_M_UNROLL_GATHER_SCATTER");
+   const char *const env_max_n_unroll = getenv("MAX_N_UNROLL_GATHER_SCATTER");
+ #endif
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+ #if defined(USE_ENV_TUNING)
+--- origsrc/libxsmm-2.1.0/src/generator_mateltwise_misc_aarch64.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/generator_mateltwise_misc_aarch64.c	2026-12-08 05:15:34.738039300 +0000
+@@ -125,7 +125,7 @@ void libxsmm_generator_replicate_col_var
+   unsigned int l_is_out_bf16 = (LIBXSMM_DATATYPE_BF16 == libxsmm_meltw_getenum_precision(i_mateltwise_desc, LIBXSMM_MELTW_FIELD_OUT)) ? 1 : 0;
+   int l_offset_ptr_a = (int)sizeof(libxsmm_matrix_op_arg);
+   int l_offset_ptr_b = (int)(sizeof(libxsmm_matrix_op_arg) + sizeof(libxsmm_matrix_arg));
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+   /* Configure the register mapping for this eltwise kernel */
+--- origsrc/libxsmm-2.1.0/src/generator_mateltwise_misc_avx_avx512.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/generator_mateltwise_misc_avx_avx512.c	2026-12-08 05:15:34.739794400 +0000
+@@ -243,7 +243,7 @@ void libxsmm_generator_replicate_col_var
+   unsigned int END_LABEL = 1;
+   int l_offset_ptr_a = (int)sizeof(libxsmm_matrix_op_arg);
+   int l_offset_ptr_b = (int)(sizeof(libxsmm_matrix_op_arg) + sizeof(libxsmm_matrix_arg));
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+   /* Configure the register mapping for this eltwise kernel */
+--- origsrc/libxsmm-2.1.0/src/generator_mateltwise_reduce_aarch64.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/generator_mateltwise_reduce_aarch64.c	2026-12-08 05:15:34.739794400 +0000
+@@ -1456,7 +1456,7 @@ void libxsmm_generator_reduce_cols_index
+   const char *const env_max_m_unroll = getenv("MAX_M_UNROLL_REDUCE_COLS_IDX");
+ #endif
+   const char *const env_load_acc= getenv("LOAD_ACCS_REDUCE_COLS_IDX");
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+   l_reduce_instr = is_sve ? LIBXSMM_AARCH64_INSTR_SVE_FADD_V : LIBXSMM_AARCH64_INSTR_ASIMD_FADD_V;
+--- origsrc/libxsmm-2.1.0/src/generator_mateltwise_reduce_avx_avx512.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/generator_mateltwise_reduce_avx_avx512.c	2026-12-08 05:15:34.741803600 +0000
+@@ -4950,7 +4950,7 @@ void libxsmm_generator_reduce_cols_index
+   const char *const env_pf_type = getenv("PF_TYPE_REDUCE_COLS_IDX");
+   const char *const env_nts     = getenv("NTS_REDUCE_COLS_IDX");
+   const char *const env_load_acc= getenv("LOAD_ACCS_REDUCE_COLS_IDX");
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+   libxsmm_generator_reduce_set_lp_vlen_vname_vmove_x86( io_generated_code, i_micro_kernel_config, i_mateltwise_desc, &vlen, &vname_in, &vname_out, &vmove_instruction_in, &vmove_instruction_out );
+--- origsrc/libxsmm-2.1.0/src/generator_packed_spgemm_bcsc_bsparse_aarch64.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/generator_packed_spgemm_bcsc_bsparse_aarch64.c	2026-12-08 05:15:34.743812600 +0000
+@@ -78,7 +78,7 @@ void libxsmm_generator_packed_spgemm_bcs
+   unsigned int l_next_column_gpr= LIBXSMM_AARCH64_GP_REG_W14;
+   unsigned int l_dynamic_n_gpr  = LIBXSMM_AARCH64_GP_REG_X15;
+ 
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+   /* select simd packing width and accumulator blocking */
+--- origsrc/libxsmm-2.1.0/src/generator_packed_spgemm_bcsc_bsparse_avx_avx2_avx512_amx.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/generator_packed_spgemm_bcsc_bsparse_avx_avx2_avx512_amx.c	2026-12-08 05:15:34.745820700 +0000
+@@ -258,7 +258,7 @@ void libxsmm_generator_packed_spgemm_bcs
+   unsigned int l_next_column_gpr = LIBXSMM_X86_GP_REG_RBX;
+   unsigned int l_dynamic_n_gpr  = LIBXSMM_X86_GP_REG_R14;
+   unsigned int l_is_AT_CT_kernel = 0;
+-  libxsmm_jump_label_tracker l_jump_label_tracker;
++  static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker;
+   libxsmm_reset_jump_label_tracker(&l_jump_label_tracker);
+ 
+   if ((i_xgemm_desc->flags & LIBXSMM_GEMM_FLAG_TRANS_A) > 0) {
+@@ -402,7 +402,7 @@ void libxsmm_generator_packed_spgemm_bcs
+       libxsmm_x86_instruction_tile_control( io_generated_code, 1000, io_generated_code->arch, LIBXSMM_X86_INSTR_STTILECFG, LIBXSMM_X86_GP_REG_RSP, 0, NULL );
+     /* we only set the config in this kernel */
+     } else if ( (((LIBXSMM_GEMM_FLAG_NO_RESET_TILECONFIG & i_xgemm_desc->flags) != 0) && ((LIBXSMM_GEMM_FLAG_NO_SETUP_TILECONFIG & i_xgemm_desc->flags) == 0)) ) {
+-      libxsmm_jump_label_tracker l_jump_label_tracker_tc;
++      static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker_tc;
+       libxsmm_reset_jump_label_tracker(&l_jump_label_tracker_tc);
+       libxsmm_x86_instruction_alu_imm( io_generated_code, LIBXSMM_X86_INSTR_CMPQ, l_gp_reg_mapping.gp_reg_param_struct, 0 );
+       libxsmm_x86_instruction_jump_to_label( io_generated_code, LIBXSMM_X86_INSTR_JE, 0, &l_jump_label_tracker_tc );
+@@ -777,7 +777,7 @@ void libxsmm_generator_packed_spgemm_bcs
+       libxsmm_x86_instruction_tile_control( io_generated_code, 1001, io_generated_code->arch, LIBXSMM_X86_INSTR_LDTILECFG, LIBXSMM_X86_GP_REG_RSP, 0, NULL );
+       libxsmm_x86_instruction_alu_imm( io_generated_code, LIBXSMM_X86_INSTR_ADDQ, LIBXSMM_X86_GP_REG_RSP, 64 );
+     } else if ( (((LIBXSMM_GEMM_FLAG_NO_RESET_TILECONFIG & i_xgemm_desc->flags) == 0) && ((LIBXSMM_GEMM_FLAG_NO_SETUP_TILECONFIG & i_xgemm_desc->flags) != 0)) ) {
+-      libxsmm_jump_label_tracker l_jump_label_tracker_tc;
++      static LIBXSMM_TLS libxsmm_jump_label_tracker l_jump_label_tracker_tc;
+       libxsmm_reset_jump_label_tracker(&l_jump_label_tracker_tc);
+       libxsmm_x86_instruction_alu_imm( io_generated_code, LIBXSMM_X86_INSTR_CMPQ, l_gp_reg_mapping.gp_reg_param_struct, 0 );
+       libxsmm_x86_instruction_jump_to_label( io_generated_code, LIBXSMM_X86_INSTR_JE, 0, &l_jump_label_tracker_tc );
+--- origsrc/libxsmm-2.1.0/src/libxsmm_cpuid_x86.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/libxsmm_cpuid_x86.c	2026-12-08 05:15:34.745820700 +0000
+@@ -14,7 +14,7 @@
+ #include "libxsmm_main.h"
+ #include <ctype.h>
+ #if !defined(_WIN32)
+-# if !defined(__linux__)
++# if !defined(__linux__) && !defined(__CYGWIN__)
+ #   include <sys/sysctl.h>
+ #   include <sys/types.h>
+ # endif
+@@ -135,7 +135,7 @@ LIBXSMM_API_INTERN void libxsmm_cpuid_mo
+           }
+           fclose(cpuinfo);
+         }
+-# if !defined(__linux__)
++# if !defined(__linux__) && !defined(__CYGWIN__)
+         if (0 == *model_size && 0 == sysctlbyname(LIBXSMM_CPUID_SYSCTL_BYNAME, model, &size, NULL, 0)
+           && 0 != size)
+         {
+--- origsrc/libxsmm-2.1.0/src/libxsmm_malloc.c	2026-07-25 02:03:44.000000000 +0000
++++ src/libxsmm-2.1.0/src/libxsmm_malloc.c	2026-12-08 05:15:34.747828600 +0000
+@@ -1248,7 +1248,7 @@ LIBXSMM_API int libxsmm_xmalloc(void** m
+       else
+ #endif
+       if (NULL == info || size != info->size) {
+-#if defined(_WIN32) || defined(__CYGWIN__)
++#if defined(_WIN32)
+         const int mflags = (0 != (LIBXSMM_MALLOC_FLAG_X & flags) ? PAGE_EXECUTE_READWRITE : PAGE_READWRITE);
+         static SIZE_T alloc_alignmax = 0, alloc_pagesize = 0;
+         if (0 == alloc_alignmax) { /* first/one time */

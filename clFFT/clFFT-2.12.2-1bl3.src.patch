@@ -1,5 +1,5 @@
---- origsrc/clFFT-2.12.2/src/CMakeLists.txt	2025-01-20 18:10:51.677746500 +0900
-+++ src/clFFT-2.12.2/src/CMakeLists.txt	2025-01-21 09:53:07.168867300 +0900
+--- origsrc/clFFT-2.12.2/src/CMakeLists.txt	2026-12-08 12:58:32.005864200 +0000
++++ src/clFFT-2.12.2/src/CMakeLists.txt	2026-12-08 12:58:32.422022600 +0000
 @@ -51,6 +51,9 @@ set( CLFFT_VERSION "${CLFFT_VERSION_MAJO
  
  # This is incremented when the ABI to the library changes
@@ -19,8 +19,8 @@
  		set( SUFFIX_LIB_DEFAULT "64" )
  	endif()
  else( )
---- origsrc/clFFT-2.12.2/src/include/sharedLibrary.h	2016-09-01 06:46:51.000000000 +0900
-+++ src/clFFT-2.12.2/src/include/sharedLibrary.h	2025-01-21 09:58:31.914116800 +0900
+--- origsrc/clFFT-2.12.2/src/include/sharedLibrary.h	2016-08-31 21:46:51.000000000 +0000
++++ src/clFFT-2.12.2/src/include/sharedLibrary.h	2026-12-08 12:58:32.423776600 +0000
 @@ -60,6 +60,16 @@ inline void* LoadSharedLibrary( std::str
          {
                  std::cerr << ::dlerror( ) << std::endl;
@@ -38,8 +38,8 @@
  #else
          #error "unsupported platform"
  #endif
---- origsrc/clFFT-2.12.2/src/library/CMakeLists.txt	2016-09-01 06:46:51.000000000 +0900
-+++ src/clFFT-2.12.2/src/library/CMakeLists.txt	2025-01-20 18:14:48.555487900 +0900
+--- origsrc/clFFT-2.12.2/src/library/CMakeLists.txt	2016-08-31 21:46:51.000000000 +0000
++++ src/clFFT-2.12.2/src/library/CMakeLists.txt	2026-12-08 12:58:32.423776600 +0000
 @@ -104,5 +104,5 @@ install( TARGETS clFFT
          EXPORT Library
          RUNTIME DESTINATION bin${SUFFIX_BIN}
@@ -47,8 +47,8 @@
 -        ARCHIVE DESTINATION lib${SUFFIX_LIB}/import
 +        ARCHIVE DESTINATION lib${SUFFIX_LIB}
          )
---- origsrc/clFFT-2.12.2/src/statTimer/CMakeLists.txt	2016-09-01 06:46:51.000000000 +0900
-+++ src/clFFT-2.12.2/src/statTimer/CMakeLists.txt	2025-01-20 18:15:05.360831200 +0900
+--- origsrc/clFFT-2.12.2/src/statTimer/CMakeLists.txt	2016-08-31 21:46:51.000000000 +0000
++++ src/clFFT-2.12.2/src/statTimer/CMakeLists.txt	2026-12-08 12:58:32.425785400 +0000
 @@ -79,5 +79,5 @@ install( TARGETS StatTimer
          EXPORT Library
          RUNTIME DESTINATION bin${SUFFIX_BIN}
@@ -56,8 +56,8 @@
 -        ARCHIVE DESTINATION lib${SUFFIX_LIB}/import
 +        ARCHIVE DESTINATION lib${SUFFIX_LIB}
          )
---- origsrc/clFFT-2.12.2/src/tests/CMakeLists.txt	2016-09-01 06:46:51.000000000 +0900
-+++ src/clFFT-2.12.2/src/tests/CMakeLists.txt	2025-01-21 09:40:21.433945300 +0900
+--- origsrc/clFFT-2.12.2/src/tests/CMakeLists.txt	2016-08-31 21:46:51.000000000 +0000
++++ src/clFFT-2.12.2/src/tests/CMakeLists.txt	2026-12-08 12:58:32.425785400 +0000
 @@ -58,6 +58,7 @@ set( clFFT.Test.Headers
  set( clFFT.Test.Files ${clFFT.Test.Source} ${clFFT.Test.Headers} )
  
@@ -92,8 +92,8 @@
  set_target_properties( Test PROPERTIES VERSION ${CLFFT_VERSION} )
  set_target_properties( Test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/staging" )
 -
---- origsrc/clFFT-2.12.2/src/tests/gtest_main.cpp	2016-09-01 06:46:51.000000000 +0900
-+++ src/clFFT-2.12.2/src/tests/gtest_main.cpp	2025-01-21 08:29:58.450578100 +0900
+--- origsrc/clFFT-2.12.2/src/tests/gtest_main.cpp	2016-08-31 21:46:51.000000000 +0000
++++ src/clFFT-2.12.2/src/tests/gtest_main.cpp	2026-12-08 12:58:32.427794500 +0000
 @@ -15,6 +15,7 @@
   * ************************************************************************/
  

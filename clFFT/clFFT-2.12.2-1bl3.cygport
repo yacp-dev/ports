@@ -2,19 +2,25 @@ HOMEPAGE="https://github.com/clMathLibraries/${PN}"
 SRC_URI="https://github.com/clMathLibraries/${PN}/archive/refs/tags/v${PV}.tar.gz"
 PATCH_URI="
 	https://sources.debian.org/data/main/c/clfft/2.12.2-5/debian/patches/disable-multilib-cflags.patch
+	https://github.com/clMathLibraries/clFFT/commit/05a21f45d20e9532cdf811f152ebef60fa99b258.patch
 "
 
 CATEGORY="Libs"
 SUMMARY="Software library containing FFT functions written in OpenCL"
-DESCRIPTION="clFFT is a software library containing FFT functions written in OpenCL. In
-addition to GPU devices, the library also supports running on CPU devices to
-facilitate debugging and heterogeneous programming."
+DESCRIPTION="clFFT is a software library containing FFT functions written in
+OpenCL. In addition to GPU devices, the library also supports running on CPU
+devices to facilitate debugging and heterogeneous programming."
 
 LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libboost-devel libfftw3-devel libOpenCL-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libfftw3-devel
+	libOpenCL-devel
+	libgtest-devel
+"
 
 export CXXFLAGS="${CXXFLAGS} -fpermissive"
 
@@ -25,6 +31,7 @@ CYGCMAKE_ARGS="
 	-DBUILD_CLIENT:BOOL=ON
 	-DBUILD_TEST:BOOL=ON
 	-DBoost_USE_STATIC_LIBS:BOOL=OFF
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DUSE_SYSTEM_GTEST:BOOL=ON
 "
 
@@ -40,7 +47,17 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./staging/Test.exe
+	# googletest writes the XML report only when it runs to the end
+	local status=0
+	rm -f test_detail.xml
+	./staging/Test.exe --gtest_output=xml:test_detail.xml || status=$?
+	echo "Test.exe exit status: ${status}"
+	if [ ! -s test_detail.xml ]
+	then
+		echo "Test.exe ended before googletest finished"
+		return 1
+	fi
+	return ${status}
 }
 
 DOCS="
@@ -69,3 +86,4 @@ libclFFT_devel_CONTENTS="
 clFFT_SUMMARY="${SUMMARY} (licensing & readmes)"
 libclFFT2_SUMMARY="${SUMMARY} (runtime)"
 libclFFT_devel_SUMMARY="${SUMMARY} (development)"
+libclFFT_devel_REQUIRES="libOpenCL-devel"

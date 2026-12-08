@@ -1,0 +1,145 @@
+--- origsrc/elpa-2026.02.002/Makefile.am	2026-07-02 07:44:10.000000000 +0000
++++ src/elpa-2026.02.002/Makefile.am	2026-12-08 23:05:25.592182100 +0000
+@@ -4,6 +4,11 @@ ACLOCAL_AMFLAGS = ${ACLOCAL_FLAGS} -I m4
+ 
+ AM_FCFLAGS = $(SCALAPACK_FCFLAGS) $(FC_MODINC)modules
+ AM_LDFLAGS = $(SCALAPACK_LDFLAGS)
++# see src/helpers/cygwin_mpi_sentinels.c; every image needs its own wrappers,
++# so the library must not export them
++AM_LDFLAGS += -Wl,--wrap=mpi_allreduce_,--wrap=mpi_iallreduce_,--wrap=mpi_reduce_,--wrap=mpi_waitall_
++AM_LDFLAGS += -Wl,--exclude-symbols,__wrap_mpi_allreduce_,--exclude-symbols,__wrap_mpi_iallreduce_
++AM_LDFLAGS += -Wl,--exclude-symbols,__wrap_mpi_reduce_,--exclude-symbols,__wrap_mpi_waitall_
+ if WITH_SYCL_GPU_VERSION
+ AM_LDFLAGS2 = $(LDFLAGS)
+ AM_ARFLAGS = 'qc'
+@@ -20,7 +25,7 @@ FCLD = @ACTUAL_FC@
+ # libelpa
+ lib_LTLIBRARIES = libelpa@SUFFIX@.la
+ libelpa@SUFFIX@_la_LINK = $(FCLINK) $(AM_LDFLAGS) -version-info $(ELPA_SO_VERSION)
+-libelpa@SUFFIX@_la_LIBADD = libelpa@SUFFIX@_public.la libelpa@SUFFIX@_private.la
++libelpa@SUFFIX@_la_LIBADD = libelpa@SUFFIX@_public.la libelpa@SUFFIX@_private.la libcygmpi.la
+ libelpa@SUFFIX@_la_SOURCES =
+ 
+ # parts with public interface
+@@ -31,6 +36,9 @@ libelpa@SUFFIX@_public_la_SOURCES = \
+   src/elpa_api.F90 \
+   src/elpa_constants.F90
+ 
++noinst_LTLIBRARIES += libcygmpi.la
++libcygmpi_la_SOURCES = src/helpers/cygwin_mpi_sentinels.c
++
+ # internal parts
+ noinst_LTLIBRARIES += libelpa@SUFFIX@_private.la
+ libelpa@SUFFIX@_private_la_FCFLAGS = $(AM_FCFLAGS) $(FC_MODOUT)private_modules $(FC_MODINC)private_modules
+@@ -841,7 +849,7 @@ endif
+ noinst_PROGRAMS =
+ check_SCRIPTS =
+ 
+-test_program_ldadd = libelpatest@SUFFIX@.la libelpa@SUFFIX@.la
++test_program_ldadd = libelpatest@SUFFIX@.la libcygmpi.la libelpa@SUFFIX@.la
+ test_program_fcflags = $(AM_FCFLAGS) $(FC_MODOUT)test_modules $(FC_MODINC)test_modules $(FC_MODINC)modules $(FC_MODINC)private_modules
+ 
+ # library with shared sources for the test files
+@@ -966,11 +974,11 @@ else
+   wrapper=
+ endif
+ TESTS = $(check_SCRIPTS)
+-%_autotune.sh: %
++%_autotune.sh: %$(EXEEXT)
+ 	@echo "#!/bin/bash" > $@
+ 	@echo 'if [ "$$CHECK_LEVEL" = "autotune" ] ; then $(wrapper) ./$^ $$TEST_FLAGS ; else exit 77; fi' >> $@
+ 	@chmod +x $@
+-%_extended.sh: %
++%_extended.sh: %$(EXEEXT)
+ 	@echo "#!/bin/bash" > $@
+ 	@echo 'if [ "$$CHECK_LEVEL" = "extended" ] || [ "$$CHECK_LEVEL" = "autotune" ]  ; then $(wrapper) ./$^ $$TEST_FLAGS ; else exit 77; fi' >> $@
+ 	@chmod +x $@
+@@ -980,7 +988,7 @@ TESTS = $(check_SCRIPTS)
+ #	@echo 'if [ "$$CHECK_LEVEL" = "debug" ] ; then $(wrapper) ./$^ $$TEST_FLAGS ; else exit 77; fi' >> $@
+ #	@chmod +x $@
+ 
+-%_default.sh: %
++%_default.sh: %$(EXEEXT)
+ 	@echo "#!/bin/bash" > $@
+ 	@echo '$(wrapper)' ./$^ '$$TEST_FLAGS' >> $@
+ 	@chmod +x $@
+@@ -1276,4 +1284,7 @@ define require_elpa_lib
+ $1: libelpa@SUFFIX@.la
+ 
+ endef
+-$(foreach p,$(bin_PROGRAMS) $(noinst_PROGRAMS),$(foreach o,$($p_OBJECTS),$(eval $(call require_elpa_lib,$o))))
++$(foreach p,$(bin_PROGRAMS) $(noinst_PROGRAMS),$(foreach o,$($(patsubst %$(EXEEXT),%,$p)_OBJECTS),$(eval $(call require_elpa_lib,$o))))
++# libelpatest uses the library's modules, and the programs use libelpatest's
++$(foreach o,$(libelpatest@SUFFIX@_la_OBJECTS),$(eval $(call require_elpa_lib,$o)))
++$(foreach p,$(bin_PROGRAMS) $(noinst_PROGRAMS),$(foreach o,$($(patsubst %$(EXEEXT),%,$p)_OBJECTS),$(eval $o: libelpatest@SUFFIX@.la)))
+--- origsrc/elpa-2026.02.002/src/helpers/cygwin_mpi_sentinels.c	1970-01-01 00:00:00.000000000 +0000
++++ src/elpa-2026.02.002/src/helpers/cygwin_mpi_sentinels.c	2026-12-08 23:05:25.592182100 +0000
+@@ -0,0 +1,68 @@
++/*
++ * On Cygwin each PE image has its own copy of the common blocks that gfortran
++ * makes for the MPI sentinels, so the Fortran bindings of Open MPI do not
++ * recognize MPI_IN_PLACE and MPI_STATUSES_IGNORE.  The calls made in this
++ * image are redirected here with ld --wrap.
++ */
++#include <stdlib.h>
++#include <mpi.h>
++
++extern MPI_Fint mpi_fortran_in_place_;
++extern MPI_Fint mpi_fortran_statuses_ignore_;
++
++/* the bindings pass this value on to the C functions as it is */
++static void *in_place(void *buf)
++{
++	return buf == (void *)&mpi_fortran_in_place_ ? MPI_IN_PLACE : buf;
++}
++
++typedef void allreduce_f(void *, void *, MPI_Fint *, MPI_Fint *, MPI_Fint *,
++	MPI_Fint *, MPI_Fint *);
++typedef void iallreduce_f(void *, void *, MPI_Fint *, MPI_Fint *, MPI_Fint *,
++	MPI_Fint *, MPI_Fint *, MPI_Fint *);
++typedef void reduce_f(void *, void *, MPI_Fint *, MPI_Fint *, MPI_Fint *,
++	MPI_Fint *, MPI_Fint *, MPI_Fint *);
++typedef void waitall_f(MPI_Fint *, MPI_Fint *, MPI_Fint *, MPI_Fint *);
++
++allreduce_f __real_mpi_allreduce_, __wrap_mpi_allreduce_;
++iallreduce_f __real_mpi_iallreduce_, __wrap_mpi_iallreduce_;
++reduce_f __real_mpi_reduce_, __wrap_mpi_reduce_;
++waitall_f __real_mpi_waitall_, __wrap_mpi_waitall_;
++
++void __wrap_mpi_allreduce_(void *sbuf, void *rbuf, MPI_Fint *count,
++	MPI_Fint *type, MPI_Fint *op, MPI_Fint *comm, MPI_Fint *ierr)
++{
++	__real_mpi_allreduce_(in_place(sbuf), rbuf, count, type, op, comm, ierr);
++}
++
++void __wrap_mpi_iallreduce_(void *sbuf, void *rbuf, MPI_Fint *count,
++	MPI_Fint *type, MPI_Fint *op, MPI_Fint *comm, MPI_Fint *request,
++	MPI_Fint *ierr)
++{
++	__real_mpi_iallreduce_(in_place(sbuf), rbuf, count, type, op, comm,
++		request, ierr);
++}
++
++void __wrap_mpi_reduce_(void *sbuf, void *rbuf, MPI_Fint *count,
++	MPI_Fint *type, MPI_Fint *op, MPI_Fint *root, MPI_Fint *comm,
++	MPI_Fint *ierr)
++{
++	__real_mpi_reduce_(in_place(sbuf), rbuf, count, type, op, root, comm,
++		ierr);
++}
++
++/* unrecognized, one status per request would be written to the common block */
++void __wrap_mpi_waitall_(MPI_Fint *count, MPI_Fint *requests,
++	MPI_Fint *statuses, MPI_Fint *ierr)
++{
++	void *tmp = NULL;
++
++	if (statuses == &mpi_fortran_statuses_ignore_ && *count > 0) {
++		tmp = malloc(*count * sizeof(MPI_Status));
++		if (tmp == NULL)
++			MPI_Abort(MPI_COMM_WORLD, 1);
++		statuses = tmp;
++	}
++	__real_mpi_waitall_(count, requests, statuses, ierr);
++	free(tmp);
++}

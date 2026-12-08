@@ -1,0 +1,95 @@
+HOMEPAGE="https://gitlab.mpcdf.mpg.de/elpa/elpa"
+SRC_URI="https://elpa.mpcdf.mpg.de/software/tarball-archive/Releases/${PV}/${PN}-${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Eigenvalue SoLvers for Petaflop-Applications"
+DESCRIPTION="ELPA (Eigenvalue SoLvers for Petaflop-Applications) is a
+Fortran-based high-performance computational library for the massively parallel
+solution of symmetric or Hermitian, standard or generalized eigenvalue
+problems."
+
+LICENSE="LGPL-3.0-only AND LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-only AND LGPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	libevent-devel
+	libhwloc-devel
+	liblapack-devel
+	libopenmpi-devel
+	libscalapack-devel
+	zlib-devel
+"
+
+export FCFLAGS="${FCFLAGS} -fallow-argument-mismatch"
+
+# ELPA picks the default kernel at build time, without checking the CPU at run
+# time, and the SSE assembly kernels assume the System V calling convention.
+CYGCONF_ARGS="
+	CC=mpicc
+	CXX=mpicxx
+	FC=mpif90
+	--disable-avx
+	--disable-avx2
+	--disable-avx512
+	--disable-sse
+	--disable-sse-assembly
+"
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+
+	cd ${B}
+	cygconf
+	cygmake LDFLAGS="${LDFLAGS} -no-undefined"
+}
+
+src_test()
+{
+	cd ${B}
+	OMPI_MCA_rmaps_base_oversubscribe=1 cygmake -j1 check \
+		LDFLAGS="${LDFLAGS} -no-undefined" TASKS=2 TEST_FLAGS="500 150 16"
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	# cygport installs the COPYING/ directory itself
+	cd ${D}
+	verbose rm -f usr/share/doc/${PN}/{COPYING,gpl.txt,lgpl.txt}
+}
+
+PKG_NAMES="
+	elpa
+	libelpa19
+	libelpa-devel
+"
+elpa_CONTENTS="
+	usr/bin/*.exe
+	usr/share/doc
+	usr/share/man/man1
+"
+libelpa19_CONTENTS="
+	usr/bin/cyg*-19.dll
+"
+libelpa_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man3
+"
+elpa_SUMMARY="${SUMMARY} (utilities)"
+libelpa19_SUMMARY="${SUMMARY} (runtime)"
+libelpa_devel_SUMMARY="${SUMMARY} (development)"
+libelpa_devel_REQUIRES="
+	libevent-devel
+	libhwloc-devel
+	liblapack-devel
+	libopenmpi-devel
+	libscalapack-devel
+	zlib-devel
+"

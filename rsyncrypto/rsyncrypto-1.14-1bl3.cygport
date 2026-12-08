@@ -1,0 +1,32 @@
+HOMEPAGE="https://rsyncrypto.lingnu.com/index.php?title=Main_Page"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.bz2"
+PATCH_URI="
+	https://sources.debian.org/data/main/r/rsyncrypto/1.14-1.2/debian/patches/fix_segfault_in_unlink
+"
+
+CATEGORY="Security"
+SUMMARY="Rsync Friendly File Encryption"
+DESCRIPTION="A slightly reduced strength bulk encryption. In exchange for the
+reduced strength, you get the ability to rsync the encrypted files, so that
+local changes in the plaintext file will result in (relatively) local changes
+to the cyphertext file."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libargtable2-devel
+	libssl-devel
+"
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe --version
+}
+
+DOCS="
+	COPYING.rtf
+	docs/*
+"

@@ -1,0 +1,77 @@
+HOMEPAGE="https://github.com/dftbplus/${PN}"
+SRC_URI="https://github.com/dftbplus/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Modern Fortran wrappers around ScaLAPACK routines"
+DESCRIPTION="The open source library ScalapackFx provides convenient modern
+Fortran (Fortran 2003) wrappers for the routines of the ScaLAPACK library.
+Currently mostly the routines related to diagonalization are covered."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	libevent-devel
+	libhwloc-devel
+	liblapack-devel
+	libopenmpi-devel
+	libscalapack-devel
+	python312-fypp
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DSOVERSION:STRING=${PV[1]}
+"
+
+src_test()
+{
+	cd ${B}/test
+	cp ${S}/test/*.dat .
+
+	export OMPI_MCA_rmaps_base_oversubscribe=1
+	export PATH=${B}/lib:${PATH}
+
+	local t
+	for t in cpg2l det matinv pposv psyr_pher tran
+	do
+		verbose mpirun -n 2 ./test_${t}.exe
+	done
+	verbose mpirun -n 2 ./test_diag.exe 1 2 2 1 hamsqr1.dat
+	verbose mpirun -n 2 ./test_linecomm.exe 1 2 2 hamsqr1.dat
+	verbose mpirun -n 2 ./test_svd.exe 1 2 2 hamsqr1.dat
+	verbose mpirun -n 4 ./test_desc.exe
+	verbose mpirun -n 8 ./test_subgrids.exe
+}
+
+PKG_NAMES="
+	scalapackfx
+	libscalapackfx1
+	libscalapackfx-devel
+"
+scalapackfx_CONTENTS="
+	usr/share
+"
+libscalapackfx1_CONTENTS="
+	usr/bin/cyg*-${PV[1]}.dll
+"
+libscalapackfx_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+scalapackfx_SUMMARY="${SUMMARY} (licensing & readmes)"
+libscalapackfx1_SUMMARY="${SUMMARY} (runtime)"
+libscalapackfx_devel_SUMMARY="${SUMMARY} (development)"
+libscalapackfx_devel_REQUIRES="
+	libevent-devel
+	libhwloc-devel
+	liblapack-devel
+	libopenmpi-devel
+	libscalapack-devel
+	zlib-devel
+"

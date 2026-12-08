@@ -1,0 +1,22 @@
+--- origsrc/libmodbuspp-1.2/lib/CMakeLists.txt	2026-03-10 20:52:40.000000000 +0000
++++ src/libmodbuspp-1.2/lib/CMakeLists.txt	2026-12-08 14:59:34.755637700 +0000
+@@ -41,7 +41,7 @@ set_property(TARGET objlib PROPERTY POSI
+ 
+ # shared and static libraries built from the same object files
+ add_library(modbuspp-shared SHARED $<TARGET_OBJECTS:objlib>)
+-target_link_libraries(modbuspp-shared PRIVATE nlohmann_json::nlohmann_json)
++target_link_libraries(modbuspp-shared PRIVATE nlohmann_json::nlohmann_json ${LIBMODBUS_LIBRARIES})
+ set_target_properties(modbuspp-shared PROPERTIES 
+   OUTPUT_NAME modbuspp 
+   CLEAN_DIRECT_OUTPUT 1 
+--- origsrc/libmodbuspp-1.2/modbuspp.pc.in	2026-03-10 20:52:40.000000000 +0000
++++ src/libmodbuspp-1.2/modbuspp.pc.in	2026-12-08 14:59:34.755637700 +0000
+@@ -10,7 +10,7 @@ Name: lib@PROJECT_NAME@
+ Description: @PROJECT_DESCRIPTION@
+ URL: https://github.com/epsilonrt/libmodbuspp
+ Version: @MODBUSPP_VERSION@
+-Requires: 
++Requires: libmodbus
+ Libs: -L${libdir} -lmodbuspp ${ldflags_other}
+ Cflags: -I${includedir} ${cflags_other}
+ 

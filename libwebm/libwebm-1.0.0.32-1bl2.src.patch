@@ -1,0 +1,21 @@
+--- origsrc/libwebm/CMakeLists.txt	2026-12-08 23:13:34.742545800 +0000
++++ src/libwebm/CMakeLists.txt	2026-12-08 23:13:35.934303700 +0000
+@@ -499,3 +499,18 @@ install(FILES ${mkvmuxer_public_headers}
+         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/webm/mkvmuxer)
+ install(FILES ${mkvparser_public_headers}
+         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/webm/mkvparser)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libwebm.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libwebm
++Description: WebM File Parser
++Version: ${VERSION}
++Libs: -L\${libdir} -lwebm
++Cflags: -I\${includedir} -I\${includedir}/webm
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libwebm.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

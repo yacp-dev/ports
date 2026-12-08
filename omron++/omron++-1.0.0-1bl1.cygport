@@ -1,0 +1,37 @@
+HOMEPAGE="https://github.com/bk138/omronplusplus"
+SRC_URI="https://github.com/bk138/omronplusplus/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="omronplusplus-${PV}"
+
+CATEGORY="Games"
+SUMMARY="The simplistic peace-endowing warfare simulation"
+DESCRIPTION="In omron++, you have up to four armies of pixels fighting each
+other. You can choose the number of soldiers on each side and some other
+parameters. If you give them a certain 'mobsize', they will form groups of
+pixels (called mobs) and go hunting together."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libGL-devel
+	libGLU-devel
+	libSDL-devel
+	libSDL_gfx-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe -version
+}
+
+DOCS="
+	README.md
+"

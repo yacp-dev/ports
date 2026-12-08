@@ -1,14 +1,15 @@
 HOMEPAGE="https://github.com/${PN}-io/${PN}"
 SRC_URI="https://github.com/${PN}-io/${PN}/archive/refs/tags/${PV}.tar.gz"
 PATCH_URI="
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/9.1.4-1/debian/patches/0003-Use-get_current_dir_name-over-PATHMAX.patch
+	https://sources.debian.org/data/main/v/valkey/9.1.4-1/debian/patches/0003-Use-get_current_dir_name-over-PATHMAX.patch
 "
 
 CATEGORY="Net"
 SUMMARY="Flexible distributed key-value datastore"
-DESCRIPTION="Valkey is a high-performance data structure server that primarily serves
-key/value workloads. It supports a wide range of native structures and an
-extensible plugin system for adding new data structures and access patterns."
+DESCRIPTION="Valkey is a high-performance data structure server that
+primarily serves key/value workloads. It supports a wide range of native
+structures and an extensible plugin system for adding new data structures and
+access patterns."
 
 LICENSE="BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND Zlib AND (Apache-2.0 OR BSL-1.0 OR MIT)"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND Zlib AND (Apache-2.0 OR BSL-1.0 OR MIT)"
@@ -27,7 +28,7 @@ BUILD_REQUIRES="
 "
 
 # Cygwin has no epoll, so ae.c uses select(), whose fd_set holds only 64 fds
-# by default; 9.2.0 refuses an event loop larger than FD_SETSIZE, and the
+# by default; 9.2.1 refuses an event loop larger than FD_SETSIZE, and the
 # server asks for maxclients + 128 (up to 3296 with Cygwin's 3200 fd limit).
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE -DUSE_SYSTEM_HDR_HISTOGRAM -DUSE_SYSTEM_LINENOISE -DFD_SETSIZE=4096"
 
@@ -65,11 +66,11 @@ src_install()
 	ninja_install
 
 	cd ${D}
-	rm -rf usr/bin/lib*.dll.a
+	verbose rm -rf usr/bin/lib*.dll.a
 	# The Lua engine, linked into valkey-server as a whole archive
-	rm -f usr/lib/libvalkeylua.a
-	mkdir -p usr/lib/valkey
-	mv usr/bin/*.dll usr/lib/valkey
+	verbose rm -f usr/lib/libvalkeylua.a
+	verbose mkdir -p usr/lib/valkey
+	verbose mv usr/bin/*.dll usr/lib/valkey
 }
 
 DOCS="

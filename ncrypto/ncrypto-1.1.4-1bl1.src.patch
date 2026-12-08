@@ -1,0 +1,17 @@
+--- origsrc/ncrypto-1.1.4/ncrypto.pc.in	2026-04-30 12:15:55.000000000 +0000
++++ src/ncrypto-1.1.4/ncrypto.pc.in	2026-12-08 10:16:37.900633700 +0000
+@@ -6,5 +6,6 @@ includedir=@CMAKE_INSTALL_FULL_INCLUDEDI
+ Name: ncrypto
+ Description: crypto functions for node:crypto
+ Version: @PROJECT_VERSION@
++Requires: libssl libcrypto
+ Libs: -L${libdir} -lncrypto
+ Cflags: -I${includedir}
+--- origsrc/ncrypto-1.1.4/src/CMakeLists.txt	2026-04-30 12:15:55.000000000 +0000
++++ src/ncrypto-1.1.4/src/CMakeLists.txt	2026-12-08 10:16:37.902653300 +0000
+@@ -1,4 +1,5 @@
+ add_library(ncrypto ncrypto.cpp engine.cpp aead.cpp)
++set_target_properties(ncrypto PROPERTIES SOVERSION 0)
+ 
+ # Enable strict warning flags for ncrypto sources only
+ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")

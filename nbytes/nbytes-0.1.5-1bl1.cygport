@@ -1,0 +1,53 @@
+HOMEPAGE="https://github.com/nodejs/${PN}"
+SRC_URI="https://github.com/nodejs/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library of byte handling functions extracted from Node.js core"
+DESCRIPTION="A library of byte handling functions extracted from Node.js core,
+such as byte swapping, base64 and hex encoding and decoding, string search and
+ASCII conversion, for implementing byte manipulation compatible with Node.js."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libgtest-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE:STRING=PRE_TEST
+	-DNBYTES_ENABLE_TESTING:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
+
+DOCS="
+	CHANGELOG.md
+"
+
+PKG_NAMES="
+	nbytes
+	libnbytes0
+	libnbytes-devel
+"
+nbytes_CONTENTS="
+	usr/share
+"
+libnbytes0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libnbytes_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+nbytes_SUMMARY="${SUMMARY} (licensing & readmes)"
+libnbytes0_SUMMARY="${SUMMARY} (runtime)"
+libnbytes_devel_SUMMARY="${SUMMARY} (development)"

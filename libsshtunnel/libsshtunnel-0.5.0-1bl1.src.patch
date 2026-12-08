@@ -1,0 +1,33 @@
+--- origsrc/libsshtunnel-0.5.0/CMakeLists.txt	2026-02-14 09:40:38.000000000 +0000
++++ src/libsshtunnel-0.5.0/CMakeLists.txt	2026-12-08 10:56:16.674222300 +0000
+@@ -79,6 +79,7 @@ endif(WIN32)
+ 
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include ${Libssh2_INCLUDE_DIR})
+ add_library(sshtunnel ${SOURCE_FILES} ${HEADER_FILES})
++set_target_properties(sshtunnel PROPERTIES SOVERSION 0)
+ target_link_libraries(sshtunnel PRIVATE ${Libssh2_LIBRARIES} ${WS_LIBRARY} ${CMAKE_THREAD_LIBS_INIT})
+ 
+ 
+@@ -106,4 +107,22 @@ if(LIBSSHTUNNEL_INSTALL)
+ 
+   # Install headers
+   install(FILES ${HEADER_FILES} DESTINATION include)
++
++  # Install pkg-config file
++  include(GNUInstallDirs)
++  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libsshtunnel.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libsshtunnel
++Description: Simple SSH tunnel library
++Version: ${PROJECT_VERSION}
++Requires.private: libssh2
++Libs: -L\${libdir} -lsshtunnel
++Cflags: -I\${includedir}
++")
++  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libsshtunnel.pc"
++          DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ endif()

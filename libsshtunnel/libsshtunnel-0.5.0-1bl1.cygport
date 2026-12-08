@@ -1,0 +1,54 @@
+HOMEPAGE="https://github.com/bk138/${PN}"
+SRC_URI="https://github.com/bk138/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Simple SSH tunnel library"
+DESCRIPTION="libsshtunnel is a simple SSH tunnel library to let your networking
+app connect to a host running behind a SSH server."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libssh2-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+"
+
+src_test()
+{
+	# the only test needs a running SSH server, given by LIBSSHTUNNEL_TEST_*
+	:
+}
+
+DOCS="
+	README.md
+"
+
+DIFF_EXCLUDES="
+	compile_commands.json
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libsshtunnel_CONTENTS="
+	usr/share
+"
+libsshtunnel0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsshtunnel_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libsshtunnel_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsshtunnel0_SUMMARY="${SUMMARY} (runtime)"
+libsshtunnel_devel_SUMMARY="${SUMMARY} (development)"

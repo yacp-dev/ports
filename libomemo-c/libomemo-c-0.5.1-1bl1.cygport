@@ -1,0 +1,59 @@
+HOMEPAGE="https://github.com/dino/${PN}"
+SRC_URI="https://github.com/dino/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/94f055d6f85c877f3f7545f620855621119e6cfb/net-libs/libomemo-c/files/libomemo-c-0.5.1-cmake4.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Fork of libsignal-protocol-c adding support for OMEMO XEP-0384 0.5.0+"
+DESCRIPTION="This is a fork of libsignal-protocol-c, an implementation of
+Signal's ratcheting forward secrecy protocol that works in synchronous and
+asynchronous messaging. The fork adds support for OMEMO as defined in XEP-0384
+versions 0.3.0 and later."
+
+LICENSE="GPL-3.0-only AND BSD-1-Clause AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only AND BSD-1-Clause AND ISC"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	check
+	libcurve25519-donna-devel
+	libprotobuf-c-devel
+	libssl-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DBUILD_TESTING:BOOL=ON
+"
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libomemo_c_CONTENTS="
+	usr/share
+"
+libomemo_c0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libomemo_c_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libomemo_c_SUMMARY="${SUMMARY} (licensing & readmes)"
+libomemo_c0_SUMMARY="${SUMMARY} (runtime)"
+libomemo_c_devel_SUMMARY="${SUMMARY} (development)"

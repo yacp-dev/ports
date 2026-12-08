@@ -1,5 +1,5 @@
---- origsrc/clBLAS-2.12/src/CMakeLists.txt	2017-01-19 02:00:31.000000000 +0900
-+++ src/clBLAS-2.12/src/CMakeLists.txt	2024-06-25 05:04:01.410140000 +0900
+--- origsrc/clBLAS-2.12/src/CMakeLists.txt	2026-12-08 15:00:06.546079600 +0000
++++ src/clBLAS-2.12/src/CMakeLists.txt	2026-12-08 15:00:07.587273500 +0000
 @@ -157,7 +157,7 @@ if(TARGET_PLATFORM EQUAL 32)
  else()
      set(_arch "x86_64" INTERNAL)
@@ -9,17 +9,8 @@
          set( SUFFIX_LIB_DEFAULT "64" )
      endif( )
  endif()
-@@ -279,7 +279,7 @@ find_package( OpenCL ${OPENCL_VERSION} )
- 
- # Find Boost on the system, and configure the type of boost build we want
- set( Boost_USE_MULTITHREADED ON )
--set( Boost_USE_STATIC_LIBS   ON )
-+option( Boost_USE_STATIC_LIBS "Use Boost static libs" ON )
- set( Boost_DETAILED_FAILURE_MSG   ON )
- # set( Boost_DEBUG ON )
- set( Boost_ADDITIONAL_VERSIONS "1.44.0" "1.44" "1.47.0" "1.47" "1.60.0" "1.60" )
---- origsrc/clBLAS-2.12/src/library/CMakeLists.txt	2017-01-19 02:00:31.000000000 +0900
-+++ src/clBLAS-2.12/src/library/CMakeLists.txt	2024-06-25 07:02:28.319305900 +0900
+--- origsrc/clBLAS-2.12/src/library/CMakeLists.txt	2017-01-18 17:00:31.000000000 +0000
++++ src/clBLAS-2.12/src/library/CMakeLists.txt	2026-12-08 15:00:07.587273500 +0000
 @@ -892,10 +892,8 @@ target_link_libraries(clBLAS ${OPENCL_LI
  # CPack configuration; include the executable into the package
  install( TARGETS clBLAS
@@ -38,13 +29,18 @@
                  CONFIGURATIONS Debug )
  endif()
 -
---- origsrc/clBLAS-2.12/src/tests/CMakeLists.txt	2017-01-19 02:00:31.000000000 +0900
-+++ src/clBLAS-2.12/src/tests/CMakeLists.txt	2024-06-25 07:08:25.230722000 +0900
-@@ -393,8 +393,10 @@ if( GTEST_FOUND )
-         @ONLY
-     )
+--- origsrc/clBLAS-2.12/src/tests/CMakeLists.txt	2017-01-18 17:00:31.000000000 +0000
++++ src/clBLAS-2.12/src/tests/CMakeLists.txt	2026-12-08 15:00:07.589282600 +0000
+@@ -385,6 +385,7 @@ if( GTEST_FOUND )
+             ARCHIVE DESTINATION lib${SUFFIX_LIB}/import
+             )
  
 +    if (NOT CYGWIN)
+     get_target_property( testLocation test-correctness LOCATION )
+ 
+     configure_file(
+@@ -395,6 +396,7 @@ if( GTEST_FOUND )
+ 
      # Register script at run at install time to analyze the executable and copy dependencies into package
      install( SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/copyTestDependencies.cmake")
 +    endif()

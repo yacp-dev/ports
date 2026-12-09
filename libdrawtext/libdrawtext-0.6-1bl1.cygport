@@ -1,0 +1,57 @@
+HOMEPAGE="https://github.com/jtsiomb/${PN}"
+SRC_URI="
+	https://github.com/jtsiomb/${PN}/archive/v${PV}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="OpenGL text rendering library"
+DESCRIPTION="libdrawtext is a simple library for fast anti-aliased text
+rendering in OpenGL."
+
+LICENSE="LGPL-3.0-or-later AND LicenseRef-Public-Domain"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND LicenseRef-Public-Domain"
+LICENSE_URI="COPYING.LESSER"
+
+BUILD_REQUIRES="
+	libGL-devel
+	libGLU-devel
+	libfreetype-devel
+"
+
+inherit cmake
+
+DOCS="
+	COPYING.LESSER
+"
+
+src_test()
+{
+	cd ${B}
+	# -h prints the usage on stdout and exits with status 1
+	local status=0 output
+	output=$(verbose ./font2glyphmap.exe -h 2>&1) || status=$?
+	echo "${output}"
+	test ${status} -eq 1
+	echo "${output}" | grep -F "[options] <font-1> [<font-2> ... <font-n>]"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libdrawtext_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libdrawtext0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libdrawtext_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libdrawtext_SUMMARY="${SUMMARY} (utilities)"
+libdrawtext0_SUMMARY="${SUMMARY} (runtime)"
+libdrawtext_devel_SUMMARY="${SUMMARY} (development)"

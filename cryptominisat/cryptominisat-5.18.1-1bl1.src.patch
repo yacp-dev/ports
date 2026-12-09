@@ -1,0 +1,21 @@
+--- origsrc/cryptominisat-release-v5.18.1/CMakeLists.txt	2026-12-03 21:12:21.000000000 +0000
++++ src/cryptominisat-release-v5.18.1/CMakeLists.txt	2026-12-09 11:04:56.876283600 +0000
+@@ -691,3 +691,18 @@ install(
+     EXPORT ${CRYPTOMINISAT5_EXPORT_NAME}
+     DESTINATION "${CRYPTOMINISAT5_INSTALL_CMAKE_DIR}"
+ )
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cryptominisat.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: cryptominisat
++Description: Advanced SAT solver
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lcryptominisat5
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cryptominisat.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

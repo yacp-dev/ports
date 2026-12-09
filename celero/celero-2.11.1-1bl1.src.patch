@@ -1,0 +1,52 @@
+--- origsrc/Celero-2.11.1/CMakeLists.txt	2026-11-30 15:12:38.000000000 +0000
++++ src/Celero-2.11.1/CMakeLists.txt	2026-12-09 10:39:46.377480500 +0000
+@@ -159,7 +159,7 @@ else()
+ endif()
+ 
+ if(CELERO_ENABLE_TESTS)
+-	find_dependency(GTest REQUIRED)
++	find_package(GTest REQUIRED)
+ endif()
+ 
+ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+@@ -190,6 +190,10 @@ endif()
+ 
+ add_library(${PROJECT_NAME} ${CELERO_USER_DEFINED_SHARED_OR_STATIC})
+ 
++if (DEFINED SOVERSION)
++	set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION ${SOVERSION})
++endif()
++
+ target_sources(${PROJECT_NAME} PRIVATE
+ 	include/celero/Archive.h
+ 	include/celero/Benchmark.h
+@@ -278,8 +282,9 @@ install(
+ )
+ install(
+ 	TARGETS     celero
+-	DESTINATION ${CMAKE_INSTALL_LIBDIR}
+ 	EXPORT      celero-targets
++	RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++	ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+ )
+ install(
+ 	EXPORT      celero-targets
+@@ -351,3 +356,18 @@ if(CELERODEVOPS_ENABLE_TSAN)
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fuse-ld=gold")
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=thread")
+ endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/celero.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: Celero
++Description: C++ Benchmark Authoring Library/Framework
++Version: ${VERSION}
++Libs: -L\${libdir} -lcelero
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/celero.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

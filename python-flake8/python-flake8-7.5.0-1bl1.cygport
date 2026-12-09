@@ -1,0 +1,37 @@
+PYTHON_WHEEL_VERSIONS="3.12"
+inherit python-wheel
+
+CATEGORY="Python"
+SUMMARY="Modular source code checker: pep8 pyflakes and co"
+DESCRIPTION="Python tool that glues together pep8, pyflakes, mccabe, and
+third-party plugins to check the style and quality of some python code."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	python312-pip
+	python312-setuptools
+	python312-wheel
+"
+
+src_test()
+{
+    # flake8 --version needs pycodestyle, pyflakes and mccabe, which are not
+    # installed here: import the package itself and print its version.
+    cd ${S}
+    verbose env PYTHONPATH=${S}/src python3.12 -c "import flake8; print(flake8.__version__)"
+}
+
+src_install()
+{
+    cd ${B}
+    python_wheel_install
+
+    insinto /usr/share/doc/Cygwin
+    newins ${C}/README ${PN}.README
+}
+
+python312_flake8_CONTENTS+=" usr/bin usr/share/doc/Cygwin"
+PKG_NAMES=${PKG_NAMES//python3-flake8/}

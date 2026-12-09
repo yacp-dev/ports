@@ -1,0 +1,59 @@
+--- origsrc/stable-diffusion.cpp-master-1204-682da3a/CMakeLists.txt	2026-12-07 18:26:52.000000000 +0000
++++ src/stable-diffusion.cpp-master-1204-682da3a/CMakeLists.txt	2026-12-09 04:45:21.278539100 +0000
+@@ -304,7 +304,7 @@ if(CMAKE_GENERATOR MATCHES "^Ninja")
+ endif()
+ 
+ find_program(GIT_EXE NAMES git git.exe NO_CMAKE_FIND_ROOT_PATH)
+-if(GIT_EXE)
++if(GIT_EXE AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
+     execute_process(COMMAND ${GIT_EXE} describe --tags --abbrev=7 --dirty=+
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+         OUTPUT_VARIABLE SDCPP_BUILD_VERSION
+@@ -342,6 +342,7 @@ if(SD_BUILD_SHARED_LIBS)
+         set(BUILD_SHARED_LIBS OFF)
+     endif()
+     add_library(${SD_LIB} SHARED ${SD_LIB_SOURCES})
++    set_target_properties(${SD_LIB} PROPERTIES SOVERSION 0)
+     add_definitions(-DSD_BUILD_SHARED_LIB)
+     target_compile_definitions(${SD_LIB} PRIVATE -DSD_BUILD_DLL)
+     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+--- origsrc/stable-diffusion.cpp-master-1204-682da3a/cmake/ggml.cmake	2026-12-07 18:26:52.000000000 +0000
++++ src/stable-diffusion.cpp-master-1204-682da3a/cmake/ggml.cmake	2026-12-09 04:45:21.280563200 +0000
+@@ -2,7 +2,8 @@ if(NOT TARGET ggml AND NOT TARGET ggml::
+     if(SD_USE_SYSTEM_GGML)
+         find_package(ggml REQUIRED)
+     else()
+-        add_subdirectory("${SD_GGML_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/ggml")
++        # linked statically: don't install its headers, libraries and CMake package
++        add_subdirectory("${SD_GGML_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/ggml" EXCLUDE_FROM_ALL)
+     endif()
+ endif()
+ if(NOT TARGET ggml)
+--- origsrc/stable-diffusion.cpp-master-1204-682da3a/cmake/stable-diffusion-config.cmake.in	2026-12-07 18:26:52.000000000 +0000
++++ src/stable-diffusion.cpp-master-1204-682da3a/cmake/stable-diffusion-config.cmake.in	2026-12-09 04:45:21.280563200 +0000
+@@ -9,7 +9,6 @@ set_and_check(SD_LIB_DIR     "@PACKAGE_S
+ set(SD_BIN_DIR "@PACKAGE_SD_BIN_INSTALL_DIR@")
+ 
+ include(CMakeFindDependencyMacro)
+-find_dependency(ggml REQUIRED HINTS "${SD_LIB_DIR}/cmake")
+ find_dependency(Threads REQUIRED)
+ if(@SD_CUDA@)
+     find_dependency(CUDAToolkit REQUIRED)
+@@ -26,7 +25,7 @@ if(NOT TARGET stable-diffusion)
+     set_target_properties(stable-diffusion
+         PROPERTIES
+             INTERFACE_INCLUDE_DIRECTORIES "${SD_INCLUDE_DIR}"
+-            INTERFACE_LINK_LIBRARIES "ggml::ggml;Threads::Threads"
++            INTERFACE_LINK_LIBRARIES "Threads::Threads"
+             IMPORTED_LINK_INTERFACE_LANGUAGES "CXX"
+             IMPORTED_LOCATION "${stable-diffusion_LIBRARY}"
+             INTERFACE_COMPILE_FEATURES "c_std_11;cxx_std_17"
+--- origsrc/stable-diffusion.cpp-master-1204-682da3a/cmake/stable-diffusion.pc.in	2026-12-07 18:26:52.000000000 +0000
++++ src/stable-diffusion.cpp-master-1204-682da3a/cmake/stable-diffusion.pc.in	2026-12-09 04:45:21.280563200 +0000
+@@ -7,5 +7,5 @@ Name: stable-diffusion
+ Description: Diffusion model(SD,Flux,Wan,Qwen Image,Z-Image,...) inference in pure C/C++
+ Version: @SDCPP_BUILD_VERSION@
+ Libs: -L${libdir} -lstable-diffusion
+-Libs.private: -lggml -lggml-base @CMAKE_THREAD_LIBS_INIT@
++Libs.private: @CMAKE_THREAD_LIBS_INIT@
+ Cflags: -I${includedir}

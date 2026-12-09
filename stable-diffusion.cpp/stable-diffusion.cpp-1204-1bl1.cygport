@@ -1,0 +1,102 @@
+HOMEPAGE="https://github.com/leejet/${PN}"
+# upstream tags releases as master-<number>-<commit>
+SD_COMMIT="682da3a"
+# The ggml submodule is a patched fork of ggml; it's linked statically, so it
+# doesn't clash with libggml.
+GGML_REV="5db9ef67837ac4595b7d1470ef8070bf6c69b0f3"
+SRC_URI="
+	https://github.com/leejet/${PN}/archive/refs/tags/master-${PV}-${SD_COMMIT}.tar.gz
+	https://github.com/leejet/ggml/archive/${GGML_REV}.tar.gz#/ggml-${GGML_REV:0:7}.tar.gz
+"
+SRC_DIR="${PN}-master-${PV}-${SD_COMMIT}"
+
+CATEGORY="Libs"
+SUMMARY="Diffusion model inference in pure C/C++"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="MIT AND BSD-2-Clause AND BSD-3-Clause AND Unicode-DFS-2015"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-2-Clause AND BSD-3-Clause AND Unicode-DFS-2015"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libssl-devel
+	libwebm-devel
+	libwebp-devel
+	pkg-config
+"
+
+# GCC can't realign the stack for 32-byte AVX2 spills on x86_64 Windows
+# (GCC PR 54412), so vmovdqa to the stack faults in the CPU backend; have
+# the assembler emit unaligned moves instead.
+CFLAGS+=" -Wa,-muse-unaligned-vector-move"
+CXXFLAGS+=" -Wa,-muse-unaligned-vector-move"
+
+CYGPORT_USE_UNSTABLE_API=1
+
+src_unpack_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose rmdir ggml
+	verbose mv ${origsrcdir}/ggml-${GGML_REV} ggml
+
+	# The release tarball is 120 MiB, nearly all of it assets/ (sample images
+	# the build doesn't use), and the source package carries it as is: past
+	# GitHub's 100 MiB file limit for dist. Drop assets/ from the copy the
+	# source package takes; ${origsrcdir} keeps it, so the .src.patch is
+	# unaffected.
+	local tarball=master-${PV}-${SD_COMMIT}.tar.gz
+	local file=${top}/${tarball}
+	[ -f ${DISTDIR:-/nonexistent}/${tarball} ] && file=${DISTDIR}/${tarball}
+	if tar -tzf ${file} ${SRC_DIR}/assets > /dev/null 2>&1
+	then
+		verbose mkdir -p ${T}/repack
+		verbose tar -xzf ${file} -C ${T}/repack --exclude=${SRC_DIR}/assets
+		verbose tar -czf ${T}/repack.tar.gz -C ${T}/repack ${SRC_DIR}
+		verbose mv ${T}/repack.tar.gz ${file}
+		verbose rm -rf ${T}/repack
+	fi
+}
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DGGML_CCACHE:BOOL=OFF
+	-DGGML_NATIVE:BOOL=OFF
+	-DSDCPP_BUILD_COMMIT:STRING=${SD_COMMIT}
+	-DSDCPP_BUILD_VERSION:STRING=${PV}
+	-DSD_BUILD_SHARED_LIBS:BOOL=ON
+	-DSD_SERVER_BUILD_FRONTEND:BOOL=OFF
+	-DSD_USE_SYSTEM_WEBM:BOOL=ON
+	-DSD_USE_SYSTEM_WEBP:BOOL=ON
+"
+
+DOCS="
+	README.md
+	thirdparty/LICENSE.darts_clone.txt
+"
+
+src_test()
+{
+	cd ${B}/bin
+	verbose ./sd-cli.exe --version
+}
+
+PKG_NAMES="
+	stable-diffusion.cpp
+	libstable-diffusion0
+	libstable-diffusion-devel
+"
+stable_diffusion_cpp_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libstable_diffusion0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libstable_diffusion_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+stable_diffusion_cpp_SUMMARY="${SUMMARY} (utilities)"
+libstable_diffusion0_SUMMARY="${SUMMARY} (runtime)"
+libstable_diffusion_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,14 @@
+--- origsrc/libdrawtext-0.6/src/drawgl.c	2023-02-10 22:41:57.000000000 +0000
++++ src/libdrawtext-0.6/src/drawgl.c	2026-12-09 23:28:28.458201200 +0000
+@@ -83,6 +83,11 @@ static void add_glyph(struct glyph *g, f
+ #endif	/* !__APPLE__ */
+ #endif	/* !TARGET_IPHONE */
+ 
++/* Cygwin system headers define quad as quad_t, renaming struct quad below */
++#ifdef __CYGWIN__
++#undef quad
++#endif
++
+ #ifdef GL_ES
+ #define GL_CLAMP GL_CLAMP_TO_EDGE
+ #endif

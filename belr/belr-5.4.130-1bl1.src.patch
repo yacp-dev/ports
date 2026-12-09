@@ -1,0 +1,20 @@
+--- origsrc/belr-5.4.130/CMakeLists.txt	2026-12-09 10:34:51.449871900 +0000
++++ src/belr-5.4.130/CMakeLists.txt	2026-12-09 10:34:51.759862600 +0000
+@@ -104,3 +104,6 @@ install(EXPORT ${PROJECT_NAME}Targets
+ if (ENABLE_PACKAGE_SOURCE)
+ 	add_subdirectory(build)
+ endif()
++
++configure_file(${CMAKE_CURRENT_SOURCE_DIR}/belr.pc.in ${CMAKE_CURRENT_BINARY_DIR}/belr.pc)
++install(FILES ${CMAKE_CURRENT_BINARY_DIR}/belr.pc DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+--- origsrc/belr-5.4.130/src/CMakeLists.txt	2026-02-24 15:11:45.000000000 +0000
++++ src/belr-5.4.130/src/CMakeLists.txt	2026-12-09 10:34:51.759862600 +0000
+@@ -38,7 +38,7 @@ if(WIN32 AND NOT CMAKE_SYSTEM_NAME STREQ
+ endif()
+ 
+ add_library(belr ${BELR_HEADER_FILES} ${BELR_SOURCE_FILES_CXX})
+-set_target_properties(belr PROPERTIES VERSION ${BELR_SO_VERSION})
++set_target_properties(belr PROPERTIES SOVERSION ${BELR_SO_VERSION})
+ target_include_directories(belr INTERFACE
+ 	$<INSTALL_INTERFACE:include>
+ 	$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>

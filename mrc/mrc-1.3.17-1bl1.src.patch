@@ -1,0 +1,23 @@
+--- origsrc/mrc/src/mrc.cpp	2026-04-08 13:44:36.000000000 +0000
++++ src/mrc/src/mrc.cpp	2026-12-09 03:03:07.402208500 +0000
+@@ -1235,6 +1235,9 @@ int main(int argc, char *argv[])
+ 			elfc.elf_abi = ELFOSABI_FREEBSD;
+ 			int r = strlen(argv[0]);
+ 			strcpy(exePath, argv[0]);
++# elif defined(__CYGWIN__)
++			// PE/COFF: leave elfc empty so that a COFF file is written
++			int r = 0;
+ # else
+ #  error "Unsupported OS, sorry..."
+ # endif
+@@ -1265,8 +1268,8 @@ int main(int argc, char *argv[])
+ 			throw std::runtime_error("Could not open output file for writing");
+ 
+ 		uint16_t win_machine = {};
+-#if defined(_WIN32)
+-# if defined(_M_AMD64)
++#if defined(_WIN32) or defined(__CYGWIN__)
++# if defined(_M_AMD64) or defined(__x86_64__)
+ 		win_machine = IMAGE_FILE_MACHINE_AMD64;
+ # elif defined(_M_ARM64)
+ 		win_machine = IMAGE_FILE_MACHINE_ARM64;

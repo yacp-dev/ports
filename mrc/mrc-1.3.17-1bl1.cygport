@@ -1,0 +1,33 @@
+HOMEPAGE="https://codeberg.org/mlhekkelman/mrc"
+SRC_URI="https://codeberg.org/mlhekkelman/mrc/archive/v${PV}.tar.gz"
+SRC_DIR="${PN}"
+
+CATEGORY="Devel"
+SUMMARY="Resource compiler to include data files in executables"
+DESCRIPTION="mrc is a resource compiler that bundles data files into an
+executable. Using the header file it writes, a C++ program can access these
+resources at run time."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libCatch2-devel
+	libmcfp-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_TESTING:BOOL=ON
+"
+
+DOCS="
+	changelog
+	README.md
+"
+
+DIFF_EXCLUDES="
+	revision.hpp
+"

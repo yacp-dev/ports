@@ -1,0 +1,30 @@
+Two fixes for Cygwin's libstdc++ (old COW std::string ABI) and gcc 14:
+
+- string_data_source::get_next_char compared its iterator with the non-const
+  m_data.end(), which unshares a string copied from an entity's replacement
+  text. The iterator then pointed into the old buffer and never reached the
+  end. cend() leaves the string shared.
+- The sentinel entity can't be a constexpr variable, since gcc 14 has no
+  constexpr std::string destructor here. A plain const is enough, because
+  its address is only compared.
+
+--- a/src/parser.cpp
++++ b/src/parser.cpp
+@@ -477,7 +477,7 @@
+ 	{
+ 		char32_t result = 0;
+ 
+-		if (m_ptr != m_data.end())
++		if (m_ptr != m_data.cend())
+ 			result = pop_front_char(m_ptr, m_data.cend());
+ 
+ 		if (result == '\n')
+@@ -996,7 +996,7 @@
+ 	static const doctype::general_entity s_invalid_entity;
+ };
+ 
+-constexpr const doctype::general_entity parser_imp::s_invalid_entity("invalid", "invalid-entity", "invalid-entity-path");
++const doctype::general_entity parser_imp::s_invalid_entity("invalid", "invalid-entity", "invalid-entity-path");
+ 
+ // --------------------------------------------------------------------
+ // some inlines

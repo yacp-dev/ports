@@ -1,0 +1,34 @@
+Install a zeem.pc, which upstream does not ship. Its headers include date's
+headers when ZEEM_USE_DATE_H is set, so it requires date.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -146,6 +146,28 @@
+     NAMESPACE zeem::
+     DESTINATION lib/cmake/zeem)
+ 
++# pkg-config file
++set(ZEEM_PC_REQUIRES "")
++if(NOT USE_STD_CHRONO_FROM_STREAM)
++    set(ZEEM_PC_REQUIRES "date")
++endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/zeem.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: zeem
++Description: C++ XML library with validating parser, DOM tree, XPath and serialization
++Version: ${PROJECT_VERSION}
++Requires: ${ZEEM_PC_REQUIRES}
++Libs: -L\${libdir} -lzeem
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/zeem.pc"
++    DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+ # Remove old header file
+ file(GLOB OLD_HEADER ${CMAKE_INSTALL_FULL_INCLUDEDIR}/zeem.hpp)
+ if(OLD_HEADER)

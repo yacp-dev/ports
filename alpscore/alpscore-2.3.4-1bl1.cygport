@@ -4,12 +4,13 @@ SRC_DIR="ALPSCore-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Core ALPS libraries"
-DESCRIPTION="The ALPSCore project, based on the ALPS (Algorithms and Libraries for Physics
-Simulations) project, provides generic algorithms and utilities for physics
-problems. It strives to increase software reuse in the physics community."
+DESCRIPTION="The ALPSCore project, based on the ALPS (Algorithms and Libraries for
+Physics Simulations) project, provides generic algorithms and utilities for
+physics problems. It strives to increase software reuse in the physics
+community."
 
-LICENSE="GPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE.TXT"
 
 BUILD_REQUIRES="
@@ -24,10 +25,18 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DALPS_BUILD_TYPE:STRING=dynamic
-	-DDocumentation:BOOL=OFF
 	-DSOVERSION:STRING=${PV[1]}
 	-DTesting:BOOL=ON
 "
+
+# ALPSCORE_VERSION in upstream's common/cmake is stale (2.2.0)
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/set(ALPSCORE_VERSION \"[0-9.]*\")/set(ALPSCORE_VERSION \"${PV}\")/" \
+		common/cmake/ALPSCommonModuleDefinitions.cmake
+}
 
 src_test()
 {

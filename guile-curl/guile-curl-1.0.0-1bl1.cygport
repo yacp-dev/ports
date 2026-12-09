@@ -3,15 +3,18 @@ SRC_URI="https://github.com/spk121/${PN}/archive/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Guile library for client-side URL transfers based on libcurl"
-DESCRIPTION="guile-curl is a project that has procedures that allow Guile to do client-side
-URL transfers, like requesting documents from http or ftp servers."
+DESCRIPTION="guile-curl is a project that has procedures that allow Guile to do
+client-side URL transfers, like requesting documents from http or ftp servers."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
+	gettext-devel
 	libcurl-devel
+	libgc-devel
+	libgmp-devel
 	libguile3.0-devel
 "
 
@@ -29,6 +32,9 @@ src_install()
 }
 
 DIFF_EXCLUDES="
+	ABOUT-NLS
+	config.rpath
 	doc
 	m4
+	po
 "

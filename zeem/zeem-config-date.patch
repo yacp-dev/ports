@@ -1,0 +1,14 @@
+zeem-targets.cmake links date::date-tz and defines ZEEM_USE_DATE_H, but only
+the module target made zeem-config.cmake find date. Do it for the classic
+target too.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -119,6 +119,7 @@
+ if(NOT USE_STD_CHRONO_FROM_STREAM)
+     target_link_libraries(zeem PUBLIC date::date-tz)
+     target_compile_definitions(zeem PUBLIC ZEEM_USE_DATE_H)
++    set(FIND_DEPENDENCIES "${FIND_DEPENDENCIES}\nfind_dependency(date REQUIRED)")
+ endif()
+ 
+ # The classic target

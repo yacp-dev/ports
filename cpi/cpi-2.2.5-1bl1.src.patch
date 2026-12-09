@@ -1,0 +1,55 @@
+--- origsrc/cpi-2.2.5/global.h
++++ src/cpi-2.2.5/global.h
+@@ -6,11 +6,16 @@
+ #include <unistd.h>
+ #include <poll.h>
+ #endif
++#include <memory>
+ 
+ namespace cpi {
++#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
++const auto SkipEmptyParts = QString::SkipEmptyParts;
++#else
+ const auto SkipEmptyParts = Qt::SkipEmptyParts;
+ const auto flush = Qt::flush;
+ const auto endl = Qt::endl;
++#endif
+ }
+ 
+ 
+--- origsrc/cpi-2.2.5/main.cpp
++++ src/cpi-2.2.5/main.cpp
+@@ -118,6 +118,10 @@
+ }
+ #endif
+ 
++#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
++using qsizetype = int;
++#endif
++
+ static bool isAsciiAt(const QString &s, qsizetype pos)
+ {
+     return pos >= 0 && pos < s.size() && s.at(pos).unicode() < 0x80;
+@@ -397,7 +401,7 @@
+             return;
+         }
+ 
+-        QStringList lineList = lines.split(QRegularExpression(R"(\R)"), Qt::SkipEmptyParts);
++        QStringList lineList = lines.split(QRegularExpression(R"(\R)"), SkipEmptyParts);
+         for (const auto &line : lineList) {
+             if (line.startsWith('#') || line.startsWith("using ")) {
+                 headers << line;
+--- origsrc/cpi-2.2.5/print.cpp
++++ src/cpi-2.2.5/print.cpp
+@@ -12,7 +12,11 @@
+ Print::Print() :
+     QTextStream(stdout)
+ {
++#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
++    setCodec("UTF-8");
++#else
+     setEncoding(QStringConverter::Utf8);
++#endif
+ }
+ 
+ 

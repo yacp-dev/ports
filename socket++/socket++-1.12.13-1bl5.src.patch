@@ -1,21 +1,12 @@
---- origsrc/socketxx/Makefile.am	2026-08-18 19:41:21.000000000 +0000
-+++ src/socketxx/Makefile.am	2026-08-18 19:41:23.457450400 +0000
+--- origsrc/socketxx/Makefile.am	2026-12-09 12:52:33.000000000 +0000
++++ src/socketxx/Makefile.am	2026-12-09 12:52:34.861727800 +0000
 @@ -1,2 +1,4 @@
  SUBDIRS = socket++ doc
  
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = socket++.pc
---- origsrc/socketxx/configure.in	2026-08-18 19:41:21.000000000 +0000
-+++ src/socketxx/configure.in	2026-08-18 19:41:23.458204000 +0000
-@@ -3,7 +3,7 @@ dnl Use autoheader on this file to produ
- dnl Then use configure script to generate makefile from Makefile.in
- 
- dnl a distinct socket++ file
--AC_INIT(configure.in)
-+AC_INIT([socket++], [1.12.13])
- 
- # Details: http://sources.redhat.com/autobook/autobook/autobook_91.html
- # +1 : ? : +1  == new interface that does not break old one
+--- origsrc/socketxx/configure.in	2026-12-09 12:52:34.534227800 +0000
++++ src/socketxx/configure.in	2026-12-09 12:52:34.861727800 +0000
 @@ -23,7 +23,7 @@ VERSION=$SOCKET_VERSION
  PACKAGE=socket
  
@@ -31,14 +22,14 @@
  dnl generate output files
 -AC_OUTPUT(Makefile socket++/Makefile doc/Makefile test/Makefile)
 +AC_OUTPUT(Makefile socket++/Makefile doc/Makefile test/Makefile socket++.pc)
---- origsrc/socketxx/doc/Makefile.am	2026-08-18 19:41:21.000000000 +0000
-+++ src/socketxx/doc/Makefile.am	2026-08-18 19:41:23.460231200 +0000
+--- origsrc/socketxx/doc/Makefile.am	2026-12-09 12:52:33.000000000 +0000
++++ src/socketxx/doc/Makefile.am	2026-12-09 12:52:34.863753400 +0000
 @@ -1,2 +1 @@
 -info_TEXINFOS = socket++.texi
 -
 +# info_TEXINFOS = socket++.texi
---- origsrc/socketxx/socket++/Makefile.am	2026-08-18 19:41:21.000000000 +0000
-+++ src/socketxx/socket++/Makefile.am	2026-08-18 19:41:23.461485200 +0000
+--- origsrc/socketxx/socket++/Makefile.am	2026-12-09 12:52:33.000000000 +0000
++++ src/socketxx/socket++/Makefile.am	2026-12-09 12:52:34.863753400 +0000
 @@ -24,6 +24,6 @@ libsocketinclude_HEADERS = \
  	smtp.h \
  	ftp.h \
@@ -47,8 +38,8 @@
 +libsocket___la_LDFLAGS = -no-undefined -version-info @LIBSOCKET_SO_VERSION@
  libsocket___la_LIBADD =
  
---- origsrc/socketxx/socket++/local.h	2026-08-18 19:41:21.000000000 +0000
-+++ src/socketxx/socket++/local.h	2026-08-18 19:41:23.462258000 +0000
+--- origsrc/socketxx/socket++/local.h	2026-12-09 12:52:33.000000000 +0000
++++ src/socketxx/socket++/local.h	2026-12-09 12:52:34.863753400 +0000
 @@ -89,12 +89,14 @@ extern "C" unsigned long inet_addr (cons
  // arpa/in.h does not provide a protype for the following
  extern "C" char* inet_ntoa (in_addr ina);
@@ -64,8 +55,8 @@
  
  #ifdef __osf__
    extern "C" {
---- origsrc/socketxx/socket++/sig.cpp	2026-08-18 19:41:21.000000000 +0000
-+++ src/socketxx/socket++/sig.cpp	2026-08-18 19:41:23.463497800 +0000
+--- origsrc/socketxx/socket++/sig.cpp	2026-12-09 12:52:33.000000000 +0000
++++ src/socketxx/socket++/sig.cpp	2026-12-09 12:52:34.865778300 +0000
 @@ -153,6 +153,7 @@ void sig::sysresume (int signo, bool set
      sa.sa_flags = 0;
    }
@@ -82,8 +73,8 @@
  }
  
  struct procsig {
---- origsrc/socketxx/socket++/sockstream.cpp	2026-08-18 19:41:21.000000000 +0000
-+++ src/socketxx/socket++/sockstream.cpp	2026-08-18 19:41:23.464284000 +0000
+--- origsrc/socketxx/socket++/sockstream.cpp	2026-12-09 12:52:33.000000000 +0000
++++ src/socketxx/socket++/sockstream.cpp	2026-12-09 12:52:34.865778300 +0000
 @@ -233,8 +233,10 @@ bool sockerr::benign () const
  // On FreeBSD (and probably on Linux too) 
  // EAGAIN has the same value as EWOULDBLOCK
@@ -109,7 +100,7 @@
  // return the old pgrp
  {
    int old = pgrp ();
-+#if defined(SIOCGPGRP)
++#if defined(SIOCSPGRP)
    if (::ioctl (rep->sock, SIOCSPGRP, &new_pgrp) == -1)
 +#endif
      throw sockerr (errno, "sockbuf::pgrp", sockname.c_str());
@@ -130,8 +121,8 @@
        throw sockerr (errno, "sockbuf::closeonexec", sockname.c_str());
    }
  }
---- origsrc/socketxx/socket++/sockstream.h	2026-08-18 19:41:21.000000000 +0000
-+++ src/socketxx/socket++/sockstream.h	2026-08-18 19:41:23.466312500 +0000
+--- origsrc/socketxx/socket++/sockstream.h	2026-12-09 12:52:33.000000000 +0000
++++ src/socketxx/socket++/sockstream.h	2026-12-09 12:52:34.867798200 +0000
 @@ -138,8 +138,10 @@ public:
      msg_dontroute	= MSG_DONTROUTE,
  
@@ -144,7 +135,7 @@
    enum shuthow {
      shut_read,
 --- origsrc/socketxx/socket++.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/socketxx/socket++.pc.in	2026-08-18 19:41:23.467524800 +0000
++++ src/socketxx/socket++.pc.in	2026-12-09 12:52:34.867798200 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@

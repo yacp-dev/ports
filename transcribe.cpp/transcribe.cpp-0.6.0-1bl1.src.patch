@@ -1,0 +1,34 @@
+--- origsrc/transcribe.cpp-0.6.0/CMakeLists.txt	2026-12-07 13:56:22.000000000 +0000
++++ src/transcribe.cpp-0.6.0/CMakeLists.txt	2026-12-09 00:00:01.658126500 +0000
+@@ -448,7 +448,11 @@ if(WIN32)
+ endif()
+ 
+ # ggml's CMake declares its own warning flags; let it.
+-add_subdirectory(ggml)
++# The bundled ggml is patched, so link it into libtranscribe statically and
++# leave it uninstalled, not to collide with the system ggml.
++set(BUILD_SHARED_LIBS OFF)
++add_subdirectory(ggml EXCLUDE_FROM_ALL)
++unset(BUILD_SHARED_LIBS)
+ 
+ # -----------------------------------------------------------------------------
+ # Subdirs
+@@ -479,3 +483,18 @@ endif()
+ if(TRANSCRIBE_INSTALL AND NOT SKBUILD)
+     include(cmake/transcribe-install.cmake)
+ endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/transcribe.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: transcribe
++Description: Speech-to-text inference for 16+ model families with ggml
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -ltranscribe
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/transcribe.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

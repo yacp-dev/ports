@@ -3,7 +3,8 @@ SRC_URI="https://github.com/BelledonneCommunications/${PN}/archive/refs/tags/${P
 
 CATEGORY="Libs"
 SUMMARY="Opensource implementation of ZRTP keys exchange protocol"
-DESCRIPTION="BZRTP is an opensource implementation of ZRTP keys exchange protocol."
+DESCRIPTION="BZRTP is an opensource implementation of ZRTP keys exchange
+protocol."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
@@ -20,10 +21,16 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
-	-DCMAKE_MODULES_INSTALL_DIR:PATH=/usr/lib/cmake/${PN}
 	-DENABLE_STRICT:BOOL=OFF
 	-DENABLE_UNIT_TESTS:BOOL=ON
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/VERSION 5\.4\.0 LANGUAGES/VERSION ${PV} LANGUAGES/" CMakeLists.txt
+}
 
 src_test()
 {
@@ -54,3 +61,5 @@ libbzrtp_devel_CONTENTS="
 bzrtp_SUMMARY="${SUMMARY} (utilities)"
 libbzrtp0_SUMMARY="${SUMMARY} (runtime)"
 libbzrtp_devel_SUMMARY="${SUMMARY} (development)"
+
+libbzrtp_devel_REQUIRES="libsqlite3-devel"

@@ -3,8 +3,8 @@ SRC_URI="https://github.com/BelledonneCommunications/${PN}/archive/refs/tags/${P
 
 CATEGORY="Libs"
 SUMMARY="Belledonne Communications' language recognition library"
-DESCRIPTION="Belr is Belledonne Communications' language recognition library, written in
-C++11."
+DESCRIPTION="Belr is Belledonne Communications' language recognition library,
+written in C++11."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
@@ -20,9 +20,15 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
-	-DCMAKE_MODULES_INSTALL_DIR:PATH=/usr/lib/cmake/${PN}
 	-DENABLE_STRICT:BOOL=OFF
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/^project(Belr VERSION [0-9.]*/project(Belr VERSION ${PV}/" CMakeLists.txt
+}
 
 src_test()
 {
@@ -53,3 +59,4 @@ libbelr_devel_CONTENTS="
 belr_SUMMARY="${SUMMARY} (utilities)"
 libbelr1_SUMMARY="${SUMMARY} (runtime)"
 libbelr_devel_SUMMARY="${SUMMARY} (development)"
+libbelr_devel_REQUIRES="libbctoolbox-devel"

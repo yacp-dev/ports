@@ -1,12 +1,13 @@
-HOMEPAGE="https://github.com/Sapd/${PN}"
-SRC_URI="https://github.com/Sapd/${PN}/archive/refs/tags/${PV}.tar.gz"
+HOMEPAGE="https://github.com/Sapd/HeadsetControl"
+SRC_URI="https://github.com/Sapd/HeadsetControl/archive/refs/tags/${PV}.tar.gz"
+SRC_DIR="HeadsetControl-${PV}"
 
 CATEGORY="Audio"
 SUMMARY="Tool to control certain aspects of USB-connected headsets"
-DESCRIPTION="A tool to control certain aspects of USB-connected headsets on Linux.
-Currently, support is provided for adjusting sidetone, getting battery state,
-controlling LEDs, and setting the inactive time. See below for which headset
-supports which feature."
+DESCRIPTION="A tool to control certain aspects of USB-connected headsets on
+Linux. Currently, support is provided for adjusting sidetone, getting battery
+state, controlling LEDs, and setting the inactive time. See below for which
+headset supports which feature."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
@@ -32,6 +33,10 @@ src_test()
 
 DOCS="
 	license
+	README.md
+"
+DIFF_EXCLUDES="
+	version.h
 "
 
 PKG_NAMES="
@@ -39,7 +44,7 @@ PKG_NAMES="
 	libheadsetcontrol1
 	libheadsetcontrol-devel
 "
-HeadsetControl_CONTENTS="
+headsetcontrol_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
@@ -50,7 +55,7 @@ libheadsetcontrol_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
-HeadsetControl_SUMMARY="${SUMMARY} (utilities)"
+headsetcontrol_SUMMARY="${SUMMARY} (utilities)"
 libheadsetcontrol1_SUMMARY="${SUMMARY} (runtime)"
 libheadsetcontrol_devel_SUMMARY="${SUMMARY} (development)"
 

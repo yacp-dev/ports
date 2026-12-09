@@ -7,7 +7,7 @@ DESCRIPTION="${SUMMARY}"
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
-# LICENSE_URI=""
+LICENSE_URI="https://spdx.org/licenses/BSD-3-Clause.txt"
 
 BUILD_REQUIRES="
 	libbctoolbox-devel
@@ -15,9 +15,11 @@ BUILD_REQUIRES="
 
 inherit cmake
 
+# Cygwin's iconv() takes char **, not const char ** (corec defaults ICONV_CONST to const)
+CFLAGS+=" -DICONV_CONST="
+
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
-	-DCMAKE_MODULES_INSTALL_DIR:PATH=/usr/lib/cmake/${PN}
 	-DCMAKE_INSTALL_INCLUDEDIR:PATH=/usr/include/${PN}
 "
 
@@ -39,3 +41,6 @@ libbcmatroska2_devel_CONTENTS="
 bcmatroska2_SUMMARY="${SUMMARY} (licensing & readmes)"
 libbcmatroska2_0_SUMMARY="${SUMMARY} (runtime)"
 libbcmatroska2_devel_SUMMARY="${SUMMARY} (development)"
+libbcmatroska2_devel_REQUIRES="
+	libbctoolbox-devel
+"

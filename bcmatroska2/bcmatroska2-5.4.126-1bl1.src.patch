@@ -1,0 +1,41 @@
+--- origsrc/bcmatroska2-5.4.126/CMakeLists.txt	2025-04-14 09:07:41.000000000 +0000
++++ src/bcmatroska2-5.4.126/CMakeLists.txt	2026-12-09 10:42:24.080036900 +0000
+@@ -74,7 +74,7 @@ install(FILES ${PROJECT_BINARY_DIR}/bcma
+ add_subdirectory(build)
+ 
+ include(CMakePackageConfigHelpers)
+-set(CMAKE_MODULES_INSTALL_DIR "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/cmake")
++set(CMAKE_MODULES_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
+ configure_package_config_file("${PROJECT_NAME}Config.cmake.in" "${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
+ 	INSTALL_DESTINATION "${CMAKE_MODULES_INSTALL_DIR}"
+ 	NO_SET_AND_CHECK_MACRO
+@@ -93,3 +93,18 @@ install(EXPORT ${PROJECT_NAME}Targets
+ 	FILE "${PROJECT_NAME}Targets.cmake"
+ 	DESTINATION ${CMAKE_MODULES_INSTALL_DIR}
+ )
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/bcmatroska2.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=${CMAKE_INSTALL_FULL_INCLUDEDIR}
++
++Name: bcmatroska2
++Description: Matroska library for mediastreamer2
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lbcmatroska2
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/bcmatroska2.pc"
++	DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/bcmatroska2-5.4.126/corec/corec/portab.h	2025-04-14 09:07:41.000000000 +0000
++++ src/bcmatroska2-5.4.126/corec/corec/portab.h	2026-12-09 10:42:24.080036900 +0000
+@@ -341,7 +341,7 @@ typedef unsigned char uint_fast8_t;
+ typedef signed long long int_fast64_t;
+ typedef unsigned long long uint_fast64_t;
+ 
+-#elif !defined(__GLIBC__) && !defined(__MINGW32__) && !defined(TARGET_PS2SDK) && !defined(TARGET_IPHONE) && !defined(TARGET_ANDROID) && !defined(__FreeBSD__) && !defined(__QNXNTO__)
++#elif !defined(__GLIBC__) && !defined(__MINGW32__) && !defined(TARGET_PS2SDK) && !defined(TARGET_IPHONE) && !defined(TARGET_ANDROID) && !defined(__FreeBSD__) && !defined(__QNXNTO__) && !defined(__CYGWIN__)
+ 
+ #include <inttypes.h>
+ 

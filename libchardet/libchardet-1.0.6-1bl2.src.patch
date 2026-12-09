@@ -1,23 +1,5 @@
---- origsrc/libchardet-1.0.6/Makefile.am	2021-05-13 20:05:33.000000000 +0000
-+++ src/libchardet-1.0.6/Makefile.am	2021-05-28 02:50:46.780222700 +0000
-@@ -41,6 +41,15 @@ bin_SCRIPTS = chardet-config
- pkgconfigdir=$(libdir)/pkgconfig
- pkgconfig_DATA = chardet.pc
- 
-+check_PROGRAMS = sample sample1
-+sample_SOURCES = test/sample.c
-+sample_CPPFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/include
-+sample_LDADD = src/libchardet.la
-+sample1_SOURCES = test/sample.c
-+sample1_CPPFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/include
-+sample1_LDADD = src/libchardet.la
-+TESTS = $(check_PROGRAMS)
-+
- DISTCLEANFILES += *.bz2 aclocal.m4 *~
- 
- test-install:
 --- origsrc/libchardet-1.0.6/chardet-config.in	2021-05-13 20:05:33.000000000 +0000
-+++ src/libchardet-1.0.6/chardet-config.in	2021-05-28 02:50:46.780222700 +0000
++++ src/libchardet-1.0.6/chardet-config.in	2026-12-09 23:24:52.842039700 +0000
 @@ -4,7 +4,6 @@ prefix="@prefix@"
  exec_prefix="@exec_prefix@"
  exec_prefix_set=no
@@ -36,7 +18,7 @@
  	case "$1" in
  		-*=*) optarg=`echo "$1" | sed 's/[-_a-zA-Z0-9]*=//'` ;;
 --- origsrc/libchardet-1.0.6/configure.ac	2021-05-13 20:05:33.000000000 +0000
-+++ src/libchardet-1.0.6/configure.ac	2021-05-28 02:50:46.780222700 +0000
++++ src/libchardet-1.0.6/configure.ac	2026-12-09 23:24:52.843288800 +0000
 @@ -40,8 +40,8 @@ AC_PROG_INSTALL
  AC_PROG_LN_S
  AC_PROG_AWK
@@ -49,7 +31,7 @@
  AC_PATH_PROG(PERL, perl)
  if test ! -f "$ac_cv_path_PERL"; then
 --- origsrc/libchardet-1.0.6/src/Makefile.am	2021-05-13 20:05:33.000000000 +0000
-+++ src/libchardet-1.0.6/src/Makefile.am	2021-05-28 02:50:46.780222700 +0000
++++ src/libchardet-1.0.6/src/Makefile.am	2026-12-09 23:24:52.844049100 +0000
 @@ -65,7 +65,7 @@ noinst_HEADERS = CharDistribution.h \
  
  AM_CFLAGS = -Wall @CFLAGS@
@@ -65,3 +47,14 @@
  		nsUniversalDetector.cpp chardet.cpp
 -libchardet_la_CPPFLAGS = -I../include
 +libchardet_la_CPPFLAGS = -I$(top_srcdir)/include
+--- origsrc/libchardet-1.0.6/test/Makefile.am	2021-05-13 20:05:33.000000000 +0000
++++ src/libchardet-1.0.6/test/Makefile.am	2026-12-09 23:24:52.844049100 +0000
+@@ -29,7 +29,7 @@
+ 
+ AM_CLFAGS = -Wall
+ AM_CPPFLAGS = -I$(top_srcdir)/src -I$(top_srcdir)/include
+-LDADD = $(top_srcdir)/src/libchardet.la
++LDADD = $(top_builddir)/src/libchardet.la
+ 
+ ctests = bom-test sample sample1
+ TESTS = $(ctests)

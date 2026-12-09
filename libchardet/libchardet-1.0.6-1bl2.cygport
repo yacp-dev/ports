@@ -1,14 +1,18 @@
 HOMEPAGE="https://github.com/Joungkyun/${PN}"
 SRC_URI="https://github.com/Joungkyun/${PN}/archive/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libc/libchardet/1.0.6-2/debian/patches/fix-pkgconfig.patch
+	https://sources.debian.org/data/main/libc/libchardet/1.0.6-2/debian/patches/fix-manpages.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Mozilla's Universal Charset Detector C/C++ API"
-DESCRIPTION="libchardet is based on Mozilla Universal Charset Detector library and, detects
-the character set used to encode data."
+DESCRIPTION="libchardet is based on Mozilla Universal Charset Detector
+library and, detects the character set used to encode data."
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+LICENSE="MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
+LICENSE_URI="LICENSE"
 
 DIFF_EXCLUDES="
 	chardet-config.h
@@ -23,7 +27,7 @@ libchardet_CONTENTS="
 	usr/share/doc
 "
 libchardet1_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygchardet-1.dll
 "
 libchardet_devel_CONTENTS="
 	usr/bin/*-config

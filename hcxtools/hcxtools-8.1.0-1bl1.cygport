@@ -3,9 +3,9 @@ SRC_URI="https://github.com/ZerBea/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Utils"
 SUMMARY="Small set of tools convert packets from captures"
-DESCRIPTION="Small set of tools convert packets from captures (h = hash, c = capture,
-convert and calculate candidates, x = different hashtypes) for the use with
-latest hashcat or John the Ripper. The tools are 100% compatible to hashcat
+DESCRIPTION="Small set of tools convert packets from captures (h = hash, c =
+capture, convert and calculate candidates, x = different hashtypes) for the use
+with latest hashcat or John the Ripper. The tools are 100% compatible to hashcat
 and John the Ripper and recommended by hashcat. This branch is pretty closely
 synced to hashcat git branch (that means: latest hcxtools matching on latest
 hashcat beta) and John the Ripper git branch (bleeding-jumbo)."
@@ -20,20 +20,26 @@ BUILD_REQUIRES="
 	zlib-devel
 "
 
-inherit meson
-
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
 	cd ${origsrcdir}/${SRC_DIR}
-	verbose sed -i -e "s/^  version: '[^']*',/  version: '${PV}',/" meson.build
+	# Cygwin has no net/ethernet.h; only ETH_ALEN is used from it
+	verbose sed -i -e 's|^#include <net/ethernet.h>$|#ifndef ETH_ALEN\n#define ETH_ALEN 6\n#endif|' hcxhashtool.c
+}
+
+src_compile()
+{
+	lndirs
+	cd ${B}
+	cygmake
 }
 
 src_test()
 {
-	cd ${S}/_build.${CHOST}
+	cd ${B}
 	local t out
-	for t in hcxeiutool hcxhash2cap hcxhashtool hcxpcapngtool hcxpmktool hcxpsktool hcxwltool
+	for t in hcxeiutool hcxhash2cap hcxhashtool hcxpcapngtool hcxpmktool hcxpottool hcxpsktool hcxwltool
 	do
 		out=$(./${t}.exe --version) || return 1
 		echo "${out}"
@@ -43,9 +49,11 @@ src_test()
 
 src_install()
 {
-	cd ${S}
-	meson_install
-	doman man/*.1
+	cd ${B}
+	# Cygwin's install has no -D
+	verbose mkdir -p ${D}/usr/bin
+	cyginstall
+	doman ${S}/man/*.1
 }
 
 DOCS="

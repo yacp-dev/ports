@@ -1,0 +1,43 @@
+--- origsrc/bzrtp-5.4.130/CMakeLists.txt	2026-12-09 10:20:56.128559800 +0000
++++ src/bzrtp-5.4.130/CMakeLists.txt	2026-12-09 10:20:56.429127700 +0000
+@@ -117,7 +117,7 @@ if(ENABLE_PACKAGE_SOURCE)
+ endif()
+ 
+ include(CMakePackageConfigHelpers)
+-set(CMAKE_MODULES_INSTALL_DIR "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/cmake")
++set(CMAKE_MODULES_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/bzrtp")
+ configure_package_config_file("cmake/${PROJECT_NAME}Config.cmake.in" "${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
+ 	INSTALL_DESTINATION "${CMAKE_MODULES_INSTALL_DIR}"
+ 	NO_SET_AND_CHECK_MACRO
+@@ -139,3 +139,20 @@ install(EXPORT ${PROJECT_NAME}Targets
+ 	FILE "${PROJECT_NAME}Targets.cmake"
+ 	DESTINATION ${CMAKE_MODULES_INSTALL_DIR}
+ )
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libbzrtp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libbzrtp
++Description: Implement the ZRTP Media Path Key agreement for unicast secure RTP
++Version: ${PROJECT_VERSION}
++Requires: bctoolbox
++Libs: -L\${libdir} -lbzrtp
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libbzrtp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/bzrtp-5.4.130/src/CMakeLists.txt	2026-06-23 07:10:07.000000000 +0000
++++ src/bzrtp-5.4.130/src/CMakeLists.txt	2026-12-09 10:20:56.430401200 +0000
+@@ -42,7 +42,7 @@ bc_apply_compile_flags(BZRTP_CPP_SOURCE_
+ set(BZRTP_SOURCE_FILES ${BZRTP_C_SOURCE_FILES} ${BZRTP_CXX_SOURCE_FILES})
+ 
+ add_library(bzrtp ${BZRTP_SOURCE_FILES})
+-set_target_properties(bzrtp PROPERTIES VERSION 0)
++set_target_properties(bzrtp PROPERTIES SOVERSION 0)
+ target_include_directories(bzrtp PUBLIC
+ 	$<INSTALL_INTERFACE:include>
+ 	$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>

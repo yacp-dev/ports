@@ -1,5 +1,5 @@
---- origsrc/imgui-1.93.0/CMakeLists.txt	2026-11-18 00:30:04.979524800 +0000
-+++ src/imgui-1.93.0/CMakeLists.txt	2026-11-18 00:30:05.685766000 +0000
+--- origsrc/imgui-1.93.1/CMakeLists.txt	2026-12-09 13:24:52.101630000 +0000
++++ src/imgui-1.93.1/CMakeLists.txt	2026-12-09 13:24:52.803191900 +0000
 @@ -32,7 +32,7 @@ target_compile_features(${PROJECT_NAME}
  
  if(IMGUI_BUILD_ALLEGRO5_BINDING)
@@ -42,7 +42,7 @@
  install(
      TARGETS ${PROJECT_NAME}
      EXPORT ${PROJECT_NAME}_target
-@@ -271,11 +278,18 @@ endif()
+@@ -271,11 +278,27 @@ endif()
  include(CMakePackageConfigHelpers)
  configure_package_config_file(imgui-config.cmake.in imgui-config.cmake INSTALL_DESTINATION share/imgui)
  
@@ -57,22 +57,18 @@
 +    DESTINATION lib/cmake/${PROJECT_NAME}
  )
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/imgui.pc.in ${CMAKE_BINARY_DIR}/imgui.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/imgui.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/imgui-1.93.0/imgui.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/imgui-1.93.0/imgui.pc.in	2026-11-18 00:30:05.685766000 +0000
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/imgui.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: imgui
 +Description: Bloat-free Graphical User interface for C++ with minimal dependencies
-+Version: @VERSION@
-+Libs: -L${libdir} -limgui
-+Cflags: -I${includedir}
++Version: ${VERSION}
++Libs: -L\${libdir} -limgui
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/imgui.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

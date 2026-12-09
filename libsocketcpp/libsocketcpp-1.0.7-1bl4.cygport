@@ -2,9 +2,9 @@ HOMEPAGE="https://sourceforge.net/projects/libsocket/"
 SRC_URI="mirror://sourceforge/libsocket/${P}.tar.gz"
 
 CATEGORY="Net"
-SUMMARY="C++ class/library which allows you to easily create client/server applications for either TCP or UDP"
-DESCRIPTION="Libsocketcpp provides a easy-to-use C++ class. With this class, TCP and UDP
-functionality can be added to any program quickly and easily."
+SUMMARY="C++ class library for easily creating TCP/UDP client/server applications"
+DESCRIPTION="Libsocketcpp provides a easy-to-use C++ class. With this class, TCP
+and UDP functionality can be added to any program quickly and easily."
 
 LICENSE="LGPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
@@ -14,13 +14,21 @@ CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
 	cd ${origsrcdir}/${SRC_DIR}
+	sed -i "s/^AC_INIT(configure.in)/AC_INIT([libsocketcpp], [${PV}])/" configure.in
 	rm -f aclocal.m4 acinclude.m4 configure
 	find . -name Makefile.in | xargs rm -f
 }
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+src_test()
+{
+	cd ${B}/src
+	# tcptest reads a host name from stdin; an unresolvable one makes it exit 1
+	# after creating a socket through the library
+	local status=0
+	verbose ./tcptest.exe <<<"invalid.invalid" > tcptest.out || status=$?
+	cat tcptest.out
+	[ ${status} -eq 1 ] && grep -q "TCPSocket::Create()...OK!" tcptest.out
+}
 
 PKG_NAMES="
 	${PN}

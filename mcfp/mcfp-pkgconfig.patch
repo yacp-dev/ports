@@ -1,0 +1,27 @@
+Install libmcfp.pc, which upstream does not provide.
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -171,6 +171,21 @@
+     "${CMAKE_CURRENT_BINARY_DIR}/mcfp-config-version.cmake"
+     DESTINATION lib/cmake/mcfp)
+ 
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libmcfp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libmcfp
++Description: Library for parsing command line arguments and configuration files
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lmcfp
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libmcfp.pc"
++    DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+ set(generator -G "${CMAKE_GENERATOR}")
+ 
+ if(CMAKE_GENERATOR_TOOLSET)

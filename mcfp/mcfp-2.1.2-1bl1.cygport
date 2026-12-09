@@ -1,8 +1,9 @@
-HOMEPAGE="https://github.com/mhekkel/${PN}"
-SRC_URI="https://github.com/mhekkel/${PN}/archive/refs/tags/v${PV}.tar.gz"
+HOMEPAGE="https://codeberg.org/mlhekkelman/${PN}"
+SRC_URI="https://codeberg.org/mlhekkelman/${PN}/archive/v${PV}.tar.gz"
 PATCH_URI="
-	libmcfp-pkgconfig.patch
+	mcfp-pkgconfig.patch
 "
+SRC_DIR="mcfp"
 
 CATEGORY="Libs"
 SUMMARY="Library for parsing command line arguments and configuration files"
@@ -25,16 +26,17 @@ CYGCMAKE_ARGS="
 
 DOCS="
 	CHANGELOG.md
+	README.md
 	LICENSES/BSD-2-Clause.txt
 	LICENSES/CC0-1.0.txt
 "
 
 PKG_NAMES="
 	${PN}
-	${PN}2
-	${PN}-devel
+	lib${PN}2
+	lib${PN}-devel
 "
-libmcfp_CONTENTS="
+mcfp_CONTENTS="
 	usr/share
 "
 libmcfp2_CONTENTS="
@@ -44,6 +46,6 @@ libmcfp_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
-libmcfp_SUMMARY="${SUMMARY} (licensing & readmes)"
+mcfp_SUMMARY="${SUMMARY} (licensing & readmes)"
 libmcfp2_SUMMARY="${SUMMARY} (runtime)"
 libmcfp_devel_SUMMARY="${SUMMARY} (development)"

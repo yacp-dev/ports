@@ -1,0 +1,58 @@
+HOMEPAGE="https://github.com/hstraub/socketxx"
+GIT_URI="https://github.com/hstraub/socketxx.git"
+GIT_REV="3f11c211f2b58cecd0d8e1d072669d43424778d6"
+GIT_BRANCH="V${PV}"
+
+CATEGORY="Net"
+SUMMARY="C++ interface for sockets"
+DESCRIPTION="Socket++ library defines a family of C++ classes that can be used
+more effectively than directly calling the underlying low-level system
+functions."
+
+LICENSE="LicenseRef-socketxx"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-socketxx"
+LICENSE_URI="COPYING"
+
+inherit git
+
+DOCS="
+	README2
+	README3
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/^AC_INIT(configure.in)/AC_INIT([socket++], [${PV}])/" configure.in
+}
+
+src_test()
+{
+	cd ${B}
+	export PATH=${B}/socket++/.libs:${PATH}
+	verbose ${CXX:-g++} -I${S} -I${S}/socket++ -I${B}/socket++ \
+		${S}/test/tsockpair.C -L${B}/socket++/.libs -lsocket++ \
+		-o tsockpair.exe
+	verbose ./tsockpair.exe a b | tee tsockpair.out
+	grep -q "Child received 3 strings" tsockpair.out
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+socket___CONTENTS="
+	usr/share
+"
+libsocket__1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libsocket___devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+socket___SUMMARY="${SUMMARY} (licensing & readmes)"
+libsocket__1_SUMMARY="${SUMMARY} (runtime)"
+libsocket___devel_SUMMARY="${SUMMARY} (development)"

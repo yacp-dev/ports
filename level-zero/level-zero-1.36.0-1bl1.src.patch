@@ -1,7 +1,7 @@
---- origsrc/level-zero-1.35.0/CMakeLists.txt	2026-10-26 21:47:49.000000000 +0000
-+++ src/level-zero-1.35.0/CMakeLists.txt	2026-11-10 00:16:23.617981800 +0000
-@@ -16,42 +16,46 @@ endif()
- project(level-zero VERSION 1.35.0)
+--- origsrc/level-zero-1.36.0/CMakeLists.txt	2026-11-13 21:55:40.000000000 +0000
++++ src/level-zero-1.36.0/CMakeLists.txt	2026-12-09 23:02:48.998232100 +0000
+@@ -16,25 +16,27 @@ endif()
+ project(level-zero VERSION 1.36.0)
  include(GNUInstallDirs)
  
 -find_package(Git)
@@ -47,36 +47,7 @@
  endif()
  add_definitions(-DLOADER_VERSION_SHA="${VERSION_SHA}")
  
- include(FetchContent)
- 
- if(BUILD_L0_LOADER_TESTS)
--	set(INSTALL_GTEST OFF)
--    FetchContent_Declare(
--        googletest
--        GIT_REPOSITORY https://github.com/google/googletest.git
--        GIT_TAG        v1.14.0
--    )
--    add_library(GTest::GTest INTERFACE IMPORTED)
--    target_link_libraries(GTest::GTest INTERFACE gtest_main)
--
--	FetchContent_MakeAvailable(googletest)
-+    find_package(GTest)
-+    if (NOT GTest_FOUND)
-+        set(INSTALL_GTEST OFF)
-+        FetchContent_Declare(
-+            googletest
-+            GIT_REPOSITORY https://github.com/google/googletest.git
-+            GIT_TAG        v1.14.0
-+        )
-+        add_library(GTest::GTest INTERFACE IMPORTED)
-+        target_link_libraries(GTest::GTest INTERFACE gtest_main)
- 
-+        FetchContent_MakeAvailable(googletest)
-+    endif()
- 	enable_testing()
- endif()
- 
-@@ -204,7 +208,9 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRE
+@@ -210,7 +212,9 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRE
        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Werror")
      endif()
    else()
@@ -87,8 +58,8 @@
    endif()
  endif()
  
---- origsrc/level-zero-1.35.0/source/inc/ze_util.h	2026-10-26 21:47:49.000000000 +0000
-+++ src/level-zero-1.35.0/source/inc/ze_util.h	2026-11-10 00:16:23.618491200 +0000
+--- origsrc/level-zero-1.36.0/source/inc/ze_util.h	2026-11-13 21:55:40.000000000 +0000
++++ src/level-zero-1.36.0/source/inc/ze_util.h	2026-12-09 23:02:48.998232100 +0000
 @@ -41,7 +41,9 @@ inline void getLastErrorString(std::stri
  #  define putenv_safe _putenv
  #  define strdup_safe _strdup
@@ -110,24 +81,24 @@
  #elif !defined(WIN32)
  #  define MAKE_LIBRARY_NAME(NAME, VERSION)    "lib" NAME ".so." VERSION
  #  define MAKE_LAYER_NAME(NAME)    "lib" NAME ".so." L0_VALIDATION_LAYER_SUPPORTED_VERSION
---- origsrc/level-zero-1.35.0/source/level-zero.pc.in	2026-10-26 21:47:49.000000000 +0000
-+++ src/level-zero-1.35.0/source/level-zero.pc.in	2026-11-10 00:16:23.619991300 +0000
+--- origsrc/level-zero-1.36.0/source/level-zero.pc.in	2026-11-13 21:55:40.000000000 +0000
++++ src/level-zero-1.36.0/source/level-zero.pc.in	2026-12-09 23:02:48.999902600 +0000
 @@ -1,4 +1,4 @@
 -prefix=${pcfiledir}/@pkgconfig_prefix@
 +prefix=@CMAKE_INSTALL_PREFIX@
  includedir=${prefix}/@pkgconfig_include_dir@
  libdir=${prefix}/@pkgconfig_lib_dir@
  
---- origsrc/level-zero-1.35.0/source/libze_loader.pc.in	2026-10-26 21:47:49.000000000 +0000
-+++ src/level-zero-1.35.0/source/libze_loader.pc.in	2026-11-10 00:16:23.620498800 +0000
+--- origsrc/level-zero-1.36.0/source/libze_loader.pc.in	2026-11-13 21:55:40.000000000 +0000
++++ src/level-zero-1.36.0/source/libze_loader.pc.in	2026-12-09 23:02:49.000247500 +0000
 @@ -1,4 +1,4 @@
 -prefix=${pcfiledir}/@pkgconfig_prefix@
 +prefix=@CMAKE_INSTALL_PREFIX@
  includedir=${prefix}/@pkgconfig_include_dir@
  libdir=${prefix}/@pkgconfig_lib_dir@
  
---- origsrc/level-zero-1.35.0/source/loader/linux/driver_discovery_lin.cpp	2026-10-26 21:47:49.000000000 +0000
-+++ src/level-zero-1.35.0/source/loader/linux/driver_discovery_lin.cpp	2026-11-10 00:16:23.620498800 +0000
+--- origsrc/level-zero-1.36.0/source/loader/linux/driver_discovery_lin.cpp	2026-11-13 21:55:40.000000000 +0000
++++ src/level-zero-1.36.0/source/loader/linux/driver_discovery_lin.cpp	2026-12-09 23:02:49.000247500 +0000
 @@ -168,6 +168,17 @@ std::vector<DriverLibraryPath> discoverE
            libName = libName.substr(0, dotPos);
          }
@@ -146,8 +117,8 @@
          // Now match against the core driver name (e.g., "ze_intel_gpu", "ze_intel_npu")
          // Check for exact matches or word boundaries to avoid substring false positives
          zel_driver_type_t driverType = ZEL_DRIVER_TYPE_FORCE_UINT32;
---- origsrc/level-zero-1.35.0/source/loader/ze_loader.cpp	2026-10-26 21:47:49.000000000 +0000
-+++ src/level-zero-1.35.0/source/loader/ze_loader.cpp	2026-11-10 00:16:23.622506300 +0000
+--- origsrc/level-zero-1.36.0/source/loader/ze_loader.cpp	2026-11-13 21:55:40.000000000 +0000
++++ src/level-zero-1.36.0/source/loader/ze_loader.cpp	2026-12-09 23:02:49.002265400 +0000
 @@ -579,7 +579,7 @@ namespace loader
              if( NULL != handle )
              {
@@ -193,8 +164,8 @@
                  struct link_map *dlinfo_map;
                  if (dlinfo(tracingLayer, RTLD_DI_LINKMAP, &dlinfo_map) == 0) {
                      debug_trace_message("Tracing Layer Library Path (resolved): ", std::string(dlinfo_map->l_name));
---- origsrc/level-zero-1.35.0/test/CMakeLists.txt	2026-10-26 21:47:49.000000000 +0000
-+++ src/level-zero-1.35.0/test/CMakeLists.txt	2026-11-10 00:16:23.622506300 +0000
+--- origsrc/level-zero-1.36.0/test/CMakeLists.txt	2026-11-13 21:55:40.000000000 +0000
++++ src/level-zero-1.36.0/test/CMakeLists.txt	2026-12-09 23:02:49.002265400 +0000
 @@ -101,6 +101,19 @@ if(NOT BUILD_STATIC)
          $<TARGET_FILE_DIR:tests>/ze_fake_vpu.dll
        COMMENT "Copying null drivers to fake driver names for init_driver_unit_tests"
@@ -215,8 +186,8 @@
    else()
      add_custom_command(TARGET tests POST_BUILD
        COMMAND ${CMAKE_COMMAND} -E copy_if_different
---- origsrc/level-zero-1.35.0/test/init_driver_unit_tests.cpp	2026-10-26 21:47:49.000000000 +0000
-+++ src/level-zero-1.35.0/test/init_driver_unit_tests.cpp	2026-11-10 00:16:23.624009900 +0000
+--- origsrc/level-zero-1.36.0/test/init_driver_unit_tests.cpp	2026-11-13 21:55:40.000000000 +0000
++++ src/level-zero-1.36.0/test/init_driver_unit_tests.cpp	2026-12-09 23:02:49.004281200 +0000
 @@ -23,6 +23,8 @@ loader::driver_t createNullDriver(const
  
  #ifdef _WIN32
@@ -226,3 +197,14 @@
  #else
      driver.name = libraryPath + "lib" + name + ".so.1";
  #endif
+--- origsrc/level-zero-1.36.0/test/loader_api.cpp	2026-11-13 21:55:40.000000000 +0000
++++ src/level-zero-1.36.0/test/loader_api.cpp	2026-12-09 23:02:49.005934800 +0000
+@@ -835,7 +835,7 @@ public:
+             return;
+         }
+         int fd = -1;
+-#if defined(__linux__)
++#if !defined(_WIN32)
+         fd = mkstemp(filename);
+         const int open_error = errno;
+         if (fd == -1) {

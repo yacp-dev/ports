@@ -1,0 +1,69 @@
+HOMEPAGE="https://github.com/ess-dmsc/h5cpp"
+SRC_URI="https://github.com/ess-dmsc/h5cpp/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="C++ wrapper for the HDF5 C-library"
+DESCRIPTION="h5cpp is a modern C++ wrapper for the HDF5 C-API. It provides a
+domain-agnostic and easy-to-use interface to the full functionality of HDF5."
+
+LICENSE="LGPL-2.1-or-later AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	hdf5
+	libCatch2-devel
+	libaec-devel
+	libhdf5-devel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_INSTALL_BINDIR:PATH=bin
+	-DCMAKE_INSTALL_DATAROOTDIR:PATH=share
+	-DCMAKE_INSTALL_DOCDIR:PATH=share/doc/${PN}
+	-DCMAKE_INSTALL_INCLUDEDIR:PATH=include
+	-DCMAKE_INSTALL_LIBDIR:PATH=lib
+	-DH5CPP_BUILD_DOCS:BOOL=OFF
+	-DH5CPP_CONAN:STRING=DISABLE
+"
+
+DOCS="
+	LICENSE
+	README.md
+"
+DIFF_EXCLUDES="with_boost.hpp"
+
+src_install()
+{
+    cd ${B}
+    ninja_install
+    verbose sed -i -e 's/-llibhdf5/-lhdf5_hl -lhdf5/g' ${D}/usr/lib/pkgconfig/h5cpp.pc
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+h5cpp_CONTENTS="
+	usr/share
+"
+libh5cpp0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libh5cpp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+h5cpp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libh5cpp0_SUMMARY="${SUMMARY} (runtime)"
+libh5cpp_devel_SUMMARY="${SUMMARY} (development)"
+libh5cpp_devel_REQUIRES="
+	hdf5
+	libaec-devel
+	libhdf5-devel
+	zlib-devel
+"

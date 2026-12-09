@@ -1,0 +1,26 @@
+--- origsrc/h5cpp-0.8.0/src/h5cpp/CMakeLists.txt	2026-05-05 05:18:53.000000000 +0000
++++ src/h5cpp-0.8.0/src/h5cpp/CMakeLists.txt	2026-12-09 00:03:05.262302500 +0000
+@@ -88,11 +88,13 @@ if (H5CPP_WITH_MPI)
+   # target_link_libraries(h5cpp PUBLIC MPI::MPI_CXX)
+ endif ()
+ 
++set(SO_VERSION 0)
++
+ if (WIN32)
+   set_target_properties(h5cpp
+     PROPERTIES
+     VERSION ${PROJECT_VERSION}
+-    SO_VERSION 0
++    SOVERSION "${SO_VERSION}"
+     CXX_STANDARD_REQUIRED ON
+     OUTPUT_NAME h5cpp
+     WINDOWS_EXPORT_ALL_SYMBOLS YES
+@@ -101,7 +103,7 @@ else()
+   set_target_properties(h5cpp
+     PROPERTIES
+     VERSION ${PROJECT_VERSION}
+-    SO_VERSION 0
++    SOVERSION "${SO_VERSION}"
+     CXX_STANDARD_REQUIRED ON
+     OUTPUT_NAME h5cpp
+     )

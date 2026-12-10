@@ -1,0 +1,99 @@
+HOMEPAGE="https://github.com/lagadic/visp"
+SRC_URI="https://github.com/lagadic/visp/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/v/visp/3.7.0-18/debian/patches/0001-Fix-cxx17-detection-during-build.patch
+	https://sources.debian.org/data/main/v/visp/3.7.0-18/debian/patches/0004-Fix-visp_core.h-content-by-removing-headers-with-har.patch
+	https://sources.debian.org/data/main/v/visp/3.7.0-18/debian/patches/0007-Install-apps-only-if-they-are-build.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Visual Servoing Platform"
+DESCRIPTION="ViSP standing for Visual Servoing Platform is a modular cross
+platform library that allows prototyping and developing applications using
+visual tracking and visual servoing technics at the heart of the researches done
+by Inria Rainbow team (previously Lagadic team)."
+
+LICENSE="GPL-2.0-or-later AND GPL-3.0-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND CC0-1.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND GPL-3.0-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND CC0-1.0 AND MIT"
+LICENSE_URI="LICENSE.txt"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libCoin-devel
+	libdmtx-devel
+	libflann-devel
+	libfreenect-devel
+	libGL-devel
+	libglib2.0-devel
+	libGLU-devel
+	libgsl-devel
+	libgtk2.0-devel
+	libICE-devel
+	libjpeg-devel
+	libopencv-devel
+	libpcl-devel
+	libpng-devel
+	libqhull-devel
+	libSM-devel
+	libusb1.0-devel
+	libVTK9.7-devel
+	libX11-devel
+	libXext-devel
+	libxml2-devel
+	libzbar-devel
+	qhull
+	zlib-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DUSE_GTK2:BOOL=ON
+	-DUSE_X11:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/bin:${PATH} ninja_test
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	cd ${D}
+	sed -i -E \
+		-e 's/cyg(visp_[a-zA-Z0-9_]+)-[0-9.]+\.dll/\1/g' \
+		-e 's/cyg(vtk[a-zA-Z0-9_]+-[0-9]+\.[0-9]+)-[0-9.]+\.dll/\1/g' \
+		usr/lib/pkgconfig/${PN}.pc
+}
+
+DOCS="
+	ChangeLog.txt
+"
+
+PKG_NAMES="
+	visp
+	libvisp${PV[1]}.${PV[2]}
+	libvisp-devel
+"
+visp_CONTENTS="
+	usr/share/doc
+	usr/share/${PN}*
+"
+libvisp3_7_CONTENTS="
+	usr/bin/cyg*-${PV[1]}.${PV[2]}.dll
+"
+libvisp_devel_CONTENTS="
+	usr/bin/${PN}-config
+	usr/include
+	usr/lib
+	usr/share/man
+"
+visp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libvisp3_7_SUMMARY="${SUMMARY} (runtime)"
+libvisp_devel_SUMMARY="${SUMMARY} (development)"

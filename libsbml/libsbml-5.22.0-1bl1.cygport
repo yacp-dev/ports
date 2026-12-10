@@ -3,20 +3,21 @@ SRC_URI="https://github.com/sbmlteam/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Library for working with SBML (the Systems Biology Markup Language)"
-DESCRIPTION="LibSBML is a programming library that helps you read, write, manipulate,
-translate, and validate files and data streams in the SBML (Systems Biology
-Markup Language) format. Developers can embed the library in their
+DESCRIPTION="LibSBML is a programming library that helps you read, write,
+manipulate, translate, and validate files and data streams in the SBML (Systems
+Biology Markup Language) format. Developers can embed the library in their
 applications, saving themselves the work of implementing their own parsing,
 manipulation and validation software. At the API level, libSBML provides the
-same interface to data structures independently of whether the model
-originated in SBML Level 1, 2 or 3. LibSBML understands all Levels and
-Versions of SBML, and supports all SBML Level 3 packages."
+same interface to data structures independently of whether the model originated
+in SBML Level 1, 2 or 3. LibSBML understands all Levels and Versions of SBML,
+and supports all SBML Level 3 packages."
 
-LICENSE="LGPL-2.1-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE="LGPL-2.1-or-later AND MIT AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND MIT AND Zlib"
 LICENSE_URI="COPYING.txt"
 
 BUILD_REQUIRES="
+	check
 	libbz2-devel
 	libxml2-devel
 	zlib-devel
@@ -27,17 +28,31 @@ inherit cmake
 CYGCMAKE_ARGS="
 	-DLIBSBML_SKIP_STATIC_LIBRARY:BOOL=ON
 	-DPACKAGE_CONFIG_DIR:STRING=/usr/lib/cmake/${PN}
+	-DWITH_CHECK:BOOL=ON
 	-DWITH_EXAMPLES:BOOL=ON
 "
 
 DOCS="
 	CONTRIBUTING.md
 	FUNDING.txt
+	src/sbml/html2md/COPYING
+	src/sbml/maddy/LICENSE
 "
 HTMLDOCS="
 	COPYING.html
 	LICENSE.html
 "
+
+src_test() {
+	local status=0
+	cd ${B}
+	# the tests link against the DLL built in ${B}/src
+	PATH=${B}/src:${PATH} ninja_test || status=$?
+	# tests write temp files into the source tree
+	verbose rm -f ${S}/examples/sample-models/from-spec/level-3/enzymekinetics.xml_temp.xml \
+		${S}/src/sbml/test/test-data/tempOut.xml
+	return ${status}
+}
 
 PKG_NAMES="
 	libsbml

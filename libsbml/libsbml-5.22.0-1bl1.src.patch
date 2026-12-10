@@ -1,5 +1,5 @@
---- origsrc/libsbml-5.21.2/CMakeLists.txt	2026-09-17 07:17:17.000000000 +0000
-+++ src/libsbml-5.21.2/CMakeLists.txt	2026-10-19 05:51:39.832540200 +0000
+--- origsrc/libsbml-5.22.0/CMakeLists.txt	2026-12-01 15:12:24.000000000 +0000
++++ src/libsbml-5.22.0/CMakeLists.txt	2026-12-10 04:18:26.113636900 +0000
 @@ -555,7 +555,9 @@ if(WITH_ZLIB)
  endif(WITH_ZLIB)
  
@@ -22,8 +22,8 @@
  
  ###############################################################################
  #
---- origsrc/libsbml-5.21.2/examples/CMakeLists.txt	2026-09-17 07:17:17.000000000 +0000
-+++ src/libsbml-5.21.2/examples/CMakeLists.txt	2026-10-19 05:51:39.834300400 +0000
+--- origsrc/libsbml-5.22.0/examples/CMakeLists.txt	2026-12-01 15:12:24.000000000 +0000
++++ src/libsbml-5.22.0/examples/CMakeLists.txt	2026-12-10 04:18:26.113636900 +0000
 @@ -55,47 +55,47 @@ endif(WITH_EXAMPLES)
  # the remaining language bindings do not need to be compiled in order to run. 
  
@@ -113,8 +113,8 @@
 -install(FILES ${l3_samples} DESTINATION ${MISC_PREFIX}examples/sample-models/from-spec/level-3)
 +install(FILES ${l3_samples} DESTINATION ${MISC_PREFIX}/examples/sample-models/from-spec/level-3)
  
---- origsrc/libsbml-5.21.2/examples/c/CMakeLists.txt	2026-09-17 07:17:17.000000000 +0000
-+++ src/libsbml-5.21.2/examples/c/CMakeLists.txt	2026-10-19 05:51:39.836317900 +0000
+--- origsrc/libsbml-5.22.0/examples/c/CMakeLists.txt	2026-12-01 15:12:24.000000000 +0000
++++ src/libsbml-5.22.0/examples/c/CMakeLists.txt	2026-12-10 04:18:26.115653800 +0000
 @@ -69,8 +69,11 @@ foreach(example
  )
  	add_executable(example_c_${example} ${example}.c util.c)
@@ -128,8 +128,8 @@
  endforeach()
  
  # run examples as test 
---- origsrc/libsbml-5.21.2/examples/c++/CMakeLists.txt	2026-09-17 07:17:17.000000000 +0000
-+++ src/libsbml-5.21.2/examples/c++/CMakeLists.txt	2026-10-19 05:51:39.836317900 +0000
+--- origsrc/libsbml-5.22.0/examples/c++/CMakeLists.txt	2026-12-01 15:12:24.000000000 +0000
++++ src/libsbml-5.22.0/examples/c++/CMakeLists.txt	2026-12-10 04:18:26.115653800 +0000
 @@ -80,14 +80,21 @@ foreach(example
  )
      add_executable(example_cpp_${example} ${example}.cpp util.c)
@@ -153,3 +153,17 @@
    target_link_libraries(example_cpp_rngvalidator LIBXML::LIBXML ${EXTRA_LIBS})
  endif()
  
+--- origsrc/libsbml-5.22.0/src/CMakeLists.txt	2026-12-01 15:12:24.000000000 +0000
++++ src/libsbml-5.22.0/src/CMakeLists.txt	2026-12-10 04:18:26.115653800 +0000
+@@ -570,6 +570,11 @@ INSTALL(FILES
+ )
+ endif()
+ 
++else ()
++
++# without the static library, link the tests and examples against the DLL
++add_library(${LIBSBML_LIBRARY}-static ALIAS ${LIBSBML_LIBRARY})
++
+ endif (NOT LIBSBML_SKIP_STATIC_LIBRARY)
+ 
+ ##############################################################################

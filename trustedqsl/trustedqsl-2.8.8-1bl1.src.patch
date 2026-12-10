@@ -1,0 +1,42 @@
+--- origsrc/tqsl-2.8.8/CMakeLists.txt	2026-12-02 14:09:46.000000000 +0000
++++ src/tqsl-2.8.8/CMakeLists.txt	2026-12-10 10:33:30.368953700 +0000
+@@ -38,7 +38,7 @@ ENDIF ()
+ #    ENDIF (CMAKE_SIZEOF_VOID_P EQUAL 4)
+ #ENDIF (LINUX AND NOT CMAKE_SHARED_LIBRARY_PREFIX AND NOT LIB_SUFFIX) 
+ 
+-if(LINUX)
++if(LINUX OR CYGWIN)
+ 	include(GNUInstallDirs)
+ 	if(NOT DEFINED CMAKE_INSTALL_LIBDIR)
+ 		if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+@@ -187,3 +187,19 @@ add_subdirectory(src) #tqsllib
+ add_subdirectory(apps)
+ macro_optional_add_subdirectory(tests)
+ enable_testing()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/tqsllib.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: tqsllib
++Description: Library for digitally signing Amateur Radio QSO records
++Version: ${TQSLVERSION}
++Requires.private: openssl expat zlib sqlite3
++Libs: -L\${libdir} -ltqsllib
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tqsllib.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/tqsl-2.8.8/src/CMakeLists.txt	2026-12-10 10:33:29.482960900 +0000
++++ src/tqsl-2.8.8/src/CMakeLists.txt	2026-12-10 10:33:30.368953700 +0000
+@@ -63,7 +63,7 @@ include_directories(${OPENSSL_INCLUDE_DI
+ 
+ if(NOT APPLE AND NOT WIN32)
+ set(HEADERS_TO_INSTALL tqsllib.h tqslerrno.h cabrillo.h adif.h tqslconvert.h)
+-install(TARGETS tqsllib DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(TARGETS tqsllib RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ install(FILES config.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/TrustedQSL)
+ install(FILES ${HEADERS_TO_INSTALL} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+ endif()

@@ -1,0 +1,35 @@
+--- origsrc/quill-14.1.0/cmake/QuillUtils.cmake	2026-12-09 22:48:49.000000000 +0000
++++ src/quill-14.1.0/cmake/QuillUtils.cmake	2026-12-10 10:42:00.148999000 +0000
+@@ -38,7 +38,7 @@ function(set_common_compile_options targ
+     target_compile_options(${target_name} ${COMPILE_OPTIONS_VISIBILITY}
+             # General warnings for Clang, AppleClang, and GNU, but NOT on Windows
+             $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<PLATFORM_ID:Windows>>>:
+-            -Wall -Wextra -pedantic -Werror -Wredundant-decls -Wfloat-equal
++            -Wall -Wextra -pedantic -Wredundant-decls -Wfloat-equal
+             -Wshadow -Wsign-conversion
+             >
+ 
+--- origsrc/quill-14.1.0/include/quill/backend/ThreadUtilities.h	2026-12-09 22:48:49.000000000 +0000
++++ src/quill-14.1.0/include/quill/backend/ThreadUtilities.h	2026-12-10 10:42:00.151017100 +0000
+@@ -70,7 +70,9 @@
+ #else
+   // linux
+   #include <pthread.h>
+-  #include <sys/syscall.h>
++  #if !defined(__CYGWIN__)
++    #include <sys/syscall.h>
++  #endif
+   #include <unistd.h>
+ #endif
+ 
+--- origsrc/quill-14.1.0/test/integration_tests/CMakeLists.txt	2026-12-09 22:48:49.000000000 +0000
++++ src/quill-14.1.0/test/integration_tests/CMakeLists.txt	2026-12-10 10:42:00.151017100 +0000
+@@ -279,7 +279,7 @@ if (WIN32)
+     quill_add_test(TEST_WindowsConsoleSignalHandlerUnhandled WindowsConsoleSignalHandlerUnhandledTest.cpp)
+ endif ()
+ 
+-if (UNIX AND NOT APPLE)
++if (UNIX AND NOT APPLE AND NOT CYGWIN)
+     # An executable that defines the sequential thread id and a shared library that uses it, both
+     # with hidden visibility. macOS does not link a library to symbols of the executable by default
+     add_library(quill_test_sequential_thread_id_library SHARED ../misc/SequentialThreadIdLibrary.cpp)

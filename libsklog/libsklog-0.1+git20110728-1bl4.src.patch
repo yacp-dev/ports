@@ -1,13 +1,13 @@
---- origsrc/libsklog/Makefile.am	2026-02-15 22:45:11.000000000 +0900
-+++ src/libsklog/Makefile.am	2026-02-15 22:45:13.696960300 +0900
+--- origsrc/libsklog/Makefile.am	2026-12-10 22:52:23.000000000 +0000
++++ src/libsklog/Makefile.am	2026-12-10 22:52:24.674974500 +0000
 @@ -1,2 +1,5 @@
  SUBDIRS = lib apps include docs
  ACLOCAL_AMFLAGS = -I m4
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libsklog/configure.ac	2026-02-15 22:45:11.000000000 +0900
-+++ src/libsklog/configure.ac	2026-02-15 23:13:56.656936800 +0900
+--- origsrc/libsklog/configure.ac	2026-12-10 22:52:23.000000000 +0000
++++ src/libsklog/configure.ac	2026-12-10 22:52:24.674974500 +0000
 @@ -1,7 +1,7 @@
  AC_INIT([libsklog],[0.1],[paolo.smiraglia@polito.it])
  LT_INIT
@@ -49,8 +49,8 @@
  
  AC_OUTPUT
 -
---- origsrc/libsklog/docs/certs/Makefile.am	2026-02-15 22:45:11.000000000 +0900
-+++ src/libsklog/docs/certs/Makefile.am	2026-02-15 23:50:18.405938600 +0900
+--- origsrc/libsklog/docs/certs/Makefile.am	2026-12-10 22:52:23.000000000 +0000
++++ src/libsklog/docs/certs/Makefile.am	2026-12-10 22:52:24.676490000 +0000
 @@ -1,12 +1,11 @@
  install-data-local:
 -	if [ ! -d $(sysconfdir)/libsklog ]; then \
@@ -73,8 +73,8 @@
 + 	cp $(srcdir)/ca/ca_key.pem $(DESTDIR)$(sysconfdir)/libsklog/certs/private && \
 + 	cp $(srcdir)/u1/u1_cert.pem $(DESTDIR)$(sysconfdir)/libsklog/certs && \
 + 	cp $(srcdir)/u1/u1_key.pem $(DESTDIR)$(sysconfdir)/libsklog/certs/private
---- origsrc/libsklog/docs/config/Makefile.am	2026-02-15 22:45:11.000000000 +0900
-+++ src/libsklog/docs/config/Makefile.am	2026-02-15 23:49:56.777078200 +0900
+--- origsrc/libsklog/docs/config/Makefile.am	2026-12-10 22:52:23.000000000 +0000
++++ src/libsklog/docs/config/Makefile.am	2026-12-10 22:52:24.676985200 +0000
 @@ -1,8 +1,8 @@
  install-data-local:
 -	if [ ! -d $(sysconfdir)/libsklog ]; then \
@@ -88,8 +88,8 @@
  	sed "s|%%%SYSCONFDIR%%%|$(sysconfdir)|g" \
 -		$(srcdir)/libsklog-t.conf.example >	$(sysconfdir)/libsklog/libsklog-t.conf.example
 +		$(srcdir)/libsklog-t.conf.example >	$(DESTDIR)$(sysconfdir)/libsklog/libsklog-t.conf.example
---- origsrc/libsklog/docs/sql/Makefile.am	2026-02-15 22:45:11.000000000 +0900
-+++ src/libsklog/docs/sql/Makefile.am	2026-02-15 23:53:00.150977300 +0900
+--- origsrc/libsklog/docs/sql/Makefile.am	2026-12-10 22:52:23.000000000 +0000
++++ src/libsklog/docs/sql/Makefile.am	2026-12-10 22:52:24.676985200 +0000
 @@ -1,13 +1,13 @@
  install-data-local:
 -	if [ ! -d $(sysconfdir)/libsklog ]; then \
@@ -113,20 +113,8 @@
 +	mkdir -p $(DESTDIR)$(localstatedir)/db/libsklog && \
 +	sqlite3 $(DESTDIR)$(localstatedir)/db/libsklog/t.db "" && \
 +	sqlite3 $(DESTDIR)$(localstatedir)/db/libsklog/u.db ""
---- origsrc/libsklog/include/sklog_commons.h	2026-02-15 22:45:11.000000000 +0900
-+++ src/libsklog/include/sklog_commons.h	2026-02-15 22:58:44.027589500 +0900
-@@ -85,7 +85,9 @@
- #define     SHA256_LEN                32
- #define     UUID_LEN                  16
- #define     UUID_STR_LEN              36
-+#if !defined(HOST_NAME_MAX)
- #define     HOST_NAME_MAX             64
-+#endif
- #define     AES_KEYSIZE_256           32
- 
- #define     SKLOG_BUFFER_LEN          10240
---- origsrc/libsklog/lib/Makefile.am	2026-02-15 22:45:11.000000000 +0900
-+++ src/libsklog/lib/Makefile.am	2026-02-15 22:45:13.705078800 +0900
+--- origsrc/libsklog/lib/Makefile.am	2026-12-10 22:52:23.000000000 +0000
++++ src/libsklog/lib/Makefile.am	2026-12-10 22:52:24.676985200 +0000
 @@ -11,10 +11,10 @@ libsklog_la_SOURCES = \
  	storage/sklog_sqlite.c storage/sklog_sqlite.h \
  	storage/sklog_file.c storage/sklog_file.h
@@ -140,8 +128,8 @@
 +libsklog_la_LDFLAGS = -no-undefined \
  	--version-info $(LIB_VERSION) \
  	-lconfuse -luuid
---- origsrc/libsklog/lib/sklog_commons.h	2026-02-15 22:45:11.000000000 +0900
-+++ src/libsklog/lib/sklog_commons.h	2026-02-15 22:58:44.027589500 +0900
+--- origsrc/libsklog/lib/sklog_commons.h	2026-12-10 22:52:23.000000000 +0000
++++ src/libsklog/lib/sklog_commons.h	2026-12-10 22:52:24.678507600 +0000
 @@ -85,7 +85,9 @@
  #define     SHA256_LEN                32
  #define     UUID_LEN                  16
@@ -152,8 +140,8 @@
  #define     AES_KEYSIZE_256           32
  
  #define     SKLOG_BUFFER_LEN          10240
---- origsrc/libsklog/libsklog.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libsklog/libsklog.pc.in	2026-02-15 22:45:13.707485600 +0900
+--- origsrc/libsklog/libsklog.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libsklog/libsklog.pc.in	2026-12-10 22:52:24.678994400 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@

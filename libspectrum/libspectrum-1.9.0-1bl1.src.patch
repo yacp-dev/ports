@@ -1,0 +1,31 @@
+--- origsrc/libspectrum-1.9.0/filesystem.c	2026-11-28 09:56:24.000000000 +0000
++++ src/libspectrum-1.9.0/filesystem.c	2026-12-10 00:17:51.506405700 +0000
+@@ -108,7 +108,7 @@ native_read( void *ctx, void *stream, vo
+ {
+   (void)ctx;
+   *transferred = fread( buffer, 1, requested, stream );
+-  return ferror( stream ) ? IO_ERROR : LIBSPECTRUM_ERROR_NONE;
++  return ferror( (FILE *)stream ) ? IO_ERROR : LIBSPECTRUM_ERROR_NONE;
+ }
+ 
+ static libspectrum_error
+@@ -117,7 +117,7 @@ native_write( void *ctx, void *stream, c
+ {
+   (void)ctx;
+   *transferred = fwrite( buffer, 1, requested, stream );
+-  return ferror( stream ) ? IO_ERROR : LIBSPECTRUM_ERROR_NONE;
++  return ferror( (FILE *)stream ) ? IO_ERROR : LIBSPECTRUM_ERROR_NONE;
+ }
+ 
+ static libspectrum_error
+--- origsrc/libspectrum-1.9.0/test/Makefile.am	2026-12-06 10:36:57.000000000 +0000
++++ src/libspectrum-1.9.0/test/Makefile.am	2026-12-10 00:17:51.506405700 +0000
+@@ -77,7 +77,7 @@ noinst_HEADERS += \
+ 	test/test.h
+ 
+ test/complete-tzx.tzx: test/complete-tzx.pl
+-	$(AM_V_GEN)$(PERL) $< > $@.tmp && mv $@.tmp $@
++	$(AM_V_GEN)mkdir -p test && $(PERL) $< > $@.tmp && mv $@.tmp $@
+ 
+ test/wav-mono-threshold.wav: test/wav-fixtures.pl
+ 	$(AM_V_GEN)$(PERL) $< mono-threshold > $@.tmp && mv $@.tmp $@

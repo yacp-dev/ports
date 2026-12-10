@@ -1,5 +1,8 @@
 HOMEPAGE="https://github.com/reo7sp/${PN}"
 SRC_URI="https://github.com/reo7sp/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/tgbot-cpp/raw/cd8511c8d713116b5f139fb30e5d1691b58bc910/f/tgbot-cpp-1.14-upstream-soversion.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="C++ library for Telegram bot API"
@@ -30,24 +33,23 @@ CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
 	-DCMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE:STRING=PRE_TEST
 	-DENABLE_TESTS:BOOL=ON
-	-DVERSION:STRING=${PV}
 "
 
 PKG_NAMES="
 	tgbot-cpp
-	libTgBot${PV}
+	libTgBot2
 	libTgBot-devel
 "
 tgbot_cpp_CONTENTS="
 	usr/share
 "
-libTgBot1_13_CONTENTS="
-	usr/bin/cygTgBot-${PV}.dll
+libTgBot2_CONTENTS="
+	usr/bin/cygTgBot-2.dll
 "
 libTgBot_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 tgbot_cpp_SUMMARY="${SUMMARY} (licensing & readmes)"
-libTgBot1_13_SUMMARY="${SUMMARY} (runtime)"
+libTgBot2_SUMMARY="${SUMMARY} (runtime)"
 libTgBot_devel_SUMMARY="${SUMMARY} (development)"

@@ -3,10 +3,10 @@ SRC_URI="https://pcsclite.apdu.fr/files/${P}.tar.xz"
 
 CATEGORY="Libs"
 SUMMARY="Middleware to access a smart card using SCard API"
-DESCRIPTION="The purpose of PCSC Lite is to provide a Windows(R) SCard interface in a very
-small form factor for communicating to smart cards and readers. PCSC Lite can
-be compiled directly to a desired reader driver or can be used to dynamically
-allocate/deallocate reader drivers at runtime (default)."
+DESCRIPTION="The purpose of PCSC Lite is to provide a Windows(R) SCard interface
+in a very small form factor for communicating to smart cards and readers. PCSC
+Lite can be compiled directly to a desired reader driver or can be used to
+dynamically allocate/deallocate reader drivers at runtime (default)."
 
 LICENSE="BSD-3-Clause AND BSD-2-Clause AND GPL-3.0-or-later AND ISC"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-2-Clause AND GPL-3.0-or-later AND ISC"
@@ -26,6 +26,16 @@ CYGMESON_ARGS="
 	-Dlibsystemd=false
 	-Dlibudev=false
 "
+
+# testpcsc loads cygpcsclite-1.dll; with no pcscd running it must fail
+# SCardEstablishContext with "Service not available." and exit 255.
+src_test() {
+	cd ${S}/_build.${CHOST}
+	local out status=0
+	out=$(verbose ./testpcsc.exe) || status=$?
+	echo "${out}"
+	[ ${status} -eq 255 ] && grep -q "Service not available" <<< "${out}"
+}
 
 src_install() {
 	cd ${S}

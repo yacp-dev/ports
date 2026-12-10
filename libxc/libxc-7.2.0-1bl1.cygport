@@ -3,19 +3,28 @@ SRC_URI="https://gitlab.com/${PN}/${PN}/-/archive/${PV}/${P}.tar.bz2"
 
 CATEGORY="Libs"
 SUMMARY="Library of exchange and correlation functionals to be used in DFT codes"
-DESCRIPTION="libxc is a library of exchange and correlation functionals. Its purpose is to
-be used in codes that implement density-functional theory. For the moment, the
-library includes most of the local density approximations (LDAs), generalized
-density approximation (GGAs), and meta-GGAs. The library provides values for
-the energy density and its 1st, 2nd, and (for the LDAs) 3rd derivatives."
+DESCRIPTION="libxc is a library of exchange and correlation functionals. Its
+purpose is to be used in codes that implement density-functional theory. For the
+moment, the library includes most of the local density approximations (LDAs),
+generalized density approximation (GGAs), and meta-GGAs. The library provides
+values for the energy density and its 1st, 2nd, and (for the LDAs) 3rd
+derivatives."
 
-LICENSE="MPL-2.0"
-LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0"
+LICENSE="MPL-2.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0 AND MIT"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
 	gcc-fortran
+	python312-numpy
+	python312-pytest
 "
+
+# pytest writes its cache into the source tree
+DIFF_EXCLUDES=".pytest_cache"
+
+# cygport check takes ~13 minutes on CI (the pytest suite alone ~12)
+YACP_CHECK_TIMEOUT_MINUTES=20
 
 PKG_NAMES="
 	${PN}

@@ -1,16 +1,16 @@
---- origsrc/wt-4.15.0/CMakeLists.txt	2026-10-28 12:58:05.000000000 +0000
-+++ src/wt-4.15.0/CMakeLists.txt	2026-11-14 13:21:33.530647900 +0000
+--- origsrc/wt-4.15.1/CMakeLists.txt	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/CMakeLists.txt	2026-12-10 14:34:33.962330200 +0000
 @@ -14,6 +14,8 @@ SET(VERSION_SERIES 4)
  SET(VERSION_MAJOR 15)
- SET(VERSION_MINOR 0)
+ SET(VERSION_MINOR 1)
  
 +SET(WT_SOVERSION "" CACHE STRING "SOVERSION of the shared libraries (unset: none)")
 +
  IF(NOT SHARED_LIBS)
    IF(WIN32)
      OPTION(SHARED_LIBS "Compile shared libraries" OFF)
---- origsrc/wt-4.15.0/src/CMakeLists.txt	2026-10-28 12:58:05.000000000 +0000
-+++ src/wt-4.15.0/src/CMakeLists.txt	2026-11-14 13:21:33.532657200 +0000
+--- origsrc/wt-4.15.1/src/CMakeLists.txt	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/CMakeLists.txt	2026-12-10 14:34:33.962330200 +0000
 @@ -649,6 +649,7 @@ IF(ENABLE_LIBWTTEST)
    PROPERTIES
      EXPORT_NAME Test
@@ -27,8 +27,8 @@
    DEBUG_POSTFIX ${DEBUG_LIB_POSTFIX}
  )
  
---- origsrc/wt-4.15.0/src/Wt/Dbo/CMakeLists.txt	2026-10-28 12:58:05.000000000 +0000
-+++ src/wt-4.15.0/src/Wt/Dbo/CMakeLists.txt	2026-11-14 13:21:33.534668400 +0000
+--- origsrc/wt-4.15.1/src/Wt/Dbo/CMakeLists.txt	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/Wt/Dbo/CMakeLists.txt	2026-12-10 14:34:33.970377800 +0000
 @@ -76,6 +76,7 @@ IF(ENABLE_LIBWTDBO)
    PROPERTIES
      EXPORT_NAME Dbo
@@ -37,8 +37,8 @@
      DEBUG_POSTFIX ${DEBUG_LIB_POSTFIX}
    )
    IF(MSVC)
---- origsrc/wt-4.15.0/src/Wt/Dbo/backend/CMakeLists.txt	2026-10-28 12:58:05.000000000 +0000
-+++ src/wt-4.15.0/src/Wt/Dbo/backend/CMakeLists.txt	2026-11-14 13:21:33.534668400 +0000
+--- origsrc/wt-4.15.1/src/Wt/Dbo/backend/CMakeLists.txt	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/Wt/Dbo/backend/CMakeLists.txt	2026-12-10 14:34:33.969343400 +0000
 @@ -84,6 +84,7 @@ IF(ENABLE_SQLITE)
    PROPERTIES
      EXPORT_NAME DboSqlite3
@@ -79,8 +79,36 @@
      DEBUG_POSTFIX ${DEBUG_LIB_POSTFIX}
      )
  
---- origsrc/wt-4.15.0/src/fcgi/CMakeLists.txt	2026-10-28 12:58:05.000000000 +0000
-+++ src/wt-4.15.0/src/fcgi/CMakeLists.txt	2026-11-14 13:21:33.536677700 +0000
+--- origsrc/wt-4.15.1/src/Wt/WLineEdit.C	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/Wt/WLineEdit.C	2026-12-10 14:34:33.972409900 +0000
+@@ -54,6 +54,9 @@ WLineEdit::WLineEdit(const WT_USTRING& t
+   setText(text);
+ }
+ 
++WLineEdit::~WLineEdit()
++{ }
++
+ void WLineEdit::setText(const WT_USTRING& text)
+ {
+   WT_USTRING newDisplayText = inputText(text);
+--- origsrc/wt-4.15.1/src/Wt/WLineEdit.h	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/Wt/WLineEdit.h	2026-12-10 14:34:33.973415500 +0000
+@@ -119,6 +119,13 @@ public:
+    */
+   WLineEdit(const WT_USTRING& content);
+ 
++  /* Defined out of line, so that the std::u32string members are destroyed
++   * by the library: on Cygwin, each module has its own copy of the
++   * copy-on-write empty string representation, and a destructor inlined
++   * into another module frees the library's copy.
++   */
++  ~WLineEdit() override;
++
+   /*! \brief Specifies the width of the line edit in number of characters.
+    *
+    * This specifies the width of the line edit that is roughly
+--- origsrc/wt-4.15.1/src/fcgi/CMakeLists.txt	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/fcgi/CMakeLists.txt	2026-12-10 14:34:33.964636800 +0000
 @@ -41,6 +41,7 @@ IF(CONNECTOR_FCGI)
      PROPERTIES
        EXPORT_NAME FCGI
@@ -89,8 +117,8 @@
        DEBUG_POSTFIX ${DEBUG_LIB_POSTFIX}
      )
  
---- origsrc/wt-4.15.0/src/http/CMakeLists.txt	2026-10-28 12:58:05.000000000 +0000
-+++ src/wt-4.15.0/src/http/CMakeLists.txt	2026-11-14 13:21:33.536677700 +0000
+--- origsrc/wt-4.15.1/src/http/CMakeLists.txt	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/http/CMakeLists.txt	2026-12-10 14:34:33.965287700 +0000
 @@ -132,6 +132,7 @@ IF(CONNECTOR_HTTP)
    PROPERTIES
      EXPORT_NAME HTTP
@@ -99,8 +127,8 @@
      DEBUG_POSTFIX ${DEBUG_LIB_POSTFIX}
    )
  
---- origsrc/wt-4.15.0/src/http/Configuration.C	2026-10-28 12:58:05.000000000 +0000
-+++ src/wt-4.15.0/src/http/Configuration.C	2026-11-14 13:21:33.538685400 +0000
+--- origsrc/wt-4.15.1/src/http/Configuration.C	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/http/Configuration.C	2026-12-10 14:34:33.966334200 +0000
 @@ -26,10 +26,6 @@
  #include <iostream>
  #include <fstream>
@@ -112,8 +140,8 @@
  namespace Wt {
    LOGGER("wthttp");
  }
---- origsrc/wt-4.15.0/src/isapi/CMakeLists.txt	2026-10-28 12:58:05.000000000 +0000
-+++ src/wt-4.15.0/src/isapi/CMakeLists.txt	2026-11-14 13:21:33.538685400 +0000
+--- origsrc/wt-4.15.1/src/isapi/CMakeLists.txt	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/isapi/CMakeLists.txt	2026-12-10 14:34:33.967315000 +0000
 @@ -28,6 +28,7 @@ IF(CONNECTOR_ISAPI)
      PROPERTIES
        EXPORT_NAME Isapi
@@ -122,8 +150,8 @@
        DEBUG_POSTFIX ${DEBUG_LIB_POSTFIX}
      )
      IF(MSVC)
---- origsrc/wt-4.15.0/src/web/FileUtils.C	2026-10-28 12:58:05.000000000 +0000
-+++ src/wt-4.15.0/src/web/FileUtils.C	2026-11-14 13:21:33.540693800 +0000
+--- origsrc/wt-4.15.1/src/web/FileUtils.C	2026-12-07 12:54:02.000000000 +0000
++++ src/wt-4.15.1/src/web/FileUtils.C	2026-12-10 14:34:33.968356200 +0000
 @@ -30,7 +30,7 @@
  // GCC, Clang, and compatible compilers define __GNUC__ and support it on any
  // non-Windows target. Other compilers keep a strong definition, so the

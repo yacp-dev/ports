@@ -1,11 +1,28 @@
-HOMEPAGE="https://tingping.github.io/${PN}"
+HOMEPAGE="https://blog.tingping.se/${PN}/"
 SRC_URI="https://github.com/TingPing/${PN}/archive/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Custom Gtk3 widgets"
-DESCRIPTION="This is a continuation of the libsexy library. Currently only spell-entry has
-been ported, most of the other widgets are no longer needed/used. More may be
-added in the future."
+DESCRIPTION="This is a continuation of the libsexy library. Currently only
+spell-entry has been ported, most of the other widgets are no longer
+needed/used. More may be added in the future."
+
+LICENSE="LGPL-2.0-or-later AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later AND GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	autoconf-archive
+	gobject-introspection
+	gtk-doc
+	intltool
+	iso-codes-devel
+	libenchant-devel
+	libgirepository1.0-devel
+	libglib2.0-devel
+	libgtk3-devel
+	vala
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -26,7 +43,7 @@ libsexy3_CONTENTS="
 	usr/share/glade
 "
 libsexy3_1_CONTENTS="
-	usr/bin
+	usr/bin/cygsexy3-1.dll
 "
 libsexy3_devel_CONTENTS="
 	usr/include

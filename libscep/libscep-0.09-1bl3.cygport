@@ -3,17 +3,35 @@ SRC_URI="https://github.com/openxpki/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Implementation of the SCEP protocol in C for both client and server"
-DESCRIPTION="libscep implements the SCEP protocol as a C library and additionally provides
-a command line client that allows to operate the program without need to write
-an implementation of this library."
+DESCRIPTION="libscep implements the SCEP protocol as a C library and
+additionally provides a command line client that allows to operate the program
+without need to write an implementation of this library."
 
 LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
-# LICENSE_URI=""
+LICENSE_URI="https://spdx.org/licenses/Apache-2.0.html"
 
-BUILD_REQUIRES="libargp-devel libcurl-devel libssl-devel liburiparser-devel"
+BUILD_REQUIRES="
+	check
+	libargp-devel
+	libcurl-devel
+	libssl-devel
+	liburiparser-devel
+"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test()
+{
+	cd ${B}
+	# the test programs are EXCLUDE_FROM_ALL; upstream builds them with build_test
+	cygninja build_test
+	PATH=${B}/src:${PATH} ninja_test
+}
 
 PKG_NAMES="
 	libscep

@@ -1,14 +1,14 @@
---- origsrc/lis-2.1.26/Makefile.am	2026-11-29 10:49:09.000000000 +0000
-+++ src/lis-2.1.26/Makefile.am	2026-12-04 15:09:30.782671700 +0000
-@@ -655,3 +655,6 @@ AUTOMAKE_OPTIONS = dist-zip
- 
- EXTRA_DIST += tools/differential_schur_stdlib.py \
-               doc/ilutp-symbolic.md test/testilutp_symbolic.c
+--- origsrc/lis-2.1.27/Makefile.am	2026-12-08 11:28:07.000000000 +0000
++++ src/lis-2.1.27/Makefile.am	2026-12-10 00:46:01.600996100 +0000
+@@ -767,3 +767,6 @@ EXTRA_DIST += tools/differential_schur_s
+               doc/ilutp-symbolic.md test/testilutp_symbolic.c \
+               test/testilutp_level_alloc.c test/testilutp_direct_fp32.c \
+               test/test_native_nd.c test/test_native_nd_solver.c test/test_native_nd_alloc.c test/test_nd_unsplit.c test/test_native_nd_quality.c test/test_native_nd_guard_alloc.c
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/lis-2.1.26/configure.ac	2026-11-29 10:51:43.000000000 +0000
-+++ src/lis-2.1.26/configure.ac	2026-12-04 15:09:30.780661000 +0000
+--- origsrc/lis-2.1.27/configure.ac	2026-12-08 11:28:52.000000000 +0000
++++ src/lis-2.1.27/configure.ac	2026-12-10 00:46:01.598971100 +0000
 @@ -1339,7 +1339,7 @@ AC_SUBST([FILECMD], [file])
  
  # Output
@@ -18,8 +18,8 @@
                   src/Makefile
                   src/vector/Makefile
                   src/matrix/Makefile
---- origsrc/lis-2.1.26/lis.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/lis-2.1.26/lis.pc.in	2026-12-04 15:09:30.780661000 +0000
+--- origsrc/lis-2.1.27/lis.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/lis-2.1.27/lis.pc.in	2026-12-10 00:46:01.598971100 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -31,8 +31,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -llis
 +Cflags: -I${includedir}
---- origsrc/lis-2.1.26/src/Makefile.am	2026-10-21 01:38:53.000000000 +0000
-+++ src/lis-2.1.26/src/Makefile.am	2026-12-04 15:09:30.784682900 +0000
+--- origsrc/lis-2.1.27/src/Makefile.am	2026-10-21 01:38:53.000000000 +0000
++++ src/lis-2.1.27/src/Makefile.am	2026-12-10 00:46:01.603022600 +0000
 @@ -19,11 +19,12 @@ liblis@LIBSUFFIX@_la_LIBADD = array/liba
                     system/libsystem.la \
                     vector/libvector.la
@@ -49,8 +49,8 @@
  endif
  liblis@LIBSUFFIX@_la_SOURCES = 
 +liblis@LIBSUFFIX@_la_LDFLAGS = -no-undefined
---- origsrc/lis-2.1.26/src/fortran/amg/lis_m_count_time_mod.F90	2026-10-21 01:38:53.000000000 +0000
-+++ src/lis-2.1.26/src/fortran/amg/lis_m_count_time_mod.F90	2026-12-04 15:09:30.782671700 +0000
+--- origsrc/lis-2.1.27/src/fortran/amg/lis_m_count_time_mod.F90	2026-10-21 01:38:53.000000000 +0000
++++ src/lis-2.1.27/src/fortran/amg/lis_m_count_time_mod.F90	2026-12-10 00:46:01.600996100 +0000
 @@ -47,6 +47,7 @@ contains
      INTEGER(kind=kint) :: ierr, NPROCS, i, num_of_kinds
      REAL   (kind=kreal), SAVE :: time_table(TIME_KINDS), start_table(TIME_KINDS)
@@ -75,37 +75,20 @@
         ELSE
            WRITE(*,*) "timer error...:", time_kind, start_table(time_kind)
            STOP "timer error!!"
---- origsrc/lis-2.1.26/src/solver/lis_solver_fgcrodr.c	2026-11-29 10:49:09.000000000 +0000
-+++ src/lis-2.1.26/src/solver/lis_solver_fgcrodr.c	2026-12-04 15:09:30.786179600 +0000
-@@ -15,6 +15,14 @@
- #endif
- #endif
- 
-+#ifdef HAVE_CONFIG_H
-+	#include "lis_config.h"
-+#else
-+#ifdef HAVE_CONFIG_WIN_H
-+	#include "lis_config_win.h"
-+#endif
-+#endif
-+
- #include <math.h>
- #include <string.h>
- #include <stdio.h>
---- origsrc/lis-2.1.26/test/Makefile.am	2026-11-29 10:49:09.000000000 +0000
-+++ src/lis-2.1.26/test/Makefile.am	2026-12-04 15:09:30.786694900 +0000
-@@ -5,7 +5,7 @@ AM_LDFLAGS = $(AMDEFS)
- 
- EXTRA_DIST = gen_ilutp_fullfill_case.py gen_stokes_saddle.py benchilutp_rhs_100.mtx defs test.sh testmat.mtx testmat2.mtx testmat3.mtx testmat4.mtx testmat0.mtx testvec0.mtx
+--- origsrc/lis-2.1.27/test/Makefile.am	2026-12-08 11:28:07.000000000 +0000
++++ src/lis-2.1.27/test/Makefile.am	2026-12-10 00:46:01.603022600 +0000
+@@ -6,7 +6,7 @@ AM_LDFLAGS = $(AMDEFS)
+ EXTRA_DIST = gen_ilutp_fullfill_case.py gen_stokes_saddle.py benchilutp_rhs_100.mtx defs test.sh testmat.mtx testmat2.mtx testmat3.mtx testmat4.mtx testmat0.mtx testvec0.mtx \
+              testmatrixgeneration.c testsplitviewreal64.c testsequence.c
  
 -testdir = ${prefix}/share/examples/lis
 +testdir = $(libdir)/lis/examples
  
  test_DATA = testmat.mtx testmat2.mtx testmat3.mtx testmat4.mtx testmat0.mtx testvec0.mtx
  
---- origsrc/lis-2.1.26/test/test.sh	2026-10-21 01:38:53.000000000 +0000
-+++ src/lis-2.1.26/test/test.sh	2026-12-04 15:09:30.787939900 +0000
-@@ -27,25 +27,25 @@ fi
+--- origsrc/lis-2.1.27/test/test.sh	2026-12-08 11:28:07.000000000 +0000
++++ src/lis-2.1.27/test/test.sh	2026-12-10 00:46:01.605038500 +0000
+@@ -27,32 +27,32 @@ fi
  
  echo ' '
  echo 'checking linear solvers...'
@@ -120,6 +103,14 @@
    echo 'checking Fortran interface...'
 -  $MPIRUN $srcdir/test4f
 +  $MPIRUN $top_builddir/test/test4f
+   if test "$enable_fortran" = "yes" &&
+      test "$enable_mpi" != "yes" &&
+      test "$enable_complex" != "yes" &&
+      test "$enable_longdouble" != "yes"; then
+     echo 'checking native Fortran preconditioning interfaces...'
+-    "$srcdir/test7f" || exit $?
++    "$top_builddir/test/test7f" || exit $?
+   fi
    echo ' '
  fi
  

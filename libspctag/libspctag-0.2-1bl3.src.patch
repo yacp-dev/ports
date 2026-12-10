@@ -1,0 +1,30 @@
+--- origsrc/libspctag-0.2/CMakeLists.txt	2011-09-18 00:24:39.000000000 +0000
++++ src/libspctag-0.2/CMakeLists.txt	2026-12-10 22:54:38.711280400 +0000
+@@ -5,3 +5,19 @@ PROJECT(libspctag)
+ SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fvisibility=hidden")
+ 
+ ADD_SUBDIRECTORY(src)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ${PROJECT_NAME}
++Description: C library to extract ID666 tags from SPC files
++Version: ${VERSION}
++Libs: -L\${libdir} -lspctag
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libspctag-0.2/src/CMakeLists.txt	2011-09-18 00:24:39.000000000 +0000
++++ src/libspctag-0.2/src/CMakeLists.txt	2026-12-10 22:54:38.711280400 +0000
+@@ -10,4 +10,4 @@ SET_TARGET_PROPERTIES(
+ )
+ 
+ INSTALL(FILES spctag.h DESTINATION "include")
+-INSTALL(TARGETS spctag DESTINATION "lib")
++INSTALL(TARGETS spctag RUNTIME DESTINATION "bin" ARCHIVE DESTINATION "lib")

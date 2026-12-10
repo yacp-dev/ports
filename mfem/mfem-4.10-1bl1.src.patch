@@ -1,0 +1,81 @@
+--- origsrc/mfem-4.10/CMakeLists.txt	2026-09-01 22:52:54.000000000 +0000
++++ src/mfem-4.10/CMakeLists.txt	2026-12-10 15:34:14.924635500 +0000
+@@ -1028,3 +1028,20 @@ if (MFEM_USE_CUDA OR MFEM_USE_HIP)
+   option(MFEM_EXPORT_GPU_CONFIG "Export config.mk for GPU-enabled downstream packages" ON)
+ endif()
+ mfem_export_mk_files()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mfem.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: mfem
++Description: Lightweight, general, scalable C++ library for finite element methods
++Version: ${mfem_VERSION}
++Requires: gnutls KLU UMFPACK zlib
++Libs: -L\${libdir} -lmfem
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mfem.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/mfem-4.10/fem/coefficient.hpp	2026-09-01 22:52:54.000000000 +0000
++++ src/mfem-4.10/fem/coefficient.hpp	2026-12-10 15:34:14.924635500 +0000
+@@ -19,6 +19,10 @@
+ #include "intrules.hpp"
+ #include "eltrans.hpp"
+ 
++#if defined(_B)
++#undef _B
++#endif
++
+ namespace mfem
+ {
+ 
+--- origsrc/mfem-4.10/fem/gridfunc.cpp	2026-09-01 22:52:54.000000000 +0000
++++ src/mfem-4.10/fem/gridfunc.cpp	2026-12-10 15:34:14.926654100 +0000
+@@ -2492,7 +2492,7 @@ void GridFunction::ProjectCoefficient(Co
+                ProjectCoefficientGlobalL2(coeff);
+                return;
+             case ProjectType::ELEMENT:
+-               constexpr real_t signal = -infinity();
++               const real_t signal = -infinity();
+ 
+                for (int i = 0; i < fes->GetNE(); i++)
+                {
+@@ -2765,7 +2765,7 @@ void GridFunction::ProjectCoefficient(Ve
+             ProjectCoefficientGlobalL2(vcoeff);
+             return;
+          case ProjectType::ELEMENT:
+-            constexpr real_t signal = -infinity();
++            const real_t signal = -infinity();
+             for (int i = 0; i < fes->GetNE(); i++)
+             {
+                fes->GetElementVDofs(i, vdofs, doftrans);
+--- origsrc/mfem-4.10/general/forall.hpp	2026-09-01 22:52:54.000000000 +0000
++++ src/mfem-4.10/general/forall.hpp	2026-12-10 15:34:14.928672600 +0000
+@@ -74,7 +74,7 @@ struct DofQuadLimits_HIP
+ 
+ struct DofQuadLimits_CPU
+ {
+-#ifndef _WIN32
++#if !defined(_WIN32) && !defined(__CYGWIN__)
+    static constexpr int MAX_D1D = 24;
+    static constexpr int MAX_Q1D = 24;
+    static constexpr int MAX_D1D_SIMPLEX = 24;
+--- origsrc/mfem-4.10/linalg/hypre.hpp	2026-09-01 22:52:54.000000000 +0000
++++ src/mfem-4.10/linalg/hypre.hpp	2026-12-10 15:34:14.928672600 +0000
+@@ -37,9 +37,11 @@
+ 
+ #include <HYPRE_parcsr_ls.h>
+ 
++#if !defined(__CYGWIN__)
+ #ifdef HYPRE_COMPLEX
+ #error "MFEM does not work with HYPRE's complex numbers support"
+ #endif
++#endif
+ 
+ #if defined(MFEM_USE_DOUBLE) && defined(HYPRE_SINGLE)
+ #error "MFEM_USE_DOUBLE=YES requires HYPRE build WITHOUT --enable-single!"

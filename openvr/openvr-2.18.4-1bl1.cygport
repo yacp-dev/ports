@@ -1,0 +1,82 @@
+HOMEPAGE="https://github.com/ValveSoftware/${PN}"
+SRC_URI="https://github.com/ValveSoftware/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/118d467b267ee2c0887ac3b262afe9c7698f13e9/f/1716.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/118d467b267ee2c0887ac3b262afe9c7698f13e9/f/openvr-skip-steamvr-check.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/118d467b267ee2c0887ac3b262afe9c7698f13e9/f/openvr-use-system-sdl2-vulkan.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/cb2d9883b5d65b06b7bd73fb6325ab1e8e6b93bc/f/openvr-api-soversion.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="OpenVR SDK"
+DESCRIPTION="OpenVR is an API and runtime that allows access to VR hardware from
+multiple vendors without requiring that applications have specific knowledge of
+the hardware they are targeting. This repository is an SDK that contains the API
+and samples. The runtime is under SteamVR in Tools on Steam."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libjsoncpp-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+CYGPORT_USE_UNSTABLE_API=1
+
+src_unpack_hook()
+{
+	# The release tarball is 150 MiB, nearly all of it samples/ (sample
+	# programs and their third-party libraries, which the build doesn't use),
+	# and the source package carries it as is: past GitHub's 100 MiB file
+	# limit for dist. Drop samples/ from the copy the source package takes;
+	# ${origsrcdir} keeps it, so the .src.patch is unaffected.
+	local tarball=v${PV}.tar.gz
+	local file=${top}/${tarball}
+	[ -f ${DISTDIR:-/nonexistent}/${tarball} ] && file=${DISTDIR}/${tarball}
+	if tar -tzf ${file} ${SRC_DIR}/samples > /dev/null 2>&1
+	then
+		verbose mkdir -p ${T}/repack
+		verbose tar -xzf ${file} -C ${T}/repack --exclude=${SRC_DIR}/samples
+		verbose tar -czf ${T}/repack.tar.gz -C ${T}/repack ${SRC_DIR}
+		verbose mv ${T}/repack.tar.gz ${file}
+		verbose rm -rf ${T}/repack
+	fi
+}
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED:BOOL=ON
+	-DINSTALL_PKGCONFIG_DIR:PATH=lib/pkgconfig
+	-DUSE_SYSTEM_JSONCPP:BOOL=ON
+"
+
+DOCS="
+	controller_callouts/*
+"
+
+DIFF_EXCLUDES="
+	*.dll.a
+"
+
+PKG_NAMES="
+	openvr
+	libopenvr_api2
+	libopenvr_api-devel
+"
+openvr_CONTENTS="
+	usr/share
+"
+libopenvr_api2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+libopenvr_api_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+openvr_SUMMARY="${SUMMARY} (licensing & readmes)"
+libopenvr_api2_SUMMARY="${SUMMARY} (runtime)"
+libopenvr_api_devel_SUMMARY="${SUMMARY} (development)"

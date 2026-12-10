@@ -3,8 +3,8 @@ SRC_URI="https://github.com/herumi/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Devel"
 SUMMARY="JIT assembler for x86(IA32), x64(AMD64, x86-64) by C++"
-DESCRIPTION="This is a header file which enables dynamically to assemble x86(IA32),
-x64(AMD64, x86-64) mnemonic."
+DESCRIPTION="This is a header file which enables dynamically to assemble
+x86(IA32), x64(AMD64, x86-64) mnemonic."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
@@ -13,7 +13,6 @@ LICENSE_URI="COPYRIGHT"
 BUILD_REQUIRES="
 	cmake
 	nasm
-	yasm
 "
 
 inherit meson
@@ -46,8 +45,7 @@ src_test() {
 	do
 		./${t}.exe || { echo "FAILED: ${t}.exe"; failed=1; }
 	done
-	for t in "test_address.sh 64" "test_nm.sh 64" "test_nm.sh Y64" \
-		"test_avx.sh 64" "test_avx.sh Y64"
+	for t in "test_address.sh 64" "test_nm.sh 64" "test_avx.sh 64"
 	do
 		sh ./${t} || { echo "FAILED: ${t}"; failed=1; }
 	done

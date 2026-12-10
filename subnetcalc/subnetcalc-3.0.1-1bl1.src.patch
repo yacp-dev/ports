@@ -1,5 +1,5 @@
---- origsrc/subnetcalc-3.0.0/CMakeLists.txt	2026-12-04 14:09:18.000000000 +0000
-+++ src/subnetcalc-3.0.0/CMakeLists.txt	2026-12-05 01:50:27.481326400 +0000
+--- origsrc/subnetcalc-3.0.1/CMakeLists.txt	2026-12-07 13:04:00.000000000 +0000
++++ src/subnetcalc-3.0.1/CMakeLists.txt	2026-12-10 09:43:49.564905700 +0000
 @@ -111,7 +111,7 @@ ENDIF()
  #### OS-DEPENDENT                                                        ####
  #############################################################################
@@ -9,18 +9,9 @@
     MESSAGE(STATUS "${CMAKE_SYSTEM_NAME} supported")
  ELSEIF (CMAKE_SYSTEM_NAME MATCHES "FreeBSD")
     MESSAGE(STATUS "${CMAKE_SYSTEM_NAME} supported")
---- origsrc/subnetcalc-3.0.0/src/tools.cc	2026-12-04 10:13:07.000000000 +0000
-+++ src/subnetcalc-3.0.0/src/tools.cc	2026-12-05 01:50:27.481326400 +0000
-@@ -373,7 +373,7 @@ std::string mask2string(const sockaddr_u
- }
- 
- 
--#if defined(__OpenBSD__) || defined(__APPLE__) || defined(_WIN32)
-+#if defined(__OpenBSD__) || defined(__APPLE__) || defined(__CYGWIN__) || defined(_WIN32)
- // ###### Helper for BSD IPv4 shorthand (e.g. "10.1", "10.1.1") ############
- static bool parseIPv4Shorthand(std::string_view str, struct in_addr* out)
- {
-@@ -441,6 +441,14 @@ static bool resolveNameToAddress(const c
+--- origsrc/subnetcalc-3.0.1/src/tools.cc	2026-12-07 08:25:58.000000000 +0000
++++ src/subnetcalc-3.0.1/src/tools.cc	2026-12-10 09:43:49.564905700 +0000
+@@ -439,6 +439,14 @@ static bool resolveNameToAddress(const c
  #ifdef AI_IDN
     hints.ai_flags    = AI_IDN;
  #endif
@@ -35,7 +26,7 @@
  
     struct addrinfo* resList = nullptr;
     if((getaddrinfo(targetHost, nullptr, &hints, &resList) != 0) || (resList == nullptr)) {
-@@ -459,6 +467,13 @@ static bool resolveNameToAddress(const c
+@@ -457,6 +465,13 @@ static bool resolveNameToAddress(const c
        }
     }
  
@@ -49,12 +40,3 @@
     if(chosen == nullptr) {
        freeaddrinfo(resList);
        return false;
-@@ -646,7 +661,7 @@ bool string2address(std::string_view
- #endif
-          return true;
-       }
--#if defined(__OpenBSD__) || defined(__APPLE__) || defined(_WIN32)
-+#if defined(__OpenBSD__) || defined(__APPLE__) || defined(__CYGWIN__) || defined(_WIN32)
-       // Winsock getaddrinfo does not resolve BSD shorthand;
-       // inet_addr handles 1-, 2-, and 3-part notation:
-       if(parseIPv4Shorthand(hostStr, &in4)) {

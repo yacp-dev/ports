@@ -1,0 +1,79 @@
+HOMEPAGE="https://github.com/shevek/${PN}"
+GIT_URI="https://github.com/shevek/${PN}.git"
+GIT_REV="d14abff4b544cfc53a8b5ef54cbc2353866b5081"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/spf_dns-include-std-headers.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/abolish-spf-rrtype.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/record-mech-len.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/fix-include.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/redirect-last.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/macro-truncate.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/dns-resolv-num-rr.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/query-record-uaf.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/dns-cache-precedence.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/rfc-error-results.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/duplicate-exp.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/long-values.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/domain-truncate.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/empty-domain-spec.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/dns-mech-limit.patch
+	https://raw.githubusercontent.com/pld-linux/libspf2/be76952d3f72cf6dc88f63b5ac59334c418f7aaf/malformed-domain.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/4f3e20c85e3647ed1ab8e4b5c92ca152b802fd65/mail-filter/libspf2/files/libspf2-1.2.11-libreplace-convert-K-R-style-definition-to-ANSI-C.patch
+"
+
+CATEGORY="Mail"
+SUMMARY="Implementation of the Sender Policy Framework for SMTP authorization"
+DESCRIPTION="libspf2 implements the Sender Policy Framework, a part of the
+SPF/SRS protocol pair. libspf2 is a library which allows email systems such as
+Sendmail, Postfix, Exim, Zmailer and MS Exchange to check SPF records and make
+sure that the email is authorized by the domain name that it is coming from.
+This prevents email forgery, commonly used by spammers, scammers and email
+viruses/worms."
+
+LICENSE="(LGPL-2.1-or-later OR BSD-2-Clause) AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: (LGPL-2.1-or-later OR BSD-2-Clause) AND ISC"
+LICENSE_URI="LICENSES"
+
+inherit git
+
+# tests/ isn't in SUBDIRS; the other suites need network (test_live) or fail
+# there too according to PLD, so run the parser tests, as PLD does
+src_test() {
+	verbose cp -r ${S}/tests ${B}/
+	cd ${B}/tests
+	local status=0
+	verbose ./test test_parser --spftest=${B}/src/spftest/spftest.exe \
+		|| status=$?
+	# ./test only counts "not ok" lines: make sure test.pl ran its plan
+	cat test_parser.out
+	if ! grep -q '^1\.\.[1-9]' test_parser.out \
+		|| grep -q '^# Looks like' test_parser.out
+	then
+		status=1
+	fi
+	return ${status}
+}
+
+DIFF_EXCLUDES="
+	spf_lib_version.h
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}_2
+	${PN}-devel
+"
+libspf2_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libspf2_2_CONTENTS="
+	usr/bin/cygspf2-2.dll
+"
+libspf2_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libspf2_SUMMARY="${SUMMARY} (utilities)"
+libspf2_2_SUMMARY="${SUMMARY} (runtime)"
+libspf2_devel_SUMMARY="${SUMMARY} (development)"

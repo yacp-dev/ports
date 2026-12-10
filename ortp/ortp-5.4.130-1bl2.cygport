@@ -1,9 +1,13 @@
 HOMEPAGE="https://github.com/BelledonneCommunications/${PN}"
 SRC_URI="https://github.com/BelledonneCommunications/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/o/ortp/1:5.4.130-2/debian/patches/cmake-files-installed-under-usr-lib-arch-triplet.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="C library implementing the RTP protocol (rfc3550)"
-DESCRIPTION="oRTP is a GPLv2 licensed C library implementing the RTP protocol (rfc3550)."
+DESCRIPTION="oRTP is a GPLv2 licensed C library implementing the RTP protocol
+(rfc3550)."
 
 LICENSE="AGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: AGPL-3.0-or-later"
@@ -17,7 +21,6 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
-	-DCMAKE_MODULES_INSTALL_DIR:PATH=/usr/lib/cmake/${PN}
 	-DENABLE_DOC:BOOL=OFF
 	-DENABLE_STRICT:BOOL=OFF
 	-DENABLE_TESTS:BOOL=ON
@@ -46,7 +49,7 @@ src_install()
 	ninja_install
 
 	cd ${D}
-	rm -fr usr/share/doc/${P}
+	verbose rm -fr usr/share/doc/${P}
 }
 
 PKG_NAMES="

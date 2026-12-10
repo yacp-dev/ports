@@ -1,0 +1,192 @@
+--- origsrc/ngs-0.3.0/CMakeLists.txt	2026-11-28 06:51:45.000000000 +0000
++++ src/ngs-0.3.0/CMakeLists.txt	2026-12-10 05:34:00.064245000 +0000
+@@ -11,7 +11,6 @@ include(CheckFunctionExists)
+ include(CheckIncludeFile)
+ include(FindPkgConfig)
+ include(ExternalProject)
+-include(FindBacktrace)
+ include(GNUInstallDirs)
+ 
+ # -D_DARWIN_C_SOURCE - SIGWINCH and friends on MacOS
+@@ -36,7 +35,7 @@ pkg_search_module(PCRE REQUIRED libpcre2
+ set(THREADS_PREFER_PTHREAD_FLAG ON)
+ find_package(Threads REQUIRED)
+ 
+-include_directories(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR} ${LIBFFI_INCLUDE_DIRS} ${LIBGC_INCLUDE_DIRS} ${PCRE_INCLUDE_DIRS} ${Backtrace_INCLUDE_DIR} ${JSONC_INCLUDE_DIRS})
++include_directories(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR} ${LIBFFI_INCLUDE_DIRS} ${LIBGC_INCLUDE_DIRS} ${PCRE_INCLUDE_DIRS} ${JSONC_INCLUDE_DIRS})
+ 
+ link_directories(${LIBFFI_LIBRARY_DIRS} ${LIBGC_LIBRARY_DIRS} ${PCRE_LIBRARY_DIRS} ${JSONC_LIBRARY_DIRS})
+ 
+@@ -130,7 +129,7 @@ add_custom_command(
+ )
+ 
+ 
+-target_link_libraries(ngs m Threads::Threads ${CMAKE_DL_LIBS} ${LIBGC_LIBRARIES} ${LIBFFI_LIBRARIES} ${JSONC_LIBRARIES} ${PCRE_LIBRARIES} ${Backtrace_LIBRARY})
++target_link_libraries(ngs m Threads::Threads ${CMAKE_DL_LIBS} ${LIBGC_LIBRARIES} ${LIBFFI_LIBRARIES} ${JSONC_LIBRARIES} ${PCRE_LIBRARIES})
+ 
+ set(DO_BUILD_MAN_PAGES ON)
+ if(BUILD_MAN STREQUAL "AUTO")
+@@ -139,6 +138,7 @@ if(BUILD_MAN STREQUAL "AUTO")
+ 		message(STATUS "BUILD_MAN is AUTO - pandoc program found, building man pages.")
+ 	else()
+ 		message(STATUS "BUILD_MAN is AUTO - pandoc program not found, not building man pages.")
++		set(DO_BUILD_MAN_PAGES OFF)
+ 	endif()
+ elseif(BUILD_MAN)
+ 	message(STATUS "BUILD_MAN is ON - looking for pandoc, it's required for building the man pages")
+--- origsrc/ngs-0.3.0/lib/stdlib.ngs	2026-11-28 06:51:45.000000000 +0000
++++ src/ngs-0.3.0/lib/stdlib.ngs	2026-12-10 05:34:00.066261200 +0000
+@@ -8396,7 +8396,8 @@ F ~~(s:Str, r:RegExp, collect_unmatched:
+ 
+ # TODO: test ~~() \r\n skipping
+ TEST ("ab\r\ncd" ~~ /(*CRLF)|./m).whole.filter(len) == ['a', 'b', 'c', 'd']
+-TEST ("ab\r\ncd" ~~ /|./m).whole.filter(len) == ['a', 'b', '\r', 'c', 'd']
++# The library's default newline convention decides whether \r is a newline (Cygwin's PCRE2 defaults to ANYCRLF)
++TEST r = /|./m; ("ab\r\ncd" ~~ r).whole.filter(len) == (if r.newline in [C_PCRE2_NEWLINE_ANY, C_PCRE2_NEWLINE_CRLF, C_PCRE2_NEWLINE_ANYCRLF] ['a', 'b', 'c', 'd'] else ['a', 'b', '\r', 'c', 'd'])
+ # UTF-8 of "я" is 209(D1), 143(8F)
+ # Skip for older library using try ... catch
+ TEST try ("aяb" ~~ /(*UTF)|\\x8F|b/).whole.filter(len) == ['b'] catch(e:RegExpCompileFail) 'not recognized' in e.message
+--- origsrc/ngs-0.3.0/vm.c	2026-11-28 06:51:45.000000000 +0000
++++ src/ngs-0.3.0/vm.c	2026-12-10 05:34:00.070034100 +0000
+@@ -799,7 +799,18 @@ METHOD_RESULT native_c_lseek_int_int_str
+ 	METHOD_RETURN(MAKE_INT(offset));
+ }
+ 
++#ifdef __CYGWIN__
++// Cygwin's isatty() returns 0 for a non-TTY fd without setting errno to ENOTTY
++METHOD_RESULT native_c_isatty METHOD_PARAMS {
++	int ret;
++	errno = 0;
++	ret = isatty(GET_INT(argv[0]));
++	if(!ret && !errno) errno = ENOTTY;
++	METHOD_RETURN(MAKE_INT(ret));
++}
++#else
+ METHOD_RESULT native_c_isatty METHOD_PARAMS { METHOD_RETURN(MAKE_INT(isatty(GET_INT(argv[0])))); }
++#endif
+ 
+ METHOD_RESULT native_c_close_int METHOD_PARAMS { METHOD_RETURN(MAKE_INT(close(GET_INT(argv[0])))); }
+ 
+@@ -1108,6 +1119,26 @@ METHOD_RESULT native_c_strftime METHOD_P
+ }
+ 
+ // TODO: make 9 a constant
++#ifdef __CYGWIN__
++// Cygwin's strptime() has no %z: parse a trailing %z ([+-]hhmm) here
++static char *ngs_strptime(const char *s, const char *format, struct tm *tm) {
++	char f[256], *next;
++	size_t flen = strlen(format);
++	int i;
++	if(flen < 2 || flen >= sizeof(f) || strcmp(format + flen - 2, "%z")) return strptime(s, format, tm);
++	memcpy(f, format, flen - 2);
++	f[flen - 2] = '\0';
++	next = strptime(s, f, tm);
++	if(!next) return NULL;
++	if(*next != '+' && *next != '-') return NULL;
++	for(i = 1; i <= 4; i++) {
++		if(!isdigit((unsigned char)next[i])) return NULL;
++	}
++	return next + 5;
++}
++#define strptime ngs_strptime
++#endif
++
+ METHOD_RESULT native_c_strptime EXT_METHOD_PARAMS {
+ 	VALUE ret = make_array(2);
+ 	struct tm t;
+@@ -1250,6 +1281,86 @@ METHOD_RESULT native_c_fork METHOD_PARAM
+ 	METHOD_RETURN(MAKE_INT(pid));
+ }
+ 
++#ifdef __CYGWIN__
++/*
++ * Cygwin has no waitid(). Emulate the idtype P_PID with WEXITED case the
++ * stdlib uses: reap the child with waitpid() and, for WNOWAIT, keep its
++ * status for the next waitpid() on that pid.
++ */
++#define P_ALL 0
++#define P_PID 1
++#define P_PGID 2
++#define WEXITED 0x100
++#define WSTOPPED 0x200
++#define WNOWAIT 0x400
++#define NGS_KEPT_STATUSES 64
++static struct { pid_t pid; int status; } ngs_kept[NGS_KEPT_STATUSES];
++static pthread_mutex_t ngs_kept_mutex = PTHREAD_MUTEX_INITIALIZER;
++
++static int ngs_take_kept(pid_t pid, int *status, int keep) {
++	int i, found = 0;
++	pthread_mutex_lock(&ngs_kept_mutex);
++	for(i = 0; i < NGS_KEPT_STATUSES; i++) {
++		if(ngs_kept[i].pid > 0 && ngs_kept[i].pid == pid) {
++			*status = ngs_kept[i].status;
++			if(!keep) ngs_kept[i].pid = 0;
++			found = 1;
++			break;
++		}
++	}
++	pthread_mutex_unlock(&ngs_kept_mutex);
++	return found;
++}
++
++static int ngs_keep(pid_t pid, int status) {
++	int i;
++	pthread_mutex_lock(&ngs_kept_mutex);
++	for(i = 0; i < NGS_KEPT_STATUSES; i++) {
++		if(ngs_kept[i].pid <= 0) {
++			ngs_kept[i].pid = pid;
++			ngs_kept[i].status = status;
++			break;
++		}
++	}
++	pthread_mutex_unlock(&ngs_kept_mutex);
++	return i < NGS_KEPT_STATUSES;
++}
++
++static pid_t ngs_waitpid(pid_t pid, int *status, int options) {
++	if(pid > 0 && ngs_take_kept(pid, status, 0)) return pid;
++	return waitpid(pid, status, options);
++}
++#define waitpid ngs_waitpid
++
++static int waitid(int idtype, id_t id, siginfo_t *si, int options) {
++	int status = 0;
++	pid_t pid;
++	if(idtype != P_PID || !(options & WEXITED) || (options & ~(WEXITED | WNOWAIT | WNOHANG))) {
++		errno = EINVAL;
++		return -1;
++	}
++	if(!ngs_take_kept(id, &status, options & WNOWAIT)) {
++		pid = waitpid(id, &status, options & WNOHANG);
++		if(pid == -1) return -1;
++		if(pid == 0) { si->si_pid = 0; return 0; }
++		if((options & WNOWAIT) && !ngs_keep(pid, status)) {
++			errno = EAGAIN;
++			return -1;
++		}
++	}
++	si->si_pid = id;
++	si->si_signo = SIGCHLD;
++	if(WIFEXITED(status)) {
++		si->si_code = CLD_EXITED;
++		si->si_status = WEXITSTATUS(status);
++	} else {
++		si->si_code = WCOREDUMP(status) ? CLD_DUMPED : CLD_KILLED;
++		si->si_status = WTERMSIG(status);
++	}
++	return 0;
++}
++#endif
++
+ METHOD_RESULT native_c_waitpid METHOD_PARAMS {
+ 	VALUE ret;
+ 	pid_t pid;
+@@ -2534,6 +2645,8 @@ void vm_init(VM *vm, int argc, char **ar
+ 	#elif defined(__QNXNTO__)
+ 	set_hash_key(OS, make_string("posix"), MAKE_TRUE);
+ 	set_hash_key(OS, make_string("qnx"), MAKE_TRUE);
++	#elif defined(__CYGWIN__)
++	set_hash_key(OS, make_string("posix"), MAKE_TRUE);
+ 	#elif defined(_WIN32)
+ 	set_hash_key(OS, make_string("win"), MAKE_TRUE);
+ 	#endif

@@ -3,14 +3,20 @@ SRC_URI="https://github.com/ngs-lang/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Devel"
 SUMMARY="Powerful programming language and shell designed specifically for Ops"
-DESCRIPTION="Next Generation Shell is a powerful programming language and a shell designed
-specifically for Ops. Because you deserve better."
+DESCRIPTION="Next Generation Shell is a powerful programming language and a
+shell designed specifically for Ops. Because you deserve better."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libffi-devel libgc-devel libjson-c-devel libpcre-devel peg"
+BUILD_REQUIRES="
+	libffi-devel
+	libgc-devel
+	libjson-c-devel
+	libpcre2-devel
+	peg
+"
 
 inherit cmake
 
@@ -20,12 +26,15 @@ src_test()
 	NGS_PATH=${S}/lib ninja_test
 }
 
+src_install()
+{
+	cd ${B}
+	ninja_install
+	verbose rm -rf ${D}/usr/share/doc/NGS
+}
+
 DOCS="
 	CHANGELOG.md
-"
-
-PKG_IGNORE="
-	usr/doc/ngs/LICENSE
 "
 
 ngs_CONTENTS="

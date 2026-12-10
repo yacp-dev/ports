@@ -3,17 +3,20 @@ SRC_URI="https://gitlab.com/accounts-sso/${PN}/-/archive/${PV}/${P}.tar.bz2"
 
 CATEGORY="Security"
 SUMMARY="SignOn Daemon (GLib)"
-DESCRIPTION="The GSignOn daemon is a D-Bus service which performs user authentication on
-behalf of its clients. There are currently authentication plugins for OAuth
-1.0 and 2.0, SASL, Digest-MD5, and plain username/password combination."
+DESCRIPTION="The GSignOn daemon is a D-Bus service which performs user
+authentication on behalf of its clients. There are currently authentication
+plugins for OAuth 1.0 and 2.0, SASL, Digest-MD5, and plain username/password
+combination."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING.LIB"
 
 BUILD_REQUIRES="
+	gobject-introspection
 	libglib2.0-devel
 	libsqlite3-devel
+	vala
 "
 
 inherit meson
@@ -22,11 +25,13 @@ CYGMESON_ARGS="
 	-Ddocumentation=false
 "
 
-PKG_IGNORE="
-	usr/lib/gsignond/gplugins/digest.dll.a
-	usr/lib/gsignond/gplugins/password.dll.a
-	usr/lib/gsignond/gplugins/ssotest.dll.a
-"
+src_install()
+{
+	cd ${S}
+	meson_install
+
+	verbose rm -f ${D}/usr/lib/gsignond/gplugins/*.dll.a
+}
 
 PKG_NAMES="
 	${PN}

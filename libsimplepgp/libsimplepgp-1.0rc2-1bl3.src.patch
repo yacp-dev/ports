@@ -1,5 +1,5 @@
---- origsrc/libsimplepgp-1.0RC2/Makefile.am	2011-11-14 15:37:58.000000000 +0900
-+++ src/libsimplepgp-1.0RC2/Makefile.am	2025-05-14 23:34:48.088668400 +0900
+--- origsrc/libsimplepgp-1.0RC2/Makefile.am	2011-11-14 06:37:58.000000000 +0000
++++ src/libsimplepgp-1.0RC2/Makefile.am	2026-12-10 14:48:50.465837300 +0000
 @@ -1,21 +1,17 @@
 -pkglib_LTLIBRARIES = libsimplepgp.la
 -pkginclude_HEADERS = src/simplepgp.h
@@ -26,8 +26,8 @@
  
  clean-local:
  	-rm -rf build
---- origsrc/libsimplepgp-1.0RC2/configure.ac	2011-11-14 15:37:58.000000000 +0900
-+++ src/libsimplepgp-1.0RC2/configure.ac	2025-05-14 23:34:48.088668400 +0900
+--- origsrc/libsimplepgp-1.0RC2/configure.ac	2011-11-14 06:37:58.000000000 +0000
++++ src/libsimplepgp-1.0RC2/configure.ac	2026-12-10 14:48:50.463240300 +0000
 @@ -8,7 +8,7 @@ AC_COPYRIGHT(Trevor Bentley 2011)
  
  AC_CONFIG_SRCDIR([src/packet.c])
@@ -37,8 +37,8 @@
  
  AM_INIT_AUTOMAKE([subdir-objects foreign])
  AC_PROG_LIBTOOL
---- origsrc/libsimplepgp-1.0RC2/examples/01_decrypt/Makefile.am	1970-01-01 09:00:00.000000000 +0900
-+++ src/libsimplepgp-1.0RC2/examples/01_decrypt/Makefile.am	2025-05-14 23:34:48.088668400 +0900
+--- origsrc/libsimplepgp-1.0RC2/examples/01_decrypt/Makefile.am	1970-01-01 00:00:00.000000000 +0000
++++ src/libsimplepgp-1.0RC2/examples/01_decrypt/Makefile.am	2026-12-10 14:48:50.464277600 +0000
 @@ -0,0 +1,6 @@
 +check_PROGRAMS = decrypt
 +decrypt_SOURCES = decrypt.c
@@ -46,3 +46,13 @@
 +decrypt_LDADD = $(top_builddir)/libsimplepgp.la
 +
 +TESTS = $(check_PROGRAMS)
+--- origsrc/libsimplepgp-1.0RC2/examples/01_decrypt/decrypt.c	2011-11-14 06:37:58.000000000 +0000
++++ src/libsimplepgp-1.0RC2/examples/01_decrypt/decrypt.c	2026-12-10 14:48:50.464277600 +0000
+@@ -2,6 +2,7 @@
+ #include <fcntl.h>
+ #include <string.h>
+ #include <stdint.h>
++#include <unistd.h>
+ 
+ #include <simplepgp.h>
+ 

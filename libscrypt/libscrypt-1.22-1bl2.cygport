@@ -1,0 +1,42 @@
+HOMEPAGE="https://github.com/technion/${PN}/"
+SRC_URI="https://github.com/technion/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libs/libscrypt/1.22-4/debian/patches/sysendian.h-fix-aliasing-violations.patch
+	https://sources.debian.org/data/main/libs/libscrypt/1.22-4/debian/patches/b64-fix-Wold-style-definition.patch
+	https://sources.debian.org/data/main/libs/libscrypt/1.22-4/debian/patches/crypto_scrypt-nosse-fix-aliasing-violations.patch
+"
+
+CATEGORY="Security"
+SUMMARY="Replacement for bcrypt"
+DESCRIPTION="Linux scrypt shared library"
+
+LICENSE="BSD-2-Clause AND ISC AND LicenseRef-scancode-ibm-dhcp"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND ISC AND LicenseRef-scancode-ibm-dhcp"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+SRC_URI+=" CMakeLists.txt"
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libscrypt_CONTENTS="
+	usr/share
+"
+libscrypt0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libscrypt_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libscrypt_SUMMARY="${SUMMARY} (licensing & readmes)"
+libscrypt0_SUMMARY="${SUMMARY} (runtime)"
+libscrypt_devel_SUMMARY="${SUMMARY} (development)"

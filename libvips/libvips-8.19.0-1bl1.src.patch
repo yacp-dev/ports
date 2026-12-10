@@ -1,17 +1,5 @@
---- origsrc/libvips-8.18.7/fuzz/test_fuzz.sh	2026-09-26 11:29:16.000000000 +0000
-+++ src/libvips-8.18.7/fuzz/test_fuzz.sh	2026-11-12 06:35:54.756472600 +0000
-@@ -10,7 +10,8 @@ export VIPS_WARNING=0
- 
- ret=0
- 
--for fuzzer in *_fuzzer; do
-+for fuzzer in *_fuzzer *_fuzzer.exe; do
-+  [ -f "$fuzzer" ] || continue
-   for file in $top_srcdir/fuzz/common_fuzzer_corpus/*; do
-     exit_code=0
-     ./$fuzzer $file || exit_code=$?
---- origsrc/libvips-8.18.7/libvips/include/vips/meson.build	2026-09-26 11:29:16.000000000 +0000
-+++ src/libvips-8.18.7/libvips/include/vips/meson.build	2026-11-12 06:35:54.756472600 +0000
+--- origsrc/libvips-8.19.0/libvips/include/vips/meson.build	2026-11-30 11:33:20.000000000 +0000
++++ src/libvips-8.19.0/libvips/include/vips/meson.build	2026-12-10 11:03:01.388484900 +0000
 @@ -109,7 +109,7 @@ foreach _, section : build_features
      foreach key, arr : section
          dep_name = arr[0]
@@ -21,9 +9,9 @@
              dep_name = arr[1].name()
          endif
          dynamic_module = arr.length() > 2 ? ' (dynamic module: @0@)'.format(arr[2]) : ''
---- origsrc/libvips-8.18.7/meson.build	2026-09-26 11:29:16.000000000 +0000
-+++ src/libvips-8.18.7/meson.build	2026-11-12 06:35:54.758492400 +0000
-@@ -276,7 +276,11 @@ endif
+--- origsrc/libvips-8.19.0/meson.build	2026-11-30 11:33:20.000000000 +0000
++++ src/libvips-8.19.0/meson.build	2026-12-10 11:03:01.388484900 +0000
+@@ -275,7 +275,11 @@ endif
  # quant package we use
  quantisation_package = disabler()
  
@@ -36,7 +24,7 @@
  if imagequant_dep.found()
      external_deps += imagequant_dep
      cfg_var.set('HAVE_IMAGEQUANT', true)
-@@ -744,9 +748,12 @@ build_features = {
+@@ -753,9 +757,12 @@ build_features = {
  # which will make summary fail
  seen_deps = []
  foreach dep: external_deps + module_deps
@@ -52,7 +40,7 @@
      endif
  endforeach
  foreach section_title, section : build_summary
-@@ -756,7 +763,7 @@ foreach section_title, section: build_fe
+@@ -765,7 +772,7 @@ foreach section_title, section: build_fe
      foreach key, arr : section
          dep_name = arr[0]
          found = arr[1].found()
@@ -61,8 +49,8 @@
              dep_name = arr[1].name()
          endif
          dynamic_module = arr.length() > 2 ? [' (dynamic module: ', arr[2], ')'] : []
---- origsrc/libvips-8.18.7/test/variables.sh.in	2026-09-26 11:29:16.000000000 +0000
-+++ src/libvips-8.18.7/test/variables.sh.in	2026-11-12 06:35:54.758492400 +0000
+--- origsrc/libvips-8.19.0/test/variables.sh.in	2026-11-30 11:33:20.000000000 +0000
++++ src/libvips-8.19.0/test/variables.sh.in	2026-12-10 11:03:01.390517300 +0000
 @@ -6,6 +6,7 @@ tmp=$top_builddir/test/tmp-$$
  test_images=$top_srcdir/test/test-suite/images
  image=$test_images/sample.jpg

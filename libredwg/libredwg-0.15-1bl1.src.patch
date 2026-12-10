@@ -1,0 +1,61 @@
+--- origsrc/libredwg-0.15/bindings/perl/Makefile.PL.in	2026-11-17 05:50:54.000000000 +0000
++++ src/libredwg-0.15/bindings/perl/Makefile.PL.in	2026-12-10 03:21:04.586870700 +0000
+@@ -10,13 +10,14 @@ my $ccopts = ccopts;
+ chomp($ccopts);
+ 
+ # we are in bindings/perl. didn't check for out-of-dir configure
++my @libs = ('-lredwg');
+ if (-d '../../bindings' &&
+-    -d '../../src/.libs' &&
+-    -d '../../include') {
++    -d '../../src/.libs') {
+   # needs to be in front to prefer over installed (old) /usr/local/include
+   $ccopts = "-I../../include $ccopts";
+   $ldopts = "-L../../src/.libs $ldopts";
+   $lddlflags = "-L../../src/.libs $lddlflags";
++  @libs = ('-L../../src/.libs -lredwg');
+ } # else link to the installed libredwg
+ 
+ # swig_perl.c is 9MB, too big
+@@ -24,8 +25,6 @@ $ccopts =~ s/-O\d //;
+ #  use add'l LDFLAGS or CCFLAGS only for in-tree build
+ $ldopts .= " -lredwg";
+ 
+-my @libs = ('-lredwg');
+-
+ WriteMakefile (
+   NAME         => 'LibreDWG',
+   VERSION      => '@PACKAGE_VERSION@',
+--- origsrc/libredwg-0.15/configure.ac	2026-11-28 08:48:48.000000000 +0000
++++ src/libredwg-0.15/configure.ac	2026-12-10 03:21:04.588883400 +0000
+@@ -10,7 +10,7 @@ dnl along with this program.  If not, se
+ 
+ AC_PREREQ([2.69])
+ AC_INIT([LibreDWG],
+-        [m4_esyscmd(build-aux/git-version-gen .tarball-version)],
++        [m4_esyscmd_s([cat .tarball-version])],
+         [libredwg@gnu.org],[],
+         [https://savannah.gnu.org/projects/libredwg/])
+ AC_CONFIG_AUX_DIR([build-aux])
+@@ -256,9 +256,6 @@ darwin*|macos*)
+ #endif])
+     ;;
+ esac
+-case "$host_os" in
+-cygwin*) AC_DEFINE([__XSI_VISIBLE],[700],[Needed for cygwin strdup]) ;;
+-esac
+ 
+ AX_IS_RELEASE([git-directory])
+ dnl ability to override with a .git dir, to test release features
+--- origsrc/libredwg-0.15/src/common.h	2026-11-28 08:48:47.000000000 +0000
++++ src/libredwg-0.15/src/common.h	2026-12-10 03:21:04.588883400 +0000
+@@ -364,7 +364,9 @@ EXPORT int my_strncasecmp (const char *a
+ #if _GNUC_VERSION >= 303 && !defined(__cplusplus)
+ #  undef __nonnull
+ #  define __nonnull(params) __attribute__ ((__nonnull__ params))
++#if !defined(__nonnull_all)
+ #  define __nonnull_all __attribute__ ((__nonnull__))
++#endif
+ #  define HAVE_NONNULL
+ #else
+ #  ifndef __nonnull

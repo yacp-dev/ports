@@ -1,12 +1,11 @@
 HOMEPAGE="https://www.gnu.org/software/${PN}/"
-GIT_URI="https://github.com/LibreDWG/${PN}.git"
-GIT_TAG="${PV}"
+SRC_URI="mirror://gnu/${PN}/${P}.tar.xz"
 
 CATEGORY="Libs"
 SUMMARY="Free C library to read and write DWG files"
-DESCRIPTION="GNU LibreDWG is a free C library to handle DWG files. It aims to be a free
-replacement for the OpenDWG libraries. DWG is the native file format of
-AutoCAD."
+DESCRIPTION="GNU LibreDWG is a free C library to handle DWG files. It aims to
+be a free replacement for the OpenDWG libraries. DWG is the native file
+format of AutoCAD."
 
 LICENSE="GPL-3.0-or-later AND MIT"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
@@ -23,20 +22,28 @@ BUILD_REQUIRES="
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
-inherit git
-
-CYGPORT_USE_UNSTABLE_API=1
-src_patch_hook()
-{
-	cd ${origsrcdir}/${SRC_DIR}
-	echo ${PV} > .tarball-version
-}
-
 CYGCONF_ARGS="
 	--disable-werror
 	--enable-python=python3
 	--with-perl-install=vendor
 "
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	cygconf
+	# The tarball ships the SWIG-generated perl bindings in ${S}, where make
+	# finds them through VPATH, but the perl Makefile in ${B} only builds what
+	# is in its own directory.
+	verbose cp ${S}/bindings/perl/LibreDWG.c ${S}/bindings/perl/LibreDWG.pm \
+		${B}/bindings/perl/
+	cygmake
+}
+
+# make check takes about 28 minutes on CI
+YACP_CHECK_TIMEOUT_MINUTES=40
 
 src_test()
 {
@@ -51,6 +58,10 @@ DIFF_EXCLUDES="
 	*.info
 	stamp-vti
 	version.texi
+	vcpkg.json
+	dwgfilter
+	*.test
+	dwgadd_test.sh
 "
 
 PKG_NAMES="

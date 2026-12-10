@@ -3,14 +3,18 @@ SRC_URI="https://github.com/temisu/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Decompression routines for ancient formats"
-DESCRIPTION="This is a collection of decompression routines for old formats popular in the
-Amiga, Atari computers and some other systems from 80's and 90's as well as
-some that are currently used which were used in a some specific way in these
-old systems."
+DESCRIPTION="This is a collection of decompression routines for old formats
+popular in the Amiga, Atari computers and some other systems from 80's and 90's
+as well as some that are currently used which were used in a some specific way
+in these old systems."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND bzip2-1.0.6"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND bzip2-1.0.6"
 LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	autoconf-archive
+"
 
 src_test()
 {
@@ -18,6 +22,9 @@ src_test()
 	./${PN}.exe identify /usr/share/man/man1/gcc.1.gz
 }
 
+DOCS="
+	LICENSE.bzip2
+"
 DIFF_EXCLUDES="
 	m4
 "

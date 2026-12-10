@@ -1,0 +1,271 @@
+--- origsrc/libscep-0.09/CMakeLists.txt	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/CMakeLists.txt	2026-12-10 22:57:02.363041700 +0000
+@@ -49,3 +49,20 @@ foreach (target ${TEST_TARGETS})
+ endforeach (target)
+ add_test (NAME test_message COMMAND test_message)
+ endif ( DEFINED NOTEST )
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libscep.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libscep
++Description: Implementation of the SCEP protocol in C for both client and server
++Version: ${libscep_VERSION_MAJOR}.${libscep_VERSION_MINOR}
++Requires: libcrypto
++Libs: -L\${libdir} -lscep
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libscep.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libscep-0.09/src/CMakeLists.txt	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/src/CMakeLists.txt	2026-12-10 22:57:02.365064500 +0000
+@@ -2,6 +2,9 @@ set (CMAKE_C_FLAGS "-Wall")
+ 
+ add_library (scep SHARED scep.c util.c configuration.c message.c)
+ target_link_libraries (scep crypto m pthread rt)
++if (CYGWIN)
++    set_target_properties(scep PROPERTIES SOVERSION ${libscep_VERSION_MAJOR})
++endif()
+ if (BUILD_CLI)
+ add_subdirectory (clients/cli)
+ endif()
+--- origsrc/libscep-0.09/src/clients/cli/CMakeLists.txt	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/src/clients/cli/CMakeLists.txt	2026-12-10 22:57:02.363041700 +0000
+@@ -1,4 +1,4 @@
+ add_executable (scep-client scep-client.c scep-client-util.c scep-client.h configuration.c configuration.h)
+-target_link_libraries (scep-client scep curl uriparser)
++target_link_libraries (scep-client scep curl uriparser argp)
+ 
+ install(TARGETS scep-client DESTINATION bin)
+--- origsrc/libscep-0.09/src/message.c	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/src/message.c	2026-12-10 22:57:02.365064500 +0000
+@@ -126,7 +126,7 @@ SCEP_ERROR SCEP_DATA_free(SCEP_DATA *dat
+ 					sk_X509_pop_free(data->certs, X509_free);
+ 					break;
+ 				case SCEPOP_GETCRL:
+-					sk_X509_CRL_pop_free(data->crl, X509_CRL_free);
++					X509_CRL_free(data->crl);
+ 					break;
+ 				case SCEPOP_NONE:
+ 					PKCS7_free(data->messageData);
+--- origsrc/libscep-0.09/src/scep.h.in	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/src/scep.h.in	2026-12-10 22:57:02.367086100 +0000
+@@ -18,8 +18,8 @@
+ #include <openssl/engine.h>
+ #endif /* OPENSSL_NO_ENGINE */
+ 
+-#define DEFAULT_SIGALG EVP_md5()
+-#define DEFAULT_ENCALG EVP_des_cbc()
++#define DEFAULT_SIGALG EVP_sha256()
++#define DEFAULT_ENCALG EVP_aes_128_cbc()
+ #define DEFAULT_VERBOSITY ERROR
+ 
+ #define libscep_VERSION_MAJOR @libscep_VERSION_MAJOR@
+--- origsrc/libscep-0.09/src/util.c	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/src/util.c	2026-12-10 22:57:02.367086100 +0000
+@@ -309,7 +309,7 @@ int X509_REQ_cmp(X509_REQ *req1, X509_RE
+ #else
+   const ASN1_BIT_STRING *sig1 = NULL;
+   const ASN1_BIT_STRING *sig2 = NULL;
+-  X509_REQ_get0_signature(req1, &sig2, NULL);
++  X509_REQ_get0_signature(req1, &sig1, NULL);
+   X509_REQ_get0_signature(req2, &sig2, NULL);
+   return ASN1_STRING_cmp(sig1, sig2);
+ #endif
+--- origsrc/libscep-0.09/tests/test_message_certrep.c	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/tests/test_message_certrep.c	2026-12-10 22:57:02.369107200 +0000
+@@ -348,7 +348,7 @@ START_TEST(test_pkcsreq_pending)
+     ck_assert(PKCS7_type_is_data(datap7));
+     ASN1_OCTET_STRING *data = datap7->d.data;
+     ck_assert_int_eq(data->length, 0);
+-    ck_assert_int_eq(data->data, 0);
++    ck_assert_ptr_eq(data->data, NULL);
+     ck_assert_int_eq(data->type, V_ASN1_OCTET_STRING);
+ }
+ END_TEST
+@@ -367,7 +367,7 @@ START_TEST(test_pkcsreq_failure)
+     ck_assert(PKCS7_type_is_data(datap7));
+     ASN1_OCTET_STRING *data = datap7->d.data;
+     ck_assert_int_eq(data->length, 0);
+-    ck_assert_int_eq(data->data, 0);
++    ck_assert_ptr_eq(data->data, NULL);
+     ck_assert_int_eq(data->type, V_ASN1_OCTET_STRING);
+ }
+ END_TEST
+@@ -384,19 +384,19 @@ START_TEST(test_pkcsreq_success)
+     ck_assert(PKCS7_type_is_data(datap7));
+     ASN1_OCTET_STRING *encdata = datap7->d.data;
+     ck_assert_int_ne(encdata->length, 0);
+-    ck_assert_int_ne(encdata->data, 0);
++    ck_assert_ptr_ne(encdata->data, NULL);
+     ck_assert_int_eq(encdata->type, V_ASN1_OCTET_STRING);
+     BIO *data = get_decrypted_data(p7, enc_cert, enc_key);
+     PKCS7 *reply_data = d2i_PKCS7_bio(data, NULL);
+-    ck_assert_int_ne(reply_data, NULL);
++    ck_assert_ptr_ne(reply_data, NULL);
+     ck_assert(PKCS7_type_is_signed(reply_data));
+     PKCS7_SIGNED *degen = reply_data->d.sign;
+     ck_assert(sk_X509_num(degen->cert) >= 1);
+     ck_assert(sk_X509_CRL_num(degen->crl) <= 0);
+-    ck_assert_int_ne(degen->contents, NULL);
++    ck_assert_ptr_ne(degen->contents, NULL);
+     ck_assert(PKCS7_type_is_data(degen->contents));
+     ASN1_OCTET_STRING *inner_data = degen->contents->d.data;
+-    ck_assert_int_eq(inner_data, 0);
++    ck_assert_ptr_eq(inner_data, NULL);
+ }
+ END_TEST
+ 
+@@ -441,16 +441,16 @@ START_TEST(test_unwrap_pkcsreq_pending)
+     ck_assert(scep_unwrap_response(
+         handle, certrep_pending, sig_cacert, enc_cert, enc_key,
+         SCEPOP_PKCSREQ, &data) == SCEPE_OK);
+-    ck_assert_int_ne(NULL, data);
++    ck_assert_ptr_ne(NULL, data);
+     ck_assert_str_eq(
+         "2F3C88114C283E9A6CD57BB8266CE313DB0BEE0DAF769D770C4E5FFB9C4C1016",
+         data->transactionID);
+     ck_assert_str_eq(SCEP_MSG_CERTREP_STR, data->messageType_str);
+     ck_assert_int_eq(SCEP_MSG_CERTREP, data->messageType);
+-    ck_assert_int_ne(NULL, (char*)data->senderNonce);
+-    ck_assert_int_ne(NULL, (char*)data->recipientNonce);
++    ck_assert_ptr_ne(NULL, (char*)data->senderNonce);
++    ck_assert_ptr_ne(NULL, (char*)data->recipientNonce);
+     ck_assert_int_eq(SCEP_PENDING, data->pkiStatus);
+-    ck_assert_int_eq(data->certs, NULL);
++    ck_assert_ptr_eq(data->certs, NULL);
+     SCEP_DATA_free(data);
+ }
+ END_TEST
+@@ -468,14 +468,14 @@ START_TEST(test_unwrap_pkcsreq_success)
+     ck_assert(scep_unwrap_response(
+         handle, certrep_success, sig_cacert, enc_cert, enc_key,
+         SCEPOP_PKCSREQ, &data) == SCEPE_OK);
+-    ck_assert_int_ne(NULL, data);
++    ck_assert_ptr_ne(NULL, data);
+     ck_assert_str_eq(
+         "2F3C88114C283E9A6CD57BB8266CE313DB0BEE0DAF769D770C4E5FFB9C4C1016",
+         data->transactionID);
+     ck_assert_str_eq(SCEP_MSG_CERTREP_STR, data->messageType_str);
+     ck_assert_int_eq(SCEP_MSG_CERTREP, data->messageType);
+-    ck_assert_int_ne(NULL, (char*)data->senderNonce);
+-    ck_assert_int_ne(NULL, (char*)data->recipientNonce);
++    ck_assert_ptr_ne(NULL, (char*)data->senderNonce);
++    ck_assert_ptr_ne(NULL, (char*)data->recipientNonce);
+     ck_assert_int_eq(SCEP_SUCCESS, data->pkiStatus);
+     ck_assert_int_eq(sk_X509_num(data->certs), 1);
+     SCEP_DATA_free(data);
+@@ -495,17 +495,17 @@ START_TEST(test_unwrap_pkcsreq_failure)
+     ck_assert(scep_unwrap_response(
+         handle, certrep_failure, sig_cacert, enc_cert, enc_key,
+         SCEPOP_PKCSREQ, &data) == SCEPE_OK);
+-    ck_assert_int_ne(NULL, data);
++    ck_assert_ptr_ne(NULL, data);
+     ck_assert_str_eq(
+         "2F3C88114C283E9A6CD57BB8266CE313DB0BEE0DAF769D770C4E5FFB9C4C1016",
+         data->transactionID);
+     ck_assert_str_eq(SCEP_MSG_CERTREP_STR, data->messageType_str);
+     ck_assert_int_eq(SCEP_MSG_CERTREP, data->messageType);
+-    ck_assert_int_ne(NULL, (char*)data->senderNonce);
+-    ck_assert_int_ne(NULL, (char*)data->recipientNonce);
++    ck_assert_ptr_ne(NULL, (char*)data->senderNonce);
++    ck_assert_ptr_ne(NULL, (char*)data->recipientNonce);
+     ck_assert_int_eq(SCEP_FAILURE, data->pkiStatus);
+     ck_assert_int_eq(0, data->failInfo);
+-    ck_assert_int_eq(data->certs, NULL);
++    ck_assert_ptr_eq(data->certs, NULL);
+     SCEP_DATA_free(data);
+ }
+ END_TEST
+@@ -529,8 +529,8 @@ START_TEST(test_unwrap_getcacert)
+     ck_assert(scep_unwrap_response(
+         handle, certrep_getcacert, NULL, NULL, NULL,
+         SCEPOP_GETCACERT, &data) == SCEPE_OK);
+-    ck_assert_int_ne(NULL, data);
+-    ck_assert_int_eq(NULL, data->transactionID);
++    ck_assert_ptr_ne(NULL, data);
++    ck_assert_ptr_eq(NULL, data->transactionID);
+     int i;
+     for(i=0; i < NONCE_LENGTH; i++) {
+         ck_assert_int_eq(0, data->senderNonce[i]);
+--- origsrc/libscep-0.09/tests/test_message_get_cert_initial.c	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/tests/test_message_get_cert_initial.c	2026-12-10 22:57:02.369107200 +0000
+@@ -84,7 +84,7 @@ END_TEST
+ START_TEST(test_unwrap)
+ {
+     SCEP_DATA *data = make_unwrap_message();
+-    ck_assert_int_eq(X509_NAME_cmp(data->issuer_and_subject->issuer, X509_get_subject_name(sig_cacert)), 0);
++    ck_assert_int_eq(X509_NAME_cmp(data->issuer_and_subject->issuer, X509_get_subject_name(enc_cacert)), 0);
+     ck_assert_int_eq(X509_NAME_cmp(data->issuer_and_subject->subject, X509_REQ_get_subject_name(req)), 0);
+     free_unwrap_message(data);
+ }
+--- origsrc/libscep-0.09/tests/test_message_pkcsreq.c	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/tests/test_message_pkcsreq.c	2026-12-10 22:57:02.370874300 +0000
+@@ -78,12 +78,12 @@ START_TEST(test_missing_dn)
+     BN_free(bne);
+ 
+     X509_REQ *req = X509_REQ_new();
+-    ck_assert_int_ne(X509_REQ_set_version(req, 1), 0);
++    ck_assert_int_ne(X509_REQ_set_version(req, 0), 0);
+ 
+     EVP_PKEY *key = EVP_PKEY_new();
+     EVP_PKEY_assign_RSA(key, r);
+     ck_assert_int_ne(X509_REQ_set_pubkey(req, key), 0);
+-    ck_assert_int_ne(X509_REQ_sign(req, key, EVP_sha1()), 0);
++    ck_assert_int_ne(X509_REQ_sign(req, key, EVP_sha256()), 0);
+     EVP_PKEY_free(key);
+ 
+     X509 *sig_cert = NULL, *enc_cert = NULL;
+@@ -104,14 +104,14 @@ START_TEST(test_missing_pubkey)
+     BN_free(bne);
+ 
+     X509_REQ *req = X509_REQ_new();
+-    ck_assert_int_ne(X509_REQ_set_version(req, 1), 0);
++    ck_assert_int_ne(X509_REQ_set_version(req, 0), 0);
+ 
+     X509_NAME *name = X509_REQ_get_subject_name(req);
+     ck_assert_int_ne(X509_NAME_add_entry_by_txt(name, "C", MBSTRING_ASC, "DE", -1, -1, 0), 0);
+ 
+     EVP_PKEY *key = EVP_PKEY_new();
+     EVP_PKEY_assign_RSA(key, r);
+-    ck_assert_int_ne(X509_REQ_sign(req, key, EVP_sha1()), 0);
++    ck_assert_int_ne(X509_REQ_sign(req, key, EVP_sha256()), 0);
+     EVP_PKEY_free(key);
+ 
+     X509 *sig_cert = NULL, *enc_cert = NULL;
+@@ -132,7 +132,7 @@ START_TEST(test_missing_challenge_passwo
+     BN_free(bne);
+ 
+     X509_REQ *req = X509_REQ_new();
+-    ck_assert_int_ne(X509_REQ_set_version(req, 1), 0);
++    ck_assert_int_ne(X509_REQ_set_version(req, 0), 0);
+ 
+     X509_NAME *name = X509_REQ_get_subject_name(req);
+     ck_assert_int_ne(X509_NAME_add_entry_by_txt(name, "C", MBSTRING_ASC, "DE", -1, -1, 0), 0);
+@@ -140,7 +140,7 @@ START_TEST(test_missing_challenge_passwo
+     EVP_PKEY *key = EVP_PKEY_new();
+     EVP_PKEY_assign_RSA(key, r);
+     ck_assert_int_ne(X509_REQ_set_pubkey(req, key), 0);
+-    ck_assert_int_ne(X509_REQ_sign(req, key, EVP_sha1()), 0);
++    ck_assert_int_ne(X509_REQ_sign(req, key, EVP_sha256()), 0);
+     EVP_PKEY_free(key);
+ 
+     X509 *sig_cert = NULL, *enc_cert = NULL;
+--- origsrc/libscep-0.09/tests/test_util.c	2021-08-16 08:35:46.000000000 +0000
++++ src/libscep-0.09/tests/test_util.c	2026-12-10 22:57:02.372891300 +0000
+@@ -155,9 +155,9 @@ START_TEST(test_scep_calculate_transacti
+ 	ASN1_INTEGER_free(ias->serial);
+ 	ias->serial = old_serial;
+ 
+-	X509_NAME_ENTRY *e = sk_X509_NAME_ENTRY_pop(ias->issuer->entries);
++	X509_NAME_ENTRY *e = X509_NAME_delete_entry(ias->issuer,
++		X509_NAME_entry_count(ias->issuer) - 1);
+ 	X509_NAME_ENTRY_free(e);
+-	ias->issuer->modified = 1;
+ 
+ 	error = scep_calculate_transaction_id_ias_type(handle, ias, "foo", &tid4);
+ 	ck_assert(error == SCEPE_OK);

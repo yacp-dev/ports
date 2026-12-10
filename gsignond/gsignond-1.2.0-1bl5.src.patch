@@ -1,0 +1,65 @@
+--- origsrc/gsignond-1.2.0/src/common/gsignond-log.h	2018-10-30 15:57:31.000000000 +0000
++++ src/gsignond-1.2.0/src/common/gsignond-log.h	2026-12-10 23:30:24.198425800 +0000
+@@ -27,7 +27,9 @@
+ 
+ #include <glib.h>
+ 
++#if !defined(__CYGWIN__)
+ #include <execinfo.h>
++#endif
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
+--- origsrc/gsignond-1.2.0/src/gplugind/main.c	2018-10-30 15:57:31.000000000 +0000
++++ src/gsignond-1.2.0/src/gplugind/main.c	2026-12-10 23:30:24.200439500 +0000
+@@ -30,7 +30,10 @@
+ #include <glib-unix.h>
+ #include <glib.h>
+ #include <gio/gio.h>
++#include <gmodule.h>
++#if !defined(__CYGWIN__)
+ #include <sys/prctl.h>
++#endif
+ 
+ #include <gsignond.h>
+ #include "gsignond-dbus.h"
+@@ -86,8 +89,10 @@ _install_sighandlers (GMainLoop *main_lo
+                            NULL);
+     _sig_source_id[2] = g_source_attach (source, ctx);
+ 
++#if !defined(__CYGWIN__)
+     if (prctl(PR_SET_PDEATHSIG, SIGHUP))
+         WARN ("failed to set parent death signal");
++#endif
+ }
+ 
+ static const gchar* _plugin_path(void)
+@@ -101,6 +106,13 @@ static const gchar* _plugin_path(void)
+     return plugin_path;
+ }
+ 
++#if defined(__CYGWIN__)
++#define PLUGIN_PREFIX "cyg"
++#else
++#define PLUGIN_PREFIX "lib"
++#endif
++#define PLUGIN_SUFFIX "." G_MODULE_SUFFIX
++
+ static void _list_plugins(void)
+ {
+     GDir* plugin_dir = g_dir_open(_plugin_path(), 0, NULL);
+@@ -112,10 +124,10 @@ static void _list_plugins(void)
+         const gchar* plugin_soname = g_dir_read_name(plugin_dir);
+         if (plugin_soname == NULL)
+             break;
+-        if (g_str_has_prefix(plugin_soname, "lib") &&
+-            g_str_has_suffix(plugin_soname, ".so")) {
+-            gchar* plugin_name = g_strndup(plugin_soname+3,
+-                strlen(plugin_soname) - 6);
++        if (g_str_has_prefix(plugin_soname, PLUGIN_PREFIX) &&
++            g_str_has_suffix(plugin_soname, PLUGIN_SUFFIX)) {
++            gchar* plugin_name = g_strndup(plugin_soname+strlen(PLUGIN_PREFIX),
++                strlen(plugin_soname) - strlen(PLUGIN_PREFIX) - strlen(PLUGIN_SUFFIX));
+             g_print("%s\n", plugin_name);
+             g_free(plugin_name);
+         }

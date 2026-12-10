@@ -1,0 +1,38 @@
+--- origsrc/libschrift-0.10.2/schrift.c	2022-06-25 17:39:37.000000000 +0000
++++ src/libschrift-0.10.2/schrift.c	2026-12-10 14:14:45.269587100 +0000
+@@ -29,7 +29,9 @@
+ # define WIN32_LEAN_AND_MEAN 1
+ # include <windows.h>
+ #else
++# if !defined(_POSIX_C_SOURCE)
+ # define _POSIX_C_SOURCE 1
++# endif
+ # include <fcntl.h>
+ # include <sys/mman.h>
+ # include <sys/stat.h>
+@@ -125,7 +127,9 @@ struct SFT_Font
+ 
+ /* function declarations */
+ /* generic utility functions */
++#if !defined(__CYGWIN__)
+ static void *reallocarray(void *optr, size_t nmemb, size_t size);
++#endif
+ static inline int fast_floor(double x);
+ static inline int fast_ceil (double x);
+ /* file loading */
+@@ -406,6 +410,7 @@ failure:
+  * if both s1 < MUL_NO_OVERFLOW and s2 < MUL_NO_OVERFLOW */
+ #define MUL_NO_OVERFLOW	((size_t)1 << (sizeof(size_t) * 4))
+ 
++#if !defined(__CYGWIN__)
+ /* OpenBSD's reallocarray() standard libary function.
+  * A wrapper for realloc() that takes two size args like calloc().
+  * Useful because it eliminates common integer overflow bugs. */
+@@ -419,6 +424,7 @@ reallocarray(void *optr, size_t nmemb, s
+ 	}
+ 	return realloc(optr, size * nmemb);
+ }
++#endif
+ 
+ /* TODO maybe we should use long here instead of int. */
+ static inline int

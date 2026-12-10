@@ -4,7 +4,8 @@ SRC_DIR="ADIOS2-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Adaptable Input Output System version 2"
-DESCRIPTION="ADIOS2 is a unified framework for I/O and in situ data processing of large-scale scientific data, with C, C++ and Fortran bindings."
+DESCRIPTION="ADIOS2 is a unified framework for I/O and in situ data processing
+of large-scale scientific data, with C, C++ and Fortran bindings."
 
 LICENSE="Apache-2.0 AND BSD-3-Clause AND CC0-1.0 AND MIT AND Zlib"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND CC0-1.0 AND MIT AND Zlib"
@@ -43,6 +44,9 @@ CYGCMAKE_ARGS="
 	-DADIOS2_USE_MPI:STRING=OFF
 	-DCMAKE_INSTALL_PYTHONDIR:PATH=lib/python3.12/site-packages
 	-DADIOS2_USE_Python:STRING=ON
+	-DADIOS2_USE_ZeroMQ:STRING=ON
+	-DADIOS2_USE_DataMan:STRING=ON
+	-DEVPATH_USE_ZPL_ENET:BOOL=ON
 	-DADIOS2_USE_Fortran:STRING=ON
 	-DADIOS2_USE_Blosc2:STRING=ON
 	-DADIOS2_USE_HDF5:STRING=ON
@@ -50,6 +54,9 @@ CYGCMAKE_ARGS="
 	-DADIOS2_USE_ZFP:STRING=ON
 	-DBUILD_TESTING:BOOL=ON
 "
+
+# ctest takes ~11.5 minutes on CI runners
+YACP_CHECK_TIMEOUT_MINUTES=15
 
 # Engine.BP.BPBufferSizeTest.* hangs on Cygwin, and even ctest --timeout cannot
 # kill it, so it is excluded to let the rest of the suite run
@@ -64,13 +71,13 @@ src_install()
 	ninja_install
 
 	# HDF5 loads VOL connectors from its default plugin directory (/usr/lib/plugin); nothing links to this one
-	mkdir -p ${D}/usr/lib/plugin
-	mv ${D}/usr/bin/cygadios2_h5vol.dll ${D}/usr/lib/plugin/ || error "moving the VOL connector failed"
-	rm -f ${D}/usr/lib/libadios2_h5vol.dll.a
+	verbose mkdir -p ${D}/usr/lib/plugin
+	verbose mv ${D}/usr/bin/cygadios2_h5vol.dll ${D}/usr/lib/plugin/ || error "moving the VOL connector failed"
+	verbose rm -f ${D}/usr/lib/libadios2_h5vol.dll.a
 
 	# the encryption operator is a plugin loaded through ADIOS2_PLUGIN_PATH, not a library to link
-	mkdir -p ${D}/usr/lib/adios2
-	mv ${D}/usr/lib/cygEncryptionOperator.dll ${D}/usr/lib/adios2/ || error "moving the encryption operator failed"
+	verbose mkdir -p ${D}/usr/lib/adios2
+	verbose mv ${D}/usr/lib/cygEncryptionOperator.dll ${D}/usr/lib/adios2/ || error "moving the encryption operator failed"
 	# the exported targets still name the old location, which breaks find_package(ADIOS2)
 	verbose sed -i -e 's|/lib/cygEncryptionOperator\.dll|/lib/adios2/cygEncryptionOperator.dll|' ${D}/usr/lib/cmake/adios2/*.cmake
 	! grep -q '/lib/cygEncryptionOperator\.dll' ${D}/usr/lib/cmake/adios2/*.cmake || error "the CMake config still names the old encryption operator location"
@@ -79,7 +86,7 @@ src_install()
 PKG_NAMES="
 	adios2
 	adios2-h5vol
-	libadios2_2.12
+	libadios2_2.13
 	libadios2-devel
 	python312-adios2
 "
@@ -99,8 +106,8 @@ python312_adios2_CONTENTS="
 	usr/bin/bpcmp.py
 	usr/lib/python3.12/site-packages/adios2
 "
-libadios2_2_12_CONTENTS="
-	usr/bin/cyg*-2.12.dll
+libadios2_2_13_CONTENTS="
+	usr/bin/cyg*-2.13.dll
 	usr/lib/adios2/cygEncryptionOperator.dll
 "
 libadios2_devel_CONTENTS="
@@ -110,7 +117,7 @@ libadios2_devel_CONTENTS="
 	usr/lib/lib*
 "
 adios2_SUMMARY="${SUMMARY} (utilities, licensing & readmes)"
-libadios2_2_12_SUMMARY="${SUMMARY} (runtime)"
+libadios2_2_13_SUMMARY="${SUMMARY} (runtime)"
 libadios2_devel_SUMMARY="${SUMMARY} (development)"
 adios2_h5vol_SUMMARY="${SUMMARY} (HDF5 VOL connector)"
 python312_adios2_SUMMARY="${SUMMARY} (Python bindings)"

@@ -1,0 +1,112 @@
+--- origsrc/ADIOS2-2.13.0/cmake/FindSodium.cmake	2026-12-03 00:06:15.000000000 +0000
++++ src/ADIOS2-2.13.0/cmake/FindSodium.cmake	2026-12-10 08:33:23.037318600 +0000
+@@ -280,6 +280,12 @@ else()
+             IMPORTED_LOCATION "${sodium_LIBRARY_RELEASE}"
+             IMPORTED_LOCATION_DEBUG "${sodium_LIBRARY_DEBUG}"
+         )
++        if (CYGWIN)
++            set_target_properties(sodium PROPERTIES
++                IMPORTED_IMPLIB "${sodium_LIBRARY_RELEASE}"
++                IMPORTED_IMPLIB_DEBUG "${sodium_LIBRARY_DEBUG}"
++            )
++        endif()
+     elseif (WIN32)
+         set_target_properties(sodium PROPERTIES
+             IMPORTED_IMPLIB "${sodium_LIBRARY_RELEASE}"
+--- origsrc/ADIOS2-2.13.0/source/adios2/CMakeLists.txt	2026-12-03 00:06:15.000000000 +0000
++++ src/ADIOS2-2.13.0/source/adios2/CMakeLists.txt	2026-12-10 08:33:23.037318600 +0000
+@@ -608,7 +608,7 @@ target_link_libraries(adios2 INTERFACE
+ 
+ # Set library version information
+ set_target_properties(
+-  adios2_core ${maybe_adios2_core_mpi}
++  adios2_core ${maybe_adios2_core_mpi} ${maybe_adios2_core_derived}
+   PROPERTIES
+   VERSION ${ADIOS2_LIBRARY_VERSION}
+   SOVERSION ${ADIOS2_LIBRARY_SOVERSION}
+--- origsrc/ADIOS2-2.13.0/source/adios2/helper/adiosXMLUtil.cpp	2026-12-03 00:06:15.000000000 +0000
++++ src/ADIOS2-2.13.0/source/adios2/helper/adiosXMLUtil.cpp	2026-12-10 08:33:23.039332500 +0000
+@@ -23,7 +23,7 @@ std::unique_ptr<pugi::xml_document> XMLD
+ {
+     auto document = std::make_unique<pugi::xml_document>();
+     auto parse_result =
+-        document->load_buffer_inplace(const_cast<char *>(xmlContents.data()), xmlContents.size());
++        document->load_buffer(xmlContents.data(), xmlContents.size());
+ 
+     if (!parse_result)
+     {
+--- origsrc/ADIOS2-2.13.0/source/adios2/toolkit/format/dataman/DataManSerializer.h	2026-12-03 00:06:15.000000000 +0000
++++ src/ADIOS2-2.13.0/source/adios2/toolkit/format/dataman/DataManSerializer.h	2026-12-10 08:33:23.039332500 +0000
+@@ -226,6 +226,14 @@ private:
+     int m_Verbosity = 0;
+ };
+ 
++// Declared before any use so that other translation units do not instantiate the
++// primary template for std::string (the definition is in DataManSerializer.cpp).
++template <>
++int DataManSerializer::GetData(std::string *outputData, const std::string &varName,
++                               const Dims &varStart, const Dims &varCount, const size_t step,
++                               const MemorySpace varMemSpace, const Dims &varMemStart,
++                               const Dims &varMemCount);
++
+ } // end namespace format
+ } // end namespace adios2
+ 
+--- origsrc/ADIOS2-2.13.0/testing/adios2/bindings/python/TestCampaignIndexRead.py	2026-12-03 00:06:15.000000000 +0000
++++ src/ADIOS2-2.13.0/testing/adios2/bindings/python/TestCampaignIndexRead.py	2026-12-10 08:33:23.041346800 +0000
+@@ -7,6 +7,7 @@ import json
+ import os
+ import shutil
+ import sqlite3
++import sys
+ import tempfile
+ import unittest
+ import zlib
+@@ -468,8 +469,9 @@ class TestCampaignIndexRead(unittest.Tes
+         try:
+             var = io.inquire_variable(self.name)
+             engine.get(var, data, adios2.Mode.Sync)
+-            if os.name != "nt":
+-                # POSIX permits renaming open files. A second open by path
++            if os.name != "nt" and sys.platform != "cygwin":
++                # POSIX permits renaming open files (Cygwin is Windows underneath,
++                # so it refuses like "nt" does). A second open by path
+                 # would fail; the cached engine must still read successfully.
+                 source.rename(moved)
+                 renamed = True
+--- origsrc/ADIOS2-2.13.0/thirdparty/KWSys/CMakeLists.txt	2026-12-03 00:06:15.000000000 +0000
++++ src/ADIOS2-2.13.0/thirdparty/KWSys/CMakeLists.txt	2026-12-10 08:33:23.044135200 +0000
+@@ -2,7 +2,7 @@ message_start_thirdparty()
+ 
+ set(KWSYS_NAMESPACE adios2sys)
+ set(KWSYS_USE_MD5 ON)
+-if(WIN32)
++if(WIN32 OR CYGWIN)
+   set(KWSYS_BUILD_SHARED OFF)
+ else()
+   set(KWSYS_BUILD_SHARED ${BUILD_SHARED_LIBS})
+--- origsrc/ADIOS2-2.13.0/thirdparty/dill/dill/CMakeLists.txt	2026-12-03 00:06:15.000000000 +0000
++++ src/ADIOS2-2.13.0/thirdparty/dill/dill/CMakeLists.txt	2026-12-10 08:33:23.043361200 +0000
+@@ -172,6 +172,11 @@ elseif(CMAKE_SYSTEM_NAME MATCHES "Darwin
+     set(DILL_IGNORE_NATIVE ON)
+     set(DILL_NATIVE_ONLY_DEFAULT OFF)
+   endif()
++elseif(CMAKE_SYSTEM_NAME MATCHES "CYGWIN")
++  # Cygwin: mmap the code segment executable, and use the Windows x64 calling
++  # convention, which Cygwin shares
++  set(USE_MMAP_CODE_SEG 1)
++  set(USE_WINDOWS_CALLS 1)
+ elseif(CMAKE_SYSTEM_NAME MATCHES "Windows")
+   set(USE_VIRTUAL_PROTECT 1)
+   set(USE_WINDOWS_CALLS 1)
+--- origsrc/ADIOS2-2.13.0/thirdparty/nanobind/nanobind/cmake/nanobind-config.cmake	2026-12-03 00:06:15.000000000 +0000
++++ src/ADIOS2-2.13.0/thirdparty/nanobind/nanobind/cmake/nanobind-config.cmake	2026-12-10 08:33:23.045374700 +0000
+@@ -240,7 +240,7 @@ function (nanobind_build_library TARGET_
+     target_compile_options(${TARGET_NAME} PRIVATE -fno-strict-aliasing)
+   endif()
+ 
+-  if (WIN32)
++  if (WIN32 OR CYGWIN)
+     if (${TARGET_NAME} MATCHES "-abi3")
+       target_link_libraries(${TARGET_NAME} PUBLIC Python::SABIModule)
+     else()

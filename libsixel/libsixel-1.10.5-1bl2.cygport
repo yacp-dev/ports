@@ -1,16 +1,28 @@
 HOMEPAGE="https://github.com/${PN}/${PN}"
 SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/libsixel/raw/7d745c7bdf26384bb9395259ea9b552e54dbcb0f/f/libsixel-fix-bash-completions.patch
+	https://src.fedoraproject.org/rpms/libsixel/raw/7d745c7bdf26384bb9395259ea9b552e54dbcb0f/f/libsixel-fix-cve-2025-9300.patch
+	https://src.fedoraproject.org/rpms/libsixel/raw/7d745c7bdf26384bb9395259ea9b552e54dbcb0f/f/libsixel-fix-cve-2025-61146.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Lightweight, fast implementation of DEC SIXEL graphics codec"
-DESCRIPTION="This package provides encoder/decoder implementation for DEC SIXEL graphics,
-and some converter programs."
+DESCRIPTION="This package provides encoder/decoder implementation for DEC SIXEL
+graphics, and some converter programs."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libcurl-devel libgd-devel libgdk_pixbuf2.0-devel libglib2.0-devel libjpeg-devel libpng-devel"
+BUILD_REQUIRES="
+	libcurl-devel
+	libgd-devel
+	libgdk_pixbuf2.0-devel
+	libglib2.0-devel
+	libjpeg-devel
+	libpng-devel
+"
 
 inherit meson
 
@@ -23,7 +35,7 @@ CYGMESON_ARGS="
 src_test()
 {
 	cd ${S}
-	PATH=${S}/${CHOST}/src:${PATH} ninja_test -C ${CHOST}
+	PATH=${S}/_build.${CHOST}/src:${PATH} ninja_test -C _build.${CHOST}
 }
 
 DOCS="

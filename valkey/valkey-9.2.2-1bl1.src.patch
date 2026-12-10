@@ -1,5 +1,5 @@
---- origsrc/valkey-9.2.1/cmake/Modules/ValkeySetup.cmake	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/cmake/Modules/ValkeySetup.cmake	2026-12-08 06:57:15.895363700 +0000
+--- origsrc/valkey-9.2.2/cmake/Modules/ValkeySetup.cmake	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/cmake/Modules/ValkeySetup.cmake	2026-12-10 10:39:40.756865200 +0000
 @@ -22,7 +22,7 @@ set(VALKEY_EXE_PERMISSIONS
      WORLD_EXECUTE
      WORLD_READ)
@@ -29,8 +29,8 @@
  include_directories("${CMAKE_SOURCE_DIR}/deps/fpconv")
  include_directories("${CMAKE_SOURCE_DIR}/deps/lz4")
  
---- origsrc/valkey-9.2.1/deps/CMakeLists.txt	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/deps/CMakeLists.txt	2026-12-08 06:57:15.895363700 +0000
+--- origsrc/valkey-9.2.2/deps/CMakeLists.txt	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/deps/CMakeLists.txt	2026-12-10 10:39:40.757627200 +0000
 @@ -28,10 +28,26 @@ endif ()
  # Let libvalkey use sds provided by valkey.
  set(SDS_INCLUDE_DIR ${CMAKE_SOURCE_DIR}/src)
@@ -62,8 +62,8 @@
  add_subdirectory(fast_float)
  add_subdirectory(lz4)
  
---- origsrc/valkey-9.2.1/src/fmacros.h	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/src/fmacros.h	2026-12-08 06:57:15.897373900 +0000
+--- origsrc/valkey-9.2.2/src/fmacros.h	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/src/fmacros.h	2026-12-10 10:39:40.758892400 +0000
 @@ -73,7 +73,7 @@
   *
   * NOTE: We do not use the poison pragma since it
@@ -73,8 +73,8 @@
  
  /* These deprecation attributes rely on C-only constructs (e.g. `restrict`)
   * and redeclare libc symbols. They are disabled for building gtest
---- origsrc/valkey-9.2.1/src/latency.c	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/src/latency.c	2026-12-08 06:57:15.897373900 +0000
+--- origsrc/valkey-9.2.2/src/latency.c	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/src/latency.c	2026-12-10 10:39:40.759646400 +0000
 @@ -34,7 +34,7 @@
   */
  
@@ -84,8 +84,8 @@
  
  /* Dictionary type for latency events. */
  
---- origsrc/valkey-9.2.1/src/module.c	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/src/module.c	2026-12-08 06:57:15.899382600 +0000
+--- origsrc/valkey-9.2.2/src/module.c	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/src/module.c	2026-12-10 10:39:40.762942800 +0000
 @@ -63,7 +63,7 @@
  #include "rdb.h"
  #include "monotonic.h"
@@ -95,8 +95,8 @@
  #include "crc16_slottable.h"
  #include "valkeymodule.h"
  #include "module.h"
---- origsrc/valkey-9.2.1/src/server.c	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/src/server.c	2026-12-08 06:57:15.901391200 +0000
+--- origsrc/valkey-9.2.2/src/server.c	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/src/server.c	2026-12-10 10:39:40.764963900 +0000
 @@ -44,7 +44,7 @@
  #include "latency.h"
  #include "mt19937-64.h"
@@ -106,8 +106,8 @@
  #include "syscheck.h"
  #include "threads_mngr.h"
  #include "fmtargs.h"
---- origsrc/valkey-9.2.1/src/valkey-benchmark.c	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/src/valkey-benchmark.c	2026-12-08 06:57:15.903400200 +0000
+--- origsrc/valkey-9.2.2/src/valkey-benchmark.c	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/src/valkey-benchmark.c	2026-12-10 10:39:40.766714900 +0000
 @@ -58,7 +58,7 @@
  #include "dict.h"
  #include "zmalloc.h"
@@ -127,8 +127,8 @@
              }
              previous_cumulative_count = cumulative_count;
          }
---- origsrc/valkey-9.2.1/src/valkey-check-rdb.c	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/src/valkey-check-rdb.c	2026-12-08 06:57:15.903400200 +0000
+--- origsrc/valkey-9.2.2/src/valkey-check-rdb.c	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/src/valkey-check-rdb.c	2026-12-10 10:39:40.767233000 +0000
 @@ -33,7 +33,7 @@
  #include "rdb.h"
  #include "module.h"
@@ -138,9 +138,9 @@
  #include "fpconv_dtoa.h"
  
  #include <stdarg.h>
---- origsrc/valkey-9.2.1/src/valkey-cli.c	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/src/valkey-cli.c	2026-12-08 06:57:15.905408200 +0000
-@@ -3395,7 +3395,11 @@ static void repl(void) {
+--- origsrc/valkey-9.2.2/src/valkey-cli.c	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/src/valkey-cli.c	2026-12-10 10:39:40.769251000 +0000
+@@ -3403,7 +3403,11 @@ static void repl(void) {
              if (argv == NULL) {
                  printf("Invalid argument(s)\n");
                  fflush(stdout);
@@ -152,7 +152,7 @@
                  if (historyfile) linenoiseHistorySave(historyfile);
                  linenoiseFree(line);
                  continue;
-@@ -3424,7 +3428,11 @@ static void repl(void) {
+@@ -3432,7 +3436,11 @@ static void repl(void) {
              /* Always keep in-memory history. But for commands with sensitive information,
               * avoid writing them to the history file. */
              int is_sensitive = isSensitiveCommand(argc - skipargs, argv + skipargs);
@@ -164,8 +164,8 @@
              if (!is_sensitive && historyfile) linenoiseHistorySave(historyfile);
  
              if (strcasecmp(argv[0], "quit") == 0 || strcasecmp(argv[0], "exit") == 0) {
---- origsrc/valkey-9.2.1/src/zmalloc.c	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/src/zmalloc.c	2026-12-08 06:57:15.907426000 +0000
+--- origsrc/valkey-9.2.2/src/zmalloc.c	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/src/zmalloc.c	2026-12-10 10:39:40.771270000 +0000
 @@ -83,6 +83,9 @@ void zlibc_free(void *ptr) {
  #define calloc(count, size) tc_calloc(count, size)
  #define realloc(ptr, size) tc_realloc(ptr, size)
@@ -176,8 +176,8 @@
  /* Explicitly override malloc/free etc when using jemalloc. */
  #elif defined(USE_JEMALLOC)
  #define malloc(size) je_malloc(size)
---- origsrc/valkey-9.2.1/tests/modules/CMakeLists.txt	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/tests/modules/CMakeLists.txt	2026-12-08 06:57:15.907426000 +0000
+--- origsrc/valkey-9.2.2/tests/modules/CMakeLists.txt	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/tests/modules/CMakeLists.txt	2026-12-10 10:39:40.772817700 +0000
 @@ -44,6 +44,11 @@ list(APPEND MODULES_LIST "crash")
  list(APPEND MODULES_LIST "cluster")
  list(APPEND MODULES_LIST "helloscripting")
@@ -190,8 +190,8 @@
  foreach (MODULE_NAME ${MODULES_LIST})
      message(STATUS "Building test module: ${MODULE_NAME}")
      add_library(${MODULE_NAME} SHARED "${CMAKE_SOURCE_DIR}/tests/modules/${MODULE_NAME}.c")
---- origsrc/valkey-9.2.1/tests/support/util.tcl	2026-11-26 05:58:21.000000000 +0000
-+++ src/valkey-9.2.1/tests/support/util.tcl	2026-12-08 06:57:15.907426000 +0000
+--- origsrc/valkey-9.2.2/tests/support/util.tcl	2026-12-09 01:29:48.000000000 +0000
++++ src/valkey-9.2.2/tests/support/util.tcl	2026-12-10 10:39:40.773288600 +0000
 @@ -802,9 +802,17 @@ proc process_is_alive pid {
      }
  }

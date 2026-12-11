@@ -3,8 +3,8 @@ SRC_URI="https://github.com/jklimke/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++ CityGML parser for 3D applications"
-DESCRIPTION="CityGML (City Geography Markup Language) is an XML-based schema for the
-modelling and exchange of georeferenced 3D city and landscape models that is
+DESCRIPTION="CityGML (City Geography Markup Language) is an XML-based schema for
+the modelling and exchange of georeferenced 3D city and landscape models that is
 quickly being adopted on an international level."
 
 LICENSE="LGPL-2.1-or-later"
@@ -16,9 +16,17 @@ BUILD_REQUIRES="
 	libGLU-devel
 	libgtest-devel
 	libxerces-c-devel
+	libgmock-devel
 "
 
 inherit cmake
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/^set(META_VERSION_PATCH *\"[0-9]*\")/set(META_VERSION_PATCH       \"${PV##*.}\")/" CMakeLists.txt
+}
 
 src_test()
 {

@@ -4,11 +4,22 @@ SRC_DIR="${PN}-VERSION_${PV}"
 
 CATEGORY="Utils"
 SUMMARY="SignOn Daemon (Qt)"
-DESCRIPTION="The SignOn daemon is a D-Bus service which performs user authentication on
-behalf of its clients. There are currently authentication plugins for OAuth
-1.0 and 2.0, SASL, Digest-MD5, and plain username/password combination."
+DESCRIPTION="The SignOn daemon is a D-Bus service which performs user
+authentication on behalf of its clients. There are currently authentication
+plugins for OAuth 1.0 and 2.0, SASL, Digest-MD5, and plain username/password
+combination."
 
-BUILD_REQUIRES="libQt5Gui-devel libQt5Sql-devel"
+LICENSE="LGPL-2.1-only"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	dbus
+	dbus-test-runner
+	libGL-devel
+	libQt5Gui-devel
+	libQt5Sql-devel
+"
 
 inherit qt5-qmake
 
@@ -19,7 +30,7 @@ CYGQMAKE5_ARGS="
 src_test()
 {
 	cd ${B}
-	PATH=${B}/lib/SignOn:${B}/lib/plugins/signon-plugins-common:${B}/lib/signond/SignOn:${PATH} cygtest
+	PATH=${B}/lib/SignOn:${B}/lib/plugins:${B}/lib/plugins/signon-plugins-common:${B}/lib/signond/SignOn:${PATH} cygtest
 }
 
 PKG_NAMES="
@@ -36,7 +47,7 @@ signond_CONTENTS="
 	usr/share/doc/${PN}
 "
 libsignond1_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-1.dll
 "
 libsignond_devel_CONTENTS="
 	usr/include

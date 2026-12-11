@@ -1,0 +1,149 @@
+--- origsrc/signond-VERSION_8.61/lib/SignOn/SignOn.pro	2022-03-09 15:43:40.000000000 +0000
++++ src/signond-VERSION_8.61/lib/SignOn/SignOn.pro	2026-12-11 01:19:24.104078600 +0000
+@@ -1,7 +1,6 @@
+ TEMPLATE = subdirs
+ CONFIG   += ordered
+ SUBDIRS = \
+-    libsignon-qt-shared.pro \
+-    libsignon-qt-static.pro
++    libsignon-qt-shared.pro
+ 
+-include(doc/doc.pri)
++# include(doc/doc.pri)
+--- origsrc/signond-VERSION_8.61/lib/plugins/plugins.pro	2022-03-09 15:43:40.000000000 +0000
++++ src/signond-VERSION_8.61/lib/plugins/plugins.pro	2026-12-11 01:19:24.102851500 +0000
+@@ -3,5 +3,5 @@ CONFIG += ordered
+ SUBDIRS = signon-plugins.pro signon-plugins-common
+ 
+ TARGET=signon-plugins
+-include(doc/doc.pri)
++# include(doc/doc.pri)
+ 
+--- origsrc/signond-VERSION_8.61/signon.pro	2022-03-09 15:43:40.000000000 +0000
++++ src/signond-VERSION_8.61/signon.pro	2026-12-11 01:19:24.104858700 +0000
+@@ -7,6 +7,6 @@ tests.depends = lib src
+ 
+ include( common-installs-config.pri )
+ 
+-include( doc/doc.pri )
++# include( doc/doc.pri )
+ 
+ # End of File
+--- origsrc/signond-VERSION_8.61/src/remotepluginprocess/remotepluginprocess.h	2022-03-09 15:43:40.000000000 +0000
++++ src/signond-VERSION_8.61/src/remotepluginprocess/remotepluginprocess.h	2026-12-11 01:19:24.104858700 +0000
+@@ -52,12 +52,20 @@ extern "C" {
+ #endif
+ 
+ #ifndef SIGNON_PLUGIN_PREFIX
++#if defined(__CYGWIN__)
++    #define SIGNON_PLUGIN_PREFIX "cyg"
++#else
+     #define SIGNON_PLUGIN_PREFIX "lib"
+ #endif
++#endif
+ 
+ #ifndef SIGNON_PLUGIN_SUFFIX
++#if defined(__CYGWIN__)
++    #define SIGNON_PLUGIN_SUFFIX "plugin.dll"
++#else
+     #define SIGNON_PLUGIN_SUFFIX "plugin.so"
+ #endif
++#endif
+ 
+ using namespace SignOn;
+ 
+--- origsrc/signond-VERSION_8.61/src/signond/signondaemon.cpp	2022-03-09 15:43:40.000000000 +0000
++++ src/signond-VERSION_8.61/src/signond/signondaemon.cpp	2026-12-11 01:19:24.106085600 +0000
+@@ -463,7 +463,8 @@ void SignonDaemon::initExtensions()
+      * all of them.
+      */
+     QDir dir(m_configuration->extensionsDir());
+-    QStringList filters(QLatin1String("lib*.so"));
++    QStringList filters(SIGNOND_PLUGIN_PREFIX + QLatin1String("*") +
++                        QLatin1String(SIGNOND_SO_SUFFIX));
+     QStringList extensionList = dir.entryList(filters, QDir::Files);
+     foreach(const QString &filename, extensionList)
+         initExtension(dir.filePath(filename));
+@@ -603,15 +604,18 @@ QStringList SignonDaemon::queryMethods()
+     QDir pluginsDir(m_configuration->pluginsDir());
+     //TODO: in the future remove the sym links comment
+     QStringList fileNames = pluginsDir.entryList(
+-            QStringList() << QLatin1String("*.so*"),
++            QStringList() << QLatin1String("*" SIGNOND_SO_SUFFIX "*"),
+             QDir::Files | QDir::NoDotAndDotDot);
+ 
+     QStringList ret;
+     QString fileName;
+     foreach (fileName, fileNames) {
+-        if (fileName.startsWith(QLatin1String("lib"))) {
++        if (fileName.startsWith(SIGNOND_PLUGIN_PREFIX)) {
++            const int prefixLength = QString(SIGNOND_PLUGIN_PREFIX).length();
+             fileName =
+-                fileName.mid(3, fileName.indexOf(QLatin1String("plugin")) -3);
++                fileName.mid(prefixLength,
++                             fileName.indexOf(QLatin1String("plugin")) -
++                             prefixLength);
+             if ((fileName.length() > 0) && !ret.contains(fileName))
+                 ret << fileName;
+         }
+--- origsrc/signond-VERSION_8.61/src/signond/signondaemon.h	2022-03-09 15:43:40.000000000 +0000
++++ src/signond-VERSION_8.61/src/signond/signondaemon.h	2026-12-11 01:19:24.106085600 +0000
+@@ -41,13 +41,27 @@ extern "C" {
+     #define SIGNOND_PLUGINS_DIR "/usr/lib/signon"
+ #endif
+ 
++#if defined(__CYGWIN__)
++    #define SIGNOND_SO_SUFFIX ".dll"
++#else
++    #define SIGNOND_SO_SUFFIX ".so"
++#endif
++
+ #ifndef SIGNOND_PLUGIN_PREFIX
++#if defined(__CYGWIN__)
++    #define SIGNOND_PLUGIN_PREFIX QLatin1String("cyg")
++#else
+     #define SIGNOND_PLUGIN_PREFIX QLatin1String("lib")
+ #endif
++#endif
+ 
+ #ifndef SIGNOND_PLUGIN_SUFFIX
++#if defined(__CYGWIN__)
++    #define SIGNOND_PLUGIN_SUFFIX QLatin1String("plugin.dll")
++#else
+     #define SIGNOND_PLUGIN_SUFFIX QLatin1String("plugin.so")
+ #endif
++#endif
+ 
+ class QSocketNotifier;
+ 
+--- origsrc/signond-VERSION_8.61/tests/libsignon-qt-tests/ssotestclient.cpp	2022-03-09 15:43:40.000000000 +0000
++++ src/signond-VERSION_8.61/tests/libsignon-qt-tests/ssotestclient.cpp	2026-12-11 01:19:24.106865600 +0000
+@@ -1118,7 +1118,13 @@ void SsoTestClient::initAuthServiceTest(
+     //small params preparing
+     m_numberOfInsertedCredentials = 5;
+     m_expectedNumberOfMethods = (QDir(pluginsDir())).entryList(
+-            QStringList() << "*.so", QDir::Files).count();
++            QStringList() <<
++#if defined(__CYGWIN__)
++            "*.dll",
++#else
++            "*.so",
++#endif
++            QDir::Files).count();
+     if (!m_expectedMechanisms.length())
+         m_expectedMechanisms << "mech1" << "mech2" << "mech3" << "BLOB";
+ 
+--- origsrc/signond-VERSION_8.61/tests/run-with-signond.sh	2022-03-09 15:43:40.000000000 +0000
++++ src/signond-VERSION_8.61/tests/run-with-signond.sh	2026-12-11 01:19:24.106865600 +0000
+@@ -43,5 +43,11 @@ else
+     cleanUp
+ fi
+ 
++# signond may still hold its databases open while it exits, and files that are
++# open cannot be removed on Cygwin: retry for a while.
++for i in 1 2 3 4 5 6 7 8 9 10; do
++    rm -rf ${HOME} 2>/dev/null && break
++    sleep 1
++done
+ rm -rf ${HOME}
+ 

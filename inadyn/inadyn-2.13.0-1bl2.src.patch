@@ -1,0 +1,35 @@
+--- origsrc/inadyn-2.13.0/src/gnutls_hash.c	2025-10-25 05:39:46.000000000 +0000
++++ src/inadyn-2.13.0/src/gnutls_hash.c	2026-12-11 04:45:36.897850100 +0000
+@@ -22,7 +22,15 @@
+ #include "md5.h"
+ #include "sha1.h"
+ #include <nettle/md5.h>
+-#include <nettle/sha.h>
++#include <nettle/sha1.h>
++#include <nettle/version.h>
++
++/* nettle 4 dropped the length argument of the _digest functions */
++#if NETTLE_VERSION_MAJOR >= 4
++#define DIGEST(fn, ctx, len, out) fn(ctx, out)
++#else
++#define DIGEST(fn, ctx, len, out) fn(ctx, len, out)
++#endif
+ 
+ /* Calculate the MD5 hash checksum of the given input */
+ void md5(const unsigned char *input, size_t ilen, unsigned char output[16])
+@@ -31,7 +39,7 @@ void md5(const unsigned char *input, siz
+ 
+ 	md5_init(&ctx);
+ 	md5_update(&ctx, ilen, input);
+-	md5_digest(&ctx, MD5_DIGEST_SIZE, output);
++	DIGEST(md5_digest, &ctx, MD5_DIGEST_SIZE, output);
+ }
+ 
+ /* Calculate the SHA-1 hash checksum of the given input */
+@@ -41,5 +49,5 @@ void sha1(const unsigned char *input, si
+ 
+ 	sha1_init(&ctx);
+ 	sha1_update(&ctx, ilen, input);
+-	sha1_digest(&ctx, SHA1_DIGEST_SIZE, output);
++	DIGEST(sha1_digest, &ctx, SHA1_DIGEST_SIZE, output);
+ }

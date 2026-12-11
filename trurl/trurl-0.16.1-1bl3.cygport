@@ -1,0 +1,39 @@
+HOMEPAGE="https://github.com/curl/${PN}"
+SRC_URI="https://github.com/curl/${PN}/archive/refs/tags/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/t/trurl/0.16.1-5/debian/patches/fix-tests-for-newer-libcurl.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/8677a8da5d5ad13c53a7ae484a3d6e5af5ca6690/net-misc/${PN}/files/${P}-completions.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/8677a8da5d5ad13c53a7ae484a3d6e5af5ca6690/net-misc/${PN}/files/${P}-free-match.patch
+	https://src.fedoraproject.org/rpms/trurl/raw/9a215dfe502b25c19ce568faacbb4d6244a219bf/f/uppercase-hex.patch
+"
+SRC_DIR="${PN}-${P}"
+
+CATEGORY="Net"
+SUMMARY="Command line tool for URL parsing and manipulation"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="curl"
+LICENSE_SPDX="SPDX-License-Identifier: curl"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libcurl-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall PREFIX=/usr
+}
+
+DOCS="
+	RELEASE-NOTES
+	URL-QUIRKS.md
+"

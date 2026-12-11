@@ -1,0 +1,31 @@
+HOMEPAGE="https://incenp.org/dvlpt/scdtools.html"
+SRC_URI="https://incenp.org/files/softs/scdtools/0.3/scdtools-0.3.5.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Tools for Scdaemon and OpenPGP smartcards"
+DESCRIPTION="Scdtools is a set of utility tools to work with Scdaemon, the
+smartcard daemon of the GnuPG project, and OpenPGP smartcards. Scdtotp
+generates time-based one-time passwords (TOTP) from a key stored in the private
+data object of an OpenPGP smartcard."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libassuan-devel
+	libgcrypt-devel
+	libgpg-error-devel
+"
+
+# scdrand is not built: it feeds the Linux kernel entropy pool through
+# <linux/random.h> (RNDADDENTROPY on /dev/random) and is installed setuid.
+# The .src.patch drops it from the Makefile.am files, and replaces
+# AM_PATH_LIBGCRYPT, AM_PATH_LIBASSUAN and AM_PATH_GPG_ERROR (their *-config
+# scripts are gone from the current libraries) with AC_CHECK_LIB.
+src_test() {
+	cd ${B}
+	verbose ./src/scdtotp.exe --version
+}
+
+scdtools_REQUIRES="gnupg2"

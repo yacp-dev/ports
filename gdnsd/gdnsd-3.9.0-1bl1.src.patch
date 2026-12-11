@@ -1,6 +1,6 @@
---- origsrc/gdnsd-3.8.3/src/css.c	2024-09-20 05:20:53.000000000 +0900
-+++ src/gdnsd-3.8.3/src/css.c	2024-10-03 12:01:51.220424500 +0900
-@@ -1019,7 +1019,9 @@ static int make_tcp_listener_fd(const gd
+--- origsrc/gdnsd-3.9.0/src/css.c	2026-12-09 19:00:58.000000000 +0000
++++ src/gdnsd-3.9.0/src/css.c	2026-12-11 23:27:25.275293100 +0000
+@@ -1027,7 +1027,9 @@ static int make_tcp_listener_fd(const gd
      if (fd < 0)
          log_fatal("Failed to create TCP control socket: %s", logf_errno());
      sockopt_bool_fatal(TCP, addr, fd, SOL_SOCKET, SO_REUSEADDR, 1);
@@ -10,8 +10,8 @@
      sockopt_bool_fatal(TCP, addr, fd, SOL_TCP, TCP_NODELAY, 1);
      if (bind(fd, &addr->sa, addr->len))
          log_fatal("bind() of TCP control socket %s failed: %s", logf_anysin(addr), logf_errno());
---- origsrc/gdnsd-3.8.3/src/dnsio_tcp.c	2024-09-20 05:20:53.000000000 +0900
-+++ src/gdnsd-3.8.3/src/dnsio_tcp.c	2024-10-03 12:01:51.236056600 +0900
+--- origsrc/gdnsd-3.9.0/src/dnsio_tcp.c	2026-12-09 19:00:58.000000000 +0000
++++ src/gdnsd-3.9.0/src/dnsio_tcp.c	2026-12-11 23:27:25.276793700 +0000
 @@ -961,8 +961,10 @@ void tcp_dns_listen_setup(dns_thread_t*
      }
  
@@ -23,8 +23,8 @@
  #ifdef SO_REUSEPORT_LB
      // If BSD's SO_REUSEPORT_LB is available, try to upgrade to that for better
      // balancing, but merely warn on failure because it's new and there could
---- origsrc/gdnsd-3.8.3/src/dnsio_udp.c	2024-09-20 05:20:53.000000000 +0900
-+++ src/gdnsd-3.8.3/src/dnsio_udp.c	2024-10-03 12:01:51.236056600 +0900
+--- origsrc/gdnsd-3.9.0/src/dnsio_udp.c	2026-12-09 19:00:58.000000000 +0000
++++ src/gdnsd-3.9.0/src/dnsio_udp.c	2026-12-11 23:27:25.276793700 +0000
 @@ -150,6 +150,8 @@ static void udp_sock_opts_v4(const gdnsd
          sockopt_int_fatal(UDP, sa, sock, SOL_IP, IP_MTU_DISCOVER, IP_PMTUDISC_DONT);
  #elif defined IP_DONTFRAG
@@ -54,8 +54,8 @@
  #ifdef SO_REUSEPORT_LB
      // If BSD's SO_REUSEPORT_LB is available, try to upgrade to that for better
      // balancing, but merely warn on failure because it's new and there could
---- origsrc/gdnsd-3.8.3/src/main.c	2024-09-20 05:20:53.000000000 +0900
-+++ src/gdnsd-3.8.3/src/main.c	2024-10-03 12:01:51.236056600 +0900
+--- origsrc/gdnsd-3.9.0/src/main.c	2026-12-09 19:00:58.000000000 +0000
++++ src/gdnsd-3.9.0/src/main.c	2026-12-11 23:27:25.276793700 +0000
 @@ -479,9 +479,11 @@ static css_t* runtime_execute(const char
      // init the stats code
      statio_init(socks_cfg->num_dns_threads);

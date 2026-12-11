@@ -1,0 +1,55 @@
+--- origsrc/scdtools-0.3.5/configure.ac	2019-04-24 22:43:05.000000000 +0000
++++ src/scdtools-0.3.5/configure.ac	2026-12-11 23:51:49.234193600 +0000
+@@ -20,18 +20,19 @@ ICP_CHECK_NOTCH_FUNCS
+ 
+ dnl Check for Assuan and libgpg-error
+ dnl Check for GnuPG libraries
+-AM_PATH_LIBGCRYPT([1.6.0],
+-                  [CFLAGS="$CFLAGS $LIBGCRYPT_CFLAGS"
+-                   LIBS="$LIBS $LIBGCRYPT_LIBS"],
+-                  [AC_MSG_ERROR([libgcrypt not found])])
+-AM_PATH_LIBASSUAN([2.1.0],
+-                  [CFLAGS="$CFLAGS $LIBASSUAN_CFLAGS"
+-                   LIBS="$LIBS $LIBASSUAN_LIBS"],
+-                  [AC_MSG_ERROR([libassuan not found])])
+-AM_PATH_GPG_ERROR([1.11],
+-                  [CFLAGS="$CFLAGS $GPG_ERROR_CFLAGS"
+-                   LIBS="$LIBS $GPG_ERROR_LIBS"],
+-                  [AC_MSG_ERROR([libgpg-error not found])])
++AC_CHECK_LIB([gcrypt], [gcry_check_version],
++             [LIBS="$LIBS -lgcrypt"],
++             [AC_MSG_ERROR([libgcrypt not found])])
++AC_CHECK_HEADER([gcrypt.h], [],
++                [AC_MSG_ERROR([gcrypt.h not found])])
++AC_CHECK_LIB([gpg-error], [gpg_strerror],
++             [LIBS="$LIBS -lgpg-error"],
++             [AC_MSG_ERROR([libgpg-error not found])])
++AC_CHECK_LIB([assuan], [assuan_new],
++             [LIBS="$LIBS -lassuan"],
++             [AC_MSG_ERROR([libassuan not found])])
++AC_CHECK_HEADER([assuan.h], [],
++                [AC_MSG_ERROR([assuan.h not found])])
+ 
+ dnl Path to gpg-connect-agent
+ AC_ARG_WITH([gpg-connect-agent],
+--- origsrc/scdtools-0.3.5/man/Makefile.am	2019-04-24 22:43:05.000000000 +0000
++++ src/scdtools-0.3.5/man/Makefile.am	2026-12-11 23:51:49.235708800 +0000
+@@ -1 +1 @@
+-man_MANS = scdrand.1 scdtotp.1
++man_MANS = scdtotp.1
+--- origsrc/scdtools-0.3.5/src/Makefile.am	2019-04-24 22:43:05.000000000 +0000
++++ src/scdtools-0.3.5/src/Makefile.am	2026-12-11 23:51:49.236206300 +0000
+@@ -1,12 +1,7 @@
+-bin_PROGRAMS = scdrand scdtotp
+-
+-scdrand_SOURCES = scdrand.c gpg-util.c gpg-util.h
++bin_PROGRAMS = scdtotp
+ 
+ scdtotp_SOURCES = scdtotp.c gpg-util.c gpg-util.h otpauth.c otpauth.h
+ 
+ AM_CPPFLAGS = -I$(top_srcdir)/lib
+ AM_LDFLAGS = -L$(top_builddir)/lib
+ LDADD = -lscdrand
+-
+-install-exec-hook:
+-	chmod 4755 $(DESTDIR)$(bindir)/scdrand$(EXEEXT)

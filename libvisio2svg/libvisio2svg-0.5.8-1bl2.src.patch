@@ -1,0 +1,23 @@
+--- origsrc/libvisio2svg-0.5.8/CMakeLists.txt	2025-12-14 13:08:54.000000000 +0000
++++ src/libvisio2svg-0.5.8/CMakeLists.txt	2026-12-11 06:19:05.079481400 +0000
+@@ -161,3 +161,20 @@ INSTALL(TARGETS vss2svg-conv vsd2svg-con
+ )
+ 
+ INSTALL(DIRECTORY inc/visio2svg DESTINATION ${INCLUDE_INSTALL_DIR})
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libvisio2svg.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libvisio2svg
++Description: Library/Tools to convert Microsoft (MS) Visio documents (VSS and VSD) to SVG
++Version: ${vss2svg_VERSION}
++Requires: librevenge-0.0, librevenge-generators-0.0, librevenge-stream-0.0, libxml-2.0
++Libs: -L\${libdir} -lVisio2Svg -lTitleGenerator
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libvisio2svg.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

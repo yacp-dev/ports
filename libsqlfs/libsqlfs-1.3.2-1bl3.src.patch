@@ -1,0 +1,62 @@
+--- origsrc/libsqlfs-1.3.2/Makefile.am	2016-12-29 23:14:07.000000000 +0000
++++ src/libsqlfs-1.3.2/Makefile.am	2026-12-11 00:40:02.757117200 +0000
+@@ -9,7 +9,7 @@ lib_LTLIBRARIES = libsqlfs-1.0.la
+ 
+ libsqlfs_1_0_la_SOURCES = sqlfs.c
+ libsqlfs_1_0_la_LIBADD = @SQLITE@ @LIBFUSE@
+-libsqlfs_1_0_la_LDFLAGS = -version-info 1:0:0
++libsqlfs_1_0_la_LDFLAGS = -no-undefined -version-info 1:0:0
+ 
+ bin_PROGRAMS = sqlfscat sqlfsls
+ sqlfscat_SOURCES = sqlfscat.c
+--- origsrc/libsqlfs-1.3.2/configure.in	2016-12-29 23:14:07.000000000 +0000
++++ src/libsqlfs-1.3.2/configure.in	2026-12-11 00:40:02.755098500 +0000
+@@ -17,7 +17,7 @@ AM_PROG_CC_C_O
+ AC_DEFINE(_GNU_SOURCE, 1)
+ 
+ # always include debug symbols in compile, they're stripped at install
+-CFLAGS="$CFLAGS -g -Wall -Wformat-security -Werror -Werror=format -Werror=format-security"
++CFLAGS="$CFLAGS -g -Wall -Wformat-security -Werror=format -Werror=format-security"
+ 
+ case $host in
+ *darwin*)
+--- origsrc/libsqlfs-1.3.2/libsqlfs.pc.in	2016-12-29 23:14:07.000000000 +0000
++++ src/libsqlfs-1.3.2/libsqlfs.pc.in	2026-12-11 00:40:02.756592900 +0000
+@@ -7,7 +7,8 @@ Name: libsqlfs
+ Description: file system implementation on top of SQLite
+ Requires:
+ Version: @VERSION@
+-Libs: -L${libdir} -lsqlfs -lsqlite3
++Libs: -L${libdir} -lsqlfs-1.0
++Libs.private: @SQLITE@
+ Cflags: -I${includedir}
+ 
+ 
+--- origsrc/libsqlfs-1.3.2/tests/common.c	2016-12-29 23:14:07.000000000 +0000
++++ src/libsqlfs-1.3.2/tests/common.c	2026-12-11 00:40:02.758573900 +0000
+@@ -345,7 +345,7 @@ static void wbb_helper(sqlfs_t *sqlfs, i
+     struct fuse_file_info fi = { 0 };
+     fi.flags |= O_RDWR | O_CREAT;
+ 
+-    char *data = calloc(testsize, sizeof(char));
++    char *data = calloc(testsize + 1, sizeof(char));
+     int i;
+     for (i=0; i<testsize; ++i)
+         data[i] = (i % 90) + 32;
+@@ -542,7 +542,7 @@ void run_perf_tests(sqlfs_t *sqlfs, int
+     int i, size;
+     struct timeval tstart, tstop;
+     char testfilename[PATH_MAX];
+-    char randomdata[testsize];
++    char *randomdata = calloc(testsize, sizeof(char));
+     struct fuse_file_info fi = { 0 };
+ 
+     printf("Running performance tests:\n");
+@@ -593,6 +593,7 @@ void run_perf_tests(sqlfs_t *sqlfs, int
+         printf("* wrote %d bytes in %d %d byte chunks in \t%f seconds\n",
+           testsize, testsize / size, size, TIMING(tstart,tstop));
+     }
++    free(randomdata);
+ }
+ 
+ 

@@ -1,0 +1,37 @@
+HOMEPAGE="https://xff.cz/${PN}/"
+SRC_URI="https://xff.cz/${PN}/builds/${P}.20261116.tar.gz"
+SRC_DIR="${P}.20261116"
+
+CATEGORY="Net"
+SUMMARY="Command line client application for Mega"
+DESCRIPTION="Megatools is a collection of programs for accessing Mega service
+from a command line of your desktop or server."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	asciidoc
+	docbook-xml45
+	docbook2X
+	libcurl-devel
+	libglib2.0-devel
+	libiconv
+	libssl-devel
+"
+
+inherit meson
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "s/^\([[:space:]]*version: \)'[^']*'/\1'${PV}'/" meson.build
+}
+
+src_test()
+{
+	cd ${S}/_build.${CHOST}
+	verbose ./${PN}.exe df --version
+}

@@ -1,0 +1,52 @@
+--- origsrc/checkasm-v1.1.0/include/checkasm/attributes.h	2026-01-29 10:10:48.000000000 +0000
++++ src/checkasm-v1.1.0/include/checkasm/attributes.h	2026-12-12 13:59:05.304844000 +0000
+@@ -75,7 +75,7 @@
+  * @note All public checkasm API functions are marked with this attribute.
+  */
+ #ifndef CHECKASM_API
+-  #ifdef _WIN32
++  #if defined(_WIN32) || defined(__CYGWIN__)
+     #ifdef CHECKASM_BUILDING_DLL
+       #define CHECKASM_API __declspec(dllexport)
+     #else
+--- origsrc/checkasm-v1.1.0/include/checkasm/platform/x86_64.h	2026-01-29 10:10:48.000000000 +0000
++++ src/checkasm-v1.1.0/include/checkasm/platform/x86_64.h	2026-12-12 13:59:05.304844000 +0000
+@@ -44,7 +44,7 @@ CHECKASM_API void checkasm_empty_mmx(voi
+  * offset, so we want to intentionally clobber those bits with junk to expose
+  * any issues. The following set of macros automatically calculates a bitmask
+  * specifying which parameters should have their upper halves clobbered. */
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__CYGWIN__)
+   /* Integer and floating-point parameters share "register slots". */
+   #define IGNORED_FP_ARGS 0
+ #else
+--- origsrc/checkasm-v1.1.0/src/meson.build	2026-01-29 10:10:48.000000000 +0000
++++ src/checkasm-v1.1.0/src/meson.build	2026-12-12 13:59:05.306870500 +0000
+@@ -68,7 +68,7 @@ endif
+ 
+ api_export_flags = []
+ api_export_flags_asm = []
+-if host_machine.system() == 'windows'
++if host_machine.system() in ['windows', 'cygwin']
+     if get_option('default_library') != 'static'
+         # nasm's dllexport doesn't match the mingw conventions on x86_32,
+         # so don't do explicit dllexport at all, just let it export all symbols.
+@@ -229,6 +229,7 @@ checkasm_library = library(meson.project
+   include_directories: checkasm_inc_dirs,
+   dependencies: checkasm_dependencies,
+   install: true,
++  soversion: meson.project_version().split('.')[0],
+ )
+ 
+ checkasm_dep = declare_dependency(
+--- origsrc/checkasm-v1.1.0/tests/x86/tests.c	2026-01-29 10:10:48.000000000 +0000
++++ src/checkasm-v1.1.0/tests/x86/tests.c	2026-12-12 13:59:05.308638800 +0000
+@@ -97,7 +97,7 @@ static copy_func *get_copy_x86(void)
+ }
+ 
+ #if ARCH_X86_64
+-  #ifdef _WIN32
++  #if defined(_WIN32) || defined(__CYGWIN__)
+     #define NUM_SAFE 7
+   #else
+     #define NUM_SAFE 9

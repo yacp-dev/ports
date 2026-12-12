@@ -1,0 +1,38 @@
+--- origsrc/semiprof/CMakeLists.txt	2026-12-12 15:14:35.000000000 +0000
++++ src/semiprof/CMakeLists.txt	2026-12-12 15:14:36.484217900 +0000
+@@ -22,6 +22,7 @@ if (NOT TARGET semiprof)
+      )
+     target_compile_definitions(semiprof PUBLIC SEMIPROF) # Turn on profiler
+     set(INSTALLED_TARGETS_LIST "semiprof")
++    set_target_properties(semiprof PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
+ endif()
+ 
+ if(SEMIPROF_WITH_EXAMPLES)
+@@ -34,7 +35,7 @@ if(SEMIPROF_WITH_INSTALL AND INSTALLED_T
+ 
+     install(TARGETS ${INSTALLED_TARGETS_LIST}
+             EXPORT semiprof_targets 
+-            LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
++            RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+             ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+             INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+ 
+@@ -55,3 +56,18 @@ if(SEMIPROF_WITH_INSTALL AND INSTALLED_T
+             DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/semiprof")
+ endif()
+ 
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/semiprof.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: semiprof
++Description: Simple thread safe annotation based C++ profiler
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lsemiprof
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/semiprof.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

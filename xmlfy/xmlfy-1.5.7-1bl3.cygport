@@ -1,0 +1,36 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}-src.tar.gz"
+
+CATEGORY="Text"
+SUMMARY="Convert to XML on the fly"
+DESCRIPTION="The xmlfy command is a powerful yet lightweight tool that primarily
+caters for converting ASCII, UTF-8, UTF-16 or UTF-32 based output
+into XML format on the fly and dealing with common issues
+associated with this kind of transformation. xmlfy can be invoked
+from the command line or from within a shell script to transform
+data quickly, easily and reliably."
+
+LICENSE="BSD-3-Clause AND BSD-2-Clause AND RSA-MD"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-2-Clause AND RSA-MD"
+LICENSE_URI="LICENSE"
+
+DOCS="
+	xmlfy/regex_tre/COPYRIGHT_tre
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	cygtest
+	# testharness.sh exits 0 even when cases fail: take the verdict from its report
+	local report=$(echo test/_build/t_*/index.html)
+	grep -A1 '&nbsp;Fail</td>' ${report} || :
+	grep -E '<td width="10%">[1-9][0-9]*</td><td width="10%">[0-9]+</td><td width="10%">0</td>' ${report}
+}

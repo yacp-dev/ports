@@ -1,0 +1,141 @@
+--- origsrc/frei0r-3.9.0/cmake/Frei0rBundleSymbolAudit.cmake	2026-12-10 12:37:19.000000000 +0000
++++ src/frei0r-3.9.0/cmake/Frei0rBundleSymbolAudit.cmake	2026-12-12 00:08:37.020847000 +0000
+@@ -55,8 +55,43 @@ foreach(manifest_spec IN LISTS manifests
+       return()
+     endif()
+     string(REPLACE "\n" ";" nm_lines "${nm_output}")
++    # A COFF object (Cygwin) has no weak/COMDAT symbol types: nm reports the
++    # inline functions, vtables, typeinfo and .refptr.* stubs the compiler
++    # emits in COMDAT sections as strong T/R symbols, where ELF has V/W.  Such a
++    # symbol has a section symbol "<section>$<name>"; collect those names, and
++    # the extern symbols unmangled, to line up with nm_lines.
++    set(comdat_names)
++    set(mangled_lines)
++    file(READ "${object}" object_magic LIMIT 2 HEX)
++    if(object_magic STREQUAL "6486" OR object_magic STREQUAL "4c01")
++      execute_process(
++        COMMAND "${NM}" --defined-only --format=posix "${object}"
++        RESULT_VARIABLE all_result
++        OUTPUT_VARIABLE all_output
++      )
++      execute_process(
++        COMMAND "${NM}" --defined-only --extern-only --format=posix "${object}"
++        RESULT_VARIABLE mangled_result
++        OUTPUT_VARIABLE mangled_output
++      )
++      if(all_result EQUAL 0 AND mangled_result EQUAL 0)
++        string(REPLACE "\n" ";" all_lines "${all_output}")
++        foreach(all_line IN LISTS all_lines)
++          if(all_line MATCHES "^\\.[A-Za-z_]+\\$([^ ]+) ")
++            list(APPEND comdat_names "${CMAKE_MATCH_1}")
++          endif()
++        endforeach()
++        string(REPLACE "\n" ";" mangled_lines "${mangled_output}")
++        list(LENGTH nm_lines nm_line_count)
++        list(LENGTH mangled_lines mangled_line_count)
++        if(NOT nm_line_count EQUAL mangled_line_count)
++          set(comdat_names)
++          set(mangled_lines)
++        endif()
++      endif()
++    endif()
+     set(parsed_symbol FALSE)
+-    foreach(line IN LISTS nm_lines)
++    foreach(line mangled_line IN ZIP_LISTS nm_lines mangled_lines)
+       # POSIX nm is '<name> <type> <value> ...'; the name may be demangled.
+       string(REGEX MATCH "^(.+) ([A-Z]) [0-9A-Fa-f]+" symbol_match "${line}")
+       if(NOT symbol_match)
+@@ -65,6 +100,15 @@ foreach(manifest_spec IN LISTS manifests
+       set(parsed_symbol TRUE)
+       set(symbol "${CMAKE_MATCH_1}")
+       set(type "${CMAKE_MATCH_2}")
++      if("${mangled_line}" MATCHES "^([^ ]+) ")
++        set(mangled_symbol "${CMAKE_MATCH_1}")
++        if(mangled_symbol IN_LIST comdat_names)
++          continue()
++        endif()
++      endif()
++      if(NOT "${comdat_names}" STREQUAL "" AND symbol MATCHES "^\\.weak\\.")
++        continue()
++      endif()
+       # U is undefined; V/W are weak.  The remaining uppercase definitions are
+       # link-visible definitions that can collide in a static or shared bundle.
+       if(type STREQUAL "U" OR type STREQUAL "V" OR type STREQUAL "W")
+--- origsrc/frei0r-3.9.0/test/check-bundle-symbols.cmake	2026-12-10 12:37:19.000000000 +0000
++++ src/frei0r-3.9.0/test/check-bundle-symbols.cmake	2026-12-12 00:08:37.020847000 +0000
+@@ -1,11 +1,5 @@
+-execute_process(
+-  COMMAND "${NM}" -D --defined-only "${PROBE}"
+-  RESULT_VARIABLE result
+-  OUTPUT_VARIABLE symbols
+-)
+-if(NOT result EQUAL 0)
+-  message(FATAL_ERROR "could not inspect ${PROBE}")
+-endif()
++include("${CMAKE_CURRENT_LIST_DIR}/frei0r-dynamic-symbols.cmake")
++frei0r_dynamic_symbols("${PROBE}" symbols)
+ string(REGEX MATCH "[ \t]f0r_(init|deinit|get_plugin_info|get_param_info|construct|destruct|set_param_value|get_param_value|update|update2)(\\n|$)" leaked "${symbols}")
+ if(leaked)
+   message(FATAL_ERROR "bundle exported a plugin entry point: ${leaked}")
+--- origsrc/frei0r-3.9.0/test/check-ordinary-module-symbols.cmake	2026-12-10 12:37:19.000000000 +0000
++++ src/frei0r-3.9.0/test/check-ordinary-module-symbols.cmake	2026-12-12 00:08:37.020847000 +0000
+@@ -1,11 +1,5 @@
+-execute_process(
+-  COMMAND "${NM}" -D --defined-only "${PROBE}"
+-  RESULT_VARIABLE result
+-  OUTPUT_VARIABLE symbols
+-)
+-if(NOT result EQUAL 0)
+-  message(FATAL_ERROR "could not inspect ${PROBE}")
+-endif()
++include("${CMAKE_CURRENT_LIST_DIR}/frei0r-dynamic-symbols.cmake")
++frei0r_dynamic_symbols("${PROBE}" symbols)
+ foreach(symbol f0r_init f0r_deinit f0r_get_plugin_info f0r_get_param_info f0r_construct f0r_destruct f0r_set_param_value f0r_get_param_value f0r_update)
+   string(FIND "${symbols}" " ${symbol}" exported)
+   if(exported EQUAL -1)
+--- origsrc/frei0r-3.9.0/test/frei0r-dynamic-symbols.cmake	1970-01-01 00:00:00.000000000 +0000
++++ src/frei0r-3.9.0/test/frei0r-dynamic-symbols.cmake	2026-12-12 00:08:37.022859700 +0000
+@@ -0,0 +1,43 @@
++# frei0r_dynamic_symbols(<probe> <out-var>)
++#
++# Sets <out-var> to the symbols a shared library exports, one per line as
++# "<value> <type> <name>", the shape of `nm -D --defined-only`.  A PE/COFF
++# DLL (Cygwin) has no dynamic symbol table, so `nm -D` prints nothing for it;
++# its exports are read from the export table with `objdump -p` instead.
++function(frei0r_dynamic_symbols probe out)
++  file(READ "${probe}" magic LIMIT 2 HEX)
++  if(magic STREQUAL "4d5a")
++    if(NOT DEFINED OBJDUMP OR OBJDUMP STREQUAL "")
++      find_program(OBJDUMP objdump)
++    endif()
++    if(NOT OBJDUMP)
++      message(FATAL_ERROR "objdump is needed to read the exports of ${probe}")
++    endif()
++    execute_process(
++      COMMAND "${OBJDUMP}" -p "${probe}"
++      RESULT_VARIABLE result
++      OUTPUT_VARIABLE dump
++    )
++    if(NOT result EQUAL 0)
++      message(FATAL_ERROR "could not inspect ${probe}")
++    endif()
++    string(REGEX MATCH "\\[Ordinal/Name Pointer\\] Table[^\n]*\n[^\n]*\n(.*)" table "${dump}")
++    string(REPLACE "\n" ";" table_lines "${CMAKE_MATCH_1}")
++    set(symbols)
++    foreach(line IN LISTS table_lines)
++      if(line MATCHES "^[ \t]*\\[[ 0-9]+\\] \\+base\\[[ 0-9]+\\] +[0-9a-fA-F]+ ([^ \t]+)")
++        string(APPEND symbols "0000000000000000 T ${CMAKE_MATCH_1}\n")
++      endif()
++    endforeach()
++  else()
++    execute_process(
++      COMMAND "${NM}" -D --defined-only "${probe}"
++      RESULT_VARIABLE result
++      OUTPUT_VARIABLE symbols
++    )
++    if(NOT result EQUAL 0)
++      message(FATAL_ERROR "could not inspect ${probe}")
++    endif()
++  endif()
++  set(${out} "${symbols}" PARENT_SCOPE)
++endfunction()

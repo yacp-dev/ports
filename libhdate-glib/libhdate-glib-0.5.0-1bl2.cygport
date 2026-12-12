@@ -10,13 +10,20 @@ LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
+	gobject-introspection
 	libglib2.0-devel
 	libhdate-devel
+	libvala0.56-devel
+	vala
 "
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+src_test()
+{
+	cd ${B}/src
+	verbose valac --vapidir=${S}/vapi --pkg libhdate --pkg libhdate-glib \
+		-X -I. -X -L.libs -X -lhdate_glib -X -lhdate -o ${T}/smoke.exe ${S}/examples/test.vala
+	PATH=${B}/src/.libs:${PATH} verbose ${T}/smoke.exe
+}
 
 src_install()
 {

@@ -1,0 +1,84 @@
+--- origsrc/libfame-0.9.1/Makefile.am	2003-01-05 18:38:11.000000000 +0000
++++ src/libfame-0.9.1/Makefile.am	2026-12-12 14:11:34.002094300 +0000
+@@ -36,3 +36,5 @@ rpm: $(PACKAGE)-$(VERSION).tar.gz
+ 	cp $(PACKAGE)-$(VERSION).tar.gz /usr/src/redhat/SOURCES
+ 	rpm -ba libfame.spec
+ 
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc
+--- origsrc/libfame-0.9.1/configure.ac	2026-12-12 14:11:33.550393300 +0000
++++ src/libfame-0.9.1/configure.ac	2026-12-12 14:11:34.002094300 +0000
+@@ -45,8 +45,7 @@ dnl Setup for automake
+ AM_INIT_AUTOMAKE(libfame, $VERSION)
+ 
+ dnl Check for tools
+-AC_LIBTOOL_WIN32_DLL
+-AM_PROG_LIBTOOL
++LT_INIT
+ AC_PROG_MAKE_SET
+ AC_PROG_CC
+ AC_C_INLINE
+@@ -218,6 +217,7 @@ fi
+ dnl Finally create all the generated files
+ 
+ AC_OUTPUT([
++libfame.pc
+ libfame-config
+ libfame.spec
+ libfame.m4
+--- origsrc/libfame-0.9.1/libfame.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libfame-0.9.1/libfame.pc.in	2026-12-12 14:11:34.002094300 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: libfame
++Description: Fast Assembly Mpeg Encoding library
++Version: @VERSION@
++Libs: -L${libdir} -lfame
++Cflags: -I${includedir}
+--- origsrc/libfame-0.9.1/src/Makefile.am	2002-04-30 16:25:20.000000000 +0000
++++ src/libfame-0.9.1/src/Makefile.am	2026-12-12 14:11:34.004113800 +0000
+@@ -56,7 +56,7 @@ libfame_la_include_HEADERS =			\
+ 	fame_motion_pmvfast.h			\
+ 	fame_malloc.h
+ 
+-libfame_la_LDFLAGS = \
++libfame_la_LDFLAGS = -no-undefined \
+         -release $(LT_RELEASE) \
+         -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE)
+ 
+--- origsrc/libfame-0.9.1/src/fame.c	2003-01-05 18:38:11.000000000 +0000
++++ src/libfame-0.9.1/src/fame.c	2026-12-12 14:11:34.004113800 +0000
+@@ -97,6 +97,7 @@ fame_context_t * fame_open()
+     
+   /* Build built_in object list */
+   context->type_list = NULL;
++  context->profile = NULL;
+   context->priv = (struct _fame_private_t_ *) fame_malloc(sizeof(struct _fame_private_t_));
+   context->priv->profile_mpeg1 = FAME_NEW(fame_profile_mpeg1_t);
+   context->priv->profile_mpeg4_simple = FAME_NEW(fame_profile_mpeg4_simple_t);
+--- origsrc/libfame-0.9.1/src/fame_malloc.c	2003-06-20 12:40:30.000000000 +0000
++++ src/libfame-0.9.1/src/fame_malloc.c	2026-12-12 14:11:34.004113800 +0000
+@@ -20,6 +20,7 @@
+ 
+ #define ALIGN 32
+ 
++#include <stddef.h>
+ #include <stdlib.h>
+ 
+ void* fame_malloc(size_t size)
+@@ -36,9 +37,9 @@ void* fame_malloc(size_t size)
+    */  
+ 
+   ptr = (unsigned char*) malloc(size+ALIGN);
+-  aligned = (unsigned char*) (((unsigned int)ptr & (~(ALIGN-1))) + ALIGN );
++  aligned = (unsigned char*) (((ptrdiff_t)ptr & (~(ALIGN-1))) + ALIGN );
+   padding = aligned - 1;
+-  *padding = (ALIGN-1) - ((unsigned int)ptr & (ALIGN-1));
++  *padding = (ALIGN-1) - ((ptrdiff_t)ptr & (ALIGN-1));
+ 
+   return ((void*)aligned);
+ }

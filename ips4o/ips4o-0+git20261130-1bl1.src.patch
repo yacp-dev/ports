@@ -1,0 +1,23 @@
+--- origsrc/ips4o/CMakeLists.txt	2026-12-12 12:50:27.000000000 +0000
++++ src/ips4o/CMakeLists.txt	2026-12-12 12:50:29.444620200 +0000
+@@ -63,3 +63,20 @@ endif()
+ 
+ add_executable(ips4o_example src/example.cpp)
+ target_link_libraries(ips4o_example PRIVATE ips4o)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ips4o.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ips4o
++Description: In-place Parallel Super Scalar Samplesort (IPS⁴o)
++Version: ${VERSION}
++Requires: tbb
++Libs: -L\${libdir}
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ips4o.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

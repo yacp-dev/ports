@@ -1,0 +1,41 @@
+HOMEPAGE="http://hoshina.denpa.org/${PN}.html"
+SRC_URI="http://hoshina.denpa.org/${P}.tar.gz"
+SRC_DIR="${PN}"
+
+CATEGORY="Archive"
+SUMMARY="Leaf archive extractor"
+DESCRIPTION="${SUMMARY}"
+
+# upstream states no license (neither the source files, README nor the
+# homepage), so there is no license text to point LICENSE_URI at.
+LICENSE="LicenseRef-leafpak"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-leafpak"
+# LICENSE_URI=""
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	local pn status
+	for pn in leafpak leafpak2
+	do
+		# without arguments, both print their usage and exit 1
+		status=0
+		verbose ./${pn}.exe > ${pn}.log 2>&1 || status=$?
+		cat ${pn}.log
+		[ ${status} -eq 1 ] || return 1
+		grep -qF "${pn} [ehl" ${pn}.log || return 1
+	done
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}*.exe
+}

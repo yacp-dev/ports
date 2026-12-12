@@ -2,18 +2,29 @@ HOMEPAGE="https://sourceforge.net/projects/${PN}/"
 SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
 
 CATEGORY="X11"
-SUMMARY="Gtk+'s widget that semplifies date entry"
-DESCRIPTION="Gtk+ widget that semplifies date input."
+SUMMARY="Gtk+'s widget that simplifies date entry"
+DESCRIPTION="Gtk+ widget that simplifies date input."
 
-LICENSE="GPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE="LGPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
+	gtk-doc
 	libglib2.0-devel
 	libgtk2.0-devel
 	libgtkmaskedentry-devel
 "
+
+src_test() {
+	cd ${B}/tests
+	# No display here: gtk_init() exits 1, after the DLLs have loaded.
+	unset DISPLAY
+	local out status=0
+	out=$(verbose ./date_entry.exe 2>&1) || status=$?
+	echo "${out}"
+	[ ${status} -eq 1 ] && [[ ${out} == *"cannot open display"* ]]
+}
 
 PKG_NAMES="
 	${PN}

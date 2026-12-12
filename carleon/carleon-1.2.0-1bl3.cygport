@@ -3,11 +3,10 @@ SRC_URI="https://github.com/babelouest/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Utils"
 SUMMARY="Backend application webservices for logres and angharad applications"
-DESCRIPTION="Carleon implements an interface to control multiple types of house automation
-services (camera, music, etc.). To add a new service, you have to create a
-library with the proper functions, then place the library in the folder
-specified by modules_path in your configuration file, then restart the
-program."
+DESCRIPTION="Carleon implements an interface to control multiple types of house
+automation services (camera, music, etc.). To add a new service, you have to
+create a library with the proper functions, then place the library in the folder
+specified by modules_path in your configuration file, then restart the program."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
@@ -26,7 +25,15 @@ src_compile()
 {
 	cd ${B}
 	lndirs
-	cygmake
+	cygmake ADDITIONALFLAGS="${CFLAGS}"
+}
+
+src_test()
+{
+	cd ${B}
+	local status=0
+	verbose ./carleon-standalone.exe -h || status=$?
+	[ ${status} -eq 1 ]
 }
 
 src_install()

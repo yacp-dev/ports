@@ -1,5 +1,5 @@
---- origsrc/libgrapple-0.9.8/Makefile.am	2009-08-04 20:31:50.000000000 +0900
-+++ src/libgrapple-0.9.8/Makefile.am	2026-05-21 11:03:59.429865000 +0900
+--- origsrc/libgrapple-0.9.8/Makefile.am	2009-08-04 11:31:50.000000000 +0000
++++ src/libgrapple-0.9.8/Makefile.am	2026-12-12 13:22:26.853588700 +0000
 @@ -3,3 +3,6 @@ ACLOCAL_AMFLAGS = -I m4
  SUBDIRS = src test
  
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libgrapple-0.9.8/configure.in	2009-08-04 20:31:55.000000000 +0900
-+++ src/libgrapple-0.9.8/configure.in	2026-05-21 11:03:59.438376200 +0900
+--- origsrc/libgrapple-0.9.8/configure.in	2009-08-04 11:31:55.000000000 +0000
++++ src/libgrapple-0.9.8/configure.in	2026-12-12 13:22:26.855600200 +0000
 @@ -87,12 +87,13 @@ AC_CHECK_HEADER([netdb.h], CFLAGS="$CFLA
  
  AC_CHECK_HEADER([sys/ioctl.h], CFLAGS="$CFLAGS -DHAVE_SYS_IOCTL_H",)
@@ -36,9 +36,9 @@
    Makefile
    src/Makefile
    test/Makefile
---- origsrc/libgrapple-0.9.8/libgrapple.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libgrapple-0.9.8/libgrapple.pc.in	2026-05-21 11:03:59.440385900 +0900
-@@ -0,0 +1,10 @@
+--- origsrc/libgrapple-0.9.8/libgrapple.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libgrapple-0.9.8/libgrapple.pc.in	2026-12-12 13:22:26.855600200 +0000
+@@ -0,0 +1,11 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
 +libdir=@libdir@
@@ -47,5 +47,6 @@
 +Name: libgrapple
 +Description: Library for client-server game networking
 +Version: @VERSION@
++Requires.private: openssl
 +Libs: -L${libdir} -lgrapple
 +Cflags: -I${includedir}

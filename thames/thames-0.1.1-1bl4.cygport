@@ -3,12 +3,15 @@ SRC_URI="https://www.seasip.info/Unix/Thames/${P}.tar.gz"
 
 CATEGORY="Utils"
 SUMMARY="ISIS-II emulator"
-DESCRIPTION="thames is an ISIS-II emulator, allowing the tools used to build CP/M 3 to be
-run under Unix."
+DESCRIPTION="thames is an ISIS-II emulator, allowing the tools used to build
+CP/M 3 to be run under Unix."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
+
+# K&R definitions and unprototyped function pointers, invalid in C23
+CFLAGS+=" -std=gnu17"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -16,4 +19,13 @@ src_patch_hook()
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -f aclocal.m4 configure
 	find . -name Makefile.in | xargs rm -f
+}
+
+src_test()
+{
+	cd ${B}/bin
+	local rc=0 out
+	out=$(verbose ./${PN}.exe 2>&1) || rc=$?
+	echo "${out}"
+	[ ${rc} -eq 1 ] && echo "${out}" | grep -q 'No ISIS program name provided\.'
 }

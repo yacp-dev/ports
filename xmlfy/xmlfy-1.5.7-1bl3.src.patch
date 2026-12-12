@@ -1,0 +1,89 @@
+--- origsrc/xmlfy-1.5.7/test/testcases/test_007010_message_digest_with_BOM.sh	2020-02-03 12:06:26.000000000 +0000
++++ src/xmlfy-1.5.7/test/testcases/test_007010_message_digest_with_BOM.sh	2026-12-12 22:02:33.614801200 +0000
+@@ -83,16 +83,16 @@ run()
+ {
+   cat <<-EOC > ${RUN_COMMAND}
+ echo "MD5 of static input file without BOM:"
+-cat ${INPUT_DATA}IN_1 | openssl md5 | sed 's/(stdin)= //'
++cat ${INPUT_DATA}IN_1 | openssl md5 | sed 's/^.*(stdin)= //'
+ echo "MD5 of static output file without BOM:"
+-cat ${INPUT_DATA}OUT_1 | openssl md5 | sed 's/(stdin)= //'
++cat ${INPUT_DATA}OUT_1 | openssl md5 | sed 's/^.*(stdin)= //'
+ echo "xmlfy MD5 without BOM"
+ cat ${INPUT_DATA}IN_1 | ${XMLFY} -s | grep "md5_"
+ echo ""
+ echo "MD5 of static input file with BOM:"
+-cat ${INPUT_DATA}IN_2 | openssl md5 | sed 's/(stdin)= //'
++cat ${INPUT_DATA}IN_2 | openssl md5 | sed 's/^.*(stdin)= //'
+ echo "MD5 of static output file with BOM:"
+-cat ${INPUT_DATA}OUT_2 | openssl md5 | sed 's/(stdin)= //'
++cat ${INPUT_DATA}OUT_2 | openssl md5 | sed 's/^.*(stdin)= //'
+ echo "xmlfy MD5 with BOM"
+ cat ${INPUT_DATA}IN_2 | ${XMLFY} -X BOM -s | grep "md5_"
+ EOC
+--- origsrc/xmlfy-1.5.7/xmlfy/Makefile	2020-02-03 12:06:26.000000000 +0000
++++ src/xmlfy-1.5.7/xmlfy/Makefile	2026-12-12 22:02:33.616813300 +0000
+@@ -38,7 +38,7 @@
+ SHELL=/bin/sh
+ OS:=$(shell uname -s | tr "[A-Z]" "[a-z]")
+ VERSION:=$(shell grep "define XMLFY_VERSION" xmlfy.h | cut -d\" -f2)
+-CC=gcc
++CC?=gcc
+ LD=gcc
+ DEFS=
+ CFLAGS_EXTRA=-pedantic -Wall -fno-common
+@@ -58,14 +58,14 @@ ifeq "gcc" "$(CC)"
+ endif
+ 
+ ifeq "" "$(RPM_OPT_FLAGS)"
+-  CFLAGS=-O2 $(CFLAGS_EXTRA)
+-  LDFLAGS=-O2 -s
++  CFLAGS?=-O2 $(CFLAGS_EXTRA)
++  LDFLAGS?=-O2 -s
+ else
+   CFLAGS=$(RPM_OPT_FLAGS) $(CFLAGS_EXTRA)
+   LDFLAGS=-O2
+ endif
+ 
+-OBJ=xmlfy.o validate_args/*.o utf_io/*.o schema/*.o xmlout/*.o digest/*.o regex_tre/*.o noxml/*.o unxml/*.o
++OBJ=xmlfy.o validate_args/*.o utf_io/*.o schema/*.o xmlout/*.o digest/*.o noxml/*.o unxml/*.o
+ ifeq "" "$(findstring cygwin, $(OS))"
+   PROG=xmlfy
+ else
+@@ -78,7 +78,7 @@ COREDUMPS=core xmlfy.exe.stackdump
+ all: obj xmlfy docs
+ 
+ xmlfy: $(OBJ)
+-	$(LD) $(LDFLAGS) -o $(PROG) $(OBJ)
++	$(LD) $(LDFLAGS) -o $(PROG) $(OBJ) -ltre
+ 
+ obj: $(OBJ)
+ 
+--- origsrc/xmlfy-1.5.7/xmlfy/digest/digest.h	2020-02-03 12:06:26.000000000 +0000
++++ src/xmlfy-1.5.7/xmlfy/digest/digest.h	2026-12-12 22:02:33.616813300 +0000
+@@ -39,11 +39,13 @@
+ #ifndef DIGEST_H
+ #define DIGEST_H
+ 
++#include <stdint.h>
++
+ /* UINT1 defines a one byte word type i.e. uint8_t */
+ typedef unsigned char UINT1;
+ /* UINT2 defines a two byte word type i.e. uint16t */
+ typedef unsigned int UINT2;
+ /* UINT4 defines a four byte word type i.e. uint32_t */
+-typedef unsigned long int UINT4;
++typedef uint32_t UINT4;
+ 
+ #endif /* DIGEST_H */
+--- origsrc/xmlfy-1.5.7/xmlfy/xmlfy.h	2020-02-03 12:06:27.000000000 +0000
++++ src/xmlfy-1.5.7/xmlfy/xmlfy.h	2026-12-12 22:02:33.618822600 +0000
+@@ -50,7 +50,7 @@
+ #include <time.h>
+ #include <fcntl.h>
+ #include <sys/stat.h>
+-#include "regex_tre/regex.h"
++#include <tre/regex.h>
+ #include "digest/md5.h"
+ #include "digest/sha512.h"
+ 

@@ -1,0 +1,26 @@
+--- origsrc/portsmf/Makefile.am	2026-12-12 02:33:04.546151100 +0000
++++ src/portsmf/Makefile.am	2026-12-12 02:33:04.944489600 +0000
+@@ -19,6 +19,8 @@ libportSMF_la_SOURCES = allegro.cpp \
+ 	algrd_internal.h \
+ 	algsmfrd_internal.h
+ 
++libportSMF_la_LDFLAGS = -no-undefined
++
+ # and the header files for the library. At the moment these go into the include
+ # directory directly, it would be much better to have them in a subdirectory
+ # but that would mean re-organising them here (a subdirectory called portSMF to
+@@ -44,3 +46,6 @@ AUX_DIST = $(ac_aux_dir)/config.guess \
+ # Documentation files that should be both distributed and installed in the doc
+ # directory,
+ dist_doc_DATA = README.txt license.txt
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = portSMF.pc
+--- origsrc/portsmf/portSMF.pc.in	2008-07-17 17:57:46.000000000 +0000
++++ src/portsmf/portSMF.pc.in	2026-12-12 02:33:04.946114800 +0000
+@@ -7,4 +7,4 @@ Requires:
+ Version: 0.1
+ 
+ Libs: -L${libdir} -lportSMF @LIBS@
+-Cflags: -I${includedir} @CXXFLAGS@
++Cflags: -I${includedir}

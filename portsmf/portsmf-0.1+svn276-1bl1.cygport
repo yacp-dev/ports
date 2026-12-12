@@ -1,0 +1,46 @@
+HOMEPAGE="https://sourceforge.net/p/portmedia/wiki/${PN}/"
+SVN_URI="https://svn.code.sf.net/p/portmedia/code/${PN}/trunk"
+SVN_REV="276"
+SVN_MODULE="${PN}"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/portsmf/c9c98dc4b409e6d798a65fa80ea1e5172afc8720/${PN}-shared.patch
+	https://raw.githubusercontent.com/pld-linux/portsmf/c9c98dc4b409e6d798a65fa80ea1e5172afc8720/${PN}-includes.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Portable library for reading/writing Standard MIDI Files"
+DESCRIPTION="PortSMF is Port Standard MIDI File, a cross-platform, C++ library
+for reading and writing Standard MIDI Files."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="license.txt"
+
+inherit svn
+
+CYGCONF_ARGS="
+	--includedir=/usr/include/${PN}
+"
+
+DOCS="
+	changelog.txt
+"
+
+PKG_NAMES="
+	${PN}
+	libportSMF0
+	libportSMF-devel
+"
+portsmf_CONTENTS="
+	usr/share
+"
+libportSMF0_CONTENTS="
+	usr/bin/cygportSMF-0.dll
+"
+libportSMF_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+portsmf_SUMMARY="${SUMMARY} (licensing & readmes)"
+libportSMF0_SUMMARY="${SUMMARY} (runtime)"
+libportSMF_devel_SUMMARY="${SUMMARY} (development)"

@@ -3,8 +3,8 @@ SRC_URI="https://github.com/st3w/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Utils"
 SUMMARY="Simulates the digital rain from 'The Matrix'"
-DESCRIPTION="neo recreates the digital rain effect from 'The Matrix'. Streams of random
-characters will endlessly scroll down your terminal screen."
+DESCRIPTION="neo recreates the digital rain effect from 'The Matrix'. Streams of
+random characters will endlessly scroll down your terminal screen."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
@@ -12,6 +12,7 @@ LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
 	libncurses-devel
+	util-linux
 "
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
@@ -19,5 +20,6 @@ export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 src_test()
 {
 	cd ${B}
-	./src/${PN}.exe -V
+	# neo calls initscr()/cbreak() before parsing -V, so give it a pty: CI has no tty
+	verbose script -qec "./src/${PN}.exe -V" /dev/null
 }

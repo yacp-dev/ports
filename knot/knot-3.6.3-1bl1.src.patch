@@ -1,0 +1,145 @@
+--- origsrc/knot-3.6.3/configure.ac	2026-12-09 11:35:07.000000000 +0000
++++ src/knot-3.6.3/configure.ac	2026-12-12 07:14:13.085538100 +0000
+@@ -37,7 +37,7 @@ AC_PROG_CC
+ AC_PROG_CPP_WERROR
+ 
+ # Set default CFLAGS
+-CFLAGS="$CFLAGS -Wall -Wshadow -Werror=format-security -Werror=implicit -Werror=attributes -Wstrict-prototypes"
++CFLAGS="$CFLAGS -Wall -Wshadow -Werror=format-security -Werror=implicit -Wstrict-prototypes"
+ 
+ AX_CHECK_COMPILE_FLAG("-fpredictive-commoning", [CFLAGS="$CFLAGS -fpredictive-commoning"], [], "-Werror")
+ AX_CHECK_LINK_FLAG(["-Wl,--exclude-libs,ALL"], [ldflag_exclude_libs="-Wl,--exclude-libs,ALL"], [ldflag_exclude_libs=""], "")
+--- origsrc/knot-3.6.3/src/contrib/lmdb/mdb.c	2026-12-09 11:35:07.000000000 +0000
++++ src/knot-3.6.3/src/contrib/lmdb/mdb.c	2026-12-12 07:14:13.087551300 +0000
+@@ -279,8 +279,8 @@ typedef SSIZE_T	ssize_t;
+  * (Posix semaphores are not robust.)
+  */
+ #ifndef MDB_USE_ROBUST
+-/* Android currently lacks Robust Mutex support. So does glibc < 2.4. */
+-# if defined(MDB_USE_POSIX_MUTEX) && (defined(ANDROID) || \
++/* Android and Cygwin currently lack Robust Mutex support. So does glibc < 2.4. */
++# if defined(MDB_USE_POSIX_MUTEX) && (defined(ANDROID) || defined(__CYGWIN__) || \
+ 	(defined(__GLIBC__) && GLIBC_VER < 0x020004))
+ #  define MDB_USE_ROBUST	0
+ # else
+--- origsrc/knot-3.6.3/src/contrib/net.c	2026-12-09 11:35:07.000000000 +0000
++++ src/knot-3.6.3/src/contrib/net.c	2026-12-12 07:14:13.089310000 +0000
+@@ -269,8 +269,22 @@ int net_connected_socket(int type, const
+ 	}
+ 
+ 	/* Connect to destination. */
++#ifdef __CYGWIN__
++	/* Cygwin: data sent while an AF_UNIX connect is in progress aborts it,
++	 * so let this connect block. */
++	if (dst_addr->ss_family == AF_UNIX) {
++		fcntl(sock, F_SETFL, fcntl(sock, F_GETFL) & ~O_NONBLOCK);
++	}
++#endif
+ 	int ret = connect(sock, (const struct sockaddr *)dst_addr,
+ 	                  sockaddr_len(dst_addr));
++#ifdef __CYGWIN__
++	if (dst_addr->ss_family == AF_UNIX) {
++		int err = errno;
++		fcntl(sock, F_SETFL, fcntl(sock, F_GETFL) | O_NONBLOCK);
++		errno = err;
++	}
++#endif
+ 	if (ret != 0 && errno != EINPROGRESS) {
+ 		ret = knot_map_errno();
+ 		close(sock);
+@@ -437,7 +451,7 @@ static bool io_should_wait(int error)
+ 		return true;
+ 	}
+ 
+-#ifndef __linux__
++#if !defined(__linux__) && !defined(__CYGWIN__)
+ 	/* FreeBSD: connection in progress. */
+ 	if (error == ENOTCONN) {
+ 		return true;
+@@ -529,6 +543,9 @@ static ssize_t io_exec(const struct io *
+ {
+ 	size_t done = 0;
+ 	size_t total = msg_iov_len(msg);
++#ifdef __CYGWIN__
++	bool notconn_waited = false;
++#endif
+ 
+ 	for (;;) {
+ 		/* Perform I/O. */
+@@ -545,7 +562,15 @@ static ssize_t io_exec(const struct io *
+ 		}
+ 
+ 		/* Wait for data readiness. */
+-		if (ret > 0 || (ret == -1 && io_should_wait(errno))) {
++#ifdef __CYGWIN__
++		/* Cygwin: ENOTCONN means a connect in progress (wait for it once),
++		 * or an unconnected socket, which polls as writable forever. */
++		bool connecting = ret == -1 && errno == ENOTCONN && !notconn_waited;
++		notconn_waited |= connecting;
++#else
++		const bool connecting = false;
++#endif
++		if (ret > 0 || connecting || (ret == -1 && io_should_wait(errno))) {
+ 			for (;;) {
+ 				TIMEOUT_CTX_INIT
+ 
+--- origsrc/knot-3.6.3/src/knot/server/server.c	2026-12-09 11:35:07.000000000 +0000
++++ src/knot-3.6.3/src/knot/server/server.c	2026-12-12 07:14:13.091323100 +0000
+@@ -194,7 +194,9 @@ static bool enable_pktinfo(int sock, int
+ 		break;
+ 	case AF_INET6:
+ 		level = IPPROTO_IPV6;
++#if defined(IPV6_RECVPKTINFO)
+ 		option = IPV6_RECVPKTINFO; /* Multiplatform */
++#endif
+ 		break;
+ 	default:
+ 		assert(0);
+--- origsrc/knot-3.6.3/src/knot/server/udp-handler.c	2026-12-09 11:35:07.000000000 +0000
++++ src/knot-3.6.3/src/knot/server/udp-handler.c	2026-12-12 07:14:13.091323100 +0000
+@@ -105,7 +105,7 @@ static void cmsg_handle_ecn(int **p_ecn,
+ static void cmsg_handle_pktinfo(sockaddr_t *local, const iface_t *iface,
+                                 struct cmsghdr *cmsg)
+ {
+-#if defined(IP_PKTINFO)
++#if defined(IP_PKTINFO) && !defined(__CYGWIN__)
+ 	if (cmsg->cmsg_level == IPPROTO_IP && cmsg->cmsg_type == IP_PKTINFO) {
+ 		struct in_pktinfo *info = (struct in_pktinfo *)CMSG_DATA(cmsg);
+ 		info->ipi_spec_dst = info->ipi_addr;
+--- origsrc/knot-3.6.3/tests/Makefile.am	2026-12-09 11:35:07.000000000 +0000
++++ src/knot-3.6.3/tests/Makefile.am	2026-12-12 07:14:13.093335700 +0000
+@@ -255,7 +255,7 @@ knot/test_semantic_check:
+ 	@chmod +x $(top_builddir)/tests/$@
+ endif HAVE_LIBUTILS
+ 
+-libzscanner/test_zscanner: libzscanner/zscanner-tool
++libzscanner/test_zscanner: libzscanner/zscanner-tool$(EXEEXT)
+ 	@$(edit) < $(top_srcdir)/tests/$@.in > $(top_builddir)/tests/$@
+ 	@chmod +x $(top_builddir)/tests/$@
+ 
+--- origsrc/knot-3.6.3/tests/contrib/test_net.c	2026-12-09 11:35:07.000000000 +0000
++++ src/knot-3.6.3/tests/contrib/test_net.c	2026-12-12 07:14:13.093335700 +0000
+@@ -313,7 +313,7 @@ static void test_unconnected(void)
+ 
+ 	ok(!net_is_connected(sock), "TCP, is not connected");
+ 
+-#ifdef __linux__
++#if defined(__linux__) || defined(__CYGWIN__)
+ 	const int expected = KNOT_ECONN;
+ 	const char *expected_msg = "failure";
+ 	const int expected_timeout = TIMEOUT;
+@@ -326,8 +326,14 @@ static void test_unconnected(void)
+ 	r = net_stream_send(sock, buffer, buffer_len, expected_timeout);
+ 	is_int(expected, r, "TCP, send %s on unconnected socket", expected_msg);
+ 
++#ifdef __CYGWIN__
++	/* Cygwin: recv() on an unconnected TCP socket would block, not fail. */
++	r = net_stream_recv(sock, buffer, sizeof(buffer), TIMEOUT_SHORT);
++	is_int(KNOT_ETIMEOUT, r, "TCP, receive timeout on unconnected socket");
++#else
+ 	r = net_stream_recv(sock, buffer, sizeof(buffer), expected_timeout);
+ 	is_int(expected, r, "TCP, receive %s on unconnected socket", expected_msg);
++#endif
+ 
+ 	close(sock);
+ 

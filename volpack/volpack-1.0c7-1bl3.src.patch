@@ -1,5 +1,5 @@
---- origsrc/volpack-1.0c7/Makefile.am	2004-11-11 09:52:36.000000000 +0900
-+++ src/volpack-1.0c7/Makefile.am	2026-05-21 07:24:08.499430600 +0900
+--- origsrc/volpack-1.0c7/Makefile.am	2004-11-11 00:52:36.000000000 +0000
++++ src/volpack-1.0c7/Makefile.am	2026-12-12 14:07:46.262438600 +0000
 @@ -10,4 +10,5 @@ SUBDIRS = \
  
  DISTCLEANFILES = *~
@@ -7,8 +7,8 @@
 -
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/volpack-1.0c7/configure.in	2008-11-23 14:28:06.000000000 +0900
-+++ src/volpack-1.0c7/configure.in	2026-05-21 07:24:08.505205000 +0900
+--- origsrc/volpack-1.0c7/configure.in	2008-11-23 05:28:06.000000000 +0000
++++ src/volpack-1.0c7/configure.in	2026-12-12 14:07:46.264452800 +0000
 @@ -110,7 +110,7 @@ AC_CHECK_HEADERS(string.h memory.h)
  AC_FUNC_VPRINTF
  
@@ -18,8 +18,8 @@
  	Makefile
  	src/Makefile 
  	man/Makefile
---- origsrc/volpack-1.0c7/examples/Makefile.am	2003-05-25 03:48:12.000000000 +0900
-+++ src/volpack-1.0c7/examples/Makefile.am	2026-05-21 07:24:08.509226400 +0900
+--- origsrc/volpack-1.0c7/examples/Makefile.am	2003-05-24 18:48:12.000000000 +0000
++++ src/volpack-1.0c7/examples/Makefile.am	2026-12-12 14:07:46.264452800 +0000
 @@ -1,9 +1,8 @@
  # automake file for libvolpack examples, process with automake
  # Andy Loening 2001.09.29
@@ -32,8 +32,8 @@
  
  noinst_PROGRAMS = \
  	makevolume \
---- origsrc/volpack-1.0c7/src/Makefile.am	2003-05-25 04:45:46.000000000 +0900
-+++ src/volpack-1.0c7/src/Makefile.am	2026-05-21 07:24:08.513248500 +0900
+--- origsrc/volpack-1.0c7/src/Makefile.am	2003-05-24 19:45:46.000000000 +0000
++++ src/volpack-1.0c7/src/Makefile.am	2026-12-12 14:07:46.266466000 +0000
 @@ -60,9 +60,9 @@ OPT_SRCS = \
  	vp_compAR31B.c \
  	vp_compAR32B.c
@@ -58,8 +58,26 @@
  
  $(VP_OPTS_SRCS): makeopts Makefile
  	./makeopts $@ $(CFLAGS)
---- origsrc/volpack-1.0c7/volpack.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/volpack-1.0c7/volpack.pc.in	2026-05-21 07:24:08.517011000 +0900
+@@ -105,7 +105,7 @@ $(COMP_SRCS): $(DEFAULT_HEADER) $(COMP_I
+ 		rm -f $$i ;\
+ 		echo "$(M4) -DSourceFile=$$i $(DEFAULT_HEADER) $(COMP_IN) > $$i" ;\
+ 		$(M4) -DSourceFile=$$i $(DEFAULT_HEADER) $(COMP_IN) > $$i; \
+-		chmod -w $$i; \
++		chmod a-w $$i; \
+ 	    done
+ 
+ $(WARP_SRCS): $(DEFAULT_HEADER) $(WARP_IN)
+@@ -114,7 +114,7 @@ $(WARP_SRCS): $(DEFAULT_HEADER) $(WARP_I
+ 		rm -f $$i ;\
+ 		echo "$(M4) -DSourceFile=$$i $(DEFAULT_HEADER) $(WARP_IN) > $$i" ;\
+ 		$(M4) -DSourceFile=$$i $(DEFAULT_HEADER) $(WARP_IN) > $$i; \
+-		chmod -w $$i; \
++		chmod a-w $$i; \
+ 	    done
+ 
+ 
+--- origsrc/volpack-1.0c7/volpack.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/volpack-1.0c7/volpack.pc.in	2026-12-12 14:07:46.266466000 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@

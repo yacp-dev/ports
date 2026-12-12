@@ -1,0 +1,41 @@
+HOMEPAGE="https://sourceforge.net/projects/paklib/"
+SRC_URI="
+	mirror://sourceforge/${PN}/pak-${PV}.tar.gz
+	CMakeLists.txt
+	test_pak.c
+"
+PATCH_URI="
+	paklib-0.3-no-main.patch
+"
+SRC_DIR="pak"
+
+CATEGORY="Libs"
+SUMMARY="Quake 2 PAK file library"
+DESCRIPTION="paklib provides easy-to-use pak-file access for the well-known
+Quake 2 PAK files."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+inherit cmake
+
+PKG_NAMES="
+	${PN}
+	libpak0
+	libpak-devel
+"
+paklib_CONTENTS="
+	usr/share
+"
+libpak0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libpak_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+
+paklib_SUMMARY="${SUMMARY} (licensing & readmes)"
+libpak0_SUMMARY="${SUMMARY} (runtime)"
+libpak_devel_SUMMARY="${SUMMARY} (development)"

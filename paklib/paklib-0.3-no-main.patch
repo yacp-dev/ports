@@ -1,0 +1,14 @@
+Do not define main() in the library: build pak.c with -DPAK_NO_MAIN so that
+the shared library exports only the functions declared in pak.h.
+
+--- a/pak.c
++++ b/pak.c
+@@ -20,7 +20,7 @@
+ 
+ #define VERSION 0.3
+ 
+-#ifndef USE_SDL							//if you want to use SDL, you wouldn't want a main() here, since you have your own
++#if !defined(USE_SDL) && !defined(PAK_NO_MAIN)	//no main() when used as a library (USE_SDL, PAK_NO_MAIN): the caller has its own
+ int main(int argc, char* argv[])
+ {
+ 	

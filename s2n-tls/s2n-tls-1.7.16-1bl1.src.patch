@@ -1,5 +1,5 @@
---- origsrc/s2n-tls/CMakeLists.txt	2026-11-23 09:48:58.000000000 +0000
-+++ src/s2n-tls/CMakeLists.txt	2026-11-23 09:49:20.819436000 +0000
+--- origsrc/s2n-tls/CMakeLists.txt	2026-12-12 03:13:28.000000000 +0000
++++ src/s2n-tls/CMakeLists.txt	2026-12-12 03:13:42.535044200 +0000
 @@ -153,9 +153,6 @@ target_compile_options(${PROJECT_NAME} P
      -Wunused
      -Wwrite-strings
@@ -30,7 +30,7 @@
      set(CMAKE_SHARED_LINKER_FLAGS -Wl,-z,noexecstack,-z,relro,-z,now)
  endif()
  
-@@ -864,14 +865,28 @@ else()
+@@ -869,14 +870,28 @@ else()
  endif()
  
  install(EXPORT "${PROJECT_NAME}-targets"
@@ -62,8 +62,8 @@
 +Cflags: -I\${includedir}
 +")
 +install(FILES "${CMAKE_CURRENT_BINARY_DIR}/s2n.pc" DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
---- origsrc/s2n-tls/cmake/modules/Findcrypto.cmake	2026-11-23 09:48:58.000000000 +0000
-+++ src/s2n-tls/cmake/modules/Findcrypto.cmake	2026-11-23 09:49:20.820216500 +0000
+--- origsrc/s2n-tls/cmake/modules/Findcrypto.cmake	2026-12-12 03:13:28.000000000 +0000
++++ src/s2n-tls/cmake/modules/Findcrypto.cmake	2026-12-12 03:13:42.535044200 +0000
 @@ -78,7 +78,7 @@ else()
          )
  
@@ -73,8 +73,8 @@
              HINTS
              "${CMAKE_PREFIX_PATH}"
              "${CMAKE_INSTALL_PREFIX}"
---- origsrc/s2n-tls/cmake/s2n-config.cmake	2026-11-23 09:48:58.000000000 +0000
-+++ src/s2n-tls/cmake/s2n-config.cmake	2026-11-23 09:49:20.821450000 +0000
+--- origsrc/s2n-tls/cmake/s2n-config.cmake	2026-12-12 03:13:28.000000000 +0000
++++ src/s2n-tls/cmake/s2n-config.cmake	2026-12-12 03:13:42.536551200 +0000
 @@ -8,19 +8,4 @@ endif()
  list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/modules")
  find_dependency(crypto)
@@ -96,8 +96,8 @@
 -endif()
 -
 +include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake)
---- origsrc/s2n-tls/utils/s2n_socket.c	2026-11-23 09:49:02.000000000 +0000
-+++ src/s2n-tls/utils/s2n_socket.c	2026-11-23 09:49:20.822241800 +0000
+--- origsrc/s2n-tls/utils/s2n_socket.c	2026-12-12 03:13:30.000000000 +0000
++++ src/s2n-tls/utils/s2n_socket.c	2026-12-12 03:13:42.536551200 +0000
 @@ -84,7 +84,7 @@ int s2n_socket_write_snapshot(struct s2n
  
  int s2n_socket_read_snapshot(struct s2n_connection *conn)

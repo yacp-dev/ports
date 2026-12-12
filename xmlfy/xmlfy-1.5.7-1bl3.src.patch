@@ -1,5 +1,45 @@
+--- origsrc/xmlfy-1.5.7/test/testcases/test_007010_message_digest_with_BOM.sh	2020-02-03 12:06:26.000000000 +0000
++++ src/xmlfy-1.5.7/test/testcases/test_007010_message_digest_with_BOM.sh	2026-12-12 15:38:16.911856739 +0000
+@@ -83,16 +83,16 @@ run()
+ {
+   cat <<-EOC > ${RUN_COMMAND}
+ echo "MD5 of static input file without BOM:"
+-cat ${INPUT_DATA}IN_1 | openssl md5 | sed 's/(stdin)= //'
++cat ${INPUT_DATA}IN_1 | openssl md5 | sed 's/^.*(stdin)= //'
+ echo "MD5 of static output file without BOM:"
+-cat ${INPUT_DATA}OUT_1 | openssl md5 | sed 's/(stdin)= //'
++cat ${INPUT_DATA}OUT_1 | openssl md5 | sed 's/^.*(stdin)= //'
+ echo "xmlfy MD5 without BOM"
+ cat ${INPUT_DATA}IN_1 | ${XMLFY} -s | grep "md5_"
+ echo ""
+ echo "MD5 of static input file with BOM:"
+-cat ${INPUT_DATA}IN_2 | openssl md5 | sed 's/(stdin)= //'
++cat ${INPUT_DATA}IN_2 | openssl md5 | sed 's/^.*(stdin)= //'
+ echo "MD5 of static output file with BOM:"
+-cat ${INPUT_DATA}OUT_2 | openssl md5 | sed 's/(stdin)= //'
++cat ${INPUT_DATA}OUT_2 | openssl md5 | sed 's/^.*(stdin)= //'
+ echo "xmlfy MD5 with BOM"
+ cat ${INPUT_DATA}IN_2 | ${XMLFY} -X BOM -s | grep "md5_"
+ EOC
+--- origsrc/xmlfy-1.5.7/xmlfy/digest/digest.h	2020-02-03 12:06:26.000000000 +0000
++++ src/xmlfy-1.5.7/xmlfy/digest/digest.h	2026-12-12 15:38:16.911757448 +0000
+@@ -39,11 +39,13 @@
+ #ifndef DIGEST_H
+ #define DIGEST_H
+ 
++#include <stdint.h>
++
+ /* UINT1 defines a one byte word type i.e. uint8_t */
+ typedef unsigned char UINT1;
+ /* UINT2 defines a two byte word type i.e. uint16t */
+ typedef unsigned int UINT2;
+ /* UINT4 defines a four byte word type i.e. uint32_t */
+-typedef unsigned long int UINT4;
++typedef uint32_t UINT4;
+ 
+ #endif /* DIGEST_H */
 --- origsrc/xmlfy-1.5.7/xmlfy/Makefile	2020-02-03 12:06:26.000000000 +0000
-+++ src/xmlfy-1.5.7/xmlfy/Makefile	2026-12-12 15:25:12.028778100 +0000
++++ src/xmlfy-1.5.7/xmlfy/Makefile	2026-12-12 15:38:16.740024241 +0000
 @@ -38,7 +38,7 @@
  SHELL=/bin/sh
  OS:=$(shell uname -s | tr "[A-Z]" "[a-z]")

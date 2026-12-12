@@ -1,0 +1,140 @@
+--- origsrc/kokkos-kernels-5.3.1/CMakeLists.txt	2026-12-02 22:40:10.000000000 +0000
++++ src/kokkos-kernels-5.3.1/CMakeLists.txt	2026-12-11 23:49:40.603949900 +0000
+@@ -464,3 +464,20 @@ else()
+     add_subdirectory(docs)
+   endif()
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/kokkos-kernels.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: kokkos-kernels
++Description: C++ Performance Portability Programming EcoSystem: Math Kernels
++Version: ${VERSION}
++Libs: -L\${libdir} -lkokkoskernels
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/kokkos-kernels.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+--- origsrc/kokkos-kernels-5.3.1/batched/dense/impl/KokkosBatched_HostLevel_Gemm_Serial_Impl.hpp	2026-12-02 22:40:10.000000000 +0000
++++ src/kokkos-kernels-5.3.1/batched/dense/impl/KokkosBatched_HostLevel_Gemm_Serial_Impl.hpp	2026-12-11 23:49:40.605188300 +0000
+@@ -4,6 +4,13 @@
+ #define KOKKOSBATCHED_HOSTLEVEL_GEMM_SERIAL_IMPL_HPP
+ #include "KokkosBatched_Gemm_Decl.hpp"
+ 
++#if defined(_B)
++#undef _B
++#endif
++#if defined(_C)
++#undef _C
++#endif
++
+ namespace KokkosBatched {
+ namespace Impl {
+ // clang-format off
+--- origsrc/kokkos-kernels-5.3.1/batched/dense/unit_test/Test_Batched_SerialAxpy.hpp	2026-12-02 22:40:10.000000000 +0000
++++ src/kokkos-kernels-5.3.1/batched/dense/unit_test/Test_Batched_SerialAxpy.hpp	2026-12-11 23:49:40.605956600 +0000
+@@ -10,6 +10,10 @@
+ 
+ #include "KokkosKernels_TestUtils.hpp"
+ 
++#if defined(_X)
++#undef _X
++#endif
++
+ using namespace KokkosBatched;
+ 
+ namespace Test {
+--- origsrc/kokkos-kernels-5.3.1/batched/sparse/src/KokkosBatched_Krylov_Solvers.hpp	2026-12-02 22:40:10.000000000 +0000
++++ src/kokkos-kernels-5.3.1/batched/sparse/src/KokkosBatched_Krylov_Solvers.hpp	2026-12-11 23:49:40.605956600 +0000
+@@ -4,6 +4,13 @@
+ #ifndef KOKKOSBATCHED_KRYLOV_SOLVERS_HPP
+ #define KOKKOSBATCHED_KRYLOV_SOLVERS_HPP
+ 
++#if defined(_B)
++#undef _B
++#endif
++#if defined(_X)
++#undef _X
++#endif
++
+ namespace KokkosBatched {
+ 
+ struct SerialGMRES {
+--- origsrc/kokkos-kernels-5.3.1/batched/sparse/unit_test/Test_Batched_TeamVectorCG.hpp	2026-12-02 22:40:10.000000000 +0000
++++ src/kokkos-kernels-5.3.1/batched/sparse/unit_test/Test_Batched_TeamVectorCG.hpp	2026-12-11 23:49:40.605956600 +0000
+@@ -10,6 +10,10 @@
+ #include "KokkosBatched_CrsMatrix.hpp"
+ #include "Test_Batched_SparseUtils.hpp"
+ 
++#if defined(_X)
++#undef _X
++#endif
++
+ using namespace KokkosBatched;
+ 
+ namespace Test {
+--- origsrc/kokkos-kernels-5.3.1/blas/unit_test/Test_Blas2_ger.hpp	2026-12-02 22:40:10.000000000 +0000
++++ src/kokkos-kernels-5.3.1/blas/unit_test/Test_Blas2_ger.hpp	2026-12-11 23:49:40.607194800 +0000
+@@ -38,6 +38,10 @@
+ #include <KokkosBlas2_ger.hpp>
+ #include <Kokkos_MathematicalConstants.hpp>
+ 
++#if defined(_N)
++#undef _N
++#endif
++
+ namespace Test {
+ 
+ template <class ScalarX, class tLayoutX, class ScalarY, class tLayoutY, class ScalarA, class tLayoutA, class Device>
+--- origsrc/kokkos-kernels-5.3.1/cmake/kokkoskernels_tribits.cmake	2026-12-02 22:40:10.000000000 +0000
++++ src/kokkos-kernels-5.3.1/cmake/kokkoskernels_tribits.cmake	2026-12-11 23:49:40.607963500 +0000
+@@ -90,6 +90,11 @@ function(kokkoskernels_internal_add_libr
+   add_library(${LIBRARY_NAME} ${PARSE_HEADERS} ${PARSE_SOURCES})
+   add_library(Kokkos::${LIBRARY_NAME} ALIAS ${LIBRARY_NAME})
+ 
++  if (DEFINED SOVERSION)
++    set_target_properties(${LIBRARY_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++  endif()
++
++
+   install(TARGETS ${LIBRARY_NAME}
+     EXPORT KokkosKernelsTargets
+     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+--- origsrc/kokkos-kernels-5.3.1/sparse/src/KokkosSparse_LUPrec.hpp	2026-12-02 22:40:10.000000000 +0000
++++ src/kokkos-kernels-5.3.1/sparse/src/KokkosSparse_LUPrec.hpp	2026-12-11 23:49:40.607963500 +0000
+@@ -12,6 +12,13 @@
+ #include <KokkosSparse_sptrsv.hpp>
+ #include <KokkosSparse_trsv.hpp>
+ 
++#if defined(_L)
++#undef _L
++#endif
++#if defined(_U)
++#undef _U
++#endif
++
+ namespace KokkosSparse {
+ namespace Experimental {
+ 
+--- origsrc/kokkos-kernels-5.3.1/test_common/KokkosKernels_TestUtils.hpp	2026-12-02 22:40:10.000000000 +0000
++++ src/kokkos-kernels-5.3.1/test_common/KokkosKernels_TestUtils.hpp	2026-12-11 23:49:40.609201500 +0000
+@@ -17,6 +17,13 @@
+ #include <type_traits>
+ #include <vector>
+ 
++#if defined(_B)
++#undef _B
++#endif
++#if defined(_C)
++#undef _C
++#endif
++
+ // Simplify ETI macros
+ #if !defined(KOKKOSKERNELS_ETI_ONLY) && !defined(KOKKOSKERNELS_IMPL_CHECK_ETI_CALLS)
+ #define KOKKOSKERNELS_TEST_ALL_TYPES

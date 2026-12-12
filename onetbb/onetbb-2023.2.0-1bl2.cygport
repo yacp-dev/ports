@@ -4,14 +4,15 @@ PATCH_URI="
 	https://sources.debian.org/data/main/o/onetbb/2023.1.0-3/debian/patches/1000-remove-unaligned-test.patch
 	https://sources.debian.org/data/main/o/onetbb/2023.1.0-3/debian/patches/1010-test-less-stress.patch
 	https://sources.debian.org/data/main/o/onetbb/2023.1.0-3/debian/patches/1020-arch-generic.patch
+	https://aur.archlinux.org/cgit/aur.git/plain/010-onetbb-fix-linkage-of-test-malloc-pure-c.patch?h=lib32-onetbb&id=a1394094b3809ed4e98ebced53e4d70a9e5b69b1
 "
 SRC_DIR="oneTBB-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="oneAPI Threading Building Blocks"
-DESCRIPTION="oneAPI Threading Building Blocks (oneTBB) lets you easily write parallel C++
-programs that take full advantage of multicore performance, that are portable,
-composable and have future-proof scalability."
+DESCRIPTION="oneAPI Threading Building Blocks (oneTBB) lets you easily write
+parallel C++ programs that take full advantage of multicore performance, that
+are portable, composable and have future-proof scalability."
 
 LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
@@ -36,7 +37,7 @@ src_install() {
 	cd ${B}
 	ninja_install
 
-	rm -rf ${D}/usr/share/doc/TBB
+	verbose rm -rf ${D}/usr/share/doc/TBB
 }
 
 PKG_NAMES="

@@ -1,5 +1,5 @@
 --- origsrc/oneTBB-2023.2.0/cmake/compilers/GNU.cmake	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/cmake/compilers/GNU.cmake	2026-11-11 15:26:16.479834400 +0000
++++ src/oneTBB-2023.2.0/cmake/compilers/GNU.cmake	2026-12-12 15:29:58.124221100 +0000
 @@ -114,7 +114,7 @@ endif ()
  set(TBB_LIB_COMPILE_FLAGS ${TBB_LIB_COMPILE_FLAGS} $<$<NOT:$<VERSION_LESS:${CMAKE_CXX_COMPILER_VERSION},8.0>>:-fstack-clash-protection>)
  
@@ -10,7 +10,7 @@
  endif()
  if (NOT CMAKE_CXX_FLAGS MATCHES "_FORTIFY_SOURCE")
 --- origsrc/oneTBB-2023.2.0/include/oneapi/tbb/detail/_config.h	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/include/oneapi/tbb/detail/_config.h	2026-11-11 15:26:16.480359700 +0000
++++ src/oneTBB-2023.2.0/include/oneapi/tbb/detail/_config.h	2026-12-12 15:29:58.124221100 +0000
 @@ -208,7 +208,7 @@
  
  /** __TBB_WEAK_SYMBOLS_PRESENT denotes that the system supports the weak symbol mechanism **/
@@ -20,8 +20,31 @@
  #endif
  
  /** Presence of compiler features **/
+--- origsrc/oneTBB-2023.2.0/src/tbb/allocator.cpp	2026-10-28 16:32:17.000000000 +0000
++++ src/oneTBB-2023.2.0/src/tbb/allocator.cpp	2026-12-12 15:29:58.126247700 +0000
+@@ -118,6 +118,8 @@ static const dynamic_link_descriptor Mal
+ // MALLOCLIB_NAME is the name of the oneTBB memory allocator library.
+ #if _WIN32||_WIN64
+ #define MALLOCLIB_NAME "tbbmalloc" DEBUG_SUFFIX ".dll"
++#elif __CYGWIN__
++#define MALLOCLIB_NAME "cygtbbmalloc" DEBUG_SUFFIX "-2.dll"
+ #elif __APPLE__
+ #define MALLOCLIB_NAME "libtbbmalloc" DEBUG_SUFFIX ".2.dylib"
+ #elif __FreeBSD__ || __NetBSD__ || __OpenBSD__ || __sun || _AIX || __ANDROID__
+--- origsrc/oneTBB-2023.2.0/src/tbb/load_tbbbind.h	2026-10-28 16:32:17.000000000 +0000
++++ src/oneTBB-2023.2.0/src/tbb/load_tbbbind.h	2026-12-12 15:29:58.127904900 +0000
+@@ -34,6 +34,9 @@
+ #elif __APPLE__
+ #define LIBRARY_EXTENSION __TBB_STRING(.3.dylib)
+ #define LIBRARY_PREFIX "lib"
++#elif __CYGWIN__
++#define LIBRARY_EXTENSION __TBB_STRING(-3.dll)
++#define LIBRARY_PREFIX "cyg"
+ #elif __unix__
+ #define LIBRARY_EXTENSION __TBB_STRING(.so.3)
+ #define LIBRARY_PREFIX "lib"
 --- origsrc/oneTBB-2023.2.0/src/tbb/tcm_adaptor.cpp	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/src/tbb/tcm_adaptor.cpp	2026-11-11 15:26:16.481886500 +0000
++++ src/oneTBB-2023.2.0/src/tbb/tcm_adaptor.cpp	2026-12-12 15:29:58.128273800 +0000
 @@ -80,6 +80,9 @@ static const dynamic_link_descriptor tcm
  #if _WIN32 || _WIN64
  #define LIBRARY_EXTENSION ".dll"
@@ -32,18 +55,19 @@
  #elif __unix__
  #define LIBRARY_EXTENSION ".so.1"
  #define LIBRARY_PREFIX "lib"
---- origsrc/oneTBB-2023.2.0/test/CMakeLists.txt	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/test/CMakeLists.txt	2026-11-11 15:26:16.483960800 +0000
-@@ -743,6 +743,7 @@ if (TARGET TBB::tbbmalloc)
- 
-             enable_language(C)
-             tbb_add_c_test(SUBDIR tbbmalloc NAME test_malloc_pure_c DEPENDENCIES TBB::tbbmalloc)
-+            set_target_properties(test_malloc_pure_c PROPERTIES LINKER_LANGUAGE CXX)
-         endif()
-         # ----------------------------------------------------------------------------------------
-         # Whitebox testing
+--- origsrc/oneTBB-2023.2.0/src/tbbmalloc/tbbmalloc.cpp	2026-10-28 16:32:17.000000000 +0000
++++ src/oneTBB-2023.2.0/src/tbbmalloc/tbbmalloc.cpp	2026-12-12 15:29:58.129918900 +0000
+@@ -41,6 +41,8 @@ namespace internal {
+ // MALLOCLIB_NAME is the name of the oneTBB memory allocator library.
+ #if _WIN32||_WIN64
+ #define MALLOCLIB_NAME "tbbmalloc" DEBUG_SUFFIX ".dll"
++#elif __CYGWIN__
++#define MALLOCLIB_NAME "cygtbbmalloc" DEBUG_SUFFIX "-2.dll"
+ #elif __APPLE__
+ #define MALLOCLIB_NAME "libtbbmalloc" DEBUG_SUFFIX ".2.dylib"
+ #elif __FreeBSD__ || __NetBSD__ || __OpenBSD__ || __sun || _AIX || __ANDROID__
 --- origsrc/oneTBB-2023.2.0/test/common/common_arena_constraints.h	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/test/common/common_arena_constraints.h	2026-11-11 15:26:16.483960800 +0000
++++ src/oneTBB-2023.2.0/test/common/common_arena_constraints.h	2026-12-12 15:29:58.130300200 +0000
 @@ -91,7 +91,7 @@ int get_processors_group_count() { retur
  #define __HWLOC_TOPOLOGY_FLAG_RESTRICT_TO_CPUBINDING_PRESENT (HWLOC_API_VERSION >= 0x20500)
  // At this moment the hybrid CPUs HWLOC interfaces returns unexpected results on some Windows machines
@@ -53,8 +77,43 @@
  
  #define __HYBRID_CPUS_TESTING __HWLOC_HYBRID_CPUS_INTERFACES_PRESENT && __HWLOC_HYBRID_CPUS_INTERFACES_VALID
  #define __HWLOC_CPUBIND_PRESENT (!__APPLE__ && !__gnu_hurd__)
+--- origsrc/oneTBB-2023.2.0/test/common/utils_dynamic_libs.h	2026-10-28 16:32:17.000000000 +0000
++++ src/oneTBB-2023.2.0/test/common/utils_dynamic_libs.h	2026-12-12 15:29:58.131935000 +0000
+@@ -45,6 +45,10 @@ namespace utils {
+     #define PREFIX
+ #endif
+ #define EXT ".dll"
++#elif __CYGWIN__
++#define PREFIX "cyg"
++// The DLL name carries the SOVERSION
++#define EXT "-2.dll"
+ #else
+ #if TBB_USE_APPLE_FRAMEWORKS
+ #define PREFIX // When built as Apple* Framework, the binary has no lib prefix
+@@ -84,6 +88,8 @@ using LIBRARY_HANDLE = void*;
+ 
+ #if _WIN32 || _WIN64
+ #define TEST_LIBRARY_NAME(base) PREFIX base SUFFIX1 ".dll"
++#elif __CYGWIN__
++#define TEST_LIBRARY_NAME(base) PREFIX base SUFFIX1 ".dll"
+ #elif __APPLE__
+ #define TEST_LIBRARY_NAME(base) PREFIX base SUFFIX1 ".dylib"
+ #else
+--- origsrc/oneTBB-2023.2.0/test/tbb/stub_unsigned_lib.cpp	2026-10-28 16:32:17.000000000 +0000
++++ src/oneTBB-2023.2.0/test/tbb/stub_unsigned_lib.cpp	2026-12-12 15:29:58.132325200 +0000
+@@ -20,6 +20,10 @@
+ #if _WIN32 || _WIN64
+ // Make sure the symbol is visible
+ #define STUB_EXPORT __declspec(dllexport)
++#elif __CYGWIN__
++// PE exports every symbol unless one is marked dllexport, so mark another one to keep foo hidden
++extern "C" __declspec(dllexport) void stub_other() {}
++#define STUB_EXPORT
+ #else
+ // On other platforms check the branch when symbol cannot be resolved by hiding it
+ #define STUB_EXPORT __attribute__ ((visibility ("hidden")))
 --- origsrc/oneTBB-2023.2.0/test/tbb/test_eh_thread.cpp	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/test/tbb/test_eh_thread.cpp	2026-11-11 15:26:16.485989500 +0000
++++ src/oneTBB-2023.2.0/test/tbb/test_eh_thread.cpp	2026-12-12 15:29:58.133953900 +0000
 @@ -35,7 +35,7 @@
  // On Windows there is no real thread number limit beside available memory.
  // Therefore, the test for thread limit is unreasonable.
@@ -65,7 +124,7 @@
  #include <limits.h>
  #include <sys/types.h>
 --- origsrc/oneTBB-2023.2.0/thread_composability_manager/cmake/compilers/GNU.cmake	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/thread_composability_manager/cmake/compilers/GNU.cmake	2026-11-11 15:26:16.486412900 +0000
++++ src/oneTBB-2023.2.0/thread_composability_manager/cmake/compilers/GNU.cmake	2026-12-12 15:29:58.134350800 +0000
 @@ -28,11 +28,21 @@ set(TCM_COMMON_COMPILE_FLAGS ${TCM_COMMO
      -Wformat -Wformat-security -Werror=format-security -fstack-protector-strong $<$<NOT:$<CONFIG:Debug>>:-D_FORTIFY_SOURCE=2>)
  
@@ -92,7 +151,7 @@
 +endif()
  set(TCM_COMPILE_DEFINITIONS "")
 --- origsrc/oneTBB-2023.2.0/thread_composability_manager/cmake/modules/FindHWLOC.cmake	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/thread_composability_manager/cmake/modules/FindHWLOC.cmake	2026-11-11 15:26:16.488016600 +0000
++++ src/oneTBB-2023.2.0/thread_composability_manager/cmake/modules/FindHWLOC.cmake	2026-12-12 15:29:58.135966900 +0000
 @@ -61,8 +61,8 @@ if (HWLOC_VERSION VERSION_GREATER_EQUAL
      )
  
@@ -105,7 +164,7 @@
  
          # Search for the library
 --- origsrc/oneTBB-2023.2.0/thread_composability_manager/include/tcm/detail/_export.h	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/thread_composability_manager/include/tcm/detail/_export.h	2026-11-11 15:26:16.488430200 +0000
++++ src/oneTBB-2023.2.0/thread_composability_manager/include/tcm/detail/_export.h	2026-12-12 15:29:58.136375500 +0000
 @@ -8,8 +8,12 @@
  #ifndef __TCM_EXPORT_HEADER
  #define __TCM_EXPORT_HEADER
@@ -122,7 +181,7 @@
    #define __TCM_EXPORT __attribute__((visibility("default")))
  #endif
 --- origsrc/oneTBB-2023.2.0/thread_composability_manager/src/CMakeLists.txt	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/thread_composability_manager/src/CMakeLists.txt	2026-11-11 15:26:16.490443800 +0000
++++ src/oneTBB-2023.2.0/thread_composability_manager/src/CMakeLists.txt	2026-12-12 15:29:58.137981400 +0000
 @@ -97,6 +97,8 @@ set_target_properties(tcm PROPERTIES
  if (WIN32 AND NOT MINGW)
      set(TCM_LINK_DEF_FILE_FLAG ${CMAKE_LINK_DEF_FILE_FLAG})
@@ -133,7 +192,7 @@
      set(TCM_LINK_DEF_FILE_FLAG -Wl,--version-script=)
      set(TCM_DEF_FILE_PREFIX lin)
 --- origsrc/oneTBB-2023.2.0/thread_composability_manager/src/detail/hwloc_utils.h	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/thread_composability_manager/src/detail/hwloc_utils.h	2026-11-11 15:26:16.490443800 +0000
++++ src/oneTBB-2023.2.0/thread_composability_manager/src/detail/hwloc_utils.h	2026-12-12 15:29:58.138401200 +0000
 @@ -21,7 +21,7 @@
  #pragma GCC diagnostic ignored "-Wunused-parameter"
  #endif
@@ -152,7 +211,31 @@
      return GetActiveProcessorGroupCount();
  #else
      return 1;
-@@ -151,7 +151,7 @@ private:
+@@ -106,9 +106,12 @@ private:
+     hwloc_topology_t topology;
+ };
+ 
+-// Having the object in the global scope allows moving the overhead of HWLOC topology loading to the
+-// library load time.
+-static hwloc_topology_loader_t topology_loader;
++// Load the topology on first use rather than at library load time: on Cygwin a global object is
++// constructed while dlopen() holds the Windows loader lock, and HWLOC topology loading deadlocks there.
++static hwloc_topology_loader_t& topology_loader() {
++    static hwloc_topology_loader_t loader;
++    return loader;
++}
+ 
+ class system_topology {
+     friend class binding_handler;
+@@ -144,14 +147,14 @@ private:
+     void topology_initialization() {
+         initialization_state = started;
+ 
+-        topology = topology_loader.get_topology();
++        topology = topology_loader().get_topology();
+         if (!topology) {
+             return;
+         }
          initialization_state = topology_loaded;
          std::size_t groups_num = 1;
  
@@ -162,7 +245,7 @@
  #endif
  
 --- origsrc/oneTBB-2023.2.0/thread_composability_manager/src/version.cpp	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/thread_composability_manager/src/version.cpp	2026-11-11 15:26:16.492457500 +0000
++++ src/oneTBB-2023.2.0/thread_composability_manager/src/version.cpp	2026-12-12 15:29:58.139742900 +0000
 @@ -71,7 +71,7 @@ const char* get_hwloc_path() {
          }
      }
@@ -173,7 +256,7 @@
      if (res) {
          return dlinfo.dli_fname;
 --- origsrc/oneTBB-2023.2.0/thread_composability_manager/test/hwloc_test_utils.h	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/thread_composability_manager/test/hwloc_test_utils.h	2026-11-11 15:26:16.492457500 +0000
++++ src/oneTBB-2023.2.0/thread_composability_manager/test/hwloc_test_utils.h	2026-12-12 15:29:58.139742900 +0000
 @@ -19,7 +19,7 @@
  #pragma GCC diagnostic ignored "-Wunused-parameter"
  #endif
@@ -202,7 +285,7 @@
  #else
      return 1;
 --- origsrc/oneTBB-2023.2.0/thread_composability_manager/test/test_premature_exit.cpp	2026-10-28 16:32:17.000000000 +0000
-+++ src/oneTBB-2023.2.0/thread_composability_manager/test/test_premature_exit.cpp	2026-11-11 15:26:16.494468400 +0000
++++ src/oneTBB-2023.2.0/thread_composability_manager/test/test_premature_exit.cpp	2026-12-12 15:29:58.141757000 +0000
 @@ -19,7 +19,7 @@
  #include <cstdlib>              // for std::exit
  #include <string>

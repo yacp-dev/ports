@@ -1,0 +1,72 @@
+HOMEPAGE="https://sourceforge.net/projects/fame/"
+SRC_URI="mirror://sourceforge/fame/${P}.tar.gz"
+PATCH_URI="
+	https://distfiles.gentoo.org/distfiles/5f/${PN}-patches-2.tar.bz2
+	https://raw.githubusercontent.com/gentoo/gentoo/56bd759df1d0c750a065b8c845e93d5dfa6b549d/media-libs/${PN}/files/${P}-gcc43.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/56bd759df1d0c750a065b8c845e93d5dfa6b549d/media-libs/${PN}/files/${P}-mmx-configure.ac.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Fast Assembly Mpeg Encoding library"
+DESCRIPTION="libfame is a video encoding library. It can currently encode MPEG-1
+and MPEG-4 rectangular video, as well as MPEG-4 video with arbitrary shape."
+
+LICENSE="LGPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	mv -f configure.in configure.ac
+	rm -f acinclude.m4
+}
+
+DIFF_EXCLUDES="
+	${PN}-config
+"
+
+src_test()
+{
+	cd ${B}
+	cat > smoke.c <<- 'EOF'
+	#include <stdio.h>
+	#include "fame.h"
+
+	int main(void)
+	{
+		fame_context_t *context = fame_open();
+
+		if (context == NULL)
+			return 1;
+		fame_close(context);
+		puts("fame_open/fame_close: OK");
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${B}/src -I${S}/src smoke.c -o smoke.exe src/.libs/libfame.dll.a
+	PATH=${B}/src/.libs:${PATH} verbose ./smoke.exe
+}
+
+PKG_NAMES="
+	libfame
+	libfame${PV}
+	libfame-devel
+"
+libfame_CONTENTS="
+	usr/share/doc
+"
+libfame0_9_1_CONTENTS="
+	usr/bin/cyg*-${PV//./-}.dll
+"
+libfame_devel_CONTENTS="
+	usr/bin/${PN}-config
+	usr/include
+	usr/lib
+	usr/share/aclocal
+	usr/share/man/man3
+"
+libfame_SUMMARY="${SUMMARY} (licensing & readmes)"
+libfame0_9_1_SUMMARY="${SUMMARY} (runtime)"
+libfame_devel_SUMMARY="${SUMMARY} (development)"

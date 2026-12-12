@@ -1,0 +1,588 @@
+--- origsrc/rtpproxy-3.2.0/configure.ac	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/configure.ac	2026-12-12 15:11:40.586555400 +0000
+@@ -310,7 +310,7 @@ fi
+ 
+ if test "${EXTERNAL_ELPERIODIC}" != 1
+ then
+-  LIBS_ELPERIODIC="\$(top_srcdir)/external/libelperiodic/src/libelperiodic.la"
++  LIBS_ELPERIODIC="\$(top_builddir)/external/libelperiodic/src/libelperiodic.la"
+ fi
+ 
+ # libsiplog
+@@ -352,13 +352,20 @@ then
+ fi
+ 
+ AC_CHECK_HEADER(sys/epoll.h, found_epoll=yes)
+-if test "$found_epoll" != yes
++if test "$found_epoll" = yes
+ then
+-  AC_CHECK_HEADER(sys/event.h, found_kevent=yes,
+-   AC_MSG_ERROR([Neither epoll not kqueue is found]))
+-  AC_DEFINE([HAVE_KQUEUE], 1, [Have kqueue(2) interface.])
+-else
+   AC_DEFINE([HAVE_EPOLL], 1, [Have epoll(2) interface.])
++else
++  case "${host_os}" in
++  cygwin*)
++    # rtpp_epoll.c emulates epoll on top of poll(2)
++    ;;
++  *)
++    AC_CHECK_HEADER(sys/event.h, found_kevent=yes,
++     AC_MSG_ERROR([Neither epoll not kqueue is found]))
++    AC_DEFINE([HAVE_KQUEUE], 1, [Have kqueue(2) interface.])
++    ;;
++  esac
+ fi
+ 
+ ## Checks for header files.
+@@ -523,10 +530,13 @@ AM_COND_IF([TESTS_EXIST], [
+ ])
+ 
+ AM_COND_IF([BUILD_ELPERIODIC], [
+-  ac_configure_args="$ac_configure_args \"CFLAGS=$CFLAGS\""
+   AC_CONFIG_SUBDIRS([external/libelperiodic])
+ ])
+ 
++# config.h is generated in the build tree, while some Makefiles only add
++# $(top_srcdir)/src to the include path; this is for out-of-tree builds
++CPPFLAGS="${CPPFLAGS} -I\$(top_builddir)/src"
++
+ AC_SUBST(AM_CFLAGS)
+ AC_SUBST(LIBS_DL)
+ AC_SUBST(LIBS_GSM)
+--- origsrc/rtpproxy-3.2.0/m4/memdeb.ami	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/m4/memdeb.ami	2026-12-12 15:11:40.586555400 +0000
+@@ -13,4 +13,4 @@ RTPP_MEMDEB_CORESRCS = $(MAINSRCDIR)/rtp
+ if !ENABLE_LIBUNWIND
+ RTPP_MEMDEB_CFLAGS = -fno-omit-frame-pointer
+ endif
+-RTPP_MEMDEB_LDADD = $(top_srcdir)/libexecinfo/libexecinfo.la @LIBS_DL@ -lpthread
++RTPP_MEMDEB_LDADD = $(top_builddir)/libexecinfo/libexecinfo.la @LIBS_DL@ -lpthread
+--- origsrc/rtpproxy-3.2.0/modules/ice_lite/Makefile.am	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/modules/ice_lite/Makefile.am	2026-12-12 15:11:40.588564400 +0000
+@@ -19,10 +19,10 @@ rtpp_ice_lite_la_CPPFLAGS = -DRTPP_MODUL
+   -I$(top_srcdir)/libre
+ CFLAGS_rtpp_ice_lite_common = -std=c11 -D_BSD_SOURCE -D_XOPEN_SOURCE $(LTO_FLAG)
+ rtpp_ice_lite_la_CFLAGS = $(OPT_CFLAGS) $(CFLAGS_rtpp_ice_lite_common)
+-rtpp_ice_lite_la_LIBADD = $(top_srcdir)/libre/libre.la $(LIB_CRYPTO)
++rtpp_ice_lite_la_LIBADD = $(top_builddir)/libre/libre.la $(LIB_CRYPTO)
+ 
+ rtpp_ice_lite_debug_la_SOURCES = $(rtpp_ice_lite_la_SOURCES)
+-rtpp_ice_lite_debug_la_LIBADD = $(top_srcdir)/libre/libre_debug.la $(RTPP_MEMDEB_LDADD) $(LIB_CRYPTO)
++rtpp_ice_lite_debug_la_LIBADD = $(top_builddir)/libre/libre_debug.la $(RTPP_MEMDEB_LDADD) $(LIB_CRYPTO)
+ rtpp_ice_lite_debug_la_LDFLAGS = $(rtpp_ice_lite_la_LDFLAGS)
+ rtpp_ice_lite_debug_la_CPPFLAGS = $(rtpp_ice_lite_la_CPPFLAGS) \
+  $(RTPP_MEMDEB_CPPFLAGS) -DMEMDEB_APP="ice_lite"
+--- origsrc/rtpproxy-3.2.0/src/Makefile.am	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/Makefile.am	2026-12-12 15:11:40.590572900 +0000
+@@ -81,17 +81,18 @@ BASE_SOURCES=main.c rtp.h rtpp_server.c
+   $(CMDSRCDIR)/rpcpv1_ul_subc_copy.c $(CMDSRCDIR)/rpcpv1_ul_subc_copy.h
+ BASE_SOURCES+=$(ADV_DIR)/packet_observer.h $(ADV_DIR)/pproc_manager.c \
+   $(ADV_DIR)/pproc_manager.h
+-BASE_SOURCES+=rtpp_modman.c rtpp_module_if_static.c rtpp_module_if_static.h
++BASE_SOURCES+=rtpp_modman.c
+ 
+ rtpproxy_LDADD=librtpproxy.la -lm -lpthread
+-rtpproxy_debug_LDADD=-lm -lpthread @LIBS_ELPERIODIC@ $(top_srcdir)/libucl/libucl_debug.la \
+-  $(XXH_DIR)/libxxHash_debug.la $(RTPP_MEMDEB_LDADD)
++rtpproxy_debug_LDADD=-lm -lpthread @LIBS_ELPERIODIC@ $(top_builddir)/libucl/libucl_debug.la \
++  $(top_builddir)/libxxHash/libxxHash_debug.la $(RTPP_MEMDEB_LDADD)
+ rtpproxy_debug_LDFLAGS=-Wl,--export-dynamic $(LTO_FLAG)
+ rtpproxy_LDFLAGS=$(LTO_FLAG)
+ 
+ if ENABLE_MODULE_IF
+ RTPP_AUTOSRC_SOURCES += rtpp_module_if.h
+ BASE_SOURCES += rtpp_module_if.c rtpp_module.h
++BASE_SOURCES += rtpp_module_if_static.c rtpp_module_if_static.h
+ rtpproxy_LDADD+=@LIBS_DL@
+ rtpproxy_LDFLAGS+=-Wl,--export-dynamic
+ endif
+@@ -139,7 +140,7 @@ rtpp_rzmalloc_perf_debug_CPPFLAGS = $(rt
+   -DMEMDEB_APP=rtpp_rzmalloc_perf -I$(top_srcdir)
+ rtpp_rzmalloc_perf_debug_LDFLAGS = $(rtpp_rzmalloc_perf_LDFLAGS)
+ rtpp_rzmalloc_perf_debug_LDADD = $(rtpp_rzmalloc_perf_LDADD) \
+-  $(top_srcdir)/libexecinfo/libexecinfo.la @LIBS_DL@ -lpthread
++  $(top_builddir)/libexecinfo/libexecinfo.la @LIBS_DL@ -lpthread
+ 
+ RTPP_COMMON_CPPFLAGS=-DCFILE_PATH='"$(sysconfdir)/@PACKAGE@.conf"' \
+   -DMDDIR_PATH='"$(libdir)/@PACKAGE@"' -I$(UCL_DIR)/include \
+@@ -186,30 +187,30 @@ rtpp_fintest_LDFLAGS = $(LTO_FLAG)
+ librtpproxy_la_SOURCES = $(BASE_SOURCES) $(SRCS_AUTOGEN) \
+   rtpp_refcnt.c rtpp_refcnt.h rtpp_mallocs.c rtpp_mallocs.h \
+   rtpp_coverage.c rtpp_coverage.h \
+-  $(top_srcdir)/libucl/libucl.la $(XXH_DIR)/libxxHash.la \
++  $(top_builddir)/libucl/libucl.la $(top_builddir)/libxxHash/libxxHash.la \
+   librtpp_main.c
+ librtpproxy_la_CFLAGS = $(rtpproxy_CFLAGS) -fPIC
+ librtpproxy_la_CPPFLAGS = $(rtpproxy_CPPFLAGS) -DLIBRTPPROXY
+-librtpproxy_la_LIBADD = $(top_srcdir)/libucl/libucl.la \
+-  $(XXH_DIR)/libxxHash.la
++librtpproxy_la_LIBADD = $(top_builddir)/libucl/libucl.la \
++  $(top_builddir)/libxxHash/libxxHash.la
+ if BUILD_MODULES
+-librtpproxy_la_LIBADD += $(MOD_DIR)/catch_dtmf/librtpp_catch_dtmf.la \
+-  $(MOD_DIR)/acct_csv/librtpp_acct_csv.la \
+-  $(MOD_DIR)/acct_rtcp_hep/librtpp_acct_rtcp_hep.la
++librtpproxy_la_LIBADD += $(top_builddir)/modules/catch_dtmf/librtpp_catch_dtmf.la \
++  $(top_builddir)/modules/acct_csv/librtpp_acct_csv.la \
++  $(top_builddir)/modules/acct_rtcp_hep/librtpp_acct_rtcp_hep.la
+ if BUILD_CRYPTO
+-librtpproxy_la_LIBADD += $(MOD_DIR)/dtls_gw/librtpp_dtls_gw.la \
+-  $(MOD_DIR)/ice_lite/librtpp_ice_lite.la
++librtpproxy_la_LIBADD += $(top_builddir)/modules/dtls_gw/librtpp_dtls_gw.la \
++  $(top_builddir)/modules/ice_lite/librtpp_ice_lite.la
+ endif
+ endif
+ librtpproxy_la_LDFLAGS = -static
+ librtpproxy_la_LIBADD += @LIBS_ELPERIODIC@
+ 
+ update_autosrc:
+-	@echo "# Auto-generated by $(srcdir)/Makefile - DO NOT EDIT!" > $(RTPP_AUTOSRC_DIR)/Makefile.ami
++	@echo "# Auto-generated by ./Makefile - DO NOT EDIT!" > $(RTPP_AUTOSRC_DIR)/Makefile.ami
+ 	@echo "include \$$(top_srcdir)/m4/autosrc.ami" >> $(RTPP_AUTOSRC_DIR)/Makefile.ami
+ 	@echo "SRCS_AUTOGEN = # To be continued..." >> $(RTPP_AUTOSRC_DIR)/Makefile.ami
+ 	@echo "SRCS_AUTOGEN_DEBUG = # To be continued..." >> $(RTPP_AUTOSRC_DIR)/Makefile.ami
+-	@set -ex; \
++	@set -ex; cd $(srcdir); \
+ 	for f in $(RTPP_AUTOSRC_SOURCES); \
+ 	do \
+ 	  ofile="$${f%.h}"; \
+@@ -223,7 +224,7 @@ update_autosrc:
+ 	  echo "$${ofile}_AUTOSRCS = \$$(RTPP_AUTOSRC_DIR)/$${ofile}_fin.h \$$(RTPP_AUTOSRC_DIR)/$${ofile}_fin.c" >> $(RTPP_AUTOSRC_DIR)/Makefile.ami; \
+ 	  echo "SRCS_AUTOGEN += \$$($${ofile}_AUTOSRCS)" >> $(RTPP_AUTOSRC_DIR)/Makefile.ami; \
+ 	done
+-	@set -ex; \
++	@set -ex; cd $(srcdir); \
+ 	for f in $(RTPP_AUTOSRC_SOURCES_S); \
+ 	do \
+ 	  ofile="$${f%.h}"; \
+--- origsrc/rtpproxy-3.2.0/src/g711.h	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/g711.h	2026-12-12 15:11:40.588564400 +0000
+@@ -31,7 +31,17 @@
+ 
+ #include <stdint.h>
+ 
+-const int16_t _u2sl[256] __attribute__((weak)) = {
++/*
++ * A reference to a weak data definition resolves to a wrong address on
++ * PE/COFF, so give every file its own copy of the tables there.
++ */
++#ifdef __CYGWIN__
++#define G711_TABLE static const
++#else
++#define G711_TABLE const __attribute__((weak))
++#endif
++
++G711_TABLE int16_t _u2sl[256] = {
+     -32124, -31100, -30076, -29052, -28028, -27004, -25980, -24956,
+     -23932, -22908, -21884, -20860, -19836, -18812, -17788, -16764,
+     -15996, -15484, -14972, -14460, -13948, -13436, -12924, -12412,
+@@ -66,7 +76,7 @@ const int16_t _u2sl[256] __attribute__((
+         56,     48,     40,     32,     24,     16,      8,      2,
+ };
+ 
+-const int16_t _A2sl[256] __attribute__((weak)) = {
++G711_TABLE int16_t _A2sl[256] = {
+      -5504,  -5248,  -6016,  -5760,  -4480,  -4224,  -4992,  -4736,
+      -7552,  -7296,  -8064,  -7808,  -6528,  -6272,  -7040,  -6784,
+      -2752,  -2624,  -3008,  -2880,  -2240,  -2112,  -2496,  -2368,
+@@ -115,7 +125,7 @@ const int16_t _A2sl[256] __attribute__((
+         ((int16_t *)(slp))[_i] = _A2sl[((uint8_t *)(alp))[_i]];	\
+ }
+ 
+-const uint8_t _sl2u[0x4000] __attribute__((weak)) = {
++G711_TABLE uint8_t _sl2u[0x4000] = {
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+@@ -1484,7 +1494,7 @@ const uint8_t _sl2u[0x4000] __attribute_
+    0x80, 0x80, 0x80, 0x80
+ };
+ 
+-const uint8_t _sl2A[0x2000] __attribute__((weak)) = {
++G711_TABLE uint8_t _sl2A[0x2000] = {
+    0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a,
+    0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a,
+    0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a,
+@@ -2170,7 +2180,7 @@ const uint8_t _sl2A[0x2000] __attribute_
+    0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa
+ };
+ 
+-const uint8_t _A2U[0x100] __attribute__((weak)) = {
++G711_TABLE uint8_t _A2U[0x100] = {
+   0x29, 0x2a, 0x27, 0x28, 0x2d, 0x2e, 0x2b, 0x2c, 0x21, 0x22, 0x1f, 0x20,
+   0x25, 0x26, 0x23, 0x24, 0x39, 0x3a, 0x37, 0x38, 0x3d, 0x3e, 0x3b, 0x3c,
+   0x31, 0x32, 0x2f, 0x30, 0x35, 0x36, 0x33, 0x34, 0x0a, 0x0b, 0x08, 0x09,
+@@ -2195,7 +2205,7 @@ const uint8_t _A2U[0x100] __attribute__(
+   0xd2, 0xd3, 0xd0, 0xd1
+ };
+ 
+-const uint8_t _U2A[0x100] __attribute__((weak)) = {
++G711_TABLE uint8_t _U2A[0x100] = {
+   0x2a, 0x2b, 0x28, 0x29, 0x2e, 0x2f, 0x2c, 0x2d, 0x22, 0x23, 0x20, 0x21,
+   0x26, 0x27, 0x24, 0x25, 0x3a, 0x3b, 0x38, 0x39, 0x3e, 0x3f, 0x3c, 0x3d,
+   0x32, 0x33, 0x30, 0x31, 0x36, 0x37, 0x34, 0x35, 0x0b, 0x08, 0x09, 0x0e,
+--- origsrc/rtpproxy-3.2.0/src/rtpp_autoglitch.h	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/rtpp_autoglitch.h	2026-12-12 15:11:40.591350800 +0000
+@@ -30,6 +30,11 @@
+ 
+ #include "rtpp_codeptr.h"
+ 
++#if defined(__CYGWIN__)
++/* <unistd.h> declares chmod() as well, so read it before the macros below */
++#include <unistd.h>
++#endif
++
+ int rtpp_glitch_pthread_create(pthread_t *, const pthread_attr_t *,
+   void *(*)(void *), void *, HERETYPE);
+ 
+--- origsrc/rtpproxy-3.2.0/src/rtpp_epoll.c	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/rtpp_epoll.c	2026-12-12 15:11:40.592581400 +0000
+@@ -30,9 +30,14 @@
+ #if HAVE_KQUEUE
+ #include <sys/types.h>
+ #include <sys/event.h>
++#elif defined(__CYGWIN__)
++#include <errno.h>
++#include <poll.h>
++#include <pthread.h>
+ #else
+ #include <sys/epoll.h>
+ #endif
++#include <unistd.h>
+ #include <assert.h>
+ #include <stdint.h>
+ #include <stdlib.h>
+@@ -42,6 +47,156 @@
+ #include "rtpp_epoll.h"
+ #include "rtpp_debug.h"
+ 
++#if !HAVE_KQUEUE && defined(__CYGWIN__)
++/*
++ * epoll emulation on top of poll(2). "epfd" is an index into psets[], not a
++ * file descriptor, so it has to be released with rtpp_epoll_close(). A set
++ * must only be used by one thread at a time, which is how rtpproxy uses its
++ * poll tables; the lock only guards allocation of the slots.
++ */
++#define RTPP_PSETS_MAX 64
++
++struct rtpp_pset {
++    struct pollfd *fds;
++    epoll_data_t *data;
++    int nfds;
++    int alen;
++};
++
++static struct rtpp_pset *psets[RTPP_PSETS_MAX];
++static pthread_mutex_t psets_lock = PTHREAD_MUTEX_INITIALIZER;
++
++int
++rtpp_epoll_create()
++{
++    struct rtpp_pset *psp;
++    int i;
++
++    psp = calloc(1, sizeof(*psp));
++    if (psp == NULL)
++        return (-1);
++    pthread_mutex_lock(&psets_lock);
++    for (i = 0; i < RTPP_PSETS_MAX; i++) {
++        if (psets[i] == NULL) {
++            psets[i] = psp;
++            break;
++        }
++    }
++    pthread_mutex_unlock(&psets_lock);
++    if (i == RTPP_PSETS_MAX) {
++        free(psp);
++        errno = ENFILE;
++        return (-1);
++    }
++    return (i);
++}
++
++void
++rtpp_epoll_close(int epfd)
++{
++    struct rtpp_pset *psp;
++
++    pthread_mutex_lock(&psets_lock);
++    psp = psets[epfd];
++    psets[epfd] = NULL;
++    pthread_mutex_unlock(&psets_lock);
++    free(psp->fds);
++    free(psp->data);
++    free(psp);
++}
++
++static int
++pset_find(const struct rtpp_pset *psp, int fd)
++{
++    int i;
++
++    for (i = 0; i < psp->nfds; i++) {
++        if (psp->fds[i].fd == fd)
++            return (i);
++    }
++    return (-1);
++}
++
++int
++rtpp_epoll_ctl(int epfd, int op, int fd, struct epoll_event *event)
++{
++    struct rtpp_pset *psp = psets[epfd];
++    int i;
++
++    i = pset_find(psp, fd);
++    switch (op) {
++    case EPOLL_CTL_ADD:
++        if (i >= 0) {
++            errno = EEXIST;
++            return (-1);
++        }
++        if (psp->nfds == psp->alen) {
++            int alen = psp->alen > 0 ? psp->alen * 2 : 16;
++            struct pollfd *fds;
++            epoll_data_t *data;
++
++            fds = realloc(psp->fds, alen * sizeof(*fds));
++            if (fds == NULL)
++                return (-1);
++            psp->fds = fds;
++            data = realloc(psp->data, alen * sizeof(*data));
++            if (data == NULL)
++                return (-1);
++            psp->data = data;
++            psp->alen = alen;
++        }
++        psp->fds[psp->nfds].fd = fd;
++        psp->fds[psp->nfds].events = (event->events & EPOLLIN) ? POLLIN : 0;
++        psp->fds[psp->nfds].revents = 0;
++        psp->data[psp->nfds] = event->data;
++        psp->nfds++;
++        return (0);
++
++    case EPOLL_CTL_DEL:
++        if (i < 0) {
++            errno = ENOENT;
++            return (-1);
++        }
++        psp->nfds--;
++        psp->fds[i] = psp->fds[psp->nfds];
++        psp->data[i] = psp->data[psp->nfds];
++        return (0);
++
++    default:
++        errno = EINVAL;
++        return (-1);
++    }
++}
++
++int
++rtpp_epoll_wait(int epfd, struct epoll_event *events,
++  int maxevents, int timeout)
++{
++    struct rtpp_pset *psp = psets[epfd];
++    int i, nready, ret;
++
++    nready = poll(psp->fds, psp->nfds, timeout);
++    if (nready <= 0)
++        return (nready);
++    ret = 0;
++    for (i = 0; i < psp->nfds && ret < maxevents; i++) {
++        short revents = psp->fds[i].revents;
++
++        if (revents == 0)
++            continue;
++        events[ret].events = 0;
++        if (revents & POLLIN)
++            events[ret].events |= EPOLLIN;
++        if (revents & POLLERR)
++            events[ret].events |= EPOLLERR;
++        if (revents & POLLHUP)
++            events[ret].events |= EPOLLHUP;
++        events[ret].data = psp->data[i];
++        ret++;
++    }
++    return (ret);
++}
++#else
+ int
+ rtpp_epoll_create()
+ {
+@@ -54,6 +209,13 @@ rtpp_epoll_create()
+ #endif
+ }
+ 
++void
++rtpp_epoll_close(int epfd)
++{
++
++    close(epfd);
++}
++
+ int
+ rtpp_epoll_ctl(int epfd, int op, int fd, struct epoll_event *event)
+ {
+@@ -157,3 +319,4 @@ rtpp_epoll_wait(int epfd, struct epoll_e
+     return (epoll_wait(epfd, events, maxevents, timeout));
+ #endif
+ }
++#endif /* !HAVE_KQUEUE && __CYGWIN__ */
+--- origsrc/rtpproxy-3.2.0/src/rtpp_epoll.h	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/rtpp_epoll.h	2026-12-12 15:11:40.593372700 +0000
+@@ -49,11 +49,33 @@ struct epoll_event {
+     uint32_t     events;      /* Epoll events */
+     epoll_data_t data;        /* User data variable */
+ };
++#elif defined(__CYGWIN__)
++#include <stdint.h>
++
++#define EPOLL_CTL_ADD 1
++#define EPOLL_CTL_DEL 2
++
++#define EPOLLIN  0x001
++#define EPOLLERR 0x008
++#define EPOLLHUP 0x010
++
++typedef union epoll_data {
++    void        *ptr;
++    int          fd;
++    uint32_t     u32;
++    uint64_t     u64;
++} epoll_data_t;
++
++struct epoll_event {
++    uint32_t     events;      /* Epoll events */
++    epoll_data_t data;        /* User data variable */
++};
+ #else
+ #include <sys/epoll.h>
+ #endif
+ 
+ int rtpp_epoll_create();
++void rtpp_epoll_close(int epfd);
+ int rtpp_epoll_ctl(int epfd, int op, int fd, struct epoll_event *event);
+ int rtpp_epoll_wait(int epfd, struct epoll_event *events, int maxevents, int timeout);
+ 
+--- origsrc/rtpproxy-3.2.0/src/rtpp_fintest.c	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/rtpp_fintest.c	2026-12-12 15:11:40.594589600 +0000
+@@ -58,6 +58,8 @@ rtpp_fintest()
+ #endif
+ 
+     SET_FOREACH(tp, rtpp_fintests) {
++        if (*tp == NULL)
++            continue;
+         ((fintest_t)*tp)();
+     }
+     assert(_naborts > 0);
+--- origsrc/rtpproxy-3.2.0/src/rtpp_linker_set.h	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/rtpp_linker_set.h	2026-12-12 15:11:40.595385200 +0000
+@@ -73,12 +73,21 @@
+ #define __NOASAN
+ #endif
+ 
++#if defined(__CYGWIN__)
++#define __SET_SUFFIX "$m"
++/* no weak start/stop symbols here, see SET_DECLARE */
++#undef __RTPP_WEAK
++#define __RTPP_WEAK(sym)     __asm__("")
++#else
++#define __SET_SUFFIX ""
++#endif
++
+ #define __MAKE_SET_QV(set, sym, qv)				\
+ 	__RTPP_WEAK(__RTPP_CONCAT(__start_set_,set));		\
+ 	__RTPP_WEAK(__RTPP_CONCAT(__stop_set_,set));		\
+ 	static void const * qv					\
+ 	__NOASAN						\
+-	__set_##set##_sym_##sym __rtpp_section("set_" #set)	\
++	__set_##set##_sym_##sym __rtpp_section("set_" #set __SET_SUFFIX) \
+ 	__rtpp_used = &(sym)
+ #define __MAKE_SET(set, sym)	__MAKE_SET_QV(set, sym, __MAKE_SET_CONST)
+ #else /* !__GNUCLIKE___SECTION */
+@@ -98,6 +107,23 @@
+ /*
+  * Initialize before referring to a given linker set.
+  */
++#if defined(__CYGWIN__)
++/*
++ * PE/COFF has no __start_/__stop_ symbols, but the linker sorts input
++ * sections "name$suffix" by suffix: put a marker before ($a) and after ($z)
++ * the entries ($m). SET_DECLARE must appear in only one file per set.
++ */
++#define SET_DECLARE(set, ptype)					\
++	static ptype *__RTPP_CONCAT(__start_set_,set)			\
++	    __rtpp_section("set_" #set "$a") __rtpp_used;		\
++	static ptype *__RTPP_CONCAT(__stop_set_,set)			\
++	    __rtpp_section("set_" #set "$z") __rtpp_used
++
++#define SET_BEGIN(set)							\
++	(&__RTPP_CONCAT(__start_set_,set) + 1)
++#define SET_LIMIT(set)							\
++	(&__RTPP_CONCAT(__stop_set_,set))
++#else
+ #define SET_DECLARE(set, ptype)					\
+ 	extern ptype __attribute__((__weak__)) *__RTPP_CONCAT(__start_set_,set);	\
+ 	extern ptype __attribute__((__weak__)) *__RTPP_CONCAT(__stop_set_,set)
+@@ -106,6 +132,7 @@
+ 	(&__RTPP_CONCAT(__start_set_,set))
+ #define SET_LIMIT(set)							\
+ 	(&__RTPP_CONCAT(__stop_set_,set))
++#endif
+ 
+ /*
+  * Iterate over all the elements of a set.
+--- origsrc/rtpproxy-3.2.0/src/rtpp_network_io.c	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/rtpp_network_io.c	2026-12-12 15:11:40.595385200 +0000
+@@ -37,6 +37,11 @@
+ #include "rtpp_network.h"
+ #include "rtpp_network_io.h"
+ 
++#if !defined(SCM_TIMESTAMP)
++/* Cygwin: no packet timestamps, so this never matches a control message */
++#define SCM_TIMESTAMP (-1)
++#endif
++
+ static ssize_t
+ _recvfromto(int s, void *buf, size_t len, struct sockaddr *from,
+   socklen_t *fromlen, struct sockaddr *to, socklen_t *tolen,
+--- origsrc/rtpproxy-3.2.0/src/rtpp_proc_async.c	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/rtpp_proc_async.c	2026-12-12 15:11:40.596598100 +0000
+@@ -248,7 +248,7 @@ e2:
+     close(tcp->ptbl.wakefd[0]);
+     close(tcp->ptbl.wakefd[1]);
+ e1:
+-    close(tcp->ptbl.epfd);
++    rtpp_epoll_close(tcp->ptbl.epfd);
+ e0:
+     return (-1);
+ }
+--- origsrc/rtpproxy-3.2.0/src/rtpp_sessinfo.c	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/rtpp_sessinfo.c	2026-12-12 15:11:40.597406600 +0000
+@@ -380,7 +380,7 @@ rtpp_polltbl_free(struct rtpp_polltbl *p
+         free(ptbl->mds);
+     }
+     close(ptbl->wakefd[0]);
+-    close(ptbl->epfd);
++    rtpp_epoll_close(ptbl->epfd);
+ }
+ 
+ static int
+--- origsrc/rtpproxy-3.2.0/src/rtpp_socket.c	2026-03-16 02:59:56.000000000 +0000
++++ src/rtpproxy-3.2.0/src/rtpp_socket.c	2026-12-12 15:11:40.598606000 +0000
+@@ -198,12 +198,14 @@ rtpp_socket_settimestamp(struct rtpp_soc
+     int sval, rval;
+ 
+     PUB2PVT(self, pvt);
++#if defined(SO_TIMESTAMP)
+     sval = 1;
+     rval = setsockopt(pvt->fd, SOL_SOCKET, SO_TIMESTAMP, &sval,
+       sizeof(sval));
+     if (rval != 0) {
+         return (rval);
+     }
++#endif
+     sval = 1;
+ #if defined(IP_RECVDSTADDR)
+     setsockopt(pvt->fd, IPPROTO_IP, IP_RECVDSTADDR, &sval, sizeof(sval));

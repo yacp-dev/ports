@@ -1,0 +1,36 @@
+HOMEPAGE="https://github.com/tiwilliam/${PN}"
+SRC_URI="https://github.com/tiwilliam/${PN}/archive/refs/tags/r${PV}.tar.gz"
+SRC_DIR="${PN}-r${PV}"
+
+CATEGORY="Utils"
+SUMMARY="Serving statistics to the iPhone application"
+DESCRIPTION="istatd is a daemon serving statistics to your iStat iPhone
+application from Linux, Solaris & FreeBSD. istatd collects data such as CPU,
+memory, network and disk usage and keeps the history. Once connecting from the
+iPhone and entering the lock code this data will be sent to the iPhone and
+shown in fancy graphs."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="https://spdx.org/licenses/BSD-3-Clause.txt"
+
+BUILD_REQUIRES="
+	libxml2-devel
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe -v
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	make_etc_defaults /etc/istat.conf
+}
+
+DOCS="
+	CHANGELOG.txt
+"

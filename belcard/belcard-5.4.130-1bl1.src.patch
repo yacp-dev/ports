@@ -1,0 +1,20 @@
+--- origsrc/belcard-5.4.130/CMakeLists.txt	2026-12-12 07:45:44.255692800 +0000
++++ src/belcard-5.4.130/CMakeLists.txt	2026-12-12 07:45:44.529191000 +0000
+@@ -128,3 +128,6 @@ install(EXPORT ${PROJECT_NAME}Targets
+ if(ENABLE_PACKAGE_SOURCE)
+ 	add_subdirectory(build)
+ endif()
++
++configure_file(${CMAKE_CURRENT_SOURCE_DIR}/belcard.pc.in ${CMAKE_CURRENT_BINARY_DIR}/belcard.pc)
++install(FILES ${CMAKE_CURRENT_BINARY_DIR}/belcard.pc DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+--- origsrc/belcard-5.4.130/src/CMakeLists.txt	2024-11-26 16:07:24.000000000 +0000
++++ src/belcard-5.4.130/src/CMakeLists.txt	2026-12-12 07:45:44.529191000 +0000
+@@ -50,7 +50,7 @@ bc_apply_compile_flags(BELCARD_SOURCE_FI
+ bc_apply_compile_flags(BELCARD_SOURCE_FILES_CXX STRICT_OPTIONS_CPP STRICT_OPTIONS_CXX)
+ 
+ add_library(belcard ${BELCARD_HEADER_FILES} ${BELCARD_SOURCE_FILES_C} ${BELCARD_SOURCE_FILES_CXX} ${VCARD_GRAMMAR_FILES})
+-set_target_properties(belcard PROPERTIES VERSION ${BELCARD_SO_VERSION})
++set_target_properties(belcard PROPERTIES SOVERSION ${BELCARD_SO_VERSION})
+ target_include_directories(belcard INTERFACE
+   $<INSTALL_INTERFACE:include>
+ 	$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>

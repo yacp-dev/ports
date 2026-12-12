@@ -1,0 +1,61 @@
+HOMEPAGE="https://www.${PN}.org/"
+SRC_URI="https://github.com/sippy/${PN}/archive/v${PV}.tar.gz"
+
+CATEGORY="Net"
+SUMMARY="High-performance software proxy server for RTP streams"
+DESCRIPTION="The RTPproxy is a high-performance software proxy for RTP streams
+that can work together with SER or OpenSER. Originally created for handling NAT
+scenarios it can also act as a generic media relay as well as gateway RTP
+sessions between IPv4 and IPv6 networks. RTPproxy was developed by Maxim Sobolev
+and now is being actively maintained by the Sippy Software, Inc."
+
+LICENSE="BSD-2-Clause AND BSD-1-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-1-Clause AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libbcg729-devel
+	libg722-devel
+	libgsm-devel
+	libsndfile-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE -DPRIO_MIN=-20 -DPRIO_MAX=20"
+# The loadable modules use symbols of rtpproxy.exe, which a Windows DLL can't
+CYGCONF_ARGS="
+	--disable-shared
+	--enable-static
+"
+
+DOCS="
+	README.md
+	README.remote
+"
+DIFF_EXCLUDES="
+	*.lo
+	*.output
+	*.rlog
+	.deps
+	Makefile.ami
+	playback1.*
+	ringback.*
+"
+
+src_test()
+{
+	# The tests look for the Python tools and their data next to the programs
+	cp -R ${S}/python ${S}/scripts ${B}/
+	cp -R ${S}/tests/. ${B}/tests/
+	cd ${B}
+	cygtest
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cd ${S}
+	insinto /etc/rc.d/init.d
+	newins rpm/${PN}.init ${PN}
+}

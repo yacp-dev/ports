@@ -3,9 +3,9 @@ SRC_URI="https://github.com/troglobit/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Net"
 SUMMARY="Small and made-easy HTTP/HTTPS server based on Jef Poskanzer's thttpd"
-DESCRIPTION="Merecat started out as a pun at Mongoose, but is now useful for actual web
-serving purposes. It is however not a real Meerekat, merely yet another
-copycat, forked from the great thttpd created by Jef Poskanzer."
+DESCRIPTION="Merecat started out as a pun at Mongoose, but is now useful for
+actual web serving purposes. It is however not a real Meerekat, merely yet
+another copycat, forked from the great thttpd created by Jef Poskanzer."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
@@ -20,4 +20,11 @@ src_test()
 {
 	cd ${B}
 	verbose ./src/${PN}.exe -V
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	make_etc_defaults /etc/merecat.conf
 }

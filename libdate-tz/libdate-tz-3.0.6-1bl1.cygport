@@ -2,7 +2,6 @@ HOMEPAGE="https://github.com/HowardHinnant/date"
 SRC_URI="https://github.com/HowardHinnant/date/archive/refs/tags/v${PV}.tar.gz"
 PATCH_URI="
 	https://sources.debian.org/data/main/h/howardhinnant-date/3.0.3%2Bds-2/debian/patches/tests-disable-lcurl.patch
-	https://src.fedoraproject.org/rpms/date/raw/97fae409e92661e6ccc200ad2086ac2501ff0912/f/output-date-pc-for-pkg-config.patch
 "
 SRC_DIR="date-${PV}"
 
@@ -22,13 +21,25 @@ CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
 	-DBUILD_TZ_LIB:BOOL=ON
 	-DENABLE_DATE_TESTING:BOOL=ON
-	-DPACKAGE_VERSION=${PV}
 	-DUSE_SYSTEM_TZ_DB:BOOL=ON
 "
 
 src_test() {
+	local status=0 made_localtime=0
 	cd ${B}
-	PATH=${B}:${PATH} cygninja testit
+	# current_zone() needs /etc/localtime, which Cygwin doesn't create; use
+	# the user's own when there is one and leave it alone either way.
+	if [ ! -e /etc/localtime ] && [ ! -L /etc/localtime ]
+	then
+		verbose ln -s /usr/share/zoneinfo/UTC /etc/localtime
+		made_localtime=1
+	fi
+	PATH=${B}:${PATH} cygninja testit || status=$?
+	if [ ${made_localtime} -eq 1 ]
+	then
+		verbose rm -f /etc/localtime
+	fi
+	return ${status}
 }
 
 PKG_NAMES="

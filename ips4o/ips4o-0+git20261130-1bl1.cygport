@@ -1,0 +1,46 @@
+HOMEPAGE="https://github.com/${PN}/${PN}"
+GIT_URI="https://github.com/${PN}/${PN}.git"
+GIT_REV="1ceaeda624fb098b0be499a26412af1654cdc8e6"
+
+CATEGORY="Libs"
+SUMMARY="In-place Parallel Super Scalar Samplesort (IPS⁴o)"
+DESCRIPTION="This is the implementation of the algorithm IPS⁴o presented in the
+paper Engineering In-place (Shared-memory) Sorting Algorithms, which contains an
+in-depth description of its inner workings, as well as an extensive experimental
+performance evaluation."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libtbb-devel
+"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DIPS4O_OPTIMIZE_FOR_NATIVE:BOOL=OFF
+	-DIPS4O_USE_MCX16:BOOL=ON
+	-DIPS4O_USE_OPENMP:BOOL=ON
+	-DVERSION:STRING=0
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./ips4o_example.exe | grep "Elements are sorted: true"
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	dobin *.exe
+
+	cd ${S}
+	doinclude include/*.hpp
+	includeinto ${PN}
+	doinclude include/${PN}/*.hpp
+}

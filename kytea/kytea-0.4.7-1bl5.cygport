@@ -1,0 +1,74 @@
+HOMEPAGE="https://www.phontron.com/${PN}/"
+SRC_URI="https://www.phontron.com/${PN}/download/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Kyoto Text Analysis Toolkit"
+DESCRIPTION="It is a general toolkit developed for analyzing text, with a focus
+on Japanese, Chinese and other languages requiring word or morpheme
+segmentation."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	liblinear-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+
+src_unpack_hook()
+{
+	# kytea-model.cpp includes "liblinear/linear.h", which finds the bundled,
+	# older header next to it although the build links the system liblinear:
+	# the structs don't match and training crashes. Remove the bundled one.
+	verbose rm ${origsrcdir}/${SRC_DIR}/src/lib/liblinear/linear.h
+
+	# data/model.bin, the model the tarball ships, may not be redistributed
+	# without upstream's prior permission. Drop it from the copy the source
+	# package takes; ${origsrcdir} keeps it, so the build and the .src.patch
+	# are unaffected.
+	local tarball=${P}.tar.gz
+	local file=${top}/${tarball}
+	[ -f ${DISTDIR:-/nonexistent}/${tarball} ] && file=${DISTDIR}/${tarball}
+	if tar -tzf ${file} ${SRC_DIR}/data/model.bin > /dev/null 2>&1
+	then
+		verbose mkdir -p ${T}/repack
+		verbose tar -xzf ${file} -C ${T}/repack \
+			--exclude=${SRC_DIR}/data/model.bin
+		verbose tar -czf ${T}/repack.tar.gz -C ${T}/repack ${SRC_DIR}
+		verbose mv ${T}/repack.tar.gz ${file}
+		verbose rm -rf ${T}/repack
+	fi
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	# Not redistributable (see src_unpack_hook): leave the model out of the
+	# binary package too.
+	verbose rm -f ${D}/usr/share/kytea/model.bin
+	verbose rmdir ${D}/usr/share/kytea
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+kytea_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libkytea0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libkytea_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+kytea_SUMMARY="${SUMMARY} (utilities)"
+libkytea0_SUMMARY="${SUMMARY} (runtime)"
+libkytea_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,5 +1,5 @@
 --- origsrc/libg722-1.2.8/CMakeLists.txt	2026-06-29 20:39:12.000000000 +0000
-+++ src/libg722-1.2.8/CMakeLists.txt	2026-10-13 21:52:56.350390000 +0000
++++ src/libg722-1.2.8/CMakeLists.txt	2026-12-12 07:37:47.792707400 +0000
 @@ -67,6 +67,9 @@ if( ENABLE_SHARED_LIB )
      VERSION 0
      PUBLIC_HEADER "${PUBLIC_HEADERS}"
@@ -10,6 +10,15 @@
    configure_g722_target(g722)
    install(TARGETS g722
      RUNTIME DESTINATION bin
+@@ -127,7 +130,7 @@ endif()
+ 
+ include(CheckIPOSupported)
+ check_ipo_supported(RESULT lto_supported OUTPUT lto_error)
+-if( lto_supported AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND NOT WIN32 )
++if( lto_supported AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND NOT WIN32 AND NOT CYGWIN )
+   message(STATUS "LTO enabled")
+   if( ENABLE_SHARED_LIB )
+     set_property(TARGET g722 PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
 @@ -152,3 +155,10 @@ else()
      message(STATUS "LTO not supported: <${lto_error}>")
    endif()
@@ -22,7 +31,7 @@
 +configure_file(${CMAKE_SOURCE_DIR}/libg722.pc.in ${CMAKE_BINARY_DIR}/libg722.pc @ONLY)
 +install(FILES ${CMAKE_BINARY_DIR}/libg722.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
 --- origsrc/libg722-1.2.8/libg722.pc.in	1970-01-01 00:00:00.000000000 +0000
-+++ src/libg722-1.2.8/libg722.pc.in	2026-10-13 21:52:56.350390000 +0000
++++ src/libg722-1.2.8/libg722.pc.in	2026-12-12 07:37:47.794733600 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -34,12 +43,3 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lg722
 +Cflags: -I${includedir}
---- origsrc/libg722-1.2.8/library.properties	2026-06-29 20:39:12.000000000 +0000
-+++ src/libg722-1.2.8/library.properties	2026-10-13 21:52:56.350390000 +0000
-@@ -1,5 +1,5 @@
- name=libg722
--version=1.1.1
-+version=1.2.8
- author=Milton Anderson,Chengxiang Lu, and Alex Hauptmann
- maintainer=Phil Schatzmann <phil.schatzmann@gmail.com>
- sentence=G.722 codec

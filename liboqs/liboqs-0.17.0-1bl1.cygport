@@ -5,11 +5,12 @@ CATEGORY="Libs"
 SUMMARY="C library for prototyping and experimenting with quantum-resistant cryptography"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="MIT AND Apache-2.0 AND CC0-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND Apache-2.0 AND CC0-1.0"
 LICENSE_URI="LICENSE.txt"
 
 BUILD_REQUIRES="
+	clang
 	libssl-devel
 	python3-pytest
 	python3-requests
@@ -22,6 +23,9 @@ inherit cmake
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
 "
+
+# the test suite runs serially and takes about 98 minutes on CI
+YACP_CHECK_TIMEOUT_MINUTES=120
 
 src_test()
 {
@@ -36,19 +40,19 @@ DIFF_EXCLUDES="
 
 PKG_NAMES="
 	liboqs
-	liboqs9
+	liboqs10
 	liboqs-devel
 "
 liboqs_CONTENTS="
 	usr/share
 "
-liboqs9_CONTENTS="
-	usr/bin/cyg*-9.dll
+liboqs10_CONTENTS="
+	usr/bin/cyg*-10.dll
 "
 liboqs_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 liboqs_SUMMARY="${SUMMARY} (licensing & readmes)"
-liboqs9_SUMMARY="${SUMMARY} (runtime)"
+liboqs10_SUMMARY="${SUMMARY} (runtime)"
 liboqs_devel_SUMMARY="${SUMMARY} (development)"

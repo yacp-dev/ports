@@ -17,6 +17,9 @@ BUILD_REQUIRES="
 	zlib-devel
 "
 
+# cygport check takes about 21 minutes on the runner (compiling and running capnp-test)
+YACP_CHECK_TIMEOUT_MINUTES=30
+
 src_compile()
 {
 	CYGCONF_SOURCE="${S}/c++"
@@ -45,7 +48,7 @@ capnproto_CONTENTS="
 	usr/bin/capnp*
 	usr/share
 "
-libcapnp1_6_0_CONTENTS="
+libcapnp1_6_1_CONTENTS="
 	usr/bin/cyg*-${PV//./-}.dll
 "
 libcapnp_devel_CONTENTS="
@@ -53,5 +56,5 @@ libcapnp_devel_CONTENTS="
 	usr/lib
 "
 capnproto_SUMMARY="${SUMMARY} (utilities)"
-libcapnp1_6_0_SUMMARY="${SUMMARY} (runtime)"
+libcapnp1_6_1_SUMMARY="${SUMMARY} (runtime)"
 libcapnp_devel_SUMMARY="${SUMMARY} (development)"

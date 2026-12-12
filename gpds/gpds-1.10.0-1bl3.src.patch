@@ -1,0 +1,47 @@
+--- origsrc/gpds-1.10.0/CMakeLists.txt	2025-06-19 17:43:10.000000000 +0000
++++ src/gpds-1.10.0/CMakeLists.txt	2026-12-12 07:32:09.589306000 +0000
+@@ -82,3 +82,20 @@ set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE
+ set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/readme.md")
+ set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+ include(CPack)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/gpds.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: gpds
++Description: General purpose data serializer
++Version: ${PROJECT_VERSION}
++Requires: spdlog
++Libs: -L\${libdir} -lgpds
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/gpds.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/gpds-1.10.0/gpds/CMakeLists.txt	2025-06-19 17:43:10.000000000 +0000
++++ src/gpds-1.10.0/gpds/CMakeLists.txt	2026-12-12 07:32:09.591232900 +0000
+@@ -65,6 +65,10 @@ function(setup_target_common target)
+ 			POSITION_INDEPENDENT_CODE ON
+ 	)
+ 
++	if (DEFINED SOVERSION)
++		set_target_properties(${target} PROPERTIES SOVERSION "${SOVERSION}")
++	endif()
++
+ 	target_sources(
+ 		${target}
+ 		PUBLIC
+--- origsrc/gpds-1.10.0/gpds/archiver_xml.cpp	2025-06-19 17:43:10.000000000 +0000
++++ src/gpds-1.10.0/gpds/archiver_xml.cpp	2026-12-12 07:32:09.589306000 +0000
+@@ -1,7 +1,7 @@
+ #include "archiver_xml.hpp"
+ #include "container.hpp"
+ #include "utils.hpp"
+-#include "3rdparty/tinyxml2/tinyxml2.h"
++#include <tinyxml2.h>
+ 
+ #include <algorithm>
+ 

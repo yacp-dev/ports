@@ -1,0 +1,116 @@
+--- origsrc/hactool-1.4.0/Makefile	2020-06-02 00:14:12.000000000 +0000
++++ src/hactool-1.4.0/Makefile	2026-12-12 14:07:04.632118300 +0000
+@@ -2,19 +2,16 @@ include config.mk
+ 
+ .PHONY: clean
+ 
+-INCLUDE = -I ./mbedtls/include
+-LIBDIR = ./mbedtls/library
+ CFLAGS += -D_BSD_SOURCE -D_POSIX_SOURCE -D_POSIX_C_SOURCE=200112L -D_DEFAULT_SOURCE -D__USE_MINGW_ANSI_STDIO=1 -D_FILE_OFFSET_BITS=64
+ 
+ all:
+-	$(MAKE) -C mbedtls lib
+ 	$(MAKE) hactool$(EXEEXT)
+ 
+ .c.o:
+-	$(CC) $(INCLUDE) -c $(CFLAGS) -o $@ $<
++	$(CC) -c $(CFLAGS) -o $@ $<
+ 
+-hactool$(EXEEXT): save.o sha.o aes.o extkeys.o rsa.o npdm.o bktr.o kip.o packages.o pki.o pfs0.o hfs0.o nca0_romfs.o romfs.o utils.o nax0.o nso.o lz4.o nca.o xci.o main.o filepath.o ConvertUTF.o cJSON.o
+-	$(CC) -o $@ $^ -L $(LIBDIR) $(LDFLAGS)
++hactool$(EXEEXT): save.o sha.o aes.o extkeys.o rsa.o npdm.o bktr.o kip.o packages.o pki.o pfs0.o hfs0.o nca0_romfs.o romfs.o utils.o nax0.o nso.o nca.o xci.o main.o filepath.o ConvertUTF.o
++	$(CC) -o $@ $^ $(LDFLAGS) -lcjson -llz4
+ 
+ aes.o: aes.h types.h
+ 
+--- origsrc/hactool-1.4.0/aes.c	2020-06-02 00:14:12.000000000 +0000
++++ src/hactool-1.4.0/aes.c	2026-12-12 14:07:04.632118300 +0000
+@@ -49,16 +49,42 @@ void aes_setiv(aes_ctx_t *ctx, const voi
+     }
+ }
+ 
+-/* Calculate CMAC. */
++/* Multiply a CMAC subkey by x in GF(2^128). dst may equal src. */
++static void cmac_double(unsigned char *dst, const unsigned char *src) {
++    unsigned char carry = src[0] >> 7;
++    for (int i = 0; i < 0x10; i++) {
++        unsigned char next = (i < 0xF) ? (src[i + 1] >> 7) : 0;
++        dst[i] = (unsigned char)((src[i] << 1) | next);
++    }
++    dst[0xF] ^= (unsigned char)(0x87 * carry);
++}
++
++/* Calculate AES-128-CMAC (RFC 4493). Cygwin's mbedtls has no MBEDTLS_CMAC_C. */
+ void aes_calculate_cmac(void *dst, void *src, size_t size, const void *key) {
+-    mbedtls_cipher_context_t m_ctx;
+-    mbedtls_cipher_init(&m_ctx);
+-    if (mbedtls_cipher_setup(&m_ctx, mbedtls_cipher_info_from_type(MBEDTLS_CIPHER_AES_128_ECB))
+-        || mbedtls_cipher_cmac_starts(&m_ctx, key, 0x80)
+-        || mbedtls_cipher_cmac_update(&m_ctx, src, size)
+-        || mbedtls_cipher_cmac_finish(&m_ctx, dst)) {
+-            FATAL_ERROR("Failed to calculate CMAC!");
++    aes_ctx_t *ctx = new_aes_ctx(key, 0x10, AES_MODE_ECB);
++    const unsigned char *data = src;
++    unsigned char zero[0x10] = {0}, state[0x10] = {0}, subkey[0x10], block[0x10];
++
++    aes_encrypt(ctx, block, zero, 0x10);
++    cmac_double(subkey, block);
++
++    for (; size > 0x10; data += 0x10, size -= 0x10) {
++        for (int i = 0; i < 0x10; i++) {
++            block[i] = state[i] ^ data[i];
++        }
++        aes_encrypt(ctx, state, block, 0x10);
+     }
++
++    /* A partial (or empty) last block is padded and uses the second subkey. */
++    if (size != 0x10) {
++        cmac_double(subkey, subkey);
++    }
++    for (size_t i = 0; i < 0x10; i++) {
++        unsigned char m = (i < size) ? data[i] : ((i == size) ? 0x80 : 0);
++        block[i] = state[i] ^ subkey[i] ^ m;
++    }
++    aes_encrypt(ctx, dst, block, 0x10);
++    free_aes_ctx(ctx);
+ }
+ 
+ 
+@@ -83,9 +109,6 @@ void aes_encrypt(aes_ctx_t *ctx, void *d
+             mbedtls_cipher_update(&ctx->cipher_enc, (const unsigned char * )src + offset, len, (unsigned char *)dst + offset, &out_len);
+         }
+     }
+-
+-    /* Flush all data */
+-    mbedtls_cipher_finish(&ctx->cipher_enc, NULL, NULL);
+ }
+ 
+ /* Decrypt with context. */
+@@ -124,9 +147,6 @@ void aes_decrypt(aes_ctx_t *ctx, void *d
+         }
+     }
+ 
+-    /* Flush all data */
+-    mbedtls_cipher_finish(&ctx->cipher_dec, NULL, NULL);
+-
+     if (src_equals_dst)
+     {
+         memcpy((void*)src, dst, l);
+--- origsrc/hactool-1.4.0/aes.h	2020-06-02 00:14:12.000000000 +0000
++++ src/hactool-1.4.0/aes.h	2026-12-12 14:07:04.632118300 +0000
+@@ -2,7 +2,6 @@
+ #define HACTOOL_AES_H
+ 
+ #include "mbedtls/cipher.h"
+-#include "mbedtls/cmac.h"
+ 
+ /* Enumerations. */
+ typedef enum {
+--- origsrc/hactool-1.4.0/config.mk.template	2020-06-02 00:14:12.000000000 +0000
++++ src/hactool-1.4.0/config.mk.template	2026-12-12 14:07:04.634127900 +0000
+@@ -1,3 +1,3 @@
+ CC = gcc
+-CFLAGS = -O2 -Wall -Wextra -pedantic -std=gnu11 -fPIC
+-LDFLAGS = -lmbedtls -lmbedx509 -lmbedcrypto
++CFLAGS += -Wall -Wextra -pedantic -std=gnu11 -fPIC
++LDFLAGS += -lmbedcrypto

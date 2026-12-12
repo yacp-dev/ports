@@ -1,0 +1,96 @@
+--- origsrc/treelite-4.9.0/CMakeLists.txt	2026-12-11 01:46:21.000000000 +0000
++++ src/treelite-4.9.0/CMakeLists.txt	2026-12-12 07:12:25.808882800 +0000
+@@ -124,6 +124,9 @@ endif()
+ 
+ foreach(lib ${TREELITE_TARGETS})
+   set_output_directory(${lib} ${PROJECT_BINARY_DIR})
++  if(CYGWIN)
++    set_target_properties(${lib} PROPERTIES SOVERSION ${SOVERSION})
++  endif()
+   if(MSVC)
+     set_target_properties(${lib} PROPERTIES
+       MSVC_RUNTIME_LIBRARY "${Treelite_MSVC_RUNTIME_LIBRARY}")
+--- origsrc/treelite-4.9.0/cmake/ExternalLibs.cmake	2026-12-11 01:46:21.000000000 +0000
++++ src/treelite-4.9.0/cmake/ExternalLibs.cmake	2026-12-12 07:12:25.808882800 +0000
+@@ -41,7 +41,7 @@ if(NOT nlohmann_json_FOUND)
+ endif()
+ 
+ # mdspan (header-only library)
+-find_package(mdspan 0.6.0)
++find_package(mdspan)
+ if(NOT mdspan_FOUND)
+   message(STATUS "Fetching mdspan...")
+   set(MDSPAN_CXX_STANDARD 17 CACHE STRING "")
+--- origsrc/treelite-4.9.0/src/CMakeLists.txt	2026-12-11 01:46:21.000000000 +0000
++++ src/treelite-4.9.0/src/CMakeLists.txt	2026-12-12 07:12:25.810890300 +0000
+@@ -1,7 +1,7 @@
+ # Object library
+ 
+ add_library(objtreelite OBJECT)
+-target_link_libraries(objtreelite PRIVATE RapidJSON::rapidjson nlohmann_json::nlohmann_json std::mdspan)
++target_link_libraries(objtreelite PRIVATE RapidJSON::rapidjson nlohmann_json::nlohmann_json mdspan::mdspan)
+ 
+ if(ENABLE_ALL_WARNINGS)
+   target_compile_options(objtreelite PRIVATE -Wall -Wextra)
+--- origsrc/treelite-4.9.0/src/gtil/predict.cc	2026-12-11 01:46:21.000000000 +0000
++++ src/treelite-4.9.0/src/gtil/predict.cc	2026-12-12 07:12:25.810890300 +0000
+@@ -8,7 +8,7 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <cstdint>
+-#include <experimental/mdspan>
++#include <mdspan/mdspan.hpp>
+ #include <limits>
+ #include <string>
+ #include <type_traits>
+@@ -24,7 +24,7 @@
+ 
+ namespace treelite::gtil {
+ 
+-namespace stdex = std::experimental;
++namespace stdex = Kokkos;
+ // Multidimensional array views. Use row-major (C) layout
+ template <typename ElemT>
+ using Array1DView = stdex::mdspan<ElemT, stdex::dextents<std::uint64_t, 1>, stdex::layout_right>;
+--- origsrc/treelite-4.9.0/src/model_loader/sklearn.cc	2026-12-11 01:46:21.000000000 +0000
++++ src/treelite-4.9.0/src/model_loader/sklearn.cc	2026-12-12 07:12:25.810890300 +0000
+@@ -8,7 +8,7 @@
+ 
+ #include <cmath>
+ #include <cstdint>
+-#include <experimental/mdspan>
++#include <mdspan/mdspan.hpp>
+ #include <functional>
+ #include <limits>
+ #include <memory>
+--- origsrc/treelite-4.9.0/tests/cpp/CMakeLists.txt	2026-12-11 01:46:21.000000000 +0000
++++ src/treelite-4.9.0/tests/cpp/CMakeLists.txt	2026-12-12 07:12:25.812959700 +0000
+@@ -5,7 +5,7 @@ set_target_properties(treelite_cpp_test
+     CXX_STANDARD_REQUIRED ON)
+ target_link_libraries(treelite_cpp_test
+     PRIVATE objtreelite rapidjson
+-    GTest::gtest GTest::gmock fmt::fmt-header-only std::mdspan)
++    GTest::gtest GTest::gmock fmt::fmt-header-only mdspan::mdspan)
+ set_output_directory(treelite_cpp_test ${PROJECT_BINARY_DIR})
+ 
+ if(MSVC)
+--- origsrc/treelite-4.9.0/tests/cpp/test_gtil.cc	2026-12-11 01:46:21.000000000 +0000
++++ src/treelite-4.9.0/tests/cpp/test_gtil.cc	2026-12-12 07:12:25.813466900 +0000
+@@ -8,7 +8,7 @@
+ #include <algorithm>
+ #include <cstddef>
+ #include <cstdint>
+-#include <experimental/mdspan>
++#include <mdspan/mdspan.hpp>
+ #include <functional>
+ #include <limits>
+ #include <memory>
+@@ -214,7 +214,7 @@ TEST(GTIL, InvalidCategoricalInput) {
+       -1e10};
+   std::size_t const n_rows = categorical_column.size();
+   std::vector<double> elems(n_rows * 2);
+-  namespace stdex = std::experimental;
++  namespace stdex = Kokkos;
+   using Array2DView = stdex::mdspan<double, stdex::dextents<std::size_t, 2>, stdex::layout_right>;
+   auto dmat = Array2DView(elems.data(), n_rows, 2);
+   for (std::size_t i = 0; i < n_rows; ++i) {

@@ -1,15 +1,16 @@
 HOMEPAGE="https://github.com/facebookresearch/fastText"
 SRC_URI="https://github.com/facebookresearch/fastText/archive/refs/tags/v${PV}.tar.gz"
-SRC_DIR="fastText-${PV}"
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/${PN}/raw/f38/f/enable-install-lib64.patch
-	https://src.fedoraproject.org/rpms/${PN}/raw/f38/f/respect-cmake-cxxflags.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/f3927030cb5f3eb5b07ffef902977195e7c78823/f/enable-install-lib64.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/f3927030cb5f3eb5b07ffef902977195e7c78823/f/respect-cmake-cxxflags.patch
+	https://aur.archlinux.org/cgit/aur.git/plain/fasttext_cstdint.patch?h=fasttext&id=8f79ac40ab2d793d31f58cedb76093ac73290c28
 "
+SRC_DIR="fastText-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Library for fast text representation and classification"
-DESCRIPTION="fastText is a library for efficient learning of word representations and
-sentence classification."
+DESCRIPTION="fastText is a library for efficient learning of word
+representations and sentence classification."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
@@ -26,7 +27,11 @@ CYGCMAKE_ARGS="
 src_test()
 {
 	cd ${B}
-	verbose ./fasttext.exe
+	# without arguments it prints its usage and exits 1
+	local out status=0
+	out=$(verbose ./${PN}.exe 2>&1) || status=$?
+	echo "${out}"
+	[[ ${status} == 1 && ${out} == *"usage: fasttext <command> <args>"* ]]
 }
 
 PKG_NAMES="

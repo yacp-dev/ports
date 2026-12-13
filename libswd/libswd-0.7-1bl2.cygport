@@ -6,6 +6,22 @@ CATEGORY="Libs"
 SUMMARY="CeDeROM's Serial Wire Debug Open Library"
 DESCRIPTION="${SUMMARY}"
 
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+src_test() {
+	cd ${B}
+	verbose ${CC} ${CFLAGS} -I${S}/src ${S}/src/examples/libswd_test.c -o libswd_test.exe -Lsrc/.libs -lswd
+	PATH=${B}/src/.libs:${PATH} verbose ./libswd_test.exe
+}
+
+src_install() {
+	cd ${B}
+	cyginstall
+	verbose rm -rf ${D}/usr/share/${PN}
+}
+
 PKG_NAMES="
 	libswd
 	libswd0
@@ -15,7 +31,7 @@ libswd_CONTENTS="
 	usr/share
 "
 libswd0_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-0.dll
 "
 libswd_devel_CONTENTS="
 	usr/include

@@ -1,0 +1,106 @@
+--- origsrc/spectator-cpp-2.5.0/CMakeLists.txt	2026-12-01 20:22:03.000000000 +0000
++++ src/spectator-cpp-2.5.0/CMakeLists.txt	2026-12-13 06:46:30.568773100 +0000
+@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ set(CMAKE_CXX_EXTENSIONS OFF)
+ 
+-add_compile_options(-pedantic -Werror -Wall -Wno-missing-braces -fno-omit-frame-pointer)
++add_compile_options(-pedantic -Wall -Wno-missing-braces -fno-omit-frame-pointer)
+ 
+ # Find dependencies (handled by Conan)
+ find_package(spdlog REQUIRED)
+@@ -16,8 +16,25 @@ find_package(Boost REQUIRED)
+ find_package(Threads REQUIRED)
+ 
+ include(CTest)
++include(GNUInstallDirs)
+ 
+ # Add subdirectories
+ add_subdirectory(libs)
+ add_subdirectory(spectator)
+ add_subdirectory(performance_tests)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/spectator-cpp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: spectator-cpp
++Description: Basic Spectator library for instrumenting C++ applications
++Version: ${SPECTATOR_VERSION}
++Requires: spdlog
++Libs: -L\${libdir} -lspectator_cpp
++Cflags: -I\${includedir}/spectator
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/spectator-cpp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/spectator-cpp-2.5.0/libs/writer/writer_wrapper/writer.cpp	2026-12-01 20:22:03.000000000 +0000
++++ src/spectator-cpp-2.5.0/libs/writer/writer_wrapper/writer.cpp	2026-12-13 06:46:30.568773100 +0000
+@@ -18,6 +18,12 @@ static constexpr auto NEW_LINE = '\n';
+ // this much per buffer rather than stopping it for good.
+ static constexpr std::chrono::milliseconds RECEIVER_FULL_WAIT{250};
+ 
++Writer& Writer::GetInstance()
++{
++    static Writer instance;
++    return instance;
++}
++
+ Writer::Writer()
+ {
+     // The buffered writer logs from its sender thread and during shutdown, until the end of ~Writer. Constructing
+--- origsrc/spectator-cpp-2.5.0/libs/writer/writer_wrapper/writer.h	2026-12-01 20:22:03.000000000 +0000
++++ src/spectator-cpp-2.5.0/libs/writer/writer_wrapper/writer.h	2026-12-13 06:46:30.568773100 +0000
+@@ -57,6 +57,7 @@ class Writer final : public Singleton<Wr
+     // Get the Writer's implementation for testing purposes
+     static BaseWriter* GetImpl() { return Writer::GetInstance().m_impl.get(); }
+     static WriterType GetWriterType() { return GetInstance().m_currentType; }
++    static Writer& GetInstance();
+ 
+     // The socket writer. With buffering enabled, the buffered writer does all the sending through it.
+     std::unique_ptr<BaseWriter> m_impl;
+--- origsrc/spectator-cpp-2.5.0/spectator/CMakeLists.txt	2026-12-01 20:22:03.000000000 +0000
++++ src/spectator-cpp-2.5.0/spectator/CMakeLists.txt	2026-12-13 06:46:30.570795000 +0000
+@@ -1,5 +1,5 @@
+ # Create a monolithic registry library with all required sources
+-add_library(spectator-registry
++add_library(spectator-registry SHARED
+     registry.cpp
+     # Include all required source files directly
+     ${CMAKE_CURRENT_SOURCE_DIR}/../libs/config/config.cpp
+@@ -40,4 +40,31 @@ target_link_libraries(registry-test PRIV
+     spectator-registry
+     spectator-utils
+ )
+-add_test(NAME registry-test COMMAND registry-test)
+\ No newline at end of file
++add_test(NAME registry-test COMMAND registry-test)
++
++set_target_properties(spectator-registry PROPERTIES
++    OUTPUT_NAME spectator_cpp
++    SOVERSION 1
++)
++install(TARGETS spectator-registry
++    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
++    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++)
++install(FILES
++    ${CMAKE_CURRENT_SOURCE_DIR}/registry.h
++    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/config/config.h
++    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/logger/logger.h
++    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/meter/meter_id/meter_id.h
++    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/writer/writer_config/writer_config.h
++    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/writer/writer_wrapper/buffered_writer.h
++    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/writer/writer_wrapper/writer.h
++    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/spectator
++)
++install(DIRECTORY
++    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/meter/meter_types/include/
++    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/utils/include/
++    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/writer/writer_types/include/
++    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/spectator
++    FILES_MATCHING PATTERN "*.h"
++)
+\ No newline at end of file

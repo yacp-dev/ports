@@ -3,45 +3,48 @@ spectator-cpp
 Simple library for instructing code to record dimensional time series.
 
 Runtime requirements:
-  cygwin-3.2.0-1
-  libcurl4-7.78.0-1
-  libgcc1-11.2.0-1
-  libspectator_cpp0-0.8.0-1bl1
-  libstdc++6-11.2.0-1
-  zlib0-1.2.11-1
+  cygwin-3.6.12-1
+  libfmt12-12.2.1-1bl1
+  libgcc1-14.4.0-1
+  libspdlog-devel-1.17.0-1bl2
+  libspdlog1.17-1.17.0-1bl2
+  libspectator_cpp-devel-2.5.0-1bl1
+  libspectator_cpp1-2.5.0-1bl1
+  libstdc++6-14.4.0-1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
-  binutils-2.37-1
-  cmake-3.20.0-1
-  cygport-0.34.0-1
-  gcc-core-11.2.0-1
-  gcc-g++-11.2.0-1
-  libcurl-devel-7.78.0-1
-  libgtest-devel-1.11.0-1bl1
-  ninja-1.10.2-1
-  zlib-devel-1.2.11-1
+  binutils-2.47-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
+  gcc-g++-14.4.0-1
+  libboost-devel-1.66.0-1
+  libgmock-devel-1.18.0-1bl1
+  libgtest-devel-1.18.0-1bl1
+  libspdlog-devel-1.17.0-1bl2
+  ninja-1.13.2-1
 
 Canonical website:
   https://github.com/Netflix/spectator-cpp
 
 Canonical download:
-  https://github.com/Netflix/spectator-cpp/archive/refs/tags/v0.8.0.tar.gz
+  https://github.com/Netflix/spectator-cpp/archive/refs/tags/v2.5.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack spectator-cpp-0.8.0-X-src.tar.xz
+  1. unpack spectator-cpp-2.5.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./spectator-cpp-0.8.0-X.cygport all
+        % cygport ./spectator-cpp-2.5.0-X.cygport all
 
 This will create:
-  /usr/src/spectator-cpp-0.8.0-X-src.tar.xz
-  /usr/src/spectator-cpp-0.8.0-X.tar.xz
-  /usr/src/libspectator_cpp0-0.8.0-X.tar.xz
-  /usr/src/libspectator_cpp-devel-0.8.0-X.tar.xz
+  /usr/src/spectator-cpp-2.5.0-X-src.tar.xz
+  /usr/src/spectator-cpp-2.5.0-X.tar.xz
+  /usr/src/libspectator_cpp1-2.5.0-X.tar.xz
+  /usr/src/libspectator_cpp-devel-2.5.0-X.tar.xz
 
 -------------------------------------------
 
@@ -52,49 +55,45 @@ Files included in the binary package:
   /usr/share/doc/spectator-cpp/LICENSE
   /usr/share/doc/spectator-cpp/README.md
 
-(libspectator_cpp0)
-  /usr/bin/cygspectator_cpp-0.dll
+(libspectator_cpp1)
+  /usr/bin/cygspectator_cpp-1.dll
 
 (libspectator_cpp-devel)
-  /usr/include/ska/bytell_hash_map.hpp
-  /usr/include/ska/flat_hash_map.hpp
-  /usr/include/ska/unordered_map.hpp
-  /usr/include/spectator/atomicnumber.h
+  /usr/include/spectator/age_gauge.h
+  /usr/include/spectator/base_writer.h
+  /usr/include/spectator/buffered_writer.h
   /usr/include/spectator/config.h
   /usr/include/spectator/counter.h
-  /usr/include/spectator/detail/perc_policy.h
   /usr/include/spectator/dist_summary.h
-  /usr/include/spectator/file_watcher.h
   /usr/include/spectator/gauge.h
-  /usr/include/spectator/gzip.h
-  /usr/include/spectator/http_client.h
-  /usr/include/spectator/id.h
-  /usr/include/spectator/log_entry.h
   /usr/include/spectator/logger.h
   /usr/include/spectator/max_gauge.h
-  /usr/include/spectator/measurement.h
-  /usr/include/spectator/memory.h
+  /usr/include/spectator/memory_writer.h
   /usr/include/spectator/meter.h
+  /usr/include/spectator/meter_id.h
+  /usr/include/spectator/meter_types.h
   /usr/include/spectator/monotonic_counter.h
-  /usr/include/spectator/percentile_buckets.h
-  /usr/include/spectator/percentile_distribution_summary.h
+  /usr/include/spectator/monotonic_counter_uint.h
+  /usr/include/spectator/percentile_dist_summary.h
   /usr/include/spectator/percentile_timer.h
-  /usr/include/spectator/publisher.h
   /usr/include/spectator/registry.h
-  /usr/include/spectator/strings.h
+  /usr/include/spectator/singleton.h
   /usr/include/spectator/timer.h
+  /usr/include/spectator/udp_writer.h
+  /usr/include/spectator/uds_writer.h
   /usr/include/spectator/util.h
-  /usr/include/tsl/bhopscotch_map.h
-  /usr/include/tsl/bhopscotch_set.h
-  /usr/include/tsl/hopscotch_growth_policy.h
-  /usr/include/tsl/hopscotch_hash.h
-  /usr/include/tsl/hopscotch_map.h
-  /usr/include/tsl/hopscotch_set.h
+  /usr/include/spectator/writer.h
+  /usr/include/spectator/writer_config.h
+  /usr/include/spectator/writer_types.h
   /usr/lib/libspectator_cpp.dll.a
+  /usr/lib/pkgconfig/spectator-cpp.pc
 
 ------------------
 
 Port Notes:
+
+----- version 2.5.0-1bl1 -----
+Version bump.
 
 ----- version 0.8.0-1bl1 -----
 Initial release by fd0 <https://github.com/fd00/>

@@ -3,13 +3,25 @@ SRC_URI="https://github.com/Netflix/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Basic Spectator library for instrumenting C++ applications"
-DESCRIPTION="Simple library for instructing code to record dimensional time series."
+DESCRIPTION="Simple library for instructing code to record dimensional
+time series."
 
-BUILD_REQUIRES="libcurl-devel libgtest-devel zlib-devel"
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
 
-export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+BUILD_REQUIRES="
+	libboost-devel
+	libgmock-devel
+	libgtest-devel
+	libspdlog-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE -DBOOST_ERROR_CODE_HEADER_ONLY"
 
 inherit cmake
+
+CYGCMAKE_ARGS="-DSPECTATOR_VERSION=${PV}"
 
 src_test()
 {
@@ -19,19 +31,19 @@ src_test()
 
 PKG_NAMES="
 	spectator-cpp
-	libspectator_cpp0
+	libspectator_cpp1
 	libspectator_cpp-devel
 "
 spectator_cpp_CONTENTS="
 	usr/share
 "
-libspectator_cpp0_CONTENTS="
-	usr/bin
+libspectator_cpp1_CONTENTS="
+	usr/bin/cygspectator_cpp-1.dll
 "
 libspectator_cpp_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 spectator_cpp_SUMMARY="${SUMMARY} (licensing & readmes)"
-libspectator_cpp0_SUMMARY="${SUMMARY} (runtime)"
+libspectator_cpp1_SUMMARY="${SUMMARY} (runtime)"
 libspectator_cpp_devel_SUMMARY="${SUMMARY} (development)"

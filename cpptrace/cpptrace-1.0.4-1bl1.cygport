@@ -1,0 +1,60 @@
+HOMEPAGE="https://github.com/jeremy-rifkin/${PN}"
+SRC_URI="https://github.com/jeremy-rifkin/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Simple, portable, and self-contained stacktrace library for C++11 and newer"
+DESCRIPTION="Cpptrace is a simple and portable C++ stacktrace library
+supporting C++11 and greater on Linux, macOS, and Windows including MinGW and
+Cygwin environments."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libdwarf-devel
+	libgmock-devel
+	libgtest-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCPPTRACE_BUILD_TESTING:BOOL=ON
+	-DCPPTRACE_USE_EXTERNAL_GTEST:BOOL=ON
+	-DCPPTRACE_USE_EXTERNAL_LIBDWARF:BOOL=ON
+"
+
+DOCS="
+	CHANGELOG.md
+"
+
+src_test()
+{
+	cd ${B}
+	# -ffile-prefix-map remaps __FILE__ to /usr/src/debug/..., which does not exist during check
+	GTEST_FILTER=-FormatterTest.Snippets PATH=${B}:${PATH} ctest --output-on-failure
+}
+
+PKG_NAMES="
+	cpptrace
+	libcpptrace1
+	libcpptrace-devel
+"
+cpptrace_CONTENTS="
+	usr/share
+"
+libcpptrace1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libcpptrace_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+cpptrace_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcpptrace1_SUMMARY="${SUMMARY} (runtime)"
+libcpptrace_devel_SUMMARY="${SUMMARY} (development)"
+libcpptrace_devel_REQUIRES="libdwarf-devel"

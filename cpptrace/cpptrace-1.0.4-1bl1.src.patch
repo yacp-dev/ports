@@ -1,0 +1,220 @@
+--- origsrc/cpptrace-1.0.4/cmake/InstallRules.cmake	2025-07-25 05:41:51.000000000 +0000
++++ src/cpptrace-1.0.4/cmake/InstallRules.cmake	2026-12-13 21:53:03.348818600 +0000
+@@ -90,6 +90,24 @@ if(NOT CPPTRACE_VCPKG)
+   )
+ endif()
+ 
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cpptrace.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: cpptrace
++Description: Simple, portable, and self-contained stacktrace library for C++11 and newer
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lcpptrace
++Cflags: -I\${includedir}
++")
++install(
++  FILES "${CMAKE_CURRENT_BINARY_DIR}/cpptrace.pc"
++  DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
++  COMPONENT ${package_name}_development
++)
++
+ # support packaging library
+ if(PROJECT_IS_TOP_LEVEL)
+   include(CPack)
+--- origsrc/cpptrace-1.0.4/src/binary/module_base.cpp	2025-07-25 05:41:51.000000000 +0000
++++ src/cpptrace-1.0.4/src/binary/module_base.cpp	2026-12-13 21:53:03.350846500 +0000
+@@ -15,7 +15,7 @@
+  #else
+   #include "binary/elf.hpp"
+  #endif
+-#elif IS_WINDOWS
++#elif IS_WINDOWS || IS_CYGWIN
+  #include "binary/pe.hpp"
+ #endif
+ 
+@@ -39,7 +39,7 @@ namespace detail {
+             if(base.is_error()) {
+                 return std::move(base).unwrap_error();
+             }
+-            cache.insert(it, {object_path, base.unwrap_value()});
++            cache.emplace(object_path, base.unwrap_value());
+             return base;
+         } else {
+             return it->second;
+@@ -66,7 +66,7 @@ namespace detail {
+             if(!base) {
+                 return std::move(base).unwrap_error();
+             }
+-            cache.insert(it, {object_path, base.unwrap_value()});
++            cache.emplace(object_path, base.unwrap_value());
+             return base;
+         } else {
+             return it->second;
+@@ -86,7 +86,7 @@ namespace detail {
+             if(!base) {
+                 return std::move(base).unwrap_error();
+             }
+-            cache.insert(it, {object_path, base.unwrap_value()});
++            cache.emplace(object_path, base.unwrap_value());
+             return base;
+         } else {
+             return it->second;
+--- origsrc/cpptrace-1.0.4/src/binary/object.cpp	2025-07-25 05:41:51.000000000 +0000
++++ src/cpptrace-1.0.4/src/binary/object.cpp	2026-12-13 21:53:03.352874000 +0000
+@@ -11,7 +11,7 @@
+ #include <mutex>
+ #include <unordered_map>
+ 
+-#if IS_LINUX || IS_APPLE
++#if IS_LINUX || IS_APPLE || IS_CYGWIN
+  #include <unistd.h>
+  #include <dlfcn.h>
+  #if IS_LINUX
+@@ -26,7 +26,7 @@
+ 
+ CPPTRACE_BEGIN_NAMESPACE
+ namespace detail {
+-    #if IS_LINUX || IS_APPLE
++    #if IS_LINUX || IS_APPLE || IS_CYGWIN
+     #if defined(CPPTRACE_HAS_DL_FIND_OBJECT) || defined(CPPTRACE_HAS_DLADDR1)
+     std::string resolve_l_name(const char* l_name) {
+         if(l_name != nullptr && l_name[0] != 0) {
+--- origsrc/cpptrace-1.0.4/src/binary/pe.cpp	2025-07-25 05:41:51.000000000 +0000
++++ src/cpptrace-1.0.4/src/binary/pe.cpp	2026-12-13 21:53:03.352874000 +0000
+@@ -4,16 +4,29 @@
+ #include "utils/error.hpp"
+ #include "utils/utils.hpp"
+ 
+-#if IS_WINDOWS
++#if IS_WINDOWS || IS_CYGWIN
+ #include <array>
++#include <cstdint>
+ #include <cstdio>
+ #include <cstring>
+ #include <string>
+ 
+-#ifndef WIN32_LEAN_AND_MEAN
+- #define WIN32_LEAN_AND_MEAN
++#if IS_WINDOWS
++ #ifndef WIN32_LEAN_AND_MEAN
++  #define WIN32_LEAN_AND_MEAN
++ #endif
++ #include <windows.h>
++#else
++ #define IMAGE_NT_OPTIONAL_HDR32_MAGIC 0x10b
++ #define IMAGE_NT_OPTIONAL_HDR64_MAGIC 0x20b
++ #if defined(__x86_64__) || defined(_M_X64) || defined(__aarch64__)
++  #define IMAGE_NT_OPTIONAL_HDR_MAGIC IMAGE_NT_OPTIONAL_HDR64_MAGIC
++ #else
++  #define IMAGE_NT_OPTIONAL_HDR_MAGIC IMAGE_NT_OPTIONAL_HDR32_MAGIC
++ #endif
++ using WORD = std::uint16_t;
++ using DWORD = std::uint32_t;
+ #endif
+-#include <windows.h>
+ 
+ CPPTRACE_BEGIN_NAMESPACE
+ namespace detail {
+@@ -31,10 +44,16 @@ namespace detail {
+         // https://drive.google.com/file/d/0B3_wGJkuWLytbnIxY1J5WUs4MEk/view?pli=1&resourcekey=0-n5zZ2UW39xVTH8ZSu6C2aQ
+         // https://0xrick.github.io/win-internals/pe3/
+         // Endianness should always be little for dos and pe headers
++        #if IS_WINDOWS
+         std::FILE* file_ptr;
+         errno_t ret = fopen_s(&file_ptr, object_path.c_str(), "rb");
+         auto file = raii_wrap(std::move(file_ptr), file_deleter);
+         if(ret != 0 || file == nullptr) {
++        #else
++        std::FILE* file_ptr = std::fopen(object_path.c_str(), "rb");
++        auto file = raii_wrap(std::move(file_ptr), file_deleter);
++        if(file == nullptr) {
++        #endif
+             return internal_error("Unable to read object file {}", object_path);
+         }
+         auto magic = load_bytes<std::array<char, 2>>(file, 0);
+--- origsrc/cpptrace-1.0.4/src/binary/pe.hpp	2025-07-25 05:41:51.000000000 +0000
++++ src/cpptrace-1.0.4/src/binary/pe.hpp	2026-12-13 21:53:03.354902300 +0000
+@@ -4,7 +4,7 @@
+ #include "platform/platform.hpp"
+ #include "utils/utils.hpp"
+ 
+-#if IS_WINDOWS
++#if IS_WINDOWS || IS_CYGWIN
+ #include <cstdint>
+ #include <string>
+ 
+--- origsrc/cpptrace-1.0.4/src/platform/memory_mapping.cpp	2025-07-25 05:41:51.000000000 +0000
++++ src/cpptrace-1.0.4/src/platform/memory_mapping.cpp	2026-12-13 21:53:03.354902300 +0000
+@@ -5,7 +5,7 @@
+ 
+ #ifndef _MSC_VER
+ 
+-#if IS_WINDOWS
++#if IS_WINDOWS || IS_CYGWIN
+  #ifndef WIN32_LEAN_AND_MEAN
+   #define WIN32_LEAN_AND_MEAN
+  #endif
+@@ -26,7 +26,7 @@
+ 
+ CPPTRACE_BEGIN_NAMESPACE
+ namespace detail {
+-    #if IS_WINDOWS
++    #if IS_WINDOWS || IS_CYGWIN
+     int get_page_size() {
+         SYSTEM_INFO info;
+         GetSystemInfo(&info);
+--- origsrc/cpptrace-1.0.4/src/platform/memory_mapping.hpp	2025-07-25 05:41:51.000000000 +0000
++++ src/cpptrace-1.0.4/src/platform/memory_mapping.hpp	2026-12-13 21:53:03.357187200 +0000
+@@ -2,7 +2,7 @@
+ 
+ #ifndef _MSC_VER
+ 
+-#if IS_WINDOWS
++#if IS_WINDOWS || IS_CYGWIN
+  #ifndef WIN32_LEAN_AND_MEAN
+   #define WIN32_LEAN_AND_MEAN
+  #endif
+@@ -13,7 +13,7 @@
+ 
+ CPPTRACE_BEGIN_NAMESPACE
+ namespace detail {
+-    #if IS_WINDOWS
++    #if IS_WINDOWS || IS_CYGWIN
+      constexpr auto memory_readonly = PAGE_READONLY;
+      constexpr auto memory_readwrite = PAGE_READWRITE;
+     #else
+--- origsrc/cpptrace-1.0.4/src/platform/platform.hpp	2025-07-25 05:41:51.000000000 +0000
++++ src/cpptrace-1.0.4/src/platform/platform.hpp	2026-12-13 21:53:03.357187200 +0000
+@@ -4,6 +4,7 @@
+ #define IS_WINDOWS 0
+ #define IS_LINUX 0
+ #define IS_APPLE 0
++#define IS_CYGWIN 0
+ 
+ #if defined(_WIN32)
+  #undef IS_WINDOWS
+@@ -14,6 +15,9 @@
+ #elif defined(__APPLE__)
+  #undef IS_APPLE
+  #define IS_APPLE 1
++#elif defined(__CYGWIN__)
++ #undef IS_CYGWIN
++ #define IS_CYGWIN 1
+ #else
+  #error "Unexpected platform"
+ #endif
+--- origsrc/cpptrace-1.0.4/src/platform/program_name.hpp	2025-07-25 05:41:51.000000000 +0000
++++ src/cpptrace-1.0.4/src/platform/program_name.hpp	2026-12-13 21:53:03.359205300 +0000
+@@ -66,7 +66,7 @@ namespace detail {
+ }
+ CPPTRACE_END_NAMESPACE
+ 
+-#elif IS_LINUX
++#elif IS_LINUX || IS_CYGWIN
+ 
+ #include <sys/types.h>
+ #include <unistd.h>

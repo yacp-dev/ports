@@ -1,11 +1,23 @@
 HOMEPAGE="https://www.ccp4.ac.uk/"
-SRC_URI="ftp://ftp.ccp4.ac.uk/opensource/${P}.tar.bz2"
+SRC_URI="https://ftp.ccp4.ac.uk/opensource/${P}.tar.bz2"
 
 CATEGORY="Libs"
 SUMMARY="CCP4 ccif lib"
 DESCRIPTION="mmCIF toolbox for CCP4."
 
-BUILD_REQUIRES="gcc-fortran"
+LICENSE="LGPL-3.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-only"
+LICENSE_URI="COPYING.LESSER"
+
+BUILD_REQUIRES="
+	gcc-fortran
+"
+
+CFLAGS+=" -std=gnu89"
+
+DOCS="
+	COPYING.LESSER
+"
 
 PKG_NAMES="
 	${PN}
@@ -17,7 +29,7 @@ ccif_CONTENTS="
 	usr/share
 "
 libccif0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygccif-0.dll
 "
 libccif_devel_CONTENTS="
 	usr/include

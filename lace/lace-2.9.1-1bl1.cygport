@@ -3,28 +3,25 @@ SRC_URI="https://github.com/trolando/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Implementation of work-stealing in C"
-DESCRIPTION="Lace is a C framework for fine-grained fork-join parallelism on multi-core
-computers."
+DESCRIPTION="Lace is a C framework for fine-grained fork-join parallelism on
+multi-core computers."
 
 LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="
-	libhwloc-devel
-"
-
 inherit cmake
 
 CYGCMAKE_ARGS="
-	-DLACE_USE_HWLOC:BOOL=ON
-	-DSOVERSION:STRING=${PV[1]}
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DLACE_BUILD_BENCHMARKS:BOOL=OFF
+	-DLACE_NATIVE_OPT:BOOL=OFF
 "
 
 src_test()
 {
 	cd ${B}
-	PATH=${B}/bin:${PATH} ninja_test
+	PATH=${B}:${PATH} ctest --output-on-failure
 }
 
 DOCS="

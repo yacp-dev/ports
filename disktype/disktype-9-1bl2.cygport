@@ -1,0 +1,35 @@
+HOMEPAGE="https://${PN}.sourceforge.net/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/d/disktype/9-13/debian/patches/20_add_ext4_btrfs_grub_improv.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Detect content format of a disk or disk image"
+DESCRIPTION="The purpose of disktype is to detect the content format of a disk
+or disk image. It knows about common file systems, partition tables, and boot
+codes."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe ./${PN}.exe | grep "Regular file,"
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+	doman ${PN}.1
+}

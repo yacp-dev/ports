@@ -1,0 +1,45 @@
+HOMEPAGE="https://github.com/trolando/lace"
+SRC_URI="https://github.com/trolando/lace/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="lace-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Implementation of work-stealing in C (1.x)"
+DESCRIPTION="Lace is a C framework for fine-grained fork-join parallelism on
+multi-core computers."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_INSTALL_PREFIX:PATH=/usr/lib/lace-1
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DLACE_BUILD_BENCHMARKS:BOOL=OFF
+	-DLACE_NATIVE_OPT:BOOL=OFF
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} ctest --output-on-failure
+}
+
+PKG_NAMES="
+	lace1
+	liblace1
+	liblace1-devel
+"
+lace1_CONTENTS="
+	usr/share
+"
+liblace1_CONTENTS="
+	usr/bin/cyglace*-1.dll
+"
+liblace1_devel_CONTENTS="
+	usr/lib/lace-1
+"
+lace1_SUMMARY="${SUMMARY} (licensing & readmes)"
+liblace1_SUMMARY="${SUMMARY} (runtime)"
+liblace1_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,24 @@
+HOMEPAGE="https://github.com/cusae/${PN}"
+SRC_URI="https://github.com/cusae/${PN}/archive/refs/tags/${PN}-${PV//./-}-rel.tar.gz"
+SRC_DIR="${PN}-${PN}-${PV//./-}-rel"
+
+CATEGORY="Security"
+SUMMARY="High Level Firewall Language"
+DESCRIPTION="HLFL stands for High Level Firewall Language. It translates your
+high level language firewalling rules into usable rules for IPChains, NetFilter,
+IPFilter, Cisco, and many others."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+export CFLAGS="`echo ${CFLAGS} | sed -e 's/-Werror=format-security//g'` -std=gnu17"
+
+src_test() {
+	cd ${B}
+	local rc=0
+	verbose ./src/hlfl.exe --version 2> "${B}/version.out" || rc=$?
+	cat "${B}/version.out"
+	[ "${rc}" -eq 1 ] || error "expected exit 1 from hlfl --version, got ${rc}"
+	grep -q "v${PV}" "${B}/version.out" || error "unexpected hlfl --version output"
+}

@@ -1,0 +1,73 @@
+HOMEPAGE="https://github.com/${PN}/${PN}"
+GIT_URI="https://github.com/${PN}/${PN}.git"
+GIT_REV="918387a9220dbac2f7ab32fb35e274c6794439cf"
+
+CATEGORY="Libs"
+SUMMARY="Infrastructure for solid modeling"
+DESCRIPTION="libfive is a framework for solid modeling using functional
+representations."
+
+LICENSE="MPL-2.0 AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0 AND GPL-2.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/MPL-2.0.txt"
+
+BUILD_REQUIRES="
+	eigen3
+	libboost-devel
+	libgmp-devel
+	libguile3.0-devel
+	libpng-devel
+	pkg-config
+	python3-devel
+"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DBUILD_STUDIO_APP:BOOL=OFF
+	-DCMAKE_INSTALL_LIBDIR:STRING=lib
+	-DSOVERSION:STRING=${PV[1]}
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/libfive/src:${B}/libfive/stdlib:${PATH} GUILE_LOAD_PATH=${S}/libfive/bind/guile GUILE_LOAD_COMPILED_PATH=${B}/libfive/bind/guile ./libfive/test/libfive-test.exe
+}
+
+DOCS="
+	CHANGELOG.md
+"
+
+PKG_NAMES="
+	libfive
+	libfive0
+	libfive-devel
+	guile-libfive
+	python312-libfive
+"
+libfive_CONTENTS="
+	usr/share
+"
+libfive0_CONTENTS="
+	usr/bin/cygfive-0.dll
+	usr/bin/cygfive-stdlib-0.dll
+"
+libfive_devel_CONTENTS="
+	usr/include
+	usr/lib/lib*.dll.a
+	usr/lib/pkgconfig
+"
+guile_libfive_CONTENTS="
+	usr/lib/guile
+"
+python312_libfive_CONTENTS="
+	usr/lib/python3.12
+"
+libfive_SUMMARY="${SUMMARY} (licensing & readmes)"
+libfive0_SUMMARY="${SUMMARY} (runtime)"
+libfive_devel_SUMMARY="${SUMMARY} (development)"
+guile_libfive_SUMMARY="${SUMMARY} (guile bindings)"
+python312_libfive_SUMMARY="${SUMMARY} (python312 bindings)"
+guile_libfive_REQUIRES="guile3.0 libfive0"

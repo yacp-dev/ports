@@ -1,0 +1,74 @@
+HOMEPAGE="https://${PN}.com/"
+SRC_URI="https://github.com/${PN}/${PN}one_host/archive/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0001-Use-device-stop_requested-when-libusb-errors-out-76.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0002-Process-pending-libusb-events-before-shutdown-78.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0006-Fixed-the-usb-tear-down-sequence.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0009-Added-android-support.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0011-Windows-fix.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0012-Fix-airspy_open_device_fd-supported-only-for-ANDROID.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0014-Fix-stack-buffer-overflow-in-airspy_version_string_r.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0018-Workaround-a-nasty-libpthread-bug-on-Windows-when-th.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0019-Added-500ms-timeout-for-libusb_control_transfer-call.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0020-Only-call-pthread_join-if-thread-is-active.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0021-Dedicated-variables-to-guard-pthread_join.patch
+	https://sources.debian.org/data/main/a/airspyone-host/1.0.10-7/debian/patches/0023-Fixed-bool-conflict-in-C23-98.patch
+"
+SRC_DIR="${PN}one_host-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Usermode driver and associated tools for airspy"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later AND BSD-3-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND BSD-3-Clause AND MIT"
+LICENSE_URI="airspy-tools/LICENSE.md"
+
+BUILD_REQUIRES="
+	libusb1.0-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/libairspy/src:${PATH} ./airspy-tools/src/airspy_lib_version
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	# upstream puts only major.minor in the .pc
+	sed -i "s/^Version:.*/Version: ${PV}/" ${D}/usr/lib/pkgconfig/libairspy.pc || die
+
+	cd ${S}
+	newdoc airspy-tools/LICENSE.md LICENSE.airspy-tools.md
+	newdoc libairspy/LICENSE.md LICENSE.libairspy.md
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+airspy_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libairspy0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libairspy_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+airspy_SUMMARY="${SUMMARY} (utilities)"
+libairspy0_SUMMARY="${SUMMARY} (runtime)"
+libairspy_devel_SUMMARY="${SUMMARY} (development)"

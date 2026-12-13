@@ -1,5 +1,5 @@
---- origsrc/inilib-1.0.7b3/Makefile.am	2005-03-10 04:25:32.000000000 +0900
-+++ src/inilib-1.0.7b3/Makefile.am	2021-11-12 00:13:03.154174800 +0900
+--- origsrc/inilib-1.0.7b3/Makefile.am	2005-03-09 19:25:32.000000000 +0000
++++ src/inilib-1.0.7b3/Makefile.am	2026-12-13 11:45:36.772756200 +0000
 @@ -32,3 +32,6 @@ dist-hook:
  	@ sleep 5
  	@ touch $(DESTDIR)$(distdir)/src/attr_other_arith.h
@@ -7,17 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/inilib-1.0.7b3/configure.in	2002-05-24 02:52:20.000000000 +0900
-+++ src/inilib-1.0.7b3/configure.in	2021-11-12 00:13:03.178997700 +0900
-@@ -12,7 +12,7 @@ define([AC_CACHE_SAVE], )
- #
- # Init autoconf
- #
--AC_INIT(./src/Debug.h)
-+AC_INIT([inilib], [1.0.7b3])
- AC_CONFIG_AUX_DIR(./config)
- 
- 
+--- origsrc/inilib-1.0.7b3/configure.in	2026-12-13 11:45:36.379226700 +0000
++++ src/inilib-1.0.7b3/configure.in	2026-12-13 11:45:36.774072000 +0000
 @@ -48,7 +48,7 @@ echo "Configuring inilib library version
  # The third argument to AM_INIT_AUTOMAKE surpresses the PACKAGE and
  # VERSION macors
@@ -45,8 +36,8 @@
      Makefile
      src/Makefile
      contrib/Makefile
---- origsrc/inilib-1.0.7b3/inilib.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/inilib-1.0.7b3/inilib.pc.in	2021-11-12 00:13:03.182984800 +0900
+--- origsrc/inilib-1.0.7b3/inilib.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/inilib-1.0.7b3/inilib.pc.in	2026-12-13 11:45:36.774072000 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -58,8 +49,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lini
 +Cflags: -I${includedir}
---- origsrc/inilib-1.0.7b3/src/Makefile.am	2002-05-24 02:47:55.000000000 +0900
-+++ src/inilib-1.0.7b3/src/Makefile.am	2021-11-12 00:13:03.188980800 +0900
+--- origsrc/inilib-1.0.7b3/src/Makefile.am	2002-05-23 17:47:55.000000000 +0000
++++ src/inilib-1.0.7b3/src/Makefile.am	2026-12-13 11:45:36.775992000 +0000
 @@ -21,21 +21,16 @@ ini_files		= \
  			string_attribute.cc
  
@@ -88,8 +79,8 @@
  
  # All the header files - only inilib.h gets sent to include everyone
  # else will end up in include/inilib/<filename>
---- origsrc/inilib-1.0.7b3/src/double_attribute.cc	2005-03-15 02:22:49.000000000 +0900
-+++ src/inilib-1.0.7b3/src/double_attribute.cc	2021-11-12 00:13:03.194978600 +0900
+--- origsrc/inilib-1.0.7b3/src/double_attribute.cc	2005-03-14 17:22:49.000000000 +0000
++++ src/inilib-1.0.7b3/src/double_attribute.cc	2026-12-13 11:45:36.775992000 +0000
 @@ -15,6 +15,8 @@
  //           save state of program
  
@@ -99,8 +90,8 @@
  #include "double_attribute.h"
  #include "ini_functions.h"
  
---- origsrc/inilib-1.0.7b3/src/int_attribute.cc	2005-03-15 02:22:50.000000000 +0900
-+++ src/inilib-1.0.7b3/src/int_attribute.cc	2021-11-12 00:13:03.206962800 +0900
+--- origsrc/inilib-1.0.7b3/src/int_attribute.cc	2005-03-14 17:22:50.000000000 +0000
++++ src/inilib-1.0.7b3/src/int_attribute.cc	2026-12-13 11:45:36.778801700 +0000
 @@ -15,6 +15,7 @@
  //           save state of program
  
@@ -109,8 +100,8 @@
  
  #include "int_attribute.h"
  #include "ini_functions.h"
---- origsrc/inilib-1.0.7b3/src/registry.cc	2005-03-15 02:22:51.000000000 +0900
-+++ src/inilib-1.0.7b3/src/registry.cc	2021-11-12 00:13:03.212973700 +0900
+--- origsrc/inilib-1.0.7b3/src/registry.cc	2005-03-14 17:22:51.000000000 +0000
++++ src/inilib-1.0.7b3/src/registry.cc	2026-12-13 11:45:36.778801700 +0000
 @@ -18,6 +18,7 @@
  #include <iostream>
  #include <fstream>

@@ -1,0 +1,59 @@
+HOMEPAGE="https://github.com/plutoprint/plutobook"
+SRC_URI="https://github.com/plutoprint/plutobook/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Paged HTML rendering library"
+DESCRIPTION="PlutoBook is a robust HTML rendering library tailored for paged
+media. It takes HTML or XML as input, applies CSS stylesheets, and lays out
+elements across one or more pages, which can then be rendered as Bitmap images
+or PDF documents."
+
+LICENSE="MPL-2.0 AND MIT AND (Apache-2.0 OR MIT) AND (MIT OR Unlicense)"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0 AND MIT AND (Apache-2.0 OR MIT) AND (MIT OR Unlicense)"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libcairo-devel
+	libcurl-devel
+	libexpat-devel
+	libfontconfig-devel
+	libfreetype-devel
+	libharfbuzz-devel
+	libicu-devel
+	libturbojpeg-devel
+	libwebp-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit meson
+
+DOCS="
+	CHANGELOG.md
+	CREDITS
+	FEATURES.md
+	licenses/ada/LICENSE-APACHE
+	licenses/ada/LICENSE-MIT
+	licenses/qrcodegen/LICENSE
+	licenses/stb/LICENSE.txt
+"
+
+PKG_NAMES="
+	plutobook
+	libplutobook0
+	libplutobook-devel
+"
+plutobook_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libplutobook0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libplutobook_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+plutobook_SUMMARY="${SUMMARY} (utilities)"
+libplutobook0_SUMMARY="${SUMMARY} (runtime)"
+libplutobook_devel_SUMMARY="${SUMMARY} (development)"

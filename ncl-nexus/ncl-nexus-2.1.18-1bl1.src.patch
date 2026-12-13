@@ -1,0 +1,995 @@
+--- origsrc/ncl-2.1.18/example/basiccmdline/Makefile.am	2009-02-14 23:17:44.000000000 +0000
++++ src/ncl-2.1.18/example/basiccmdline/Makefile.am	2026-12-13 13:24:45.260048400 +0000
+@@ -1,4 +1,4 @@
+-LDADD       = @top_builddir@/ncl/libncl.la
++LDADD       = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ noinst_PROGRAMS = basiccmdline
+ basiccmdline_SOURCES = basiccmdline.cpp basiccmdline.h
+--- origsrc/ncl-2.1.18/example/basiccmdline/basiccmdline.cpp	2011-06-26 15:37:39.000000000 +0000
++++ src/ncl-2.1.18/example/basiccmdline/basiccmdline.cpp	2026-12-13 13:24:45.258302100 +0000
+@@ -17,7 +17,7 @@
+ //	59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ //
+ 
+-#include "ncl/ncl.h"
++#include "ncl.h"
+ #include "basiccmdline.h"
+ #include <sstream>
+ #include <cassert>
+--- origsrc/ncl-2.1.18/example/compressor/Makefile.am	2010-08-16 18:49:44.000000000 +0000
++++ src/ncl-2.1.18/example/compressor/Makefile.am	2026-12-13 13:24:45.262062500 +0000
+@@ -1,4 +1,4 @@
+-LDADD = @top_builddir@/ncl/libncl.la
++LDADD = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ noinst_PROGRAMS = NEXUSCharacterCompressor
+ NEXUSCharacterCompressor_SOURCES = compressor.cpp
+--- origsrc/ncl-2.1.18/example/compressor/compressor.cpp	2011-08-08 20:44:34.000000000 +0000
++++ src/ncl-2.1.18/example/compressor/compressor.cpp	2026-12-13 13:24:45.260048400 +0000
+@@ -1,8 +1,8 @@
+ #include<string>
+ #include<vector>
+ #include<cassert>
+-#include "ncl/nxscxxdiscretematrix.h"
+-#include "ncl/nxsmultiformat.h"
++#include "nxscxxdiscretematrix.h"
++#include "nxsmultiformat.h"
+ 
+ bool gCullGapped = false;
+ 
+--- origsrc/ncl-2.1.18/example/gapcode/Makefile.am	2010-06-01 13:50:10.000000000 +0000
++++ src/ncl-2.1.18/example/gapcode/Makefile.am	2026-12-13 13:24:45.264075600 +0000
+@@ -1,4 +1,4 @@
+-LDADD       = @top_builddir@/ncl/libncl.la
++LDADD       = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ noinst_PROGRAMS = NEXUSgapcode
+ NEXUSgapcode_SOURCES = gapcode.cpp
+--- origsrc/ncl-2.1.18/example/gapcode/gapcode.cpp	2011-03-16 18:54:50.000000000 +0000
++++ src/ncl-2.1.18/example/gapcode/gapcode.cpp	2026-12-13 13:24:45.262826400 +0000
+@@ -43,10 +43,10 @@
+  * All other code has to do with reading command line arguments and other
+  * 	user-interface concerns.
+  */
+-#include "ncl/ncl.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxspublicblocks.h"
+-#include "ncl/nxsmultiformat.h"
++#include "ncl.h"
++#include "nxsblock.h"
++#include "nxspublicblocks.h"
++#include "nxsmultiformat.h"
+ #include <cassert>
+ using namespace std;
+ long gStrictLevel = 2;
+--- origsrc/ncl-2.1.18/example/nclsimplest/Makefile.am	2009-03-02 22:07:59.000000000 +0000
++++ src/ncl-2.1.18/example/nclsimplest/Makefile.am	2026-12-13 13:24:45.264838000 +0000
+@@ -1,4 +1,4 @@
+-LDADD = @top_builddir@/ncl/libncl.la
++LDADD = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = $(CPPFLAGS) -I@top_srcdir@/ncl
+ noinst_PROGRAMS = nclsimplest
+ nclsimplest_SOURCES = nclsimplest.cpp
+--- origsrc/ncl-2.1.18/example/nclsimplest/nclsimplest.cpp	2010-03-23 19:28:29.000000000 +0000
++++ src/ncl-2.1.18/example/nclsimplest/nclsimplest.cpp	2026-12-13 13:24:45.266089900 +0000
+@@ -1,4 +1,4 @@
+-#include "ncl/ncl.h"
++#include "ncl.h"
+ using namespace std;
+ NxsTaxaBlock	*taxa	= NULL;
+ NxsTreesBlock	*trees	= NULL;
+--- origsrc/ncl-2.1.18/example/ncltest/Makefile.am	2010-06-02 11:34:56.000000000 +0000
++++ src/ncl-2.1.18/example/ncltest/Makefile.am	2026-12-13 13:24:45.266849000 +0000
+@@ -1,4 +1,4 @@
+-LDADD       = @top_builddir@/ncl/libncl.la
++LDADD       = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ noinst_PROGRAMS = ncltest
+ ncltest_SOURCES = ncltest.cpp ncltest.h
+--- origsrc/ncl-2.1.18/example/ncltest/ncltest.cpp	2010-11-17 21:04:57.000000000 +0000
++++ src/ncl-2.1.18/example/ncltest/ncltest.cpp	2026-12-13 13:24:45.266849000 +0000
+@@ -17,7 +17,7 @@
+ //	59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ //
+ 
+-#include "ncl/ncl.h"
++#include "ncl.h"
+ #include "ncltest.h"
+ #include <cassert>
+ using namespace std;
+--- origsrc/ncl-2.1.18/example/normalizer/Makefile.am	2010-08-01 21:37:06.000000000 +0000
++++ src/ncl-2.1.18/example/normalizer/Makefile.am	2026-12-13 13:24:45.268858600 +0000
+@@ -1,4 +1,4 @@
+-LDADD       = @top_builddir@/ncl/libncl.la
++LDADD       = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ bin_PROGRAMS = NEXUSnormalizer NEXUSvalidator NCLconverter
+ noinst_PROGRAMS = NEXUSinspector NEX_us2ml NEXUSunion
+--- origsrc/ncl-2.1.18/example/normalizer/converter.cpp	2011-08-16 03:23:30.000000000 +0000
++++ src/ncl-2.1.18/example/normalizer/converter.cpp	2026-12-13 13:24:45.268858600 +0000
+@@ -45,10 +45,10 @@
+  */
+ 
+ #include <cassert>
+-#include "ncl/ncl.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxspublicblocks.h"
+-#include "ncl/nxsmultiformat.h"
++#include "ncl.h"
++#include "nxsblock.h"
++#include "nxspublicblocks.h"
++#include "nxsmultiformat.h"
+ using namespace std;
+ 
+ void writeAsNexml(PublicNexusReader & nexusReader, ostream & os);
+--- origsrc/ncl-2.1.18/example/normalizer/normalizer.cpp	2011-08-16 02:53:12.000000000 +0000
++++ src/ncl-2.1.18/example/normalizer/normalizer.cpp	2026-12-13 13:24:45.270870900 +0000
+@@ -43,13 +43,13 @@
+  * All other code has to do with reading command line arguments and other
+  * 	user-interface concerns.
+  */
+-#include "ncl/ncl.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxspublicblocks.h"
+-#include "ncl/nxsmultiformat.h"
++#include "ncl.h"
++#include "nxsblock.h"
++#include "nxspublicblocks.h"
++#include "nxsmultiformat.h"
+ #include <cassert>
+ using namespace std;
+-//#include "ncl/nxscxxdiscretematrix.h"
++//#include "nxscxxdiscretematrix.h"
+ 
+ #if defined(TO_NEXML_CONVERTER) && TO_NEXML_CONVERTER
+ 	void	writeAsNexml(PublicNexusReader & nexusReader, ostream & os);
+--- origsrc/ncl-2.1.18/example/normalizer/us2ml.cpp	2010-11-17 21:04:46.000000000 +0000
++++ src/ncl-2.1.18/example/normalizer/us2ml.cpp	2026-12-13 13:24:45.270870900 +0000
+@@ -19,9 +19,9 @@
+ 
+ #include <cstdio>
+ #include <cassert>
+-#include "ncl/ncl.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxspublicblocks.h"
++#include "ncl.h"
++#include "nxsblock.h"
++#include "nxspublicblocks.h"
+ #if defined HAVE_CONFIG
+ #	include "config.h"
+ #endif
+--- origsrc/ncl-2.1.18/example/patristic/Makefile.am	2009-02-14 23:17:44.000000000 +0000
++++ src/ncl-2.1.18/example/patristic/Makefile.am	2026-12-13 13:24:45.272885800 +0000
+@@ -1,4 +1,4 @@
+-LDADD       = @top_builddir@/ncl/libncl.la
++LDADD       = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ noinst_PROGRAMS = patristicmat
+ patristicmat_SOURCES = patristic.cpp
+--- origsrc/ncl-2.1.18/example/patristic/patristic.cpp	2010-03-23 19:33:34.000000000 +0000
++++ src/ncl-2.1.18/example/patristic/patristic.cpp	2026-12-13 13:24:45.273892200 +0000
+@@ -30,12 +30,12 @@
+  *			$ diff outOrig.nex outSecond.nex
+  *		and find no differences.
+  */
+-#include "ncl/ncl.h"
++#include "ncl.h"
+ #include <iostream>
+ #include <climits>
+ #include <cassert>
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxspublicblocks.h"
++#include "nxsblock.h"
++#include "nxspublicblocks.h"
+ using namespace std;
+ 
+ static long gStrictLevel = 1;
+--- origsrc/ncl-2.1.18/example/phylobaseinterface/Makefile.am	2010-06-01 13:51:00.000000000 +0000
++++ src/ncl-2.1.18/example/phylobaseinterface/Makefile.am	2026-12-13 13:24:45.273892200 +0000
+@@ -1,4 +1,4 @@
+-LDADD       = @top_builddir@/ncl/libncl.la
++LDADD       = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ noinst_PROGRAMS = PhylobaseNCLInterfaceExample
+ 
+--- origsrc/ncl-2.1.18/example/phylobaseinterface/NCLInterface.cpp	2010-11-17 21:08:03.000000000 +0000
++++ src/ncl-2.1.18/example/phylobaseinterface/NCLInterface.cpp	2026-12-13 13:24:45.275908600 +0000
+@@ -21,7 +21,7 @@
+ //	59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ //
+ 
+-#include <ncl/ncl.h>
++#include "ncl.h"
+ #include "NCLInterface.h"
+ 
+ #include <iostream>
+--- origsrc/ncl-2.1.18/example/phylobaseinterface/NCLInterface.h	2010-05-18 14:38:28.000000000 +0000
++++ src/ncl-2.1.18/example/phylobaseinterface/NCLInterface.h	2026-12-13 13:24:45.275908600 +0000
+@@ -57,10 +57,10 @@ std::string GetRStringLiteral(const std:
+ 
+ 
+  */
+-#include "ncl/ncl.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxspublicblocks.h"
+-#include "ncl/nxsmultiformat.h"
++#include "ncl.h"
++#include "nxsblock.h"
++#include "nxspublicblocks.h"
++#include "nxsmultiformat.h"
+ #include <cassert>
+ 
+ using namespace std;
+--- origsrc/ncl-2.1.18/example/splitsinfile/Makefile.am	2010-03-07 04:35:07.000000000 +0000
++++ src/ncl-2.1.18/example/splitsinfile/Makefile.am	2026-12-13 13:24:45.277926200 +0000
+@@ -1,4 +1,4 @@
+-LDADD       = @top_builddir@/ncl/libncl.la
++LDADD       = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ noinst_PROGRAMS = NEXUStosplits majrule
+ noinst_HEADERS = splitsstructs.h
+--- origsrc/ncl-2.1.18/example/splitsinfile/splitsinfile.cpp	2010-03-23 19:34:13.000000000 +0000
++++ src/ncl-2.1.18/example/splitsinfile/splitsinfile.cpp	2026-12-13 13:24:45.277926200 +0000
+@@ -43,10 +43,10 @@
+  * All other code has to do with reading command line arguments and other
+  * 	user-interface concerns.
+  */
+-#include "ncl/ncl.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxspublicblocks.h"
+-#include "ncl/nxsmultiformat.h"
++#include "ncl.h"
++#include "nxsblock.h"
++#include "nxspublicblocks.h"
++#include "nxsmultiformat.h"
+ #include <cassert>
+ 
+ #include "splitsstructs.h"
+--- origsrc/ncl-2.1.18/example/splitsinfile/splitsstructs.h	2010-03-09 21:03:57.000000000 +0000
++++ src/ncl-2.1.18/example/splitsinfile/splitsstructs.h	2026-12-13 13:24:45.277926200 +0000
+@@ -5,8 +5,8 @@
+ #include <sstream>
+ #include <cassert>
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxstreesblock.h"
++#include "nxsdefs.h"
++#include "nxstreesblock.h"
+ class NxsTaxaBlockAPI;
+ class SplitInfo
+ {
+--- origsrc/ncl-2.1.18/example/subsetter/Makefile.am	2010-03-31 14:37:31.000000000 +0000
++++ src/ncl-2.1.18/example/subsetter/Makefile.am	2026-12-13 13:24:45.279943300 +0000
+@@ -1,4 +1,4 @@
+-LDADD = @top_builddir@/ncl/libncl.la
++LDADD = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ noinst_PROGRAMS = NEXUSsubsetter
+ NEXUSsubsetter_SOURCES = subsetter.cpp
+--- origsrc/ncl-2.1.18/example/subsetter/subsetter.cpp	2010-03-31 21:24:52.000000000 +0000
++++ src/ncl-2.1.18/example/subsetter/subsetter.cpp	2026-12-13 13:24:45.279943300 +0000
+@@ -1,7 +1,7 @@
+ #include<string>
+ #include<vector>
+ #include<cassert>
+-#include "ncl/nxsmultiformat.h"
++#include "nxsmultiformat.h"
+ 
+ 
+ 
+--- origsrc/ncl-2.1.18/example/translate/Makefile.am	2010-06-01 13:51:10.000000000 +0000
++++ src/ncl-2.1.18/example/translate/Makefile.am	2026-12-13 13:24:45.281961700 +0000
+@@ -1,4 +1,4 @@
+-LDADD       = @top_builddir@/ncl/libncl.la
++LDADD       = @top_builddir@/ncl/libncl-nexus.la
+ AM_CPPFLAGS = -I@top_srcdir@/ncl
+ noinst_PROGRAMS = NEXUStranslate
+ NEXUStranslate_SOURCES = translateNuc.cpp
+--- origsrc/ncl-2.1.18/example/translate/translateNuc.cpp	2010-03-23 22:08:34.000000000 +0000
++++ src/ncl-2.1.18/example/translate/translateNuc.cpp	2026-12-13 13:24:45.283977100 +0000
+@@ -43,10 +43,10 @@
+  * All other code has to do with reading command line arguments and other
+  * 	user-interface concerns.
+  */
+-#include "ncl/ncl.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxspublicblocks.h"
+-#include "ncl/nxsmultiformat.h"
++#include "ncl.h"
++#include "nxsblock.h"
++#include "nxspublicblocks.h"
++#include "nxsmultiformat.h"
+ #include <cassert>
+ using namespace std;
+ long gStrictLevel = 2;
+--- origsrc/ncl-2.1.18/ncl/Makefile.am	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/Makefile.am	2026-12-13 13:24:45.283977100 +0000
+@@ -1,9 +1,9 @@
+-pkglib_LTLIBRARIES = libncl.la
+-libncl_ladir = $(includedir)/ncl
+-libncl_la_LDFLAGS = -release @PACKAGE_VERSION@
++lib_LTLIBRARIES = libncl-nexus.la
++libncl_nexus_ladir = $(includedir)/ncl-nexus
++libncl_nexus_la_LDFLAGS = -no-undefined -release @PACKAGE_VERSION@
+ 
+ 
+-libncl_la_HEADERS = \
++libncl_nexus_la_HEADERS = \
+ 	ncl.h \
+ 	nxsallocatematrix.h \
+ 	nxsassumptionsblock.h \
+@@ -30,7 +30,7 @@ libncl_la_HEADERS = \
+ 	nxsunalignedblock.h \
+ 	nxsutilcopy.h
+ 
+-libncl_la_SOURCES = \
++libncl_nexus_la_SOURCES = \
+ 	nxsassumptionsblock.cpp \
+ 	nxsblock.cpp \
+ 	nxscharactersblock.cpp \
+--- origsrc/ncl-2.1.18/ncl/ncl.h	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/ncl.h	2026-12-13 13:24:45.283977100 +0000
+@@ -75,23 +75,23 @@
+ 
+ #endif
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsstring.h"
+-#include "ncl/nxsexception.h"
+-#include "ncl/nxstoken.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxsreader.h"
+-#include "ncl/nxssetreader.h"
+-#include "ncl/nxstaxablock.h"
+-#include "ncl/nxstreesblock.h"
+-#include "ncl/nxsdistancedatum.h"
+-#include "ncl/nxsdistancesblock.h"
+-#include "ncl/nxsdiscretedatum.h"
+-#include "ncl/nxscharactersblock.h"
+-#include "ncl/nxsassumptionsblock.h"
+-#include "ncl/nxsdatablock.h"
+-#include "ncl/nxsunalignedblock.h"
+-#include "ncl/nxspublicblocks.h"
+-#include "ncl/nxsmultiformat.h"
++#include "nxsdefs.h"
++#include "nxsstring.h"
++#include "nxsexception.h"
++#include "nxstoken.h"
++#include "nxsblock.h"
++#include "nxsreader.h"
++#include "nxssetreader.h"
++#include "nxstaxablock.h"
++#include "nxstreesblock.h"
++#include "nxsdistancedatum.h"
++#include "nxsdistancesblock.h"
++#include "nxsdiscretedatum.h"
++#include "nxscharactersblock.h"
++#include "nxsassumptionsblock.h"
++#include "nxsdatablock.h"
++#include "nxsunalignedblock.h"
++#include "nxspublicblocks.h"
++#include "nxsmultiformat.h"
+ 
+ #endif
+--- origsrc/ncl-2.1.18/ncl/nxsallocatematrix.h	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsallocatematrix.h	2026-12-13 13:24:45.285995500 +0000
+@@ -21,7 +21,7 @@
+ #if !defined (NXS_ALLOCATE_MATRIX_H)
+ # define NXS_ALLOCATE_MATRIX_H
+ 
+-#include "ncl/nxsdefs.h"
++#include "nxsdefs.h"
+ 
+ template<typename T>
+ T *** NewThreeDArray(unsigned f , unsigned s , unsigned t);
+--- origsrc/ncl-2.1.18/ncl/nxsassumptionsblock.cpp	2011-08-18 22:32:02.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsassumptionsblock.cpp	2026-12-13 13:24:45.288011900 +0000
+@@ -19,9 +19,9 @@
+ #include <iomanip>
+ #include <climits>
+ 
+-#include "ncl/nxsassumptionsblock.h"
+-#include "ncl/nxssetreader.h"
+-#include "ncl/nxsreader.h"
++#include "nxsassumptionsblock.h"
++#include "nxssetreader.h"
++#include "nxsreader.h"
+ using namespace std;
+ 
+ class BogusToIndMapper: public NxsLabelToIndicesMapper
+--- origsrc/ncl-2.1.18/ncl/nxsassumptionsblock.h	2012-03-08 21:02:11.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsassumptionsblock.h	2026-12-13 13:24:45.288011900 +0000
+@@ -22,11 +22,11 @@
+ 
+ #include <vector>
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxstreesblock.h"
+-#include "ncl/nxscharactersblock.h"
+-#include "ncl/nxstaxablock.h"
++#include "nxsdefs.h"
++#include "nxsblock.h"
++#include "nxstreesblock.h"
++#include "nxscharactersblock.h"
++#include "nxstaxablock.h"
+ 
+ class NxsCharactersBlockAPI;
+ class NxsTaxaBlockAPI;
+--- origsrc/ncl-2.1.18/ncl/nxsblock.cpp	2011-08-18 21:53:31.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsblock.cpp	2026-12-13 13:24:45.289778500 +0000
+@@ -17,9 +17,9 @@
+ //	59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ //
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxsreader.h"
++#include "nxsdefs.h"
++#include "nxsblock.h"
++#include "nxsreader.h"
+ #include <cstdlib>
+ using namespace std;
+ 
+--- origsrc/ncl-2.1.18/ncl/nxsblock.h	2011-08-16 02:39:34.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsblock.h	2026-12-13 13:24:45.290291000 +0000
+@@ -20,9 +20,9 @@
+ #define NCL_NXSBLOCK_H
+ 
+ #include <vector>
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsexception.h"
+-#include "ncl/nxstoken.h"
++#include "nxsdefs.h"
++#include "nxsexception.h"
++#include "nxstoken.h"
+ 
+ class NxsReader;
+ class NxsBlock;
+--- origsrc/ncl-2.1.18/ncl/nxscharactersblock.cpp	2011-08-18 22:33:12.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxscharactersblock.cpp	2026-12-13 13:24:45.292301700 +0000
+@@ -23,10 +23,10 @@
+ #include <iomanip>
+ #include <climits>
+ 
+-#include "ncl/nxscharactersblock.h"
+-#include "ncl/nxsreader.h"
+-#include "ncl/nxsassumptionsblock.h"
+-#include "ncl/nxssetreader.h"
++#include "nxscharactersblock.h"
++#include "nxsreader.h"
++#include "nxsassumptionsblock.h"
++#include "nxssetreader.h"
+ #include <algorithm>
+ #include <iterator>
+ using namespace std;
+--- origsrc/ncl-2.1.18/ncl/nxscharactersblock.h	2011-06-26 13:04:58.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxscharactersblock.h	2026-12-13 13:24:45.293805700 +0000
+@@ -24,9 +24,9 @@
+ #include <cfloat>
+ #include <climits>
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsdiscretedatum.h"
+-#include "ncl/nxstaxablock.h"
++#include "nxsdefs.h"
++#include "nxsdiscretedatum.h"
++#include "nxstaxablock.h"
+ 
+ 
+ class NxsTaxaBlockAPI;
+--- origsrc/ncl-2.1.18/ncl/nxscxxdiscretematrix.cpp	2011-11-20 15:48:28.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxscxxdiscretematrix.cpp	2026-12-13 13:24:45.294316800 +0000
+@@ -17,8 +17,8 @@
+ //	59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ //
+ #include <iterator>
+-#include "ncl/nxscxxdiscretematrix.h"
+-#include "ncl/nxsutilcopy.h"
++#include "nxscxxdiscretematrix.h"
++#include "nxsutilcopy.h"
+ #include <cassert>
+ using std::string;
+ using std::vector;
+--- origsrc/ncl-2.1.18/ncl/nxscxxdiscretematrix.h	2011-08-08 20:41:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxscxxdiscretematrix.h	2026-12-13 13:24:45.295819000 +0000
+@@ -23,10 +23,10 @@
+ 
+ #include <string>
+ #include <vector>
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsallocatematrix.h"
+-#include "ncl/nxscharactersblock.h"
+-#include "ncl/nxscdiscretematrix.h"
++#include "nxsdefs.h"
++#include "nxsallocatematrix.h"
++#include "nxscharactersblock.h"
++#include "nxscdiscretematrix.h"
+ 
+ class NxsCharacterPattern;
+ 	/**
+--- origsrc/ncl-2.1.18/ncl/nxsdatablock.cpp	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsdatablock.cpp	2026-12-13 13:24:45.296328400 +0000
+@@ -17,7 +17,7 @@
+ //	59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ //
+ 
+-#include "ncl/nxsdatablock.h"
++#include "nxsdatablock.h"
+ 
+ /*!
+ 	Sets `NCL_BLOCKTYPE_ATTR_NAME' to "DATA" and `newtaxa' to true, and calls the base class (NxsCharactersBlock) constructor.
+--- origsrc/ncl-2.1.18/ncl/nxsdatablock.h	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsdatablock.h	2026-12-13 13:24:45.297833900 +0000
+@@ -20,7 +20,7 @@
+ #ifndef NCL_NXSDATABLOCK_H
+ #define NCL_NXSDATABLOCK_H
+ 
+-#include "ncl/nxscharactersblock.h"
++#include "nxscharactersblock.h"
+ /*!
+ 	This class handles reading and storage for the NEXUS block DATA. It is derived from the NxsCharactersBlock class,
+ 	and differs from NxsCharactersBlock only in name and the fact that `newtaxa' is initially true rather than false.
+--- origsrc/ncl-2.1.18/ncl/nxsdistancesblock.cpp	2011-08-18 22:33:49.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsdistancesblock.cpp	2026-12-13 13:24:45.298338000 +0000
+@@ -20,8 +20,8 @@
+ #include <climits>
+ #include <cstdlib>
+ 
+-#include "ncl/nxsdistancesblock.h"
+-#include "ncl/nxsreader.h"
++#include "nxsdistancesblock.h"
++#include "nxsreader.h"
+ using namespace std;
+ 
+ 
+--- origsrc/ncl-2.1.18/ncl/nxsdistancesblock.h	2011-08-18 22:34:06.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsdistancesblock.h	2026-12-13 13:24:45.298338000 +0000
+@@ -20,9 +20,9 @@
+ #ifndef NCL_NXSDISTANCESBLOCK_H
+ #define NCL_NXSDISTANCESBLOCK_H
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxstaxablock.h"
+-#include "ncl/nxsdistancedatum.h"
++#include "nxsdefs.h"
++#include "nxstaxablock.h"
++#include "nxsdistancedatum.h"
+ 
+ /*!
+ 	This class handles reading and storage for the NEXUS block DISTANCES. It overrides the member functions Read and
+--- origsrc/ncl-2.1.18/ncl/nxsexception.cpp	2011-08-18 22:34:18.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsexception.cpp	2026-12-13 13:24:45.300347400 +0000
+@@ -17,8 +17,8 @@
+ //	59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ //
+ 
+-#include "ncl/nxsexception.h"
+-#include "ncl/nxstoken.h"
++#include "nxsexception.h"
++#include "nxstoken.h"
+ 
+ using namespace std;
+ /*!
+--- origsrc/ncl-2.1.18/ncl/nxsexception.h	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsexception.h	2026-12-13 13:24:45.300347400 +0000
+@@ -20,7 +20,7 @@
+ #ifndef NCL_NXSEXCEPTION_H
+ #define NCL_NXSEXCEPTION_H
+ 
+-#include "ncl/nxsstring.h"
++#include "nxsstring.h"
+ 
+ class NxsToken;
+ class ProcessedNxsToken;
+--- origsrc/ncl-2.1.18/ncl/nxsmultiformat.cpp	2011-07-11 21:40:20.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsmultiformat.cpp	2026-12-13 13:24:45.302356600 +0000
+@@ -47,8 +47,8 @@
+ #include <cassert>
+ #include <fstream>
+ #include <algorithm>
+-#include "ncl/nxsmultiformat.h"
+-#include "ncl/nxsstring.h"
++#include "nxsmultiformat.h"
++#include "nxsstring.h"
+ 
+ const unsigned MAX_BUFFER_SIZE = 0x80000;
+ 
+--- origsrc/ncl-2.1.18/ncl/nxsmultiformat.h	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsmultiformat.h	2026-12-13 13:24:45.302356600 +0000
+@@ -21,8 +21,8 @@
+ #define NCL_NXSMULTIFORMAT_H
+ #include <iostream>
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxspublicblocks.h"
++#include "nxsdefs.h"
++#include "nxspublicblocks.h"
+ class FileToCharBuffer;
+ /*!
+ 	A special class of PublicNexusReader, that can parse
+--- origsrc/ncl-2.1.18/ncl/nxspublicblocks.cpp	2011-07-11 21:39:54.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxspublicblocks.cpp	2026-12-13 13:24:45.304365900 +0000
+@@ -21,8 +21,8 @@
+ 
+ #include <istream>
+ #include <fstream>
+-#include "ncl/nxspublicblocks.h"
+-#include "ncl/nxsreader.h"
++#include "nxspublicblocks.h"
++#include "nxsreader.h"
+ using namespace std;
+ 
+ 
+--- origsrc/ncl-2.1.18/ncl/nxspublicblocks.h	2011-11-29 19:33:36.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxspublicblocks.h	2026-12-13 13:24:45.304365900 +0000
+@@ -20,17 +20,17 @@
+ #define NCL_NXSPUBLICBLOCKS_H
+ 
+ #include <vector>
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsblock.h"
+-#include "ncl/nxsassumptionsblock.h"
+-#include "ncl/nxscharactersblock.h"
+-#include "ncl/nxsdatablock.h"
+-#include "ncl/nxsdistancesblock.h"
+-#include "ncl/nxstaxablock.h"
+-#include "ncl/nxstaxaassociationblock.h"
+-#include "ncl/nxstreesblock.h"
+-#include "ncl/nxsunalignedblock.h"
+-#include "ncl/nxsreader.h"
++#include "nxsdefs.h"
++#include "nxsblock.h"
++#include "nxsassumptionsblock.h"
++#include "nxscharactersblock.h"
++#include "nxsdatablock.h"
++#include "nxsdistancesblock.h"
++#include "nxstaxablock.h"
++#include "nxstaxaassociationblock.h"
++#include "nxstreesblock.h"
++#include "nxsunalignedblock.h"
++#include "nxsreader.h"
+ 
+ class NxsStoreTokensBlockReader
+ 	: public NxsBlock
+--- origsrc/ncl-2.1.18/ncl/nxsreader.cpp	2011-11-29 19:32:07.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsreader.cpp	2026-12-13 13:24:45.305672500 +0000
+@@ -23,11 +23,11 @@
+ #include <climits>
+ #include <sstream>
+ #include <iterator>
+-#include "ncl/nxsreader.h"
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxscharactersblock.h"
+-#include "ncl/nxstaxablock.h"
+-#include "ncl/nxstreesblock.h"
++#include "nxsreader.h"
++#include "nxsdefs.h"
++#include "nxscharactersblock.h"
++#include "nxstaxablock.h"
++#include "nxstreesblock.h"
+ 
+ using namespace std;
+ 
+--- origsrc/ncl-2.1.18/ncl/nxsreader.h	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsreader.h	2026-12-13 13:24:45.305672500 +0000
+@@ -20,10 +20,10 @@
+ #ifndef NCL_NXSREADER_H
+ #define NCL_NXSREADER_H
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsstring.h"
+-#include "ncl/nxsexception.h"
+-#include "ncl/nxstoken.h"
++#include "nxsdefs.h"
++#include "nxsstring.h"
++#include "nxsexception.h"
++#include "nxstoken.h"
+ 
+ class NxsBlock;
+ class NxsBlockFactory;
+--- origsrc/ncl-2.1.18/ncl/nxssetreader.cpp	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxssetreader.cpp	2026-12-13 13:24:45.307645300 +0000
+@@ -17,8 +17,8 @@
+ //	59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ //
+ #include <climits>
+-#include "ncl/nxssetreader.h"
+-#include "ncl/nxstoken.h"
++#include "nxssetreader.h"
++#include "nxstoken.h"
+ #include <algorithm>
+ #include <iterator>
+ using namespace std;
+--- origsrc/ncl-2.1.18/ncl/nxssetreader.h	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxssetreader.h	2026-12-13 13:24:45.307645300 +0000
+@@ -20,8 +20,8 @@
+ #ifndef NCL_NXSSETREADER_H
+ #define NCL_NXSSETREADER_H
+ #include <sstream>
+-#include "ncl/nxstoken.h"
+-#include "ncl/nxsblock.h"
++#include "nxstoken.h"
++#include "nxsblock.h"
+ /*!
+ 	A class for reading NEXUS set objects and storing them in a set of int values. The NxsUnsignedSet `nxsset' will be
+ 	cleared, and `nxsset' will be built up as the set is read, with each element in the list storing a
+--- origsrc/ncl-2.1.18/ncl/nxsstring.cpp	2011-11-06 17:53:01.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsstring.cpp	2026-12-13 13:24:45.309657600 +0000
+@@ -21,8 +21,8 @@
+ #include <cmath>
+ #include <cfloat>
+ #include <cstdlib>
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsstring.h"
++#include "nxsdefs.h"
++#include "nxsstring.h"
+ 
+ using namespace std;
+ 
+--- origsrc/ncl-2.1.18/ncl/nxsstring.h	2011-11-06 17:52:35.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsstring.h	2026-12-13 13:24:45.309657600 +0000
+@@ -26,7 +26,7 @@
+ #include <functional>
+ #include <ostream>
+ #include <string>
+-#include "ncl/nxsdefs.h"
++#include "nxsdefs.h"
+ 
+ 
+ 
+--- origsrc/ncl-2.1.18/ncl/nxstaxaassociationblock.cpp	2011-08-04 16:39:27.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxstaxaassociationblock.cpp	2026-12-13 13:24:45.311669300 +0000
+@@ -22,8 +22,8 @@
+ #include <climits>
+ #include <cstdlib>
+ 
+-#include "ncl/nxstaxaassociationblock.h"
+-#include "ncl/nxsreader.h"
++#include "nxstaxaassociationblock.h"
++#include "nxsreader.h"
+ 
+ using namespace std;
+ 
+--- origsrc/ncl-2.1.18/ncl/nxstaxaassociationblock.h	2011-05-25 16:49:05.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxstaxaassociationblock.h	2026-12-13 13:24:45.312450700 +0000
+@@ -19,8 +19,8 @@
+ #ifndef NCL_NXSTAXAASSOCIATIONBLOCK_H
+ #define NCL_NXSTAXAASSOCIATIONBLOCK_H
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxstaxablock.h"
++#include "nxsdefs.h"
++#include "nxstaxablock.h"
+ 
+ /*! 
+ */
+--- origsrc/ncl-2.1.18/ncl/nxstaxablock.cpp	2011-08-18 21:58:08.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxstaxablock.cpp	2026-12-13 13:24:45.313681600 +0000
+@@ -17,8 +17,8 @@
+ //	59 Temple Place, Suite 330, Boston, MA 02111-1307 USA
+ //
+ #include <climits>
+-#include "ncl/nxstaxablock.h"
+-#include "ncl/nxsreader.h"
++#include "nxstaxablock.h"
++#include "nxsreader.h"
+ 
+ using namespace std;
+ 
+--- origsrc/ncl-2.1.18/ncl/nxstaxablock.h	2011-06-26 13:12:48.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxstaxablock.h	2026-12-13 13:24:45.314476500 +0000
+@@ -19,8 +19,8 @@
+ #ifndef NCL_NXSTAXABLOCK_H
+ #define NCL_NXSTAXABLOCK_H
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxsblock.h"
++#include "nxsdefs.h"
++#include "nxsblock.h"
+ 
+ /*! This abstract class describes the interface that every block that wants to serve
+ 	as a reader of NEXUS TAXA blocks should fulfill.
+--- origsrc/ncl-2.1.18/ncl/nxstoken.cpp	2011-08-04 16:39:48.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxstoken.cpp	2026-12-13 13:24:45.315695800 +0000
+@@ -19,7 +19,7 @@
+ #include <cstdlib>
+ #include <cassert>
+ #include <sstream>
+-#include "ncl/nxstoken.h"
++#include "nxstoken.h"
+ 
+ using namespace std;
+ 
+--- origsrc/ncl-2.1.18/ncl/nxstoken.h	2011-08-04 16:40:13.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxstoken.h	2026-12-13 13:24:45.316503000 +0000
+@@ -20,7 +20,7 @@
+ #ifndef NCL_NXSTOKEN_H
+ #define NCL_NXSTOKEN_H
+ 
+-#include "ncl/nxsexception.h"
++#include "nxsexception.h"
+ class NxsToken;
+ 
+ class NxsX_UnexpectedEOF: public NxsException
+--- origsrc/ncl-2.1.18/ncl/nxstreesblock.cpp	2011-08-18 22:00:53.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxstreesblock.cpp	2026-12-13 13:24:45.317708200 +0000
+@@ -20,8 +20,8 @@
+ #include <sstream>
+ #include <stack>
+ 
+-#include "ncl/nxstreesblock.h"
+-#include "ncl/nxsreader.h"
++#include "nxstreesblock.h"
++#include "nxsreader.h"
+ using namespace std;
+ #define REGRESSION_TESTING_GET_TRANS_TREE_DESC 0
+ #define DEBUGGING_TREES_BLOCK 0
+--- origsrc/ncl-2.1.18/ncl/nxstreesblock.h	2011-08-16 02:46:29.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxstreesblock.h	2026-12-13 13:24:45.318528500 +0000
+@@ -21,8 +21,8 @@
+ #define NCL_NXSTREESBLOCK_H
+ #include <climits>
+ #include <cfloat>
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxstaxablock.h"
++#include "nxsdefs.h"
++#include "nxstaxablock.h"
+ 
+ class NxsTreesBlockAPI
+   : public NxsBlock, public NxsLabelToIndicesMapper
+--- origsrc/ncl-2.1.18/ncl/nxsunalignedblock.cpp	2011-08-18 22:02:59.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsunalignedblock.cpp	2026-12-13 13:24:45.319720800 +0000
+@@ -18,8 +18,8 @@
+ //
+ 
+ #include <climits>
+-#include "ncl/nxsunalignedblock.h"
+-#include "ncl/nxsreader.h"
++#include "nxsunalignedblock.h"
++#include "nxsreader.h"
+ using namespace std;
+ 
+ //@POL Note: This file is not yet ready for use (Paul Lewis, 19-May-2007)
+--- origsrc/ncl-2.1.18/ncl/nxsunalignedblock.h	2011-06-14 21:31:02.000000000 +0000
++++ src/ncl-2.1.18/ncl/nxsunalignedblock.h	2026-12-13 13:24:45.320554600 +0000
+@@ -20,9 +20,9 @@
+ #ifndef NCL_NXSUNALIGNEDBLOCK_H
+ #define NCL_NXSUNALIGNEDBLOCK_H
+ 
+-#include "ncl/nxsdefs.h"
+-#include "ncl/nxstaxablock.h"
+-#include "ncl/nxscharactersblock.h"
++#include "nxsdefs.h"
++#include "nxstaxablock.h"
++#include "nxscharactersblock.h"
+ //@POL Note: This file is not yet ready for use (Paul Lewis, 19-May-2007)
+ 
+ class NxsTaxaBlockAPI;
+--- origsrc/ncl-2.1.18/nclv2.1.pc.in	2009-03-30 01:25:53.000000000 +0000
++++ src/ncl-2.1.18/nclv2.1.pc.in	2026-12-13 13:24:45.321479000 +0000
+@@ -5,8 +5,8 @@ includedir=@includedir@
+ 
+ Name: NCL
+ Description: NCL is a general purpose library for handling Nexus and other common formats used in phyloinformatics.
+-Version: 2.1
+-Libs: -L${libdir}/ncl -llibncl.la
+-Cflags: -I${includedir}/ncl
++Version: @VERSION@
++Libs: -L${libdir} -lncl-nexus
++Cflags: -I${includedir}/ncl-nexus
+ 
+ 
+--- origsrc/ncl-2.1.18/swig/Makefile.am	2009-03-13 14:49:14.000000000 +0000
++++ src/ncl-2.1.18/swig/Makefile.am	2026-12-13 13:24:45.321479000 +0000
+@@ -5,8 +5,8 @@ pkgpython_PYTHON = nclwrapper.py
+ pkgpyexec_LTLIBRARIES = _nclwrapper.la
+ _nclwrap_la_SOURCES = $(srcdir)/ncl_wrap.cpp $(SWIG_SOURCES)
+ _nclwrap_la_CPPFLAGS = $(SWIG_PYTHON_CPPFLAGS) -I$(top_srcdir)/ncl
+-_nclwrap_la_LDFLAGS = -module
+-_nclwrap_la_LIBADD = ../ncl/libncl.la
++_nclwrap_la_LDFLAGS = -no-undefined  -avoid-version -module
++_nclwrap_la_LIBADD = ../ncl/libncl-nexus.la
+ 
+ ncl_wrap.cpp : $(SWIG_FILES)
+ 	 $(SWIG) $(SWIG_PYTHON_OPT) -DNCL_COULD_BE_CONST=const -DNCL_CONST_FUNCS -I$(top_srcdir) -I$(top_srcdir)/ncl -o $@ $<
+--- origsrc/ncl-2.1.18/test/roundTripNCLTest.py	2010-04-06 20:07:10.000000000 +0000
++++ src/ncl-2.1.18/test/roundTripNCLTest.py	2026-12-13 13:24:45.323500400 +0000
+@@ -4,7 +4,7 @@ import os
+ import subprocess
+ import filecmp
+ import itertools
+-import cStringIO
++from io import StringIO
+ import shutil
+ 
+ def runTest(inArgPath,
+@@ -36,7 +36,7 @@ def runTest(inArgPath,
+         inFiles = [os.path.basename(inArgPath)]
+ 
+     if not inFiles:
+-        print >>sys.stderr, "No files to test (looking for " + " ".join(fileNamePatterns) + " files)"
++        print("No files to test (looking for " + " ".join(fileNamePatterns) + " files)", file=sys.stderr)
+         sys.exit(0)
+ 
+     if compareOut:
+@@ -98,22 +98,22 @@ def runTest(inArgPath,
+             if copyOutput and pRep == 0:
+                 shutil.copy2(tf, expectedOut)
+             elif compareOut:
+-                e = file(expectedOut, "rU")
+-                o = file(tf, "rU")
++                e = open(expectedOut, "r")
++                o = open(tf, "r")
+                 eit = iter(e)
+                 oit = iter(o)
+                 n = 1
+                 while True:
+                     try:
+-                        eLine = eit.next()
++                        eLine = next(eit)
+                         try:
+-                            oLine = oit.next()
++                            oLine = next(oit)
+                         except StopIteration:
+                             oLine = ""
+                     except StopIteration:
+                         eLine = ""
+                         try:
+-                            oLine = oit.next()
++                            oLine = next(oit)
+                         except StopIteration:
+                             break
+                     if eLine != oLine:
+@@ -123,14 +123,14 @@ def runTest(inArgPath,
+                         sys.exit(basicMsg + fileInfo + diff)
+                 e.close()
+                 o.close()
+-                print >>sys.stderr, sys.argv[0], ": Call to", normalizer, "succeeded for", inFile
++                print(sys.argv[0], ": Call to", normalizer, "succeeded for", inFile, file=sys.stderr)
+             if os.path.exists(tf):
+                 os.remove(tf)
+ 
+ 
+ from optparse import OptionParser
+ usage = "%prog [options] <path to normalizer> <input dir> <expected output dir>"
+-parser = OptionParser(usage=usage, add_help_option=True, version = 0.2, description="Tool for using NCL's normalizer to test NCL functionality by comparing round trip output to expected output")
++parser = OptionParser(usage=usage, add_help_option=True, version = "0.2", description="Tool for using NCL's normalizer to test NCL functionality by comparing round trip output to expected output")
+ parser.add_option("-a", "--auto",
+               dest="auto",
+               default=False,
+@@ -201,7 +201,7 @@ if options.auto:
+             sys.exit(m)
+         print(m + " Test stepped skipped.")
+         sys.exit(0)
+-    resourceFileStream = open(resourceFilePath, "rU")
++    resourceFileStream = open(resourceFilePath, "r")
+ else:
+     if len(args) != 3:
+         if not options.invalid:
+@@ -219,7 +219,7 @@ else:
+         fs = "%s\n%s\n" % (args[1], args[2])
+     else:
+         fs = "%s\n" % (args[1])
+-    resourceFileStream = cStringIO.StringIO(fs)
++    resourceFileStream = StringIO(fs)
+ normalizer = os.path.abspath(args[0])
+ if not os.path.exists(normalizer):
+     sys.exit(normalizer + " does not exist")
+@@ -230,13 +230,13 @@ try:
+     while True:
+         inputParentPath = "#"
+         while len(inputParentPath) < 1 or inputParentPath.strip().startswith("#"):
+-            inputParentPath = lineIter.next().strip()
++            inputParentPath = next(lineIter).strip()
+         if options.invalid:
+             outputParentPath = None
+         else:
+             outputParentPath = "#"
+             while  len(outputParentPath) < 1 or outputParentPath.strip().startswith("#"):
+-                outputParentPath = lineIter.next().strip()
++                outputParentPath = next(lineIter).strip()
+         #print "next round: ", inputParentPath,"\n ", outputParentPath
+         if options.x:
+             extra_args = ['-x']

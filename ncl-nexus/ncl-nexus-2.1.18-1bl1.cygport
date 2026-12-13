@@ -1,0 +1,45 @@
+HOMEPAGE="https://ncl.sourceforge.net/"
+SRC_URI="mirror://sourceforge/ncl/ncl-${PV}.tar.gz"
+SRC_DIR="ncl-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="C++ library for parsing NEXUS files"
+DESCRIPTION="The Nexus Class Library (NCL) is a C++ library for interpreting
+data files created according to the NEXUS file format used in phylogenetic
+systematics and molecular evolution."
+
+LICENSE="BSD-2-Clause OR GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause OR GPL-2.0-or-later"
+LICENSE_URI="BSDLicense.txt COPYING"
+
+DOCS="
+	BSDLicense.txt
+"
+
+CYGCONF_ARGS="
+	--with-constfuncs=yes
+"
+
+DIFF_EXCLUDES="
+	Makefile
+"
+
+PKG_NAMES="
+	ncl-nexus
+	libncl-nexus${PV}
+	libncl-nexus-devel
+"
+ncl_nexus_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libncl_nexus2_1_18_CONTENTS="
+	usr/bin/cygncl-nexus-2-1-18.dll
+"
+libncl_nexus_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+ncl_nexus_SUMMARY="${SUMMARY} (utilities)"
+libncl_nexus2_1_18_SUMMARY="${SUMMARY} (runtime)"
+libncl_nexus_devel_SUMMARY="${SUMMARY} (development)"

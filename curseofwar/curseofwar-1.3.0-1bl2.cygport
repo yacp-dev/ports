@@ -1,0 +1,40 @@
+HOMEPAGE="https://github.com/a-nikolaev/${PN}"
+SRC_URI="https://github.com/a-nikolaev/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Games"
+SUMMARY="Fast-paced action strategy game"
+DESCRIPTION="Curse of War is a fast-paced action strategy game for Linux
+originally implemented using ncurses user interface."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libncurses-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake VERSION=${PV}
+}
+
+src_test()
+{
+	cd ${B}
+	# -v prints the version and exits 1 (get_options returns 1)
+	local rc=0
+	verbose ./${PN}.exe -v > version.txt || rc=$?
+	cat version.txt
+	[ ${rc} -eq 1 ] || return 1
+	verbose grep -Fxq "${PV}" version.txt
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+	doman ${PN}.6
+}

@@ -1,0 +1,58 @@
+HOMEPAGE="https://github.com/davea42/libdwarf-code"
+SRC_URI="https://github.com/davea42/libdwarf-code/releases/download/v${PV}/${P}.tar.xz"
+
+CATEGORY="Libs"
+SUMMARY="Library to access DWARF debugging information"
+DESCRIPTION="libdwarf is a library for reading DWARF2 and later DWARF debugging
+information, and includes dwarfdump for printing DWARF information in readable
+format."
+
+LICENSE="LGPL-2.1-only AND GPL-2.0-only AND BSD-2-Clause AND BSD-3-Clause AND NCSA"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-only AND GPL-2.0-only AND BSD-2-Clause AND BSD-3-Clause AND NCSA"
+LICENSE_URI="COPYING src/lib/libdwarf/LGPL.txt src/bin/dwarfdump/GPL.txt"
+
+BUILD_REQUIRES="
+	libzstd-devel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DDO_TESTING:BOOL=ON
+"
+
+DOCS="
+	ChangeLog
+	NEWS
+	README.md
+	src/bin/dwarfdump/DWARFDUMPCOPYRIGHT
+	src/lib/libdwarf/LIBDWARFCOPYRIGHT
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src/lib/libdwarf:${PATH} ctest --output-on-failure
+}
+
+PKG_NAMES="
+	libdwarf
+	libdwarf2
+	libdwarf-devel
+"
+libdwarf_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libdwarf2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+libdwarf_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libdwarf_SUMMARY="${SUMMARY} (utilities, licensing & readmes)"
+libdwarf2_SUMMARY="${SUMMARY} (runtime)"
+libdwarf_devel_SUMMARY="${SUMMARY} (development)"
+libdwarf_devel_REQUIRES="libzstd-devel zlib-devel"

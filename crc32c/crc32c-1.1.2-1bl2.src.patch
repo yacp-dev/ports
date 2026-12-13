@@ -1,0 +1,39 @@
+--- origsrc/crc32c-1.1.2/CMakeLists.txt	2026-12-13 07:56:12.488637100 +0000
++++ src/crc32c-1.1.2/CMakeLists.txt	2026-12-13 07:56:12.774684300 +0000
+@@ -322,7 +322,7 @@ if(CRC32C_BUILD_TESTS)
+   endif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+ 
+   if(CRC32C_USE_GLOG)
+-    target_link_libraries(crc32c_tests glog)
++    target_link_libraries(crc32c_tests glog::glog)
+   endif(CRC32C_USE_GLOG)
+ 
+   add_test(NAME crc32c_tests COMMAND crc32c_tests)
+@@ -364,7 +364,7 @@ if(CRC32C_BUILD_BENCHMARKS)
+   target_link_libraries(crc32c_bench benchmark)
+ 
+   if(CRC32C_USE_GLOG)
+-    target_link_libraries(crc32c_bench glog)
++    target_link_libraries(crc32c_bench glog::glog)
+   endif(CRC32C_USE_GLOG)
+ 
+   # Warnings as errors in Visual Studio for this project's targets.
+@@ -408,3 +408,18 @@ if(CRC32C_INSTALL)
+     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+   )
+ endif(CRC32C_INSTALL)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/crc32c.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: crc32c
++Description: CRC32C implementation with support for CPU-specific acceleration instructions
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lcrc32c
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/crc32c.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

@@ -1,0 +1,43 @@
+HOMEPAGE="https://sourceforge.net/projects/libspiff/"
+SRC_URI="mirror://sourceforge/libspiff/${P}.tar.bz2"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/a93fc848a6c41f9440c34916cda3f269693a46f3/media-libs/libxspf/files/libxspf-1.2.1-uriparser-1.0.0.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="XSPF playlist handling library"
+DESCRIPTION="libxspf (formerly called libSpiff) brings XSPF playlist reading and
+writing support to your C++ application. Both version 0 and 1 are supported.
+libxspf uses Expat for XML parsing, CppTest for unit testing and uriparser for
+handling URIs. libxspf is the official reference implementation for XSPF of
+the Xiph.Org Foundation."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libcpptest-devel
+	libexpat-devel
+	liburiparser-devel
+"
+
+PKG_NAMES="
+    ${PN}
+    ${PN}4
+    ${PN}-devel
+"
+libxspf_CONTENTS="
+    usr/bin/*.exe
+    usr/share
+"
+libxspf4_CONTENTS="
+    usr/bin/cygxspf-4.dll
+"
+libxspf_devel_CONTENTS="
+    usr/include
+    usr/lib
+"
+libxspf_SUMMARY="${SUMMARY} (utilities)"
+libxspf4_SUMMARY="${SUMMARY} (runtime)"
+libxspf_devel_SUMMARY="${SUMMARY} (development)"

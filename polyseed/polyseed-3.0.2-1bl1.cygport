@@ -1,0 +1,43 @@
+HOMEPAGE="https://github.com/tevador/${PN}"
+SRC_URI="https://github.com/tevador/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Mnemonic seed library for Monero and other CryptoNote-based currencies"
+DESCRIPTION="Polyseed is a 16-word mnemonic seed library for Monero and other
+CryptoNote-based currencies. It embeds the wallet birthday, supports passphrase
+encryption, and uses a polynomial Reed-Solomon checksum."
+
+LICENSE="Apache-2.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND MIT"
+LICENSE_URI="LICENSE NOTICE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DPOLYSEED_VERSION=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}:${PATH}" ./polyseed-tests
+}
+
+PKG_NAMES="
+	polyseed
+	libpolyseed3
+	libpolyseed-devel
+"
+polyseed_CONTENTS="
+	usr/share
+"
+libpolyseed3_CONTENTS="
+	usr/bin/cyg*-3.dll
+"
+libpolyseed_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+polyseed_SUMMARY="${SUMMARY} (licensing & readmes)"
+libpolyseed3_SUMMARY="${SUMMARY} (runtime)"
+libpolyseed_devel_SUMMARY="${SUMMARY} (development)"

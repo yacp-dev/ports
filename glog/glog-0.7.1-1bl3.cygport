@@ -3,24 +3,23 @@ SRC_URI="https://github.com/google/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++ implementation of the Google logging module"
-DESCRIPTION="The glog library implements application-level logging. This library provides
-logging APIs based on C++-style streams and various helper macros."
+DESCRIPTION="The glog library implements application-level logging. This library
+provides logging APIs based on C++-style streams and various helper macros."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libgflags-devel libunwind-devel"
+BUILD_REQUIRES="
+	libgflags-devel
+	libunwind-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DWITH_UNWIND:STRING=libunwind
 	-DWITH_PKGCONFIG:BOOL=ON
-"
-
-PKG_IGNORE="
-	usr/share/glog/cmake/FindUnwind.cmake
 "
 
 PKG_NAMES="
@@ -37,7 +36,9 @@ libglog2_CONTENTS="
 libglog_devel_CONTENTS="
 	usr/include
 	usr/lib
+	usr/share/glog
 "
 glog_SUMMARY="${SUMMARY} (licensing & readmes)"
 libglog2_SUMMARY="${SUMMARY} (runtime)"
 libglog_devel_SUMMARY="${SUMMARY} (development)"
+libglog_devel_REQUIRES="libgflags-devel libunwind-devel"

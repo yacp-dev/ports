@@ -1,0 +1,30 @@
+HOMEPAGE="https://www.w3.org/Tools/Ical2html/"
+SRC_URI="https://www.w3.org/Tools/Ical2html/${P}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="iCalendar file to HTML file converter"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="W3C"
+LICENSE_SPDX="SPDX-License-Identifier: W3C"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libical-devel
+"
+
+CYGCONF_ARGS="
+    --datarootdir=/usr/share/${PN}
+"
+
+src_test() {
+	local bin out status
+	cd "${B}"
+	for bin in ical2html icalfilter icalmerge; do
+		status=0
+		out=$(verbose ./${bin}.exe 2>&1) || status=$?
+		printf '%s\n' "${out}"
+		[ "${status}" -eq 2 ] || error "${bin}: expected exit 2, got ${status}"
+		printf '%s\n' "${out}" | grep -q "Usage: ical2html" || error "${bin}: unexpected usage output"
+	done
+}

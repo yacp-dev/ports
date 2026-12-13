@@ -1,0 +1,64 @@
+HOMEPAGE="https://github.com/joshb/${PN}"
+SRC_URI="https://github.com/joshb/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Small audio manipulation and playback library that's written in C++"
+DESCRIPTION="DromeAudio is a small audio manipulation and playback library
+that's written in C++. It features a simple API for loading, generating,
+processing, and playing audio."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libvorbis-devel
+"
+
+inherit cmake
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/set(PROJECT_VERSION \"0.2.1\")/set(PROJECT_VERSION \"${PV}\")/" CMakeLists.txt
+}
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test()
+{
+	cd ${B}
+	local out status=0
+	out=$(PATH="${B}/src/DromeAudio:${PATH}" verbose ./examples/DromeAudioPlayer.exe 2>&1) || status=$?
+	if [ ${status} -ne 1 ]; then
+		error "DromeAudioPlayer.exe exited with ${status}, expected 1"
+	fi
+	printf '%s\n' "${out}"
+	case "${out}" in
+		*Usage:*) ;;
+		*) error "DromeAudioPlayer.exe did not print Usage" ;;
+	esac
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+DromeAudio_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libDromeAudio0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libDromeAudio_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+DromeAudio_SUMMARY="${SUMMARY} (utilities)"
+libDromeAudio0_SUMMARY="${SUMMARY} (runtime)"
+libDromeAudio_devel_SUMMARY="${SUMMARY} (development)"

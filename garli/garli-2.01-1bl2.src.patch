@@ -1,0 +1,115 @@
+--- origsrc/garli-2.01/configure.ac	2012-05-31 18:30:19.000000000 +0000
++++ src/garli-2.01/configure.ac	2026-12-13 14:14:19.331493800 +0000
+@@ -313,11 +313,11 @@ AC_ARG_WITH(
+ #fi
+ ###
+ 
+-if ! test -d "$NCL_INC_DIR/ncl" ; then
+-	AC_MSG_ERROR([NCL 2.1 or higher is a prerequisite for building Garli. Expecting a directory called $NCL_INC_DIR/ncl, verify that the argument to --with-ncl is correct.])
++if ! test -d "$NCL_INC_DIR/ncl-nexus" ; then
++	AC_MSG_ERROR([NCL 2.1 or higher is a prerequisite for building Garli. Expecting a directory called $NCL_INC_DIR/ncl-nexus, verify that the argument to --with-ncl is correct.])
+ else
+-	if ! test -f "$NCL_INC_DIR/ncl/nxsdefs.h" ; then
+-		AC_MSG_ERROR([NCL 2.1 or higher is a prerequisite for building Garli. Expecting a directory called $NCL_INC_DIR/ncl, verify that the argument to --with-ncl is correct.])
++	if ! test -f "$NCL_INC_DIR/ncl-nexus/nxsdefs.h" ; then
++		AC_MSG_ERROR([NCL 2.1 or higher is a prerequisite for building Garli. Expecting a directory called $NCL_INC_DIR/ncl-nexus, verify that the argument to --with-ncl is correct.])
+ 	fi
+ fi
+ 
+@@ -325,14 +325,14 @@ if ! test -d "$NCL_LIB_DIR" ; then
+ 	AC_MSG_ERROR([NCL 2.1 or higher is a prerequisite for building Garli. Expecting a directory called $NCL_LIB_DIR, verify that the argument to --with-ncl is correct.])
+ fi
+ 
+-CPPFLAGS="$CPPFLAGS -I$NCL_INC_DIR -I$NCL_INC_DIR/ncl $NCL_ASSERT_FLAG"
++CPPFLAGS="$CPPFLAGS -I$NCL_INC_DIR -I$NCL_INC_DIR/ncl-nexus $NCL_ASSERT_FLAG"
+ if test -d "$NCL_LIB_DIR/ncl" ; then
+ 	LDFLAGS="$LDFLAGS -L$NCL_LIB_DIR/ncl"
+ else
+ 	LDFLAGS="$LDFLAGS -L$NCL_LIB_DIR"
+ fi
+ 
+-LIBS="$LIBS -lncl"
++LIBS="$LIBS -lncl-nexus"
+ 
+ AC_TRY_LINK(
+ [],
+@@ -345,13 +345,13 @@ LDFLAGS=$LDFLAGS
+ ])])
+ 
+ AC_TRY_LINK( 
+-[#include "ncl/nxsdefs.h" ], 
++[#include "ncl-nexus/nxsdefs.h" ], 
+ [onlyDefinedInCouldBeConst ();], 
+ [], 
+ [AC_MSG_ERROR([NCL must be compiled with the NCL_CONST_FUNCS macro defined. Usually adding -DNCL_CONST_FUNCS to CPPFLAGS in your invocation of the NCL configure script is the solution.])]) 
+ 
+ AC_COMPILE_IFELSE( 
+-[#include "ncl/nxsdefs.h" 
++[#include "ncl-nexus/nxsdefs.h" 
+ # if ! defined(NCL_MAJOR_VERSION) ||  NCL_MAJOR_VERSION < 2
+ #	error "need at least v2"
+ # else
+@@ -363,7 +363,7 @@ AC_COMPILE_IFELSE(
+ [], 
+ [AC_MSG_ERROR([Sorry. NCL 2.1 or greater is required.])]) 
+ 
+-GARLI_LIBS="-lncl"
++GARLI_LIBS="-lncl-nexus"
+ 
+ AC_SUBST([NCL_BIN_DIR])
+ 
+--- origsrc/garli-2.01/src/configreader.cpp	2012-05-18 23:33:56.000000000 +0000
++++ src/garli-2.01/src/configreader.cpp	2026-12-13 14:14:19.333502200 +0000
+@@ -635,6 +635,6 @@ void ConfigReader::MakeAllSection(){
+ 	map<std::string, std::string> ops = sections["general"];
+ 	ops.insert(sections["master"].begin(), sections["master"].end());
+ 	string name="all";
+-	sections.insert(make_pair<std::string, Options>(name, ops));
++	sections.insert(make_pair(name, ops));
+ 	}
+ 
+--- origsrc/garli-2.01/src/tree.cpp	2012-05-18 23:33:56.000000000 +0000
++++ src/garli-2.01/src/tree.cpp	2026-12-13 14:14:19.333502200 +0000
+@@ -8365,7 +8365,7 @@ pair<FLOAT_TYPE, FLOAT_TYPE> Tree::Optim
+ #endif
+ 
+ 	if(FloatingPointEquals(lnL, ZERO_POINT_ZERO, max(1.0e-8, GARLI_FP_EPS * 2.0))){
+-		return make_pair<FLOAT_TYPE, FLOAT_TYPE>(-ONE_POINT_ZERO, ZERO_POINT_ZERO);
++		return make_pair(-ONE_POINT_ZERO, ZERO_POINT_ZERO);
+ 		}
+ 
+ 	int pass=1;
+@@ -8396,7 +8396,7 @@ pair<FLOAT_TYPE, FLOAT_TYPE> Tree::Optim
+ 			Score();
+ 			FLOAT_TYPE s = lnL/siteCount;
+ 			ScaleWholeTree(1.0/1.1);
+-			if(fabs(prev - s) < max(1.0e-8, GARLI_FP_EPS * 2.0)) return make_pair<FLOAT_TYPE, FLOAT_TYPE>(-ONE_POINT_ZERO, prev);
++			if(fabs(prev - s) < max(1.0e-8, GARLI_FP_EPS * 2.0)) return make_pair(-ONE_POINT_ZERO, prev);
+ 			}
+ 
+ 		scale=ONE_POINT_ZERO + incr;
+@@ -8416,7 +8416,7 @@ pair<FLOAT_TYPE, FLOAT_TYPE> Tree::Optim
+ 		if(estImprove < optPrecision && d2 < ZERO_POINT_ZERO){
+ 			ScaleWholeTree(ONE_POINT_ZERO/effectiveScale);
+ 			//cout << pass << endl;
+-			return make_pair<FLOAT_TYPE, FLOAT_TYPE>(effectiveScale, prev);
++			return make_pair(effectiveScale, prev);
+ 			}
+ 		
+ 		if(d2 < ZERO_POINT_ZERO){
+@@ -8445,13 +8445,13 @@ pair<FLOAT_TYPE, FLOAT_TYPE> Tree::Optim
+ 
+ 		scale=t;
+ 		effectiveScale *= scale;
+-		if(effectiveScale > 100.0) return make_pair<FLOAT_TYPE, FLOAT_TYPE>(100.0, prev);
++		if(effectiveScale > 100.0) return make_pair(100.0, prev);
+ 		ScaleWholeTree(scale);
+ 		if(effectiveScale < 1e-4){
+ 			//The rate is essentially zero.  Invariant sites should be getting caught 
+ 			//before even calling this func, so this probably won't be visited
+ 			ScaleWholeTree(1.0/effectiveScale);
+-			return make_pair<FLOAT_TYPE, FLOAT_TYPE>(effectiveScale, prev);
++			return make_pair(effectiveScale, prev);
+ 			}
+ 		
+ 		Score();

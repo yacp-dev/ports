@@ -1,0 +1,128 @@
+--- origsrc/libcron-1.3.3/CMakeLists.txt	2025-10-14 15:39:51.000000000 +0000
++++ src/libcron-1.3.3/CMakeLists.txt	2026-12-13 14:01:42.266711300 +0000
+@@ -1,12 +1,32 @@
+ cmake_minimum_required(VERSION 3.6)
+ 
+ project(top)
++enable_testing()
+ add_subdirectory(libcron)
+ add_subdirectory(test)
+ 
+ add_dependencies(cron_test libcron)
+ 
+-install(TARGETS libcron DESTINATION lib)
++install(TARGETS libcron
++	RUNTIME DESTINATION bin
++	LIBRARY DESTINATION lib
++	ARCHIVE DESTINATION lib)
+ install(DIRECTORY libcron/include/libcron DESTINATION include)
+-install(DIRECTORY libcron/externals/date/include/date DESTINATION include)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libcron.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libcron
++Description: A C++ scheduling library using cron formatting.
++Version: ${VERSION}
++Requires.private: date
++Libs: -L\${libdir} -llibcron
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libcron.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ 
+--- origsrc/libcron-1.3.3/libcron/CMakeLists.txt	2025-10-14 15:39:51.000000000 +0000
++++ src/libcron-1.3.3/libcron/CMakeLists.txt	2026-12-13 14:01:42.268736700 +0000
+@@ -32,7 +32,6 @@ add_library(${PROJECT_NAME}
+ 		src/Task.cpp)
+ 
+ target_include_directories(${PROJECT_NAME}
+-		PUBLIC ${CMAKE_CURRENT_LIST_DIR}/externals/date/include
+ 		PUBLIC include)
+ 
+ if(NOT MSVC)
+@@ -40,7 +39,6 @@ if(NOT MSVC)
+ 	target_compile_definitions (${PROJECT_NAME} PRIVATE -DHAS_UNCAUGHT_EXCEPTIONS)
+ endif()
+ 
+-set_target_properties(${PROJECT_NAME} PROPERTIES
+-        ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/out/${CMAKE_BUILD_TYPE}"
+-        LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/out/${CMAKE_BUILD_TYPE}"
+-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/out/${CMAKE_BUILD_TYPE}")
++if(DEFINED SOVERSION)
++	set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+--- origsrc/libcron-1.3.3/test/CMakeLists.txt	2025-10-14 15:39:51.000000000 +0000
++++ src/libcron-1.3.3/test/CMakeLists.txt	2026-12-13 14:01:42.270752600 +0000
+@@ -16,9 +16,9 @@ else()
+ 	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wpedantic")
+ endif()
+ 
++find_package(Catch2 3 REQUIRED)
++
+ include_directories(
+-        ${CMAKE_CURRENT_LIST_DIR}/externals/Catch2/single_include/catch2
+-        ${CMAKE_CURRENT_LIST_DIR}/../libcron/externals/date/include
+         ${CMAKE_CURRENT_LIST_DIR}/..
+ )
+ 
+@@ -30,15 +30,12 @@ add_executable(
+ 	CronTest.cpp)
+ 
+ if(NOT MSVC)
+-	target_link_libraries(${PROJECT_NAME} libcron pthread)
++	target_link_libraries(${PROJECT_NAME} libcron Catch2::Catch2WithMain pthread)
+ 
+ 	# Assume a modern compiler supporting uncaught_exceptions()
+ 	target_compile_definitions (${PROJECT_NAME} PRIVATE -DHAS_UNCAUGHT_EXCEPTIONS)
+ else()
+-	target_link_libraries(${PROJECT_NAME} libcron)
++	target_link_libraries(${PROJECT_NAME} libcron Catch2::Catch2WithMain)
+ endif()
+ 
+-set_target_properties(${PROJECT_NAME} PROPERTIES
+-        ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/out"
+-        LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/out"
+-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/out")
++add_test(NAME cron_test COMMAND ${PROJECT_NAME})
+--- origsrc/libcron-1.3.3/test/CronDataTest.cpp	2025-10-14 15:39:51.000000000 +0000
++++ src/libcron-1.3.3/test/CronDataTest.cpp	2026-12-13 14:01:42.270752600 +0000
+@@ -1,6 +1,4 @@
+-#define CATCH_CONFIG_MAIN  // This tells Catch to provide a main() - only do this in one cpp file
+-
+-#include <catch.hpp>
++#include <catch2/catch_test_macros.hpp>
+ #include <date/date.h>
+ #include <libcron/include/libcron/Cron.h>
+ #include <libcron/include/libcron/CronData.h>
+--- origsrc/libcron-1.3.3/test/CronRandomizationTest.cpp	2025-10-14 15:39:51.000000000 +0000
++++ src/libcron-1.3.3/test/CronRandomizationTest.cpp	2026-12-13 14:01:42.270752600 +0000
+@@ -1,4 +1,4 @@
+-#include <catch.hpp>
++#include <catch2/catch_test_macros.hpp>
+ #include <string>
+ #include <unordered_map>
+ #include <algorithm>
+--- origsrc/libcron-1.3.3/test/CronScheduleTest.cpp	2025-10-14 15:39:51.000000000 +0000
++++ src/libcron-1.3.3/test/CronScheduleTest.cpp	2026-12-13 14:01:42.272778100 +0000
+@@ -1,4 +1,4 @@
+-#include <catch.hpp>
++#include <catch2/catch_test_macros.hpp>
+ #include <chrono>
+ #include <date/date.h>
+ #include <libcron/include/libcron/Cron.h>
+--- origsrc/libcron-1.3.3/test/CronTest.cpp	2025-10-14 15:39:51.000000000 +0000
++++ src/libcron-1.3.3/test/CronTest.cpp	2026-12-13 14:01:42.272778100 +0000
+@@ -1,6 +1,6 @@
+-#include <catch.hpp>
++#include <catch2/catch_test_macros.hpp>
+ #include <libcron/include/libcron/Cron.h>
+-#include <libcron/externals/date/include/date/date.h>
++#include <date/date.h>
+ #include <thread>
+ #include <iostream>
+ 

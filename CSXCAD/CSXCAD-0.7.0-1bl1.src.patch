@@ -1,0 +1,33 @@
+--- origsrc/CSXCAD-0.7.0/CMakeLists.txt	2026-10-09 15:41:16.000000000 +0000
++++ src/CSXCAD-0.7.0/CMakeLists.txt	2026-12-13 14:28:22.914740672 +0000
+@@ -174,3 +174,19 @@ endif()
+ INSTALL(DIRECTORY matlab DESTINATION share/CSXCAD)
+ 
+ #TODO tarball, debug, release, doxygen
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/CSXCAD.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: CSXCAD
++Description: C++ library to describe geometrical objects and their physical or non-physical properties
++Version: ${LIB_VERSION_STRING}
++Libs: -L\${libdir} -lCSXCAD
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/CSXCAD.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/CSXCAD-0.7.0/src/CMakeLists.txt	2026-10-09 15:41:16.000000000 +0000
++++ src/CSXCAD-0.7.0/src/CMakeLists.txt	2026-12-13 14:28:22.904719304 +0000
+@@ -104,7 +104,7 @@ TARGET_LINK_LIBRARIES( CSXCAD
+ set_target_properties(CSXCAD PROPERTIES VERSION ${LIB_VERSION_STRING}
+                                           SOVERSION ${LIB_VERSION_MAJOR})
+ 
+-if (WIN32)
++if (WIN32 OR CYGWIN)
+     INSTALL(TARGETS CSXCAD RUNTIME DESTINATION bin ARCHIVE DESTINATION lib${LIB_SUFFIX})
+ else()
+     INSTALL(TARGETS CSXCAD DESTINATION lib${LIB_SUFFIX})

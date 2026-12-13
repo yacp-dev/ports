@@ -1,0 +1,50 @@
+HOMEPAGE="https://gavare.se/${PN}/"
+SRC_URI="https://gavare.se/${PN}/src/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/g/gxemul/0.7.0+dfsg-2/debian/patches/remove_defines#/gxemul-0.7.0-remove_defines.patch
+"
+
+CATEGORY="System"
+SUMMARY="Gavare's eXperimental Emulator"
+DESCRIPTION="GXemul is a framework for full-system computer architecture
+emulation. Several processor architectures and machine types have been
+implemented. It is working well enough to allow unmodified guest operating
+systems to run inside the emulator, as if they were running on real hardware."
+
+LICENSE="BSD-3-Clause AND BSD-4-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-4-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libX11-devel
+"
+
+src_compile()
+{
+	lndirs
+	cd ${B}
+	./configure
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	# gxemul has no help option that exits successfully
+	{ verbose ./${PN}.exe -H 2>&1 || :; } | grep testmips
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+	doman man/${PN}.1
+}
+
+DOCS="
+	src/devices/fonts/COPYRIGHT
+"
+
+HTMLDOCS="
+	doc/*
+"

@@ -1,0 +1,39 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/libmms/raw/8995ab978c539b8481746432f872335bd41538d2/f/0001-Remove-Requires-glib-2.0-since-libmms-no-longer-depe.patch
+	https://src.fedoraproject.org/rpms/libmms/raw/8995ab978c539b8481746432f872335bd41538d2/f/0005-Avoid-possible-overflow-in-sprintf.patch
+	https://src.fedoraproject.org/rpms/libmms/raw/8995ab978c539b8481746432f872335bd41538d2/f/0006-Fix-possible-NULL-Pointer-deref-in-mmsh.c.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Library for parsing mms:// and mmsh:// network streams"
+DESCRIPTION="libmms is a library for downloading (streaming) media files
+using the mmst and mmsh protocols."
+
+LICENSE="LGPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
+LICENSE_URI="COPYING.LIB"
+
+BUILD_REQUIRES="
+	libglib2.0-devel
+"
+
+PKG_NAMES="
+	libmms
+	libmms0
+	libmms-devel
+"
+libmms_CONTENTS="
+	usr/share
+"
+libmms0_CONTENTS="
+	usr/bin/cygmms-0.dll
+"
+libmms_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libmms_SUMMARY="${SUMMARY} (licensing & readmes)"
+libmms0_SUMMARY="${SUMMARY} (runtime)"
+libmms_devel_SUMMARY="${SUMMARY} (development)"

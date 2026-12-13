@@ -1,5 +1,5 @@
 --- origsrc/wolfssl-5.9.4-stable/configure.ac	2026-09-25 20:14:07.000000000 +0000
-+++ src/wolfssl-5.9.4-stable/configure.ac	2026-10-25 11:30:52.218514300 +0000
++++ src/wolfssl-5.9.4-stable/configure.ac	2026-12-13 08:27:58.070299100 +0000
 @@ -26,6 +26,8 @@ AC_PROG_CC
  AM_PROG_CC_C_O
  AC_CANONICAL_HOST
@@ -18,8 +18,29 @@
          if test "x$ENABLED_SINGLETHREADED" = "xno"; then
              AM_CFLAGS="$AM_CFLAGS -DHAVE_CRL_MONITOR"
          else
+--- origsrc/wolfssl-5.9.4-stable/tests/api/test_ossl_x509_lu.c	2026-09-25 20:14:07.000000000 +0000
++++ src/wolfssl-5.9.4-stable/tests/api/test_ossl_x509_lu.c	2026-12-13 08:27:58.072836000 +0000
+@@ -274,10 +274,15 @@ int test_wolfSSL_X509_LOOKUP_ctrl_hash_d
+ 
+     for (i = MAX_DIR - 1; i>=0 && total_len < MAX_FILENAME_SZ; i--) {
+         len = (int)XSTRLEN((const char*)&paths[i]);
+-        total_len += len;
+-        XSTRNCPY(p, paths[i], MAX_FILENAME_SZ - total_len);
++        if (total_len + len + (i != 0 ? 1 : 0) >= MAX_FILENAME_SZ)
++            break;
++        XMEMCPY(p, paths[i], len);
+         p += len;
+-        if (i != 0) *(p++) = SEPARATOR_CHAR;
++        total_len += len;
++        if (i != 0) {
++            *(p++) = SEPARATOR_CHAR;
++            total_len++;
++        }
+     }
+ 
+     ExpectNotNull((str = wolfSSL_X509_STORE_new()));
 --- origsrc/wolfssl-5.9.4-stable/wolfssl/internal.h	2026-09-25 20:14:07.000000000 +0000
-+++ src/wolfssl-5.9.4-stable/wolfssl/internal.h	2026-10-25 11:30:52.220543500 +0000
++++ src/wolfssl-5.9.4-stable/wolfssl/internal.h	2026-12-13 08:27:58.072315900 +0000
 @@ -2732,7 +2732,7 @@ struct CRL_Monitor {
  /* PEM and DER possible */
  #define WOLFSSL_CRL_MONITORS_LEN (2)

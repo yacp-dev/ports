@@ -1,0 +1,44 @@
+HOMEPAGE="https://alpaka.readthedocs.io/en/stable/"
+SRC_URI="https://github.com/alpaka-group/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	alpaka-cygwin-sysinfo.patch
+	alpaka-test-catch2-args.patch
+"
+
+CATEGORY="Devel"
+SUMMARY="Abstraction Library for Parallel Kernel Acceleration"
+DESCRIPTION="The alpaka library is a header-only C++20 abstraction library for
+accelerator development. Its aim is to provide performance portability across
+accelerators by abstracting the underlying levels of parallelism."
+
+LICENSE="MPL-2.0 AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0 AND ISC"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gcc-g++
+	libCatch2-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-Dalpaka_TESTS=ON
+	-Dalpaka_SYSTEM_CATCH2=ON
+"
+
+DOCS="
+	CHANGELOG.md
+	LICENSE
+	README.md
+"
+
+alpaka_REQUIRES="pkg-config"
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	verbose rm -rf ${D}/usr/share/test
+}

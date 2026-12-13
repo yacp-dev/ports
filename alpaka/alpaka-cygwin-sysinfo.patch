@@ -1,0 +1,59 @@
+--- a/include/alpaka/api/host/sysInfo.hpp
++++ b/include/alpaka/api/host/sysInfo.hpp
+@@ -6,7 +6,7 @@
+ 
+ #include "alpaka/core/config.hpp"
+ 
+-#if ALPAKA_OS_WINDOWS || ALPAKA_OS_CYGWIN
++#if ALPAKA_OS_WINDOWS
+ #    ifndef NOMINMAX
+ #        define NOMINMAX
+ #    endif
+@@ -15,7 +15,7 @@
+ #    endif
+ // We could use some more macros to reduce the number of sub-headers included, but this would restrict user code.
+ #    include <windows.h>
+-#elif ALPAKA_OS_LINUX || ALPAKA_OS_IOS
++#elif ALPAKA_OS_LINUX || ALPAKA_OS_IOS || ALPAKA_OS_CYGWIN
+ #    include <sys/param.h>
+ #    include <sys/types.h>
+ #    include <unistd.h>
+@@ -127,11 +127,11 @@
+     //! \return Pagesize in bytes used by the system.
+     inline size_t getPageSize()
+     {
+-#if ALPAKA_OS_WINDOWS || ALPAKA_OS_CYGWIN
++#if ALPAKA_OS_WINDOWS
+         SYSTEM_INFO si;
+         GetSystemInfo(&si);
+         return si.dwPageSize;
+-#elif ALPAKA_OS_LINUX || ALPAKA_OS_IOS
++#elif ALPAKA_OS_LINUX || ALPAKA_OS_IOS || ALPAKA_OS_CYGWIN
+ #    if defined(_SC_PAGESIZE)
+         return static_cast<std::size_t>(sysconf(_SC_PAGESIZE));
+ #    else
+@@ -155,14 +155,7 @@
+         GlobalMemoryStatusEx(&status);
+         return static_cast<std::size_t>(status.ullTotalPhys);
+ 
+-#elif ALPAKA_OS_CYGWIN
+-        // New 64-bit MEMORYSTATUSEX isn't available.
+-        MEMORYSTATUS status;
+-        status.dwLength = sizeof(status);
+-        GlobalMemoryStatus(&status);
+-        return static_cast<std::size_t>(status.dwTotalPhys);
+-
+-#elif ALPAKA_OS_LINUX || ALPAKA_OS_IOS
++#elif ALPAKA_OS_LINUX || ALPAKA_OS_IOS || ALPAKA_OS_CYGWIN
+         // Unix : Prefer sysctl() over sysconf() except sysctl() with HW_REALMEM and HW_PHYSMEM which are not
+         // always reliable
+ #    if defined(CTL_HW) && (defined(HW_MEMSIZE) || defined(HW_PHYSMEM64))
+@@ -217,7 +210,7 @@
+         status.dwLength = sizeof(status);
+         GlobalMemoryStatusEx(&status);
+         return static_cast<std::size_t>(status.ullAvailPhys);
+-#elif ALPAKA_OS_LINUX
++#elif ALPAKA_OS_LINUX || ALPAKA_OS_CYGWIN
+ #    if defined(_SC_AVPHYS_PAGES)
+         return static_cast<std::size_t>(sysconf(_SC_AVPHYS_PAGES)) * getPageSize();
+ #    else

@@ -1,0 +1,51 @@
+--- origsrc/cppcodec-0.2/CMakeLists.txt	2026-12-13 13:08:25.358949600 +0000
++++ src/cppcodec-0.2/CMakeLists.txt	2026-12-13 13:08:25.605328800 +0000
+@@ -77,5 +77,9 @@ endforeach()
+ 
+ if (NOT WIN32)
+     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cppcodec.pc.in ${CMAKE_CURRENT_BINARY_DIR}/cppcodec-1.pc @ONLY)
+-    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cppcodec-1.pc DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/pkgconfig)
++    if (CYGWIN)
++      install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cppcodec-1.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++    else()
++      install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cppcodec-1.pc DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/pkgconfig)
++    endif()
+ endif()
+--- origsrc/cppcodec-0.2/test/CMakeLists.txt	2018-08-20 14:56:28.000000000 +0000
++++ src/cppcodec-0.2/test/CMakeLists.txt	2026-12-13 13:08:25.605328800 +0000
+@@ -1,20 +1,11 @@
+ # For cppcodec itself, don't prefer system headers over development ones.
+ include_directories(BEFORE ${PROJECT_SOURCE_DIR})
+ 
+-find_package(PkgConfig)
+-if (PKG_CONFIG_FOUND)
+-    pkg_check_modules(CATCH2 catch2)
+-endif()
+-
+-if (CATCH2_FOUND)
+-    message(STATUS "Found system Catch2, not using bundled version")
+-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${CATCH2_CFLAGS}")
+-else()
+-    message(STATUS "Did NOT find system Catch2, instead using bundled version")
+-    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/catch/single_include)
+-endif()
++find_package(Catch2 3 REQUIRED)
+ 
+ add_executable(test_cppcodec test_cppcodec.cpp)
++target_link_libraries(test_cppcodec PRIVATE Catch2::Catch2WithMain)
++set_target_properties(test_cppcodec PROPERTIES CXX_STANDARD 14)
+ add_test(cppcodec test_cppcodec)
+ 
+ add_executable(benchmark_cppcodec benchmark_cppcodec.cpp)
+--- origsrc/cppcodec-0.2/test/test_cppcodec.cpp	2018-08-20 14:56:28.000000000 +0000
++++ src/cppcodec-0.2/test/test_cppcodec.cpp	2026-12-13 13:08:25.607341000 +0000
+@@ -21,8 +21,7 @@
+  *  IN THE SOFTWARE.
+  */
+ 
+-#define CATCH_CONFIG_MAIN
+-#include <catch2/catch.hpp>
++#include <catch2/catch_all.hpp>
+ 
+ #include <cppcodec/base32_crockford.hpp>
+ #include <cppcodec/base32_hex.hpp>

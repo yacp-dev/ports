@@ -1,0 +1,39 @@
+HOMEPAGE="https://github.com/DragonFlyBSD/DragonFlyBSD/tree/master/usr.bin/covid"
+SRC_URI="
+	https://raw.githubusercontent.com/DragonFlyBSD/DragonFlyBSD/1975d09eeb449df1192c97c0419380768b658a20/usr.bin/covid/covid.c
+	https://raw.githubusercontent.com/DragonFlyBSD/DragonFlyBSD/1975d09eeb449df1192c97c0419380768b658a20/usr.bin/covid/covid.1
+"
+
+CATEGORY="Utils"
+SUMMARY="Coronavirus disease caused by SARS-CoV-2"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="https://spdx.org/licenses/BSD-2-Clause.txt"
+
+cp()
+{
+	mkdir -p ${SRC_DIR}
+	/usr/bin/cp $*
+}
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	${CC} ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} ${PN}.c -o ${PN}.exe
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+	doman ${PN}.1
+}
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe
+}

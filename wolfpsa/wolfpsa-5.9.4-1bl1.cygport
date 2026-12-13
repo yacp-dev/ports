@@ -1,0 +1,46 @@
+HOMEPAGE="https://www.wolfssl.com/"
+SRC_URI="
+	https://github.com/wolfSSL/wolfPSA/archive/refs/tags/v${PV}.tar.gz
+	https://github.com/wolfSSL/wolfssl/archive/refs/tags/v${PV}-stable.tar.gz
+	CMakeLists.txt
+"
+SRC_DIR="wolfPSA-${PV}"
+
+CATEGORY="Security"
+SUMMARY="PSA Crypto API engine backed by wolfCrypt"
+DESCRIPTION="wolfPSA is a PSA Crypto engine that implements the PSA Crypto API
+and TF-PSA-Crypto interfaces on top of wolfCrypt, wolfSSL's crypto library."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+inherit cmake
+
+DOCS="
+	CHANGELOG.md
+	README.md
+"
+
+DIFF_EXCLUDES="
+	Makefile
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+wolfpsa_CONTENTS="
+	usr/share
+"
+libwolfpsa0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libwolfpsa_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+wolfpsa_SUMMARY="${SUMMARY} (licensing & readmes)"
+libwolfpsa0_SUMMARY="${SUMMARY} (runtime)"
+libwolfpsa_devel_SUMMARY="${SUMMARY} (development)"

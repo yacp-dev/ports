@@ -1,0 +1,49 @@
+HOMEPAGE="https://github.com/Qucs/ADMS"
+SRC_URI="https://github.com/Qucs/ADMS/releases/download/release-${PV}/adms-${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/a/adms/2.3.7-2/debian/patches/0002-fix-ftbfs-gcc-15.patch
+"
+
+CATEGORY="Science"
+SUMMARY="ADMS is a code generator for some of Verilog-A"
+DESCRIPTION="ADMS is a code generator that converts electrical compact device
+models specified in high-level description language into ready-to-compile C
+code for the API of spice simulators. Based on transformations specified in XML
+language, ADMS transforms Verilog-AMS code into other target languages."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	bison
+	flex
+	perl
+	perl-XML-LibXML
+"
+
+src_test() {
+	cd ${B}
+	verbose ./admsXml/admsXml.exe --version
+	verbose ./admsXml/admsCheck.exe
+}
+
+PKG_NAMES="
+	adms
+	libadms0
+	libadms-devel
+"
+adms_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libadms0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libadms_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+adms_SUMMARY="${SUMMARY} (utilities)"
+libadms0_SUMMARY="${SUMMARY} (runtime)"
+libadms_devel_SUMMARY="${SUMMARY} (development)"

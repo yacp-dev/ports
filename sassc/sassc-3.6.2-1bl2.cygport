@@ -1,0 +1,32 @@
+HOMEPAGE="https://github.com/sass/${PN}"
+SRC_URI="https://github.com/sass/${PN}/archive/${PV}.tar.gz"
+
+CATEGORY="Web"
+SUMMARY="Wrapper around libsass"
+DESCRIPTION="SassC is a wrapper around libsass used to generate a useful
+command-line application that can be installed and packaged for several
+operating systems."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libsass-devel
+"
+
+export SASSC_VERSION=${PV}
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe -v
+}
+
+DOCS="
+	Readme.md
+"
+
+DIFF_EXCLUDES="
+	sassc_version.h
+"

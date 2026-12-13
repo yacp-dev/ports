@@ -5,6 +5,10 @@ CATEGORY="Utils"
 SUMMARY="Check an ASCII text file for invalid characters"
 DESCRIPTION="${SUMMARY}"
 
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
 src_compile()
 {
 	cd ${B}
@@ -17,4 +21,10 @@ src_install()
 	cd ${B}
 	dobin ${PN}.exe
 	doman ${PN}.1
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe --summary README
 }

@@ -1,0 +1,30 @@
+HOMEPAGE="https://github.com/anteoas/${PN}"
+SRC_URI="https://github.com/anteoas/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Convert raw AIS messages to geojson"
+DESCRIPTION="A really fast and simple tool to parse AIS raw data into geojson.
+It processes AIS position message classes 1, 2, 3, 4, 9, 18, 19 line-by-line
+and output GeoJson"
+
+# LICENSE omitted: readme.md only says "the BSD license" without a license
+# file or SPDX variant, and source headers state "All Rights Reserved".
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	./test/test.sh
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

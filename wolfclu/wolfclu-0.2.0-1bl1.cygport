@@ -1,0 +1,30 @@
+HOMEPAGE="https://github.com/wolfSSL/wolfCLU"
+SRC_URI="https://github.com/wolfSSL/wolfCLU/archive/refs/tags/v${PV}-stable.tar.gz"
+SRC_DIR="wolfCLU-${PV}-stable"
+
+CATEGORY="Security"
+SUMMARY="The wolfSSL Command Line Utility wolfCLU"
+DESCRIPTION="wolfCLU is a command line utility for wolfSSL, providing operations
+for encryption, decryption, hashing, benchmarking, X.509 certificate
+management, key generation, OCSP, PKCS#7/8/12, and TLS client/server testing."
+
+LICENSE="GPL-3.0-or-later AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND GPL-2.0-or-later"
+LICENSE_URI="COPYING LICENSE"
+
+BUILD_REQUIRES="
+	libwolfssl-devel
+"
+
+src_test()
+{
+	cd ${B}
+	cygtest
+}
+
+DOCS="
+	ChangeLog.md
+	COPYING
+	LICENSE
+	README.md
+"

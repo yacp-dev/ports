@@ -1,0 +1,49 @@
+HOMEPAGE="https://github.com/PerMalmberg/${PN}"
+SRC_URI="https://github.com/PerMalmberg/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="A C++ scheduling library using cron formatting."
+DESCRIPTION="libcron is a C++ scheduling library using cron formatting."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libCatch2-devel
+	libdate-tz-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DSOVERSION:STRING=1
+	-DVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/libcron:${PATH} ninja_test
+}
+
+PKG_NAMES="
+	libcron
+	libcron1
+	libcron-devel
+"
+libcron_CONTENTS="
+	usr/share
+"
+libcron1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libcron_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libcron_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcron1_SUMMARY="${SUMMARY} (runtime)"
+libcron_devel_SUMMARY="${SUMMARY} (development)"
+libcron_devel_REQUIRES="libdate-tz-devel"

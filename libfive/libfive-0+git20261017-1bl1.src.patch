@@ -1,0 +1,71 @@
+--- origsrc/libfive/CMakeLists.txt	2026-12-13 11:02:20.000000000 +0000
++++ src/libfive/CMakeLists.txt	2026-12-13 11:02:21.730218400 +0000
+@@ -58,9 +58,11 @@ if(NOT MSVC)
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra ${LIBFIVE_DEBUGGING}-fPIC -pedantic -Werror=switch")
+ 
+     # Sometimes this flag is not supported (e.g. on Apple Silicon)
+-    check_cxx_compiler_flag("-march=native" MARCH_SUPPORTED)
+-    if(MARCH_SUPPORTED)
+-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=native")
++    if(NOT CYGWIN)
++        check_cxx_compiler_flag("-march=native" MARCH_SUPPORTED)
++        if(MARCH_SUPPORTED)
++            set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -march=native")
++        endif()
+     endif()
+ 
+     set(CMAKE_CXX_FLAGS_DEBUG "-O0")
+--- origsrc/libfive/libfive/src/CMakeLists.txt	2026-12-13 11:02:20.000000000 +0000
++++ src/libfive/libfive/src/CMakeLists.txt	2026-12-13 11:02:21.730218400 +0000
+@@ -132,7 +132,12 @@ set_property(
+ 
+ ################################################################################
+ # Produce a library named 'libfive' on all platforms
+-set_target_properties(libfive PROPERTIES PREFIX "")
++if (CYGWIN)
++    set_target_properties(libfive PROPERTIES SOVERSION ${SOVERSION})
++    set_target_properties(libfive PROPERTIES OUTPUT_NAME "five")
++else()
++    set_target_properties(libfive PROPERTIES PREFIX "")
++endif()
+ 
+ target_include_directories(libfive SYSTEM PUBLIC
+     ${Boost_INCLUDE_DIRS}
+@@ -150,7 +155,7 @@ if(UNIX AND NOT(APPLE))
+ endif(UNIX AND NOT(APPLE))
+ 
+ if (UNIX)
+-    install(TARGETS libfive DESTINATION ${CMAKE_INSTALL_LIBDIR})
++    install(TARGETS libfive RUNTIME DESTINATION bin ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+     install(FILES ../include/libfive.h DESTINATION include)
+     install(DIRECTORY ../include/libfive DESTINATION include
+             FILES_MATCHING PATTERN "*.hpp")
+--- origsrc/libfive/libfive/src/tree/tree.cpp	2026-12-13 11:02:20.000000000 +0000
++++ src/libfive/libfive/src/tree/tree.cpp	2026-12-13 11:02:21.730218400 +0000
+@@ -11,6 +11,7 @@ You can obtain one at http://mozilla.org
+ #include <iostream>
+ #include <map>
+ #include <numeric>
++#include <optional>
+ #include <stack>
+ #include <unordered_set>
+ 
+--- origsrc/libfive/libfive/stdlib/CMakeLists.txt	2026-12-13 11:02:20.000000000 +0000
++++ src/libfive/libfive/stdlib/CMakeLists.txt	2026-12-13 11:02:21.732235800 +0000
+@@ -1,9 +1,14 @@
+ add_library(libfive-stdlib SHARED stdlib.cpp stdlib_impl.cpp)
+ 
+ # Produce a library named 'libfive-stdlib' on all platforms
+-set_target_properties(libfive-stdlib PROPERTIES PREFIX "")
++if (CYGWIN)
++    set_target_properties(libfive-stdlib PROPERTIES SOVERSION ${SOVERSION})
++    set_target_properties(libfive-stdlib PROPERTIES OUTPUT_NAME "five-stdlib")
++else()
++    set_target_properties(libfive-stdlib PROPERTIES PREFIX "")
++endif()
+ target_link_libraries(libfive-stdlib libfive)
+ 
+ if (UNIX)
+-    install(TARGETS libfive-stdlib DESTINATION ${CMAKE_INSTALL_LIBDIR})
++    install(TARGETS libfive-stdlib RUNTIME DESTINATION bin ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ endif(UNIX)

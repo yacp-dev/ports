@@ -1,11 +1,23 @@
 HOMEPAGE="https://github.com/${PN}/${PN}"
-GIT_URI="git://github.com/${PN}/${PN}.git"
+GIT_URI="https://github.com/${PN}/${PN}.git"
+GIT_REV="918387a9220dbac2f7ab32fb35e274c6794439cf"
 
 CATEGORY="Libs"
 SUMMARY="Infrastructure for solid modeling"
-DESCRIPTION="libfive is a framework for solid modeling using functional representations."
+DESCRIPTION="libfive is a framework for solid modeling using functional
+representations."
 
-BUILD_REQUIES="libpng-devel python38-devel"
+LICENSE="MPL-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0"
+LICENSE_URI="https://spdx.org/licenses/MPL-2.0.txt"
+
+BUILD_REQUIRES="
+	eigen3
+	libboost-devel
+	libpng-devel
+	pkg-config
+	python3-devel
+"
 
 inherit cmake
 inherit git
@@ -13,7 +25,8 @@ inherit git
 CYGCMAKE_ARGS="
 	-DBUILD_GUILE_BINDINGS:BOOL=OFF
 	-DBUILD_STUDIO_APP:BOOL=OFF
-	-DSOVERSION:STRING=${PV[1]}
+	-DCMAKE_INSTALL_LIBDIR:STRING=lib
+	-DSOVERSION:STRING=${PV[1]%%+*}
 "
 
 src_test()
@@ -30,23 +43,24 @@ PKG_NAMES="
 	libfive
 	libfive0
 	libfive-devel
-	python38-libfive
+	python312-libfive
 "
 libfive_CONTENTS="
 	usr/share
 "
 libfive0_CONTENTS="
-	usr/bin
+	usr/bin/cygfive-0.dll
+	usr/bin/cygfive-stdlib-0.dll
 "
 libfive_devel_CONTENTS="
 	usr/include
 	usr/lib/lib*.dll.a
 	usr/lib/pkgconfig
 "
-python38_libfive_CONTENTS="
-	usr/lib/python3*
+python312_libfive_CONTENTS="
+	usr/lib/python3.12
 "
 libfive_SUMMARY="${SUMMARY} (licensing & readmes)"
 libfive0_SUMMARY="${SUMMARY} (runtime)"
 libfive_devel_SUMMARY="${SUMMARY} (development)"
-python38_libfive_SUMMARY="${SUMMARY} (python38 bindings)"
+python312_libfive_SUMMARY="${SUMMARY} (python312 bindings)"

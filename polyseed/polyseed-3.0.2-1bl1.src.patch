@@ -1,0 +1,44 @@
+--- origsrc/polyseed-3.0.2/CMakeLists.txt	2026-10-14 18:48:48.000000000 +0000
++++ src/polyseed-3.0.2/CMakeLists.txt	2026-12-13 13:47:33.472160300 +0000
+@@ -50,24 +50,29 @@ set_target_properties(polyseed PROPERTIE
+                                           C_STANDARD 11
+                                           C_STANDARD_REQUIRED ON)
+ 
+-add_library(polyseed_static STATIC ${polyseed_sources})
+-set_property(TARGET polyseed_static PROPERTY POSITION_INDEPENDENT_CODE ON)
+-target_include_directories(polyseed_static
+-  PUBLIC include/)
+-target_compile_definitions(polyseed_static PUBLIC POLYSEED_STATIC)
+-set_target_properties(polyseed_static PROPERTIES OUTPUT_NAME polyseed
+-                                                 C_STANDARD 11
+-                                                 C_STANDARD_REQUIRED ON)
+-
+ add_executable(polyseed-tests
+   tests/tests.c)
+-target_compile_definitions(polyseed-tests PRIVATE POLYSEED_STATIC)
+ target_link_libraries(polyseed-tests
+-  PRIVATE polyseed_static)
++  PRIVATE polyseed)
+ 
+ include(GNUInstallDirs)
+-install(TARGETS polyseed polyseed_static
++install(TARGETS polyseed
+   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/polyseed.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: polyseed
++Description: Mnemonic seed library for Monero and other CryptoNote-based currencies
++Version: ${POLYSEED_VERSION}
++Libs: -L\${libdir} -lpolyseed
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/polyseed.pc"
++  DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

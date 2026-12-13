@@ -1,0 +1,29 @@
+HOMEPAGE="https://github.com/tplgy/${PN}"
+SRC_URI="https://github.com/tplgy/${PN}/archive/v${PV}.tar.gz"
+
+CATEGORY="Devel"
+SUMMARY="Header-only C++11 library to encode/decode base64/base64url/base32/base32hex/hex"
+DESCRIPTION="Header-only C++11 library to encode/decode base64, base64url,
+base32, base32hex and hex (a.k.a. base16) as specified in RFC 4648, plus
+Crockford's base32."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libCatch2-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+    -DBUILD_TESTING:BOOL=ON
+    -DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook() {
+    cd ${origsrcdir}/${SRC_DIR}
+    sed -i "s/^set(PROJECT_VERSION [0-9.]*)/set(PROJECT_VERSION ${PV})/" CMakeLists.txt
+}

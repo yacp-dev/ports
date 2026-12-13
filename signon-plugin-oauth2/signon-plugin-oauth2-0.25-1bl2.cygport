@@ -1,0 +1,31 @@
+HOMEPAGE="https://gitlab.com/accounts-sso/${PN}"
+SRC_URI="https://gitlab.com/accounts-sso/${PN}/-/archive/VERSION_${PV}/${PN}-VERSION_${PV}.tar.bz2"
+SRC_DIR="${PN}-VERSION_${PV}"
+
+CATEGORY="Security"
+SUMMARY="OAuth 1.0/2.0 plugin for the SignOn daemon"
+DESCRIPTION="This plugin for the Accounts-SSO SignOn daemon handles the OAuth
+1.0 and 2.0 authentication protocols."
+
+LICENSE="LGPL-2.1-only"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libQt5Core-devel
+	libsignond-devel
+	pkg-config
+"
+
+CYGQMAKE5_ARGS="
+	LIBDIR=/usr/lib
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "s/^Version: .*/Version: ${PV}/" src/signon-oauth2plugin.pc
+}
+
+inherit qt5-qmake

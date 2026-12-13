@@ -1,0 +1,53 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -48,14 +48,10 @@
+   target_compile_definitions(hashwx PRIVATE HASHWX_SHARED)
+   set_target_properties(hashwx PROPERTIES VERSION ${HASHWX_VERSION_STR}
+                                           SOVERSION ${HASHWX_VERSION})
+-  # hashwx.a for static linking
+-  add_library(hashwx_static STATIC ${hashwx_sources})
+-    set_property(TARGET hashwx_static PROPERTY POSITION_INDEPENDENT_CODE ON)
+-    target_compile_definitions(hashwx_static PUBLIC HASHWX_STATIC)
+-    set_target_properties(hashwx_static PROPERTIES OUTPUT_NAME hashwx)
+   # for make install
+   include(GNUInstallDirs)
+-  install(TARGETS hashwx hashwx_static
++  install(TARGETS hashwx
++    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+@@ -104,9 +100,8 @@
+   include/)
+ 
+ if (NOT DEFINED EMSCRIPTEN)
+-  target_compile_definitions(hashwx-tests PRIVATE HASHWX_STATIC)
+   target_link_libraries(hashwx-tests
+-    PRIVATE hashwx_static)
++    PRIVATE hashwx)
+ else()
+   set_target_properties(hashwx-tests PROPERTIES
+     C_STANDARD 11
+@@ -125,12 +120,11 @@
+   include/)
+ 
+ if (NOT DEFINED EMSCRIPTEN)
+-  target_compile_definitions(hashwx-bench PRIVATE HASHWX_STATIC)
+   if (HAVE_THREADS_H)
+     target_compile_definitions(hashwx-bench PRIVATE HASHWX_THREADS)
+   endif()
+   target_link_libraries(hashwx-bench
+-    PRIVATE hashwx_static
++    PRIVATE hashwx
+     PRIVATE ${CMAKE_THREAD_LIBS_INIT})
+ else()
+   if (HAVE_THREADS_H)
+@@ -152,7 +146,7 @@
+     include_directories(hashwx-crush
+       include/)
+     target_link_libraries(hashwx-crush
+-      PRIVATE hashwx_static
++      PRIVATE hashwx
+       PRIVATE ${TESTU01_LIB}
+       PRIVATE ${PROBDIST_LIB}
+       PRIVATE ${MYLIB_LIB}

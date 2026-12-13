@@ -1,0 +1,23 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -55,6 +55,20 @@
+     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/hashwx.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: hashwx
++Description: GPU resistant algorithm for proof-of-work and client puzzles
++Version: ${HASHWX_VERSION_STR}
++Libs: -L\${libdir} -lhashwx
++Cflags: -I\${includedir}
++")
++  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/hashwx.pc"
++          DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ else()
+   # hashwx.wasm to be called from javascript
+   # only WebAssembly 1.0 (MVP) features are allowed

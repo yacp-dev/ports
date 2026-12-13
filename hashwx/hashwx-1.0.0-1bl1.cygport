@@ -1,0 +1,48 @@
+HOMEPAGE="https://github.com/tevador/hashwx"
+SRC_URI="https://github.com/tevador/hashwx/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	hashwx-${PV}-no-static.patch
+	hashwx-${PV}-pkgconfig.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="GPU resistant algorithm for proof-of-work and client puzzles"
+DESCRIPTION="HashWX is an algorithm designed for client puzzles and
+proof-of-work schemes. While traditional cryptographic hash functions use a
+fixed one-way compression function, each HashWX instance represents a unique
+pseudorandomly generated one-way function."
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} verbose ./hashwx-tests.exe
+}
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	hashwx
+	libhashwx1
+	libhashwx-devel
+"
+hashwx_CONTENTS="
+	usr/share
+"
+libhashwx1_CONTENTS="
+	usr/bin/cyghashwx-1.dll
+"
+libhashwx_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+hashwx_SUMMARY="${SUMMARY} (licensing & readmes)"
+libhashwx1_SUMMARY="${SUMMARY} (runtime)"
+libhashwx_devel_SUMMARY="${SUMMARY} (development)"

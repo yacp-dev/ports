@@ -1,0 +1,60 @@
+--- origsrc/DromeAudio-0.3.0/CMakeLists.txt	2026-12-13 12:30:26.564062300 +0000
++++ src/DromeAudio-0.3.0/CMakeLists.txt	2026-12-13 12:30:26.907550000 +0000
+@@ -1,7 +1,6 @@
+ cmake_minimum_required(VERSION 2.4)
+ if(COMMAND cmake_policy)
+ 	cmake_policy(SET CMP0003 NEW)
+-	cmake_policy(SET CMP0005 OLD)
+ endif(COMMAND cmake_policy)
+ 
+ message(STATUS "Using gcc warning options")
+@@ -16,3 +15,19 @@ set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DI
+ include_directories(include)
+ 
+ subdirs(include src examples share doc)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/DromeAudio.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: DromeAudio
++Description: Small audio manipulation and playback library that's written in C++
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lDromeAudio
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/DromeAudio.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/DromeAudio-0.3.0/share/CMakeLists.txt	2015-07-04 19:15:47.000000000 +0000
++++ src/DromeAudio-0.3.0/share/CMakeLists.txt	2026-12-13 12:30:26.909564900 +0000
+@@ -2,5 +2,5 @@ configure_file(FindDromeAudio.cmake.in $
+ 
+ install(
+ 	FILES ${CMAKE_CURRENT_BINARY_DIR}/FindDromeAudio.cmake
+-	DESTINATION ${CMAKE_ROOT}/Modules
++	DESTINATION lib/cmake/DromeAudio
+ )
+--- origsrc/DromeAudio-0.3.0/src/DromeAudio/CMakeLists.txt	2015-07-04 19:15:47.000000000 +0000
++++ src/DromeAudio-0.3.0/src/DromeAudio/CMakeLists.txt	2026-12-13 12:30:26.909564900 +0000
+@@ -82,15 +82,16 @@ if(VORBISFILE_FOUND)
+ 	add_definitions(-DWITH_VORBIS)
+ endif(VORBISFILE_FOUND)
+ 
+-add_library(DromeAudio STATIC ${SRCS})
++add_library(DromeAudio SHARED ${SRCS})
+ target_link_libraries(
+ 	DromeAudio
+ 	${LIBS}
+ )
++set_target_properties(DromeAudio PROPERTIES SOVERSION 0)
+ 
+ install(
+ 	TARGETS DromeAudio
+-	RUNTIME DESTINATION ${DROMEAUDIO_LIBRARY_DIR}
++	RUNTIME DESTINATION bin
+ 	LIBRARY DESTINATION ${DROMEAUDIO_LIBRARY_DIR}
+ 	ARCHIVE DESTINATION ${DROMEAUDIO_LIBRARY_DIR}
+ )

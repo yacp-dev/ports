@@ -1,0 +1,44 @@
+HOMEPAGE="https://cecas.clemson.edu/~stb/${PN}/"
+SRC_URI="
+	https://cecas.clemson.edu/~stb/${PN}/${PN}${PV}.zip
+	CMakeLists.txt
+"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/f600986e4d01dd338b638097c491e5828dd8251a/f/0001-format-security.patch
+"
+SRC_DIR="${PN}"
+
+CATEGORY="Libs"
+SUMMARY="Implementation of the Kanade-Lucas-Tomasi feature tracker"
+DESCRIPTION="KLT is an implementation, in the C programming language, of a
+feature tracker for the computer vision community. The source code is in the
+public domain, available for both commercial and non-commercial use."
+
+LICENSE="LicenseRef-Public-Domain"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-Public-Domain"
+LICENSE_URI="README.txt"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+klt_CONTENTS="
+	usr/share
+"
+libklt1_CONTENTS="
+	usr/bin/cygklt-1.dll
+"
+libklt_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+klt_SUMMARY="${SUMMARY} (licensing & readmes)"
+libklt1_SUMMARY="${SUMMARY} (runtime)"
+libklt_devel_SUMMARY="${SUMMARY} (development)"

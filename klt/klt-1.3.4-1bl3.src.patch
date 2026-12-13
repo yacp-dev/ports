@@ -1,0 +1,30 @@
+--- origsrc/klt/base.h	2005-08-17 15:09:09.000000000 +0000
++++ src/klt/base.h	2026-12-13 05:27:41.037787300 +0000
+@@ -9,6 +9,8 @@
+ #define uchar unsigned char
+ #endif
+ 
++#if !defined(__CYGWIN__)
++
+ #ifndef schar
+ #define schar signed char
+ #endif
+@@ -24,12 +26,14 @@
+ #ifndef ulong
+ #define ulong unsigned long
+ #endif
+-
++
++#endif
++
+ #ifndef max
+-#define max(a,b)	((a) > (b) ? (a) : (b))
+-#endif
++#define max(a,b)	((a) > (b) ? (a) : (b))
++#endif
+ #ifndef min
+-#define min(a,b)	((a) < (b) ? (a) : (b))
++#define min(a,b)	((a) < (b) ? (a) : (b))
+ #endif
+ #define max3(a,b,c)	((a) > (b) ? max((a),(c)) : max((b),(c)))
+ #define min3(a,b,c)	((a) < (b) ? min((a),(c)) : min((b),(c)))

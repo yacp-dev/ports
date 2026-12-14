@@ -1,0 +1,100 @@
+--- origsrc/fizzy-0.8.0/CMakeLists.txt	2022-06-28 12:36:12.000000000 +0000
++++ src/fizzy-0.8.0/CMakeLists.txt	2026-12-14 11:59:45.213944200 +0000
+@@ -132,3 +132,18 @@ install(TARGETS fizzy EXPORT fizzyTarget
+ install(DIRECTORY include/fizzy TYPE INCLUDE)
+ install(EXPORT fizzyTargets NAMESPACE fizzy:: DESTINATION ${CMAKE_INSTALL_CMAKEPACKAGEDIR})
+ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/fizzyConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/fizzyConfigVersion.cmake DESTINATION ${CMAKE_INSTALL_CMAKEPACKAGEDIR})
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fizzy.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: fizzy
++Description: Fast, deterministic, and pedantic WebAssembly interpreter written in C++
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lfizzy
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/fizzy.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/fizzy-0.8.0/bindings/rust/fizzy/lib/fizzy/CMakeLists.txt	2022-06-28 12:36:12.000000000 +0000
++++ src/fizzy-0.8.0/bindings/rust/fizzy/lib/fizzy/CMakeLists.txt	2026-12-14 11:59:45.215956600 +0000
+@@ -4,6 +4,9 @@
+ 
+ add_library(fizzy)
+ add_library(fizzy::fizzy ALIAS fizzy)
++if(DEFINED SOVERSION)
++    set_target_properties(fizzy PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ target_compile_features(fizzy PUBLIC cxx_std_17)
+ target_include_directories(fizzy PUBLIC ${FIZZY_INCLUDE_DIR})
+ 
+--- origsrc/fizzy-0.8.0/bindings/rust/fizzy/lib/fizzy/capi.cpp	2022-06-28 12:36:12.000000000 +0000
++++ src/fizzy-0.8.0/bindings/rust/fizzy/lib/fizzy/capi.cpp	2026-12-14 11:59:45.215956600 +0000
+@@ -8,6 +8,7 @@
+ #include "instantiate.hpp"
+ #include "parser.hpp"
+ #include <fizzy/fizzy.h>
++#include <algorithm>
+ #include <cstring>
+ #include <memory>
+ 
+--- origsrc/fizzy-0.8.0/lib/fizzy/CMakeLists.txt	2022-06-28 12:36:12.000000000 +0000
++++ src/fizzy-0.8.0/lib/fizzy/CMakeLists.txt	2026-12-14 11:59:45.215956600 +0000
+@@ -4,6 +4,9 @@
+ 
+ add_library(fizzy)
+ add_library(fizzy::fizzy ALIAS fizzy)
++if(DEFINED SOVERSION)
++    set_target_properties(fizzy PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ target_compile_features(fizzy PUBLIC cxx_std_17)
+ target_include_directories(fizzy PUBLIC ${FIZZY_INCLUDE_DIR})
+ 
+--- origsrc/fizzy-0.8.0/lib/fizzy/capi.cpp	2022-06-28 12:36:12.000000000 +0000
++++ src/fizzy-0.8.0/lib/fizzy/capi.cpp	2026-12-14 11:59:45.215956600 +0000
+@@ -8,6 +8,7 @@
+ #include "instantiate.hpp"
+ #include "parser.hpp"
+ #include <fizzy/fizzy.h>
++#include <algorithm>
+ #include <cstring>
+ #include <memory>
+ 
+--- origsrc/fizzy-0.8.0/tools/wasi/CMakeLists.txt	2022-06-28 12:36:12.000000000 +0000
++++ src/fizzy-0.8.0/tools/wasi/CMakeLists.txt	2026-12-14 11:59:45.215956600 +0000
+@@ -2,12 +2,13 @@
+ # Copyright 2020 The Fizzy Authors.
+ # SPDX-License-Identifier: Apache-2.0
+ 
+-include(ProjectUVWASI)
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(UVWASI REQUIRED IMPORTED_TARGET uvwasi)
+ 
+-add_library(wasi)
++add_library(wasi STATIC)
+ add_library(fizzy::wasi ALIAS wasi)
+ target_include_directories(wasi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+-target_link_libraries(wasi PUBLIC fizzy::fizzy-internal uvwasi::uvwasi)
++target_link_libraries(wasi PUBLIC fizzy::fizzy-internal PkgConfig::UVWASI)
+ target_sources(wasi PRIVATE wasi.cpp wasi.hpp uvwasi.hpp uvwasi.cpp)
+ 
+ add_executable(fizzy-wasi)
+@@ -21,3 +22,5 @@ if(UNIX AND NOT APPLE)
+     # Clang compiler on linux may select libstdc++8 in some configurations.
+     target_link_libraries(fizzy-wasi PRIVATE stdc++fs)
+ endif()
++
++install(TARGETS fizzy-wasi RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+--- origsrc/fizzy-0.8.0/tools/wasi/uvwasi.cpp	2022-06-28 12:36:12.000000000 +0000
++++ src/fizzy-0.8.0/tools/wasi/uvwasi.cpp	2026-12-14 11:59:45.217967000 +0000
+@@ -25,6 +25,7 @@ public:
+         const uvwasi_options_t options = {
+             3,           // sizeof fd_table
+             0, nullptr,  // NOTE: no remappings
++            0, nullptr,  // NOTE: no preopen sockets
+             argc, argv,
+             nullptr,  // TODO: support env
+             0, 1, 2,

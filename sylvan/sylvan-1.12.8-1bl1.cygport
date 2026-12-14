@@ -1,0 +1,59 @@
+HOMEPAGE="https://github.com/trolando/${PN}"
+SRC_URI="https://github.com/trolando/${PN}/archive/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Implementation of multi-core (binary) decision diagrams"
+DESCRIPTION="Sylvan is a parallel (multi-core) MTBDD library written in C.
+Sylvan implements parallelized operations on BDDs, MTBDDs and LDDs. Both
+sequential and parallel BDD-based algorithms can benefit from parallelism.
+Sylvan uses the work-stealing framework Lace and parallel datastructures to
+implement scalable multi-core operations on decision diagrams."
+
+LICENSE="Apache-2.0 AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libgmp-devel
+	liblace1-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_PREFIX_PATH:PATH=/usr/lib/lace-1
+	-DSYLVAN_BUILD_EXAMPLES:BOOL=OFF
+	-DSYLVAN_GMP:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ctest --output-on-failure
+}
+
+DOCS="
+	CHANGELOG.md
+"
+
+PKG_NAMES="
+	sylvan
+	libsylvan1
+	libsylvan-devel
+"
+sylvan_CONTENTS="
+	usr/share
+"
+libsylvan1_CONTENTS="
+	usr/bin/cygsylvan-1.dll
+"
+libsylvan_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+sylvan_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsylvan1_SUMMARY="${SUMMARY} (runtime)"
+libsylvan_devel_SUMMARY="${SUMMARY} (development)"
+
+libsylvan_devel_REQUIRES="libgmp-devel liblace1-devel"

@@ -1,0 +1,46 @@
+HOMEPAGE="https://github.com/${PN}/${PN}"
+SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Multi-platform LCD display driver"
+DESCRIPTION="LCDproc is a piece of open source software that displays real-time
+system information from your Linux/*BSD box on a LCD. The server supports
+several serial and USB devices from Matrix Orbital and CrystalFontz as well as
+some devices connected to the LPT port: HD44780, T6963, SED1520 and SED1330.
+Various clients are available that display things like CPU load, system load,
+memory usage, uptime, and a lot more."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libX11-devel
+	libfreetype-devel
+	libg15daemon_client-devel
+	libg15render-devel
+	libncurses-devel
+	libpng-devel
+	libusb-devel
+	libusb1.0-devel
+"
+
+CFLAGS+=" -std=gnu17"
+
+CYGCONF_ARGS="
+	--enable-drivers=all
+	--enable-seamless-hbars
+	--enable-testmenus
+	--enable-permissive-menu-goto
+	--enable-lcdproc-menus
+	--enable-stat-nfs
+	--enable-extra-charmaps
+	--disable-libftdi
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./clients/lcdexec/lcdexec.exe --help
+	verbose ./clients/lcdvc/lcdvc.exe --help
+}

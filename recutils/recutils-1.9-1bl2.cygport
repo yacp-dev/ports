@@ -1,0 +1,75 @@
+HOMEPAGE="http://www.gnu.org/software/${PN}/"
+SRC_URI="
+	mirror://gnu/${PN}/${P}.tar.gz
+	https://src.fedoraproject.org/rpms/${PN}/raw/1b31f278665afccec53e599518552a6f02fd5cbe/f/rec-mode-init.el
+"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/0a04b38036cf301561d4c32cecf1b90eb1720ba9/f/${PN}-c99.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/08ae79ffcc0617f4c802ef57fbe64a6d5f462721/dev-db/recutils/files/recutils-1.9-add-const.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Tools and libraries to access recfiles"
+DESCRIPTION="Recutils is a set of tools and libraries to access human-editable,
+text-based databases called recfiles. The data is stored as a sequence of
+records, each record containing an arbitrary number of named fields."
+
+LICENSE="GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	bison
+	check
+	flex
+	gettext-devel
+	help2man
+	libcurl-devel
+	libgcrypt-devel
+	libintl-devel
+	libmdb-devel
+	libreadline-devel
+	libuuid-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -DDLL_EXPORTED="
+CFLAGS+=" -Wno-error=implicit-function-declaration"
+
+CYGCONF_ARGS="
+	--disable-bash-builtins
+"
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cd ${S}
+	insinto /usr/share/emacs/site-lisp/
+	doins rec-mode-init.el
+}
+
+PKG_NAMES="
+	${PN}
+	librec1
+	librec-devel
+"
+recutils_CONTENTS="
+	usr/bin/*.exe
+	usr/share/doc
+	usr/share/emacs
+	usr/share/info
+	usr/share/man
+	usr/share/${PN}
+"
+librec1_CONTENTS="
+	usr/bin/cyg*-1.dll
+	usr/share/locale
+"
+librec_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+recutils_SUMMARY="${SUMMARY} (utilities)"
+librec1_SUMMARY="${SUMMARY} (runtime)"
+librec_devel_SUMMARY="${SUMMARY} (development)"

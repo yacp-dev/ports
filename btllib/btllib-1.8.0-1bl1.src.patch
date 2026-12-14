@@ -1,5 +1,5 @@
---- origsrc/btllib/meson.build	2026-01-01 10:18:42.152586000 +0900
-+++ src/btllib/meson.build	2026-01-01 12:09:25.147885500 +0900
+--- origsrc/btllib/meson.build	2026-12-14 15:04:23.586855300 +0000
++++ src/btllib/meson.build	2026-12-14 15:04:24.889169600 +0000
 @@ -53,8 +53,8 @@ deps = [ threads_dep, openmp_dep ]
  meson.add_install_script('scripts/install-cpptoml')
  meson.add_install_script('scripts/install-sdsl-lite')
@@ -39,15 +39,15 @@
  subdir('include')
  subdir('wrappers')
  subdir('recipes')
---- origsrc/btllib/meson_options.txt	1970-01-01 09:00:00.000000000 +0900
-+++ src/btllib/meson_options.txt	2026-01-01 11:48:08.576990100 +0900
+--- origsrc/btllib/meson_options.txt	1970-01-01 00:00:00.000000000 +0000
++++ src/btllib/meson_options.txt	2026-12-14 15:04:24.889169600 +0000
 @@ -0,0 +1,4 @@
 +option('python_site_package_dir',
 +  type : 'string',
 +  value : '',
 +  description : 'If set (non-empty), install the Python btllib package under this site-packages directory (e.g. /usr/lib/python3.X/site-packages).')
---- origsrc/btllib/recipes/meson.build	2026-01-01 10:18:42.154598200 +0900
-+++ src/btllib/recipes/meson.build	2026-01-01 11:15:43.614191900 +0900
+--- origsrc/btllib/recipes/meson.build	2026-12-14 15:04:23.589122400 +0000
++++ src/btllib/recipes/meson.build	2026-12-14 15:04:24.890670200 +0000
 @@ -10,7 +10,7 @@ executable('indexlr',
  executable('randseq',
              meson.project_source_root() + '/recipes/randseq.cpp',
@@ -55,10 +55,10 @@
 -            dependencies : deps + [ btllib_dep ],
 +            dependencies : deps + [ btllib_dep, argparse_dep ],
              install : true,
-             install_dir : 'bin',
-             override_options : ['cpp_std=c++17'])
---- origsrc/btllib/scripts/get-python-flags	2026-01-01 10:18:05.000000000 +0900
-+++ src/btllib/scripts/get-python-flags	2026-01-01 10:36:36.854393700 +0900
+             install_dir : 'bin')
+ 
+--- origsrc/btllib/scripts/get-python-flags	2026-12-14 15:04:16.000000000 +0000
++++ src/btllib/scripts/get-python-flags	2026-12-14 15:04:24.891178300 +0000
 @@ -26,6 +26,8 @@ get_libs() {
      libsfound="$(find "$libpath" -maxdepth 1 -regextype sed -regex ".*/lib${libname}\.\(so\|a\)")"
    elif [[ "$OSTYPE" == "darwin"* ]]; then
@@ -68,8 +68,8 @@
    fi
    echo "$libsfound"
  }
---- origsrc/btllib/src/btllib/randseq.cpp	2026-01-01 10:18:05.000000000 +0900
-+++ src/btllib/src/btllib/randseq.cpp	2026-01-01 12:13:01.939489000 +0900
+--- origsrc/btllib/src/btllib/randseq.cpp	2026-12-14 15:04:16.000000000 +0000
++++ src/btllib/src/btllib/randseq.cpp	2026-12-14 15:04:24.892678700 +0000
 @@ -2,6 +2,9 @@
  #include "btllib/status.hpp"
  
@@ -131,8 +131,19 @@
    }
    return seq;
  }
---- origsrc/btllib/wrappers/python/meson.build	2026-01-01 11:30:38.924096700 +0900
-+++ src/btllib/wrappers/python/meson.build	2026-01-01 12:19:18.263250700 +0900
+--- origsrc/btllib/tests/meson.build	2026-12-14 15:04:16.000000000 +0000
++++ src/btllib/tests/meson.build	2026-12-14 15:04:24.893185900 +0000
+@@ -24,6 +24,7 @@ foreach file : tests_files
+     t = file.split('.cpp')[0].split('.cxx')[0].split('/')[-1]
+     test(t, executable(t + '_test', file,
+         include_directories : btllib_include,
++        cpp_args : ['-ffile-prefix-map=' + meson.project_source_root() + '=' + meson.project_source_root()],
+         dependencies : deps + [ btllib_dep ])
+     )
+ endforeach
+\ No newline at end of file
+--- origsrc/btllib/wrappers/python/meson.build	2026-12-14 15:04:16.000000000 +0000
++++ src/btllib/wrappers/python/meson.build	2026-12-14 15:04:24.893185900 +0000
 @@ -19,20 +19,34 @@ cpp_extra_args += ['-w']
  cpp_extra_args = global_args + cpp_extra_args
  link_extra_args = global_link_args + link_extra_args

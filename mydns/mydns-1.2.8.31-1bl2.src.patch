@@ -1,15 +1,41 @@
---- origsrc/mydns-1.2.8.31/configure.ac	2010-12-25 06:45:52.000000000 +0900
-+++ src/mydns-1.2.8.31/configure.ac	2023-12-18 18:10:36.218666000 +0900
-@@ -35,7 +35,7 @@ AC_PROG_LIBTOOL
+--- origsrc/mydns-1.2.8.31/Makefile.am	2010-12-24 21:45:52.000000000 +0000
++++ src/mydns-1.2.8.31/Makefile.am	2026-12-14 12:17:49.814539400 +0000
+@@ -4,7 +4,7 @@
+ 
+ ACLOCAL_AMFLAGS	=	-I m4
+ 
+-SUBDIRS = intl lib src contrib m4 pkg doc po
++SUBDIRS = lib src contrib m4 pkg doc po
+ 
+ EXTRA_DIST			= config.rpath BUGS QUICKSTART.mysql QUICKSTART.postgres README.mysql TODO mydns.conf
+ 
+--- origsrc/mydns-1.2.8.31/configure.ac	2010-12-24 21:45:52.000000000 +0000
++++ src/mydns-1.2.8.31/configure.ac	2026-12-14 12:17:49.812511800 +0000
+@@ -34,12 +34,12 @@ AC_PROG_LN_S
+ AC_PROG_LIBTOOL
  
  ## GNU gettext
- AM_GNU_GETTEXT
+-AM_GNU_GETTEXT
 -AM_GNU_GETTEXT_VERSION(0.12)
-+# AM_GNU_GETTEXT_VERSION(0.12)
++AM_GNU_GETTEXT([external])
++AM_GNU_GETTEXT_VERSION([0.26])
  
  ## Checks for header files
  AC_HEADER_STDC
-@@ -119,6 +119,16 @@ PACKAGE_HOMEPAGE="http://mydns.bboy.net"
+-AC_CHECK_HEADERS([fcntl.h getopt.h libintl.h netdb.h pwd.h signal.h stdarg.h termios.h time.h])
++AC_CHECK_HEADERS([fcntl.h getopt.h libintl.h limits.h netdb.h pwd.h signal.h stdarg.h termios.h time.h])
+ AC_CHECK_HEADERS([sys/fcntl.h sys/file.h sys/ioctl.h sys/resource.h])
+ AC_CHECK_HEADERS([sys/socket.h sys/sockio.h sys/time.h sys/wait.h])
+ AC_CHECK_HEADERS([sys/select.h])
+@@ -79,6 +79,7 @@ AC_FUNC_FORK
+ AC_FUNC_STRCOLL
+ AC_CHECK_FUNCS([memset getpwuid shutdown inet_pton strsep strndup strdup strncmp])
+ AC_CHECK_FUNCS([select poll])
++AC_CHECK_FUNCS([setlocale])
+ AC_CHECK_FUNCS([getaddrinfo getnameinfo])
+ AC_CHECK_FUNCS([alarm])
+ AC_CHECK_FUNCS([gethostbyname])
+@@ -119,6 +120,16 @@ PACKAGE_HOMEPAGE="http://mydns.bboy.net"
  PACKAGE_COPYRIGHT="Copyright (C) 2002-2005 Don Moore  2007-2008 Howard Wilkinson"
  PACKAGE_AUTHOR="Don Moore <bboy@bboy.net>  Howard Wilkinson <howard@cohtech.com>"
  
@@ -26,7 +52,7 @@
  
  ##
  ## Some MyDNS-specific checks (see m4/mydns.m4)
-@@ -127,8 +137,8 @@ AC_CHECK_IPV6			#	Check IPv6 support
+@@ -127,8 +138,8 @@ AC_CHECK_IPV6			#	Check IPv6 support
  AC_CHECK_SOCKADDR_SA_LEN	#	Check for sa_len in struct sockaddr_in
  AC_MYDNS_PKGINFO		#	Set some package-specific variables
  AC_ENABLE_ALIAS			#	Enable David Phillips aliasing?
@@ -37,8 +63,17 @@
  AC_WITH_OPENSSL			#	Check if OpenSSL is desired
  AC_MYDNS_CONF			#	Set conf file location
  AC_ENABLE_STATIC_BUILD		#	Build static binary?
---- origsrc/mydns-1.2.8.31/doc/Makefile.am	2010-12-25 06:45:52.000000000 +0900
-+++ src/mydns-1.2.8.31/doc/Makefile.am	2023-12-18 18:23:13.264190400 +0900
+@@ -142,7 +153,7 @@ AC_ENABLE_STATUS		#	Enable the STATUS op
+ AC_DISABLE_DATE_LOGGING		#	Disable date/time in verbose output?
+ AC_MYDNS_VARS			#  Set variables containing dirs
+ 
+-AC_CONFIG_FILES(contrib/Makefile  intl/Makefile\
++AC_CONFIG_FILES(contrib/Makefile \
+ 		po/Makefile.in \
+ 		m4/Makefile \
+ 		Makefile \
+--- origsrc/mydns-1.2.8.31/doc/Makefile.am	2010-12-24 21:45:52.000000000 +0000
++++ src/mydns-1.2.8.31/doc/Makefile.am	2026-12-14 12:17:49.814539400 +0000
 @@ -10,18 +10,18 @@ man_MANS				=	mydns.8 \
  							mydnsimport.8 \
  							mydnsptrconvert.8
@@ -69,8 +104,8 @@
  
  EXTRA_DIST			=	${man_MANS:=.in}
  
---- origsrc/mydns-1.2.8.31/src/mydns/Makefile.am	2010-12-25 06:45:52.000000000 +0900
-+++ src/mydns-1.2.8.31/src/mydns/Makefile.am	2023-12-18 18:17:24.101841400 +0900
+--- origsrc/mydns-1.2.8.31/src/mydns/Makefile.am	2010-12-24 21:45:52.000000000 +0000
++++ src/mydns-1.2.8.31/src/mydns/Makefile.am	2026-12-14 12:17:49.816558200 +0000
 @@ -8,9 +8,9 @@ localedir		=	$(datadir)/locale
  
  INCLUDES		=	@UTILINCLUDE@ @MYDNSINCLUDE@ @INTLINCLUDE@ @SQLINCLUDE@ @SSLINCLUDE@
@@ -83,8 +118,8 @@
  
  noinst_HEADERS		=	cache.h named.h task.h
  mydns_SOURCES		=	alias.c array.c axfr.c cache.c data.c db.c encode.c \
---- origsrc/mydns-1.2.8.31/src/util/Makefile.am	2010-12-25 06:45:52.000000000 +0900
-+++ src/mydns-1.2.8.31/src/util/Makefile.am	2023-12-18 18:19:07.155320800 +0900
+--- origsrc/mydns-1.2.8.31/src/util/Makefile.am	2010-12-24 21:45:52.000000000 +0000
++++ src/mydns-1.2.8.31/src/util/Makefile.am	2026-12-14 12:17:49.816558200 +0000
 @@ -8,9 +8,9 @@ localedir				=	$(datadir)/locale
  
  INCLUDES				=	@UTILINCLUDE@ @MYDNSINCLUDE@ @INTLINCLUDE@ @SQLINCLUDE@ @SSLINCLUDE@
@@ -97,8 +132,8 @@
  
  mydnscheck_DEPENDENCIES			=	$(LIBDEPS)
  mydnsexport_DEPENDENCIES		=	$(LIBDEPS)
---- origsrc/mydns-1.2.8.31/src/util/util.c	2010-12-25 06:45:52.000000000 +0900
-+++ src/mydns-1.2.8.31/src/util/util.c	2023-12-18 18:20:47.421420600 +0900
+--- origsrc/mydns-1.2.8.31/src/util/util.c	2010-12-24 21:45:52.000000000 +0000
++++ src/mydns-1.2.8.31/src/util/util.c	2026-12-14 12:17:49.816558200 +0000
 @@ -22,7 +22,7 @@
  
  #include "util.h"

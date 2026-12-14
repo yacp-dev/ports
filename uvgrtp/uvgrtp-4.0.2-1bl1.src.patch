@@ -1,0 +1,81 @@
+--- origsrc/uvgRTP-4.0.2/CMakeLists.txt	2026-11-05 06:37:38.000000000 +0000
++++ src/uvgRTP-4.0.2/CMakeLists.txt	2026-12-14 11:22:39.305245200 +0000
+@@ -274,6 +274,8 @@ if (UNIX)
+         if(NOT UVGRTP_DISABLE_CRYPTO)
+             pkg_search_module(CRYPTOPP libcrypto++ cryptopp)
+             if(CRYPTOPP_FOUND)
++              target_include_directories(${PROJECT_NAME} PRIVATE ${CRYPTOPP_INCLUDE_DIRS})
++              target_link_libraries(${PROJECT_NAME} PRIVATE ${CRYPTOPP_LIBRARIES})
+               list(APPEND UVGRTP_CXX_FLAGS ${CRYPTOPP_CFLAGS_OTHER})
+               list(APPEND UVGRTP_LINKER_FLAGS ${CRYPTOPP_LDFLAGS})
+             endif()
+--- origsrc/uvgRTP-4.0.2/cmake/FindDependencies.cmake	2026-11-05 06:37:38.000000000 +0000
++++ src/uvgRTP-4.0.2/cmake/FindDependencies.cmake	2026-12-14 11:22:39.305245200 +0000
+@@ -4,23 +4,12 @@ set(THREADS_PREFER_PTHREAD_FLAG TRUE)
+ find_package( Threads REQUIRED )
+ 
+ if (NOT UVGRTP_DISABLE_TESTS)
+-    # Git
+-    find_package(Git)
+-
+-    # GTest / GMock
+-    include(FetchContent)
+-    FetchContent_Declare(
+-            googletest
+-            GIT_REPOSITORY https://github.com/google/googletest.git
+-            GIT_TAG        6910c9d9165801d8827d628cb72eb7ea9dd538c5 # v1.16.0
+-    )
+-    # For Windows: Prevent overriding the parent project's compiler/linker settings
+-    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+-    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+-
+-    FetchContent_MakeAvailable(googletest)
+-    add_library(GTest::GMock ALIAS gmock)
+-    add_library(GTest::GMockMain ALIAS gmock_main)
+-    add_library(GTest::GTest ALIAS gtest)
+-    add_library(GTest::GTestMain ALIAS gtest_main)
++    find_package(GTest REQUIRED)
++    if (NOT TARGET GTest::GTestMain)
++        if (TARGET GTest::gtest_main)
++            add_library(GTest::GTestMain ALIAS GTest::gtest_main)
++        elseif (TARGET GTest::Main)
++            add_library(GTest::GTestMain ALIAS GTest::Main)
++        endif()
++    endif()
+ endif()
+--- origsrc/uvgRTP-4.0.2/test/CMakeLists.txt	2026-11-05 06:37:38.000000000 +0000
++++ src/uvgRTP-4.0.2/test/CMakeLists.txt	2026-12-14 11:22:39.307254300 +0000
+@@ -1,8 +1,4 @@
+-find_package(Git)
+-
+-if (Git_FOUND)
+-
+-    project(uvgrtp_test)
++project(uvgrtp_test)
+ 
+     enable_testing()
+     include(GoogleTest)
+@@ -22,6 +18,12 @@ if (Git_FOUND)
+             )
+ 
+     target_include_directories(${PROJECT_NAME} PRIVATE $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../src>)
++    if(HAVE_SENDMSG)
++        target_compile_definitions(${PROJECT_NAME} PRIVATE UVGRTP_HAVE_SENDMSG=1)
++    endif()
++    if(HAVE_SENDMMSG)
++        target_compile_definitions(${PROJECT_NAME} PRIVATE UVGRTP_HAVE_SENDMMSG=1)
++    endif()
+ 
+     # set crypto++ to be linked in tests if available
+     if (NOT UVGRTP_DISABLE_CRYPTO AND CRYPTOPP_FOUND)
+@@ -53,7 +55,4 @@ if (Git_FOUND)
+         endif()
+     endif()
+ 
+-    gtest_add_tests(TARGET ${PROJECT_NAME})
+-else()
+-    message(WARNING "Git not found, not building tests")
+-endif()
+\ No newline at end of file
++    gtest_add_tests(TARGET ${PROJECT_NAME})
+\ No newline at end of file

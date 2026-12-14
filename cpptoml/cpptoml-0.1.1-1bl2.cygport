@@ -14,3 +14,9 @@ inherit cmake
 CYGCMAKE_ARGS="
 	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook() {
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i "s/^set(cpptoml_VERSION .*)/set(cpptoml_VERSION ${PV})/" CMakeLists.txt
+}

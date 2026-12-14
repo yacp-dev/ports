@@ -1,0 +1,49 @@
+inherit cmake
+
+HOMEPAGE="https://github.com/ac000/${PN}"
+SRC_URI="
+	https://github.com/ac000/${PN}/archive/refs/tags/${PV}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="Template library used to deal with html code in CGI applications"
+DESCRIPTION="Flate is a template library used to deal with html code in CGI
+applications. The library includes C and Perl support. All html code is put in
+an external file (the template) and printed using the library functions:
+variables, zones (parts to be displayed or not) and tables (parts to be
+displayed 0 to n times). Using this method you don't need to modify/recompile
+your application when modifying html code, printing order doesn't matter in your
+CGI code, and your CGI code is much cleaner."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+PKG_NAMES="
+	${PN}
+	${PN}2
+	${PN}-devel
+"
+libflate_CONTENTS="
+	usr/share
+"
+libflate2_CONTENTS="
+	usr/bin/cygflate-2.dll
+"
+libflate_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libflate_SUMMARY="${SUMMARY} (licensing & readmes)"
+libflate2_SUMMARY="${SUMMARY} (runtime)"
+libflate_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	local out rc=0
+	out=$(verbose ./checktpl.exe 2>&1) || rc=$?
+	printf '%s\n' "${out}"
+	[ "${rc}" -eq 1 ] || error "checktpl exited with ${rc} (expected 1)"
+	printf '%s\n' "${out}" | grep -q "checktpl \[-p root path\]" || error "unexpected checktpl output"
+}

@@ -1,12 +1,19 @@
 HOMEPAGE="https://sourceforge.net/projects/${PN}/"
 SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libt/libtextwrap/0.1-17/debian/patches/0001-Debian-bug-237630-error-in-string.patch
+	https://sources.debian.org/data/main/libt/libtextwrap/0.1-17/debian/patches/0002-makefile-dependencies.patch
+	https://sources.debian.org/data/main/libt/libtextwrap/0.1-17/debian/patches/0003-textwrap-memory-leak.patch
+	https://sources.debian.org/data/main/libt/libtextwrap/0.1-17/debian/patches/missing-includes-bug-1066229.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Text Wrapping Library with I18N"
-DESCRIPTION="Word-wrapping (or line-folding) is one of frequently used text-processing."
+DESCRIPTION="Word-wrapping (or line-folding) is one of frequently used
+text-processing."
 
-LICENSE="BSD-3-Clause-Modification"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause-Modification"
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="README"
 
 CYGPORT_USE_UNSTABLE_API=1
@@ -15,6 +22,7 @@ src_patch_hook()
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -f aclocal.m4 configure ltmain.sh config.status
 	find . -name Makefile.in | xargs rm -f
+	sed -i "s/AC_INIT(libtextwrap, 0.01,/AC_INIT(libtextwrap, ${PV},/" configure.in
 }
 
 PKG_NAMES="

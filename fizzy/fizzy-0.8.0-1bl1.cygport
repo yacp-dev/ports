@@ -1,0 +1,45 @@
+HOMEPAGE="https://github.com/wasmx/${PN}"
+SRC_URI="https://github.com/wasmx/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Fast, deterministic, and pedantic WebAssembly interpreter written in C++"
+DESCRIPTION="Fizzy aims to be a fast, deterministic, and pedantic WebAssembly
+interpreter written in C++."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libuv-devel
+	libuvwasi-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DSOVERSION:STRING=${PV[1]}
+	-DFIZZY_WASI:BOOL=ON
+	-DFIZZY_TESTING:BOOL=OFF
+"
+
+PKG_NAMES="
+	fizzy
+	libfizzy0
+	libfizzy-devel
+"
+fizzy_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libfizzy0_CONTENTS="
+	usr/bin/cygfizzy-0.dll
+"
+libfizzy_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+fizzy_SUMMARY="${SUMMARY} (utilities)"
+libfizzy0_SUMMARY="${SUMMARY} (runtime)"
+libfizzy_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,5 +1,5 @@
---- origsrc/fastops-1.0.0/CMakeLists.txt	2020-05-06 16:23:43.000000000 +0900
-+++ src/fastops-1.0.0/CMakeLists.txt	2023-10-05 11:42:01.123929400 +0900
+--- origsrc/fastops-1.0.0/CMakeLists.txt	2020-05-06 07:23:43.000000000 +0000
++++ src/fastops-1.0.0/CMakeLists.txt	2026-12-14 14:34:21.029230400 +0000
 @@ -3,7 +3,6 @@ cmake_minimum_required(VERSION 2.6)
  project(fastops)
  
@@ -8,7 +8,7 @@
  
  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17 -O3")
  
-@@ -14,4 +13,11 @@ if (MSVC)
+@@ -14,4 +13,20 @@ if (MSVC)
  endif()
  
  add_subdirectory(fastops)
@@ -16,14 +16,23 @@
 \ No newline at end of file
 +add_subdirectory(tools)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/fastops.pc.in ${CMAKE_BINARY_DIR}/fastops.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/fastops.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/fastops-1.0.0/fastops/CMakeLists.txt	2020-05-06 16:23:43.000000000 +0900
-+++ src/fastops-1.0.0/fastops/CMakeLists.txt	2023-10-05 10:58:42.387577200 +0900
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fastops.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: fastops
++Description: Vector operations library
++Version: ${VERSION}
++Libs: -L\${libdir} -lfastops
++Cflags: -I\${includedir}/fastops
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/fastops.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/fastops-1.0.0/fastops/CMakeLists.txt	2020-05-06 07:23:43.000000000 +0000
++++ src/fastops-1.0.0/fastops/CMakeLists.txt	2026-12-14 14:34:21.030225400 +0000
 @@ -2,14 +2,18 @@ add_subdirectory(avx)
  add_subdirectory(avx2)
  add_subdirectory(plain)
@@ -50,8 +59,8 @@
 +install(FILES plain/ops_plain.h DESTINATION include/fastops/plain)
  
  add_subdirectory(ut)
---- origsrc/fastops-1.0.0/fastops/core/SIMDFunctions.h	2020-05-06 16:23:43.000000000 +0900
-+++ src/fastops-1.0.0/fastops/core/SIMDFunctions.h	2023-10-05 10:40:39.701997000 +0900
+--- origsrc/fastops-1.0.0/fastops/core/SIMDFunctions.h	2020-05-06 07:23:43.000000000 +0000
++++ src/fastops-1.0.0/fastops/core/SIMDFunctions.h	2026-12-14 14:34:21.031256300 +0000
 @@ -14,7 +14,7 @@
  #   define Y_HAVE_NEW_INTRINSICS
  #endif
@@ -72,16 +81,3 @@
  namespace NFastOps {
      ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
      // Function returns a ymm register with all floats set to 1.f
---- origsrc/fastops-1.0.0/fastops.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/fastops-1.0.0/fastops.pc.in	2023-10-05 11:42:13.699647400 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
-+
-+Name: fastops
-+Description: Vector operations library
-+Version: @VERSION@
-+Libs: -L${libdir} -lfastops
-+Cflags: -I${includedir}/fastops

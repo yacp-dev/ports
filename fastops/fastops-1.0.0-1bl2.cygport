@@ -12,6 +12,7 @@ LICENSE_URI="LICENSE"
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 	-DVERSION:STRING=${PV}
 "
@@ -28,8 +29,8 @@ src_install()
 	ninja_install
 
 	cd ${D}/usr/bin
-	mv benchmark.exe ${PN}_benchmark.exe
-	mv eval.exe ${PN}_eval.exe
+	verbose mv benchmark.exe ${PN}_benchmark.exe
+	verbose mv eval.exe ${PN}_eval.exe
 }
 
 PKG_NAMES="

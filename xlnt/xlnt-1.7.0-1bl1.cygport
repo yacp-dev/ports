@@ -1,0 +1,53 @@
+HOMEPAGE="https://xlnt-community.gitbook.io/xlnt"
+SRC_URI="https://github.com/xlnt-community/xlnt/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Cross-platform user-friendly xlsx library for C++11+"
+DESCRIPTION="xlnt is a modern C++ library (requiring C++11 or above) for
+manipulating spreadsheets in memory and reading/writing them from/to XLSX
+(Microsoft Excel) files as described in ECMA-376 5th edition."
+
+LICENSE="MIT AND BSD-2-Clause AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-2-Clause AND BSD-3-Clause"
+LICENSE_URI="LICENSE.md"
+
+BUILD_REQUIRES="
+	fast_float
+	libexpat-devel
+	libfmt-devel
+	libminiz-devel
+	libstudxml-devel
+	pkg-config
+	utf8cpp-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DTESTS:BOOL=ON
+"
+
+src_test() {
+	cd ${B}
+	PATH="${B}/source:${PATH}" ctest --output-on-failure
+}
+
+PKG_NAMES="
+	xlnt
+	libxlnt1.7.0
+	libxlnt-devel
+"
+xlnt_CONTENTS="
+	usr/share/doc
+"
+libxlnt1_7_0_CONTENTS="
+	usr/bin/cyg*-1.7.0.dll
+"
+libxlnt_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man3
+"
+xlnt_SUMMARY="${SUMMARY} (licensing & readmes)"
+libxlnt1_7_0_SUMMARY="${SUMMARY} (runtime)"
+libxlnt_devel_SUMMARY="${SUMMARY} (development)"

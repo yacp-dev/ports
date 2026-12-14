@@ -1,0 +1,256 @@
+--- origsrc/xlnt-1.7.0/CMakeLists.txt	2026-12-05 20:54:40.000000000 +0000
++++ src/xlnt-1.7.0/CMakeLists.txt	2026-12-14 00:38:24.976385200 +0000
+@@ -90,6 +90,14 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
+   mark_as_advanced(XLNT_ALL_WARNINGS_AS_ERRORS)
+ endif()
+ 
++# Find external dependencies
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(LIBSTUDXML REQUIRED IMPORTED_TARGET GLOBAL libstudxml)
++find_package(miniz CONFIG REQUIRED)
++find_package(utf8cpp CONFIG REQUIRED)
++find_package(fmt CONFIG REQUIRED)
++find_package(FastFloat CONFIG REQUIRED)
++
+ # Add components according to selected options
+ if(SAMPLES)
+   add_subdirectory(samples)
+--- origsrc/xlnt-1.7.0/include/xlnt/utils/xlnt_cmake_export.h	1970-01-01 00:00:00.000000000 +0000
++++ src/xlnt-1.7.0/include/xlnt/utils/xlnt_cmake_export.h	2026-12-14 00:38:24.978397900 +0000
+@@ -0,0 +1,43 @@
++
++#ifndef XLNT_API_H
++#define XLNT_API_H
++
++#ifdef XLNT_CMAKE_STATIC_DEFINE
++#  define XLNT_API
++#  define XLNT_CMAKE_NO_EXPORT
++#else
++#  ifndef XLNT_API
++#    ifdef xlnt_EXPORTS
++        /* We are building this library */
++#      define XLNT_API __declspec(dllexport)
++#    else
++        /* We are using this library */
++#      define XLNT_API __declspec(dllimport)
++#    endif
++#  endif
++
++#  ifndef XLNT_CMAKE_NO_EXPORT
++#    define XLNT_CMAKE_NO_EXPORT 
++#  endif
++#endif
++
++#ifndef XLNT_DEPRECATED
++#  define XLNT_DEPRECATED __attribute__ ((__deprecated__))
++#endif
++
++#ifndef XLNT_DEPRECATED_EXPORT
++#  define XLNT_DEPRECATED_EXPORT XLNT_API XLNT_DEPRECATED
++#endif
++
++#ifndef XLNT_DEPRECATED_NO_EXPORT
++#  define XLNT_DEPRECATED_NO_EXPORT XLNT_CMAKE_NO_EXPORT XLNT_DEPRECATED
++#endif
++
++/* NOLINTNEXTLINE(readability-avoid-unconditional-preprocessor-if) */
++#if 0 /* DEFINE_NO_DEPRECATED */
++#  ifndef XLNT_CMAKE_NO_DEPRECATED
++#    define XLNT_CMAKE_NO_DEPRECATED
++#  endif
++#endif
++
++#endif /* XLNT_API_H */
+--- origsrc/xlnt-1.7.0/source/CMakeLists.txt	2026-12-05 20:54:40.000000000 +0000
++++ src/xlnt-1.7.0/source/CMakeLists.txt	2026-12-14 00:38:24.978897900 +0000
+@@ -19,9 +19,7 @@ set(XLNT_INCLUDE_DIR ${XLNT_ROOT_DIR}/in
+ set(XLNT_SOURCE_DIR ${XLNT_ROOT_DIR}/source)
+ set(THIRD_PARTY_DIR ${XLNT_ROOT_DIR}/third-party)
+ 
+-# Include libstudxml library
+-add_subdirectory(${THIRD_PARTY_DIR}/libstudxml.build
+-  ${CMAKE_CURRENT_BINARY_DIR}/third-party/libstudxml)
++# External dependencies are found in the top-level CMakeLists.txt
+ 
+ if(COVERAGE)
+   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
+@@ -104,8 +102,6 @@ file(GLOB WORKBOOK_HEADERS ${XLNT_INCLUD
+ file(GLOB WORKBOOK_SOURCES ${XLNT_SOURCE_DIR}/workbook/*.cpp)
+ file(GLOB WORKSHEET_HEADERS ${XLNT_INCLUDE_DIR}/xlnt/worksheet/*.hpp)
+ file(GLOB WORKSHEET_SOURCES ${XLNT_SOURCE_DIR}/worksheet/*.cpp)
+-file(GLOB MINIZ_HEADERS ${THIRD_PARTY_DIR}/miniz/*.h)
+-file(GLOB MINIZ_SOURCES ${THIRD_PARTY_DIR}/miniz/*.c)
+ 
+ file(GLOB DETAIL_ROOT_HEADERS ${XLNT_SOURCE_DIR}/detail/*.hpp)
+ file(GLOB DETAIL_ROOT_SOURCES ${XLNT_SOURCE_DIR}/detail/*.cpp)
+@@ -149,12 +145,12 @@ set(XLNT_HEADERS ${ROOT_HEADERS} ${CELL_
+   ${CHARTSHEET_HEADERS} ${DRAWING_HEADERS} ${FORMULA_HEADERS}
+   ${PACKAGING_HEADERS} ${STYLES_HEADERS} ${UTILS_HEADERS}
+   ${WORKBOOK_HEADERS} ${WORKSHEET_HEADERS} ${DETAIL_HEADERS} ${DETAIL_CRYPTO_HEADERS}
+-  ${DRAWING_HEADERS} ${MINIZ_HEADERS})
++  ${DRAWING_HEADERS})
+ set(XLNT_SOURCES ${CELL_SOURCES} ${CHARTS_SOURCES} ${CHARTSHEET_SOURCES}
+   ${DRAWING_SOURCES} ${FORMULA_SOURCES} ${PACKAGING_SOURCES}
+   ${STYLES_SOURCES} ${UTILS_SOURCES} ${WORKBOOK_SOURCES}
+   ${WORKSHEET_SOURCES} ${DETAIL_SOURCES} ${DETAIL_CRYPTO_SOURCES}
+-  ${DRAWING_SOURCES} ${MINIZ_SOURCES})
++  ${DRAWING_SOURCES})
+ 
+ if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+   # Set a default CMAKE_INSTALL_PREFIX if one wasn't specified
+@@ -192,8 +188,7 @@ if(NOT STATIC)
+   # Compile shared library
+   add_library(xlnt SHARED
+     ${XLNT_HEADERS}
+-    ${XLNT_SOURCES}
+-    $<TARGET_OBJECTS:libstudxml>)
++    ${XLNT_SOURCES})
+ 
+   target_compile_definitions(xlnt PRIVATE XLNT_SHARED=1)
+ 
+@@ -204,7 +199,7 @@ if(NOT STATIC)
+     SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH})
+ else()
+   # Compile static library
+-  add_library(xlnt STATIC ${XLNT_HEADERS} ${XLNT_SOURCES} $<TARGET_OBJECTS:libstudxml>)
++  add_library(xlnt STATIC ${XLNT_HEADERS} ${XLNT_SOURCES})
+   target_compile_definitions(xlnt PUBLIC XLNT_STATIC=1)
+ endif()
+ 
+@@ -233,12 +228,14 @@ target_include_directories(xlnt
+ 	$<BUILD_INTERFACE:${XLNT_INCLUDE_DIR}>
+ 	$<INSTALL_INTERFACE:${XLNT_INC_DEST_DIR}>
+ 	PRIVATE
+-	${XLNT_SOURCE_DIR}
+-	${XLNT_SOURCE_DIR}/../third-party/libstudxml
+-    ${XLNT_SOURCE_DIR}/../third-party/miniz
+-    ${XLNT_SOURCE_DIR}/../third-party/utfcpp/source
+-    ${XLNT_SOURCE_DIR}/../third-party/fmt/include
+-    ${XLNT_SOURCE_DIR}/../third-party/fast_float/include)
++	${XLNT_SOURCE_DIR})
++target_link_libraries(xlnt
++	PRIVATE
++	PkgConfig::LIBSTUDXML
++	miniz::miniz
++	utf8cpp::utf8cpp
++	fmt::fmt
++	FastFloat::fast_float)
+ if(XLNT_USE_OPENSSL)
+   target_link_libraries(xlnt PRIVATE OpenSSL::Crypto)
+ endif()
+@@ -295,7 +292,6 @@ source_group(styles FILES ${STYLES_HEADE
+ source_group(utils FILES ${UTILS_HEADERS} ${UTILS_SOURCES})
+ source_group(workbook FILES ${WORKBOOK_HEADERS} ${WORKBOOK_SOURCES})
+ source_group(worksheet FILES ${WORKSHEET_HEADERS} ${WORKSHEET_SOURCES})
+-source_group(third-party\\miniz FILES ${MINIZ_HEADERS} ${MINIZ_SOURCES})
+ 
+ # Install library
+ install(TARGETS xlnt EXPORT XlntTargets
+--- origsrc/xlnt-1.7.0/source/detail/cryptography/xlsx_crypto_producer.cpp	2026-12-05 20:54:40.000000000 +0000
++++ src/xlnt-1.7.0/source/detail/cryptography/xlsx_crypto_producer.cpp	2026-12-14 00:38:24.980908500 +0000
+@@ -146,7 +146,7 @@ void write_agile_encryption_info(
+     serializer.attribute("hashAlgorithm", key_data.hash_algorithm);
+     serializer.attribute("saltValue",
+         xlnt::detail::encode_base64(key_data.salt_value));
+-    serializer.end_element(xmlns, "keyData");
++    serializer.end_element();
+ 
+     const auto data_integrity = info.agile.data_integrity;
+     serializer.start_element(xmlns, "dataIntegrity");
+@@ -154,7 +154,7 @@ void write_agile_encryption_info(
+         xlnt::detail::encode_base64(data_integrity.hmac_key));
+     serializer.attribute("encryptedHmacValue",
+         xlnt::detail::encode_base64(data_integrity.hmac_value));
+-    serializer.end_element(xmlns, "dataIntegrity");
++    serializer.end_element();
+ 
+     const auto key_encryptor = info.agile.key_encryptor;
+     serializer.start_element(xmlns, "keyEncryptors");
+@@ -177,11 +177,11 @@ void write_agile_encryption_info(
+         xlnt::detail::encode_base64(key_encryptor.verifier_hash_value));
+     serializer.attribute("encryptedKeyValue",
+         xlnt::detail::encode_base64(key_encryptor.encrypted_key_value));
+-    serializer.end_element(xmlns_p, "encryptedKey");
+-    serializer.end_element(xmlns, "keyEncryptor");
+-    serializer.end_element(xmlns, "keyEncryptors");
++    serializer.end_element();
++    serializer.end_element();
++    serializer.end_element();
+ 
+-    serializer.end_element(xmlns, "encryption");
++    serializer.end_element();
+ }
+ 
+ void write_standard_encryption_info(const encryption_info &info, std::ostream &info_stream)
+--- origsrc/xlnt-1.7.0/source/detail/external/include_libstudxml.hpp	2026-12-05 20:54:40.000000000 +0000
++++ src/xlnt-1.7.0/source/detail/external/include_libstudxml.hpp	2026-12-14 00:38:24.982167000 +0000
+@@ -30,8 +30,8 @@
+ #pragma clang diagnostic ignored "-Wzero-as-null-pointer-constant"
+ #pragma clang diagnostic ignored "-Wsuggest-destructor-override"
+ #pragma clang diagnostic ignored "-Wsuggest-override"
+-#include <libstudxml/content.hxx>
+-#include <libstudxml/parser.hxx>
+-#include <libstudxml/qname.hxx>
+-#include <libstudxml/serializer.hxx>
++#include <xml/content>
++#include <xml/parser>
++#include <xml/qname>
++#include <xml/serializer>
+ #pragma clang diagnostic pop
+--- origsrc/xlnt-1.7.0/source/detail/serialization/xlsx_producer.cpp	2026-12-05 20:54:40.000000000 +0000
++++ src/xlnt-1.7.0/source/detail/serialization/xlsx_producer.cpp	2026-12-14 00:38:24.984179800 +0000
+@@ -3589,12 +3589,15 @@ void xlsx_producer::write_start_element(
+ 
+ void xlsx_producer::write_end_element(const std::string &name)
+ {
+-    current_part_serializer_->end_element(name);
++    (void)name;
++    current_part_serializer_->end_element();
+ }
+ 
+ void xlsx_producer::write_end_element(const std::string &ns, const std::string &name)
+ {
+-    current_part_serializer_->end_element(ns, name);
++    (void)ns;
++    (void)name;
++    current_part_serializer_->end_element();
+ }
+ 
+ void xlsx_producer::write_namespace(const std::string &ns, const std::string &prefix)
+--- origsrc/xlnt-1.7.0/source/packaging/ext_list.cpp	2026-12-05 20:54:40.000000000 +0000
++++ src/xlnt-1.7.0/source/packaging/ext_list.cpp	2026-12-14 00:38:24.984179800 +0000
+@@ -74,7 +74,7 @@ ext_list::ext::ext(xml::parser &parser,
+     s.start_element(xml::qname(ns, "wrap")); // wrapper for the xmlns declaration
+     s.namespace_decl(ns, "");
+     extension_ID_ = roundtrip(parser, s);
+-    s.end_element(xml::qname(ns, "wrap"));
++    s.end_element();
+     serialised_value_ = serialisation_stream.str();
+ }
+ 
+--- origsrc/xlnt-1.7.0/tests/CMakeLists.txt	2026-12-05 20:54:40.000000000 +0000
++++ src/xlnt-1.7.0/tests/CMakeLists.txt	2026-12-14 00:38:24.986190600 +0000
+@@ -58,16 +58,18 @@ if(COVERAGE)
+   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage")
+ endif()
+ 
+-add_executable(xlnt.test ${RUNNER} ${TESTS} ${HELPERS} ${HELPERS_INTERNAL} $<TARGET_OBJECTS:libstudxml>)
++add_executable(xlnt.test ${RUNNER} ${TESTS} ${HELPERS} ${HELPERS_INTERNAL})
+ target_link_libraries(xlnt.test PRIVATE xlnt)
+ target_include_directories(xlnt.test
+   PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+ if (NOT XLNT_SKIP_INTERNAL_TESTS)
+   target_include_directories(xlnt.test
+-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../source
+-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../third-party/libstudxml
+-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../third-party/miniz
+-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../third-party/fast_float/include)
++    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../source)
++  target_link_libraries(xlnt.test
++    PRIVATE
++    PkgConfig::LIBSTUDXML
++    miniz::miniz
++    FastFloat::fast_float)
+ endif()
+ 
+ set(XLNT_TEST_DATA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/data)

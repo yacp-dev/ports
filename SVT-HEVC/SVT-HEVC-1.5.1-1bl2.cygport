@@ -1,0 +1,65 @@
+HOMEPAGE="https://github.com/OpenVisualCloud/${PN}"
+SRC_URI="https://github.com/OpenVisualCloud/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Scalable Video Technology for HEVC"
+DESCRIPTION="The Scalable Video Technology for HEVC Encoder (SVT-HEVC Encoder)
+is an HEVC-compliant encoder library core that achieves excellent
+density-quality tradeoffs, and is highly optimized for Intel® Xeon™ Scalable
+Processor and Xeon™ D processors."
+
+LICENSE="BSD-2-Clause-Patent AND BSD-3-Clause AND MIT AND LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause-Patent AND BSD-3-Clause AND MIT AND LGPL-2.1-or-later"
+LICENSE_URI="LICENSE.md"
+
+BUILD_REQUIRES="
+	libglib2.0-devel
+	libgstinterfaces1.0-devel
+	libgstreamer1.0-devel
+	yasm
+"
+
+inherit cmake
+
+DOCS="
+	*.md
+	Docs/*
+"
+
+DIFF_EXCLUDES="
+	Bin
+	EbApiVersion.h
+"
+
+src_test() {
+	local app
+	app="$(find "${S}/Bin" "${B}" -name SvtHevcEncApp.exe -print -quit)"
+	cd "$(dirname "${app}")"
+	verbose ./SvtHevcEncApp.exe --version
+}
+
+PKG_NAMES="
+	SVT-HEVC
+	libSvtHevc1
+	libSvtHevc-devel
+	gstreamer1.0-plugins-svthevc
+"
+SVT_HEVC_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libSvtHevc1_CONTENTS="
+	usr/bin/cygSvtHevcEnc-1.dll
+"
+libSvtHevc_devel_CONTENTS="
+	usr/include
+	usr/lib/libSvtHevcEnc.dll.a
+	usr/lib/pkgconfig
+"
+gstreamer1_0_plugins_svthevc_CONTENTS="
+	usr/lib/gstreamer-1.0/cyggstsvthevcenc.dll
+"
+SVT_HEVC_SUMMARY="${SUMMARY} (utilities)"
+libSvtHevc1_SUMMARY="${SUMMARY} (runtime)"
+libSvtHevc_devel_SUMMARY="${SUMMARY} (development)"
+gstreamer1_0_plugins_svthevc_SUMMARY="GStreamer 1.0 svthevc plugin"

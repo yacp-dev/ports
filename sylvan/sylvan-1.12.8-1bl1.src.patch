@@ -1,0 +1,60 @@
+--- origsrc/sylvan-1.12.8/CMakeLists.txt	2026-11-15 21:34:47.000000000 +0000
++++ src/sylvan-1.12.8/CMakeLists.txt	2026-12-14 11:09:15.337718000 +0000
+@@ -63,7 +63,7 @@ endif()
+ # accepts only requests for its own minor version (SameMinorVersion), because a
+ # later minor version may remove features, so this names the minor version that
+ # Sylvan fetches: update it with every Lace minor version (1.8, 1.9, 1.10, ...).
+-set(SYLVAN_LACE_MIN_VERSION 1.11.0)
++set(SYLVAN_LACE_MIN_VERSION 1.13.0)
+ 
+ # First check if Lace is already a target (e.g. a parent project added it),
+ # then try find_package, then fall back to FetchContent.
+--- origsrc/sylvan-1.12.8/cmake/sylvan-config.cmake.in	2026-11-15 21:34:47.000000000 +0000
++++ src/sylvan-1.12.8/cmake/sylvan-config.cmake.in	2026-12-14 11:09:15.339999600 +0000
+@@ -4,7 +4,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_C
+ 
+ include(CMakeFindDependencyMacro)
+ find_dependency(Threads REQUIRED)
+-find_dependency(lace @SYLVAN_LACE_MIN_VERSION@ REQUIRED)
++find_dependency(lace @SYLVAN_LACE_MIN_VERSION@ REQUIRED PATHS /usr/lib/lace-1)
+ @SYLVAN_CONFIG_FIND_GMP@
+ 
+ if(NOT TARGET sylvan::sylvan)
+--- origsrc/sylvan-1.12.8/cmake/sylvan.pc.in	2026-11-15 21:34:47.000000000 +0000
++++ src/sylvan-1.12.8/cmake/sylvan.pc.in	2026-12-14 11:09:15.339999600 +0000
+@@ -5,7 +5,7 @@ Name: @PROJECT_NAME@
+ Description: @PROJECT_DESCRIPTION@
+ URL: @PROJECT_HOMEPAGE_URL@
+ Version: @PROJECT_VERSION@
+-Cflags: -I${includedir}
+-Libs: -L${libdir} -lsylvan
++Cflags: -I${includedir} -I/usr/lib/lace-1/include
++Libs: -L${libdir} -L/usr/lib/lace-1/lib -lsylvan -llace -lpthread
+ Libs.private: @PKGC_LIBS_PRIVATE@
+ Requires: @PKGC_REQUIRES@
+\ No newline at end of file
+--- origsrc/sylvan-1.12.8/src/CMakeLists.txt	2026-11-15 21:34:47.000000000 +0000
++++ src/sylvan-1.12.8/src/CMakeLists.txt	2026-12-14 11:09:15.339999600 +0000
+@@ -223,9 +223,9 @@ endif()
+ # ── pkg-config ───────────────────────────────────────────────────────────────
+ 
+ if(SYLVAN_GMP)
+-    set(PKGC_REQUIRES "lace >= ${SYLVAN_LACE_MIN_VERSION} gmp")
++    set(PKGC_REQUIRES "gmp")
+ else()
+-    set(PKGC_REQUIRES "lace >= ${SYLVAN_LACE_MIN_VERSION}")
++    set(PKGC_REQUIRES "")
+ endif()
+ 
+ # -lm is needed by consumers for static linking; Threads are already pulled
+--- origsrc/sylvan-1.12.8/src/sylvan_platform.c	2026-11-15 21:34:47.000000000 +0000
++++ src/sylvan-1.12.8/src/sylvan_platform.c	2026-12-14 11:09:15.342021300 +0000
+@@ -122,7 +122,7 @@ sylvan_clear_aligned(void* ptr, size_t s
+         if (VirtualAlloc(ptr, size, MEM_COMMIT, PAGE_READWRITE) == ptr) return;
+         abort();
+     }
+-#elif SYLVAN_USE_MMAP
++#elif SYLVAN_USE_MMAP && !defined(__CYGWIN__)
+     void* res = mmap(ptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
+     if (res != MAP_FAILED) return;
+ #endif

@@ -1,0 +1,41 @@
+--- origsrc/openddl-parser-0.5.2/CMakeLists.txt	2024-12-16 21:49:38.000000000 +0000
++++ src/openddl-parser-0.5.2/CMakeLists.txt	2026-12-14 13:55:48.933561200 +0000
+@@ -27,6 +27,8 @@ option( DDL_DOCUMENTATION       "Set to
+ option( DDL_BUILD_TESTS         "Set to OFF to not build tests by default"                                    ON )
+ option( DDL_BUILD_PARSER_DEMO   "Set to OFF to opt out building parser demo"                                  ON )
+ 
++set(BUILD_SHARED_LIBS ${DDL_BUILD_SHARED_LIBS})
++
+ if (MSVC)
+     add_definitions(
+         -D_SILENCE_TR1_NAMESPACE_DEPRECATION_WARNING
+@@ -117,6 +119,10 @@ endif()
+ 
+ set_target_properties( openddlparser PROPERTIES PUBLIC_HEADER "${openddlparser_headers}")
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(openddlparser PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ if (DDL_BUILD_TESTS)
+     find_package(Threads REQUIRED)
+ 
+@@ -214,3 +220,18 @@ write_basic_package_version_file(
+ install(
+     FILES "${CMAKE_BINARY_DIR}/openddlparser-config-version.cmake"
+     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/openddlparser")
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/openddl-parser.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: openddl-parser
++Description: Simple and fast OpenDDL Parser
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lopenddlparser
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/openddl-parser.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

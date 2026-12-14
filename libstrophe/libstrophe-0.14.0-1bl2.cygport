@@ -1,16 +1,24 @@
 HOMEPAGE="https://github.com/strophe/${PN}"
 SRC_URI="https://github.com/strophe/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libs/libstrophe/0.14.0-6/debian/patches/0001-Fix-FTBS-with-gcc-15.patch
+	https://sources.debian.org/data/main/libs/libstrophe/0.14.0-6/debian/patches/0002-Fix-SASL-CVE-2026-112063.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Simple, lightweight C library for writing XMPP clients"
-DESCRIPTION="libstrophe is a lightweight XMPP client library written in C. It has minimal
-dependencies and is configurable for various environments."
+DESCRIPTION="libstrophe is a lightweight XMPP client library written in C. It
+has minimal dependencies and is configurable for various environments."
 
 LICENSE="MIT OR GPL-3.0-only"
 LICENSE_SPDX="SPDX-License-Identifier: MIT OR GPL-3.0-only"
 LICENSE_URI="LICENSE.txt"
 
-BUILD_REQUIRES="libexpat-devel libssl-devel zlib-devel"
+BUILD_REQUIRES="
+	libexpat-devel
+	libssl-devel
+	zlib-devel
+"
 
 src_test()
 {

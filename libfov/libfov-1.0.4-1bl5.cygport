@@ -1,0 +1,43 @@
+HOMEPAGE="https://code.google.com/archive/p/${PN}/"
+SRC_URI="https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/${PN}/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for calculating fields of view and lighting on low resolution rasters"
+DESCRIPTION="libfov is a C library for calculating fields of view and lighting
+on low resolution rasters, suitable for roguelike games. In that screenshot
+below, imagine that green dot is your character in a computer game, and as you
+walk around (move between tiles on the grid), you want to know which tiles you
+can see and which tiles you cannot. libfov calculates exactly that."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libSDL-devel
+	libboost-devel
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+"
+libfov_CONTENTS="
+	usr/share
+"
+libfov1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libfov_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libfov_SUMMARY="${SUMMARY} (licensing & readmes)"
+libfov1_SUMMARY="${SUMMARY} (runtime)"
+libfov_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	PATH="${B}/fov/.libs:${PATH}" cygtest
+}

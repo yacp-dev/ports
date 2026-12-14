@@ -1,0 +1,64 @@
+--- origsrc/libfov-1.0.4/Makefile.am	2009-09-20 00:12:58.000000000 +0000
++++ src/libfov-1.0.4/Makefile.am	2026-12-14 23:33:44.897434500 +0000
+@@ -2,7 +2,6 @@
+ SUBDIRS = fov tests examples docs
+ CLEANFILES = *~
+ EXTRA_DIST=autogen.sh
+-ACLOCAL_AMFLAGS=-I m4
+ 
+ pkgconfigdir = $(libdir)/pkgconfig
+ pkgconfig_DATA = libfov.pc
+--- origsrc/libfov-1.0.4/configure.in	2009-09-20 00:19:04.000000000 +0000
++++ src/libfov-1.0.4/configure.in	2026-12-14 23:33:44.895415400 +0000
+@@ -60,7 +60,7 @@ AC_PROG_CXX
+ AC_PROG_LIBTOOL
+ AC_LANG_CPLUSPLUS
+ 
+-CFLAGS="-Wall -ansi -O2"
++CFLAGS="${CFLAGS} -Wall"
+ 
+ debug=no
+ AC_ARG_ENABLE(debug,
+--- origsrc/libfov-1.0.4/examples/Makefile.am	2009-09-20 00:10:30.000000000 +0000
++++ src/libfov-1.0.4/examples/Makefile.am	2026-12-14 23:33:44.896192900 +0000
+@@ -21,7 +21,7 @@ noinst_PROGRAMS = $(SDL_PROGS) $(CURSES_
+ AM_CFLAGS = @SDL_CFLAGS@ -O2 -ansi -pedantic -Wall -pedantic-errors -Wfloat-equal -Werror -Wno-unused
+ AM_CXXFLAGS = $(AM_CFLAGS)
+ 
+-simple_LDADD = @top_srcdir@/fov/libfov.la @SDL_LIBS@
++simple_LDADD = $(top_builddir)/fov/libfov.la $(SDL_LIBS)
+ simple_SOURCES = \
+ simple.cc \
+ display.h \
+--- origsrc/libfov-1.0.4/fov/Makefile.am	2009-09-20 00:10:27.000000000 +0000
++++ src/libfov-1.0.4/fov/Makefile.am	2026-12-14 23:33:44.896192900 +0000
+@@ -1,5 +1,5 @@
+ CLEANFILES = *~
+-AM_CFLAGS = -Wall -O2 -ansi -pedantic -pedantic-errors -Wfloat-equal -Werror
++AM_CFLAGS = -Wall -O2 -pedantic -pedantic-errors -Wfloat-equal
+ 
+ library_includedir=$(includedir)/$(LIBFOV_LIBRARY_NAME)
+ library_include_HEADERS = fov.h
+@@ -10,7 +10,7 @@ libfov_config_DATA = config.h
+ lib_LTLIBRARIES = libfov.la
+ libfov_la_SOURCES = fov.c
+ libfov_la_LIBS = $(LIBM)
+-libfov_la_LDFLAGS= -version-info $(LIBFOV_LTVERSION)
++libfov_la_LDFLAGS= -no-undefined -version-info $(LIBFOV_LTVERSION)
+ 
+ splint:
+ 	splint fov.c
+--- origsrc/libfov-1.0.4/tests/Makefile.am	2009-09-20 00:10:27.000000000 +0000
++++ src/libfov-1.0.4/tests/Makefile.am	2026-12-14 23:33:44.898203200 +0000
+@@ -2,8 +2,9 @@ CLEANFILES = *~
+ 
+ INCLUDES = -I@top_srcdir@
+ AM_CFLAGS = -g -O2 -ansi -pedantic -pedantic-errors -Wfloat-equal
+-AM_CXXFLAGS = $(AM_CFLAGS)
++AM_CXXFLAGS = -g -O2 -std=gnu++98
+ 
+ noinst_PROGRAMS = fovtest
++TESTS = fovtest
+ fovtest_SOURCES = fovtest.cc
+-fovtest_LDADD = @top_srcdir@/fov/libfov.la
++fovtest_LDADD = $(top_builddir)/fov/libfov.la

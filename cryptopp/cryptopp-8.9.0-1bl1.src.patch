@@ -1,0 +1,39 @@
+--- origsrc/cryptopp-CRYPTOPP_8_9_0/Makefile.am	2026-12-14 05:17:15.351615500 +0000
++++ src/cryptopp-CRYPTOPP_8_9_0/Makefile.am	2026-12-14 05:17:15.919518800 +0000
+@@ -121,8 +121,8 @@ EXTRA_LTLIBRARIES += libothers.la
+ ## due to an automake issue of assuming C sources when the list is empty.
+ ## https://lists.gnu.org/archive/html/automake/2017-11/msg00000.html.
+ 
+-libcryptopp_la_SOURCES = \
+-   adhoc.cpp
++libcryptopp_la_SOURCES =
++nodist_EXTRA_libcryptopp_la_SOURCES = dummy.cpp
+ 
+ ## Don't use EXTRA_ prefix for libcryptopp_la_LIBADD. It breaks Solaris.
+ 
+--- origsrc/cryptopp-CRYPTOPP_8_9_0/configure.ac	2026-12-14 05:17:15.339804900 +0000
++++ src/cryptopp-CRYPTOPP_8_9_0/configure.ac	2026-12-14 05:17:15.920316000 +0000
+@@ -143,6 +143,7 @@ AC_CONFIG_MACRO_DIR([m4])
+ AM_INIT_AUTOMAKE
+ 
+ AM_PROG_AS
++AC_LIBTOOL_WIN32_DLL
+ AC_PROG_LIBTOOL
+ 
+ AC_PROG_CXX
+@@ -570,13 +571,13 @@ if true; then
+ 
+    ## http://stackoverflow.com/a/21455267/608639
+    case $host_os in
+-      msys* | mingw* | cygwin* )
++      msys* | mingw* )
+          AC_MSG_RESULT([checking if shared libraries should be enabled... no])
+          enable_shared=no; enable_static=yes;
+          ;;
+       *)
+          AC_MSG_RESULT([checking if shared libraries should be enabled... yes])
+-         enable_shared=yes; enable_static=yes;
++         enable_shared=yes;
+          ;;
+    esac
+ fi

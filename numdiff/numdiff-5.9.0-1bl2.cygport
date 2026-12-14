@@ -1,0 +1,43 @@
+HOMEPAGE="https://www.nongnu.org/${PN}/"
+SRC_URI="mirror://savannah/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/42ff251ebe62f137b89a9de8185f153821a83652/dev-util/numdiff/files/numdiff-5.9.0-fix-autoconf-2.71.patch
+	https://sources.debian.org/data/main/n/numdiff/5.9.0-2/debian/patches/0004-Fix-Wformat.patch
+	https://sources.debian.org/data/main/n/numdiff/5.9.0-2/debian/patches/0005-gcc-15.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Putative files comparison tool"
+DESCRIPTION="Numdiff (which I will also write numdiff) is a little program that
+can be used to compare putatively similar files line by line and field by field,
+ignoring small numeric differences or/and different numeric formats.
+Equivalently, Numdiff is a program with the capability to appropriately compare
+files containing numerical fields (and not only)."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgmp-devel
+	libintl-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -DBUFF_SIZE=1024 -DDEF_LIM=10 -DFIELDMASK_SIZE=4096"
+export CPPFLAGS+=' -DEOF_INDICATOR="\"<<*>>\""'
+export CPPFLAGS+=' -DLINE_SEP="\"----------------\""'
+export CPPFLAGS+=' -DVERSION="\"5.9.0\""'
+CFLAGS+=" -std=gnu17"
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe -v
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall docdir=/usr/share/doc
+	verbose rm -f ${D}/usr/share/info/${PN}.info.gz
+}

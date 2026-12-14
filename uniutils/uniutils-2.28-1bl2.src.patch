@@ -1,5 +1,5 @@
---- origsrc/uniutils-2.28/Makefile.am	2023-08-21 03:45:44.000000000 +0900
-+++ src/uniutils-2.28/Makefile.am	2023-11-12 15:52:01.679190500 +0900
+--- origsrc/uniutils-2.28/Makefile.am	2023-08-20 18:45:44.000000000 +0000
++++ src/uniutils-2.28/Makefile.am	2026-12-14 13:07:19.639355500 +0000
 @@ -9,11 +9,10 @@ unireverse_SOURCES = unireverse.c
  unifuzz_SOURCES = unifuzz.c putu8.c unirange.c
  unisurrogate_SOURCES = unisurrogate.c
@@ -14,18 +14,17 @@
  
  
  
---- origsrc/uniutils-2.28/uniname.c	2020-11-20 17:28:53.000000000 +0900
-+++ src/uniutils-2.28/uniname.c	2023-11-12 15:47:54.218059600 +0900
-@@ -42,6 +42,8 @@
- #include "unirange.h"
- #include "offsettbl.h"
- #include "nelson.h"
-+#include <ctype.h>
+--- origsrc/uniutils-2.28/uniname.c	2026-12-14 13:07:19.394431000 +0000
++++ src/uniutils-2.28/uniname.c	2026-12-14 13:07:19.640597500 +0000
+@@ -40,6 +40,7 @@
+ #include <fcntl.h>
+ #include <errno.h>
+ #include <string.h>
 +#include <getopt.h>
- 
- #define MSGSIZE 128
- 
-@@ -283,9 +285,6 @@ int main (int ac, char *av[])
+ #include "unicode.h"
+ #include "utf8error.h"
+ #include "unirange.h"
+@@ -291,9 +292,6 @@ int main (int ac, char *av[])
  
    extern UTF32 Get_UTF32_From_UTF8 (int,int *,unsigned char **);
    extern UTF32 Get_UTF32(int,int *,unsigned char **);
@@ -35,8 +34,8 @@
    extern int GetRange(UTF32);
    extern struct cr Range_Table [];
    extern int GetNelson(UTF32,unsigned int *);
---- origsrc/uniutils-2.28/unisurrogate.c	2020-11-20 17:28:53.000000000 +0900
-+++ src/uniutils-2.28/unisurrogate.c	2023-11-12 15:49:29.941391600 +0900
+--- origsrc/uniutils-2.28/unisurrogate.c	2026-12-14 13:07:18.802266100 +0000
++++ src/uniutils-2.28/unisurrogate.c	2026-12-14 13:07:19.641366800 +0000
 @@ -2,6 +2,7 @@
  #include <stdio.h>
  #include <errno.h>

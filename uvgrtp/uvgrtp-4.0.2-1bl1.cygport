@@ -1,0 +1,69 @@
+HOMEPAGE="https://github.com/ultravideo/uvgRTP"
+SRC_URI="https://github.com/ultravideo/uvgRTP/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="uvgRTP-${PV}"
+
+CATEGORY="Net"
+SUMMARY="An open-source library for RTP/SRTP media delivery"
+DESCRIPTION="uvgRTP is a Real-Time Transport Protocol (RTP) library written in
+C++ with a focus on simple to use and high-efficiency media delivery over the
+Internet. It features built-in support for transporting VVC, HEVC, AVC encoded
+video, V3C volumetric video, and Opus encoded audio, as well as end-to-end
+encrypted media delivery using SRTP and ZRTP."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libcryptopp-devel
+	libgtest-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DUVGRTP_BUILD_SHARED:BOOL=ON
+	-DUVGRTP_DISABLE_EXAMPLES:BOOL=ON
+	-DUVGRTP_RELEASE_COMMIT:BOOL=ON
+"
+
+CXXFLAGS+=" -D_GNU_SOURCE"
+
+src_test()
+{
+	mkdir -p ${B}/check-build
+	cd ${B}/check-build
+	cmake -G Ninja \
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+		-DUVGRTP_BUILD_SHARED:BOOL=OFF \
+		-DUVGRTP_DISABLE_EXAMPLES:BOOL=ON \
+		-DUVGRTP_RELEASE_COMMIT:BOOL=ON \
+		${S}
+	cmake --build . --target uvgrtp_test
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	sed -i "s/^Version:.*/Version: ${PV}/" ${D}/usr/lib/pkgconfig/uvgrtp.pc
+}
+
+PKG_NAMES="
+	uvgrtp
+	libuvgrtp4
+	libuvgrtp-devel
+"
+uvgrtp_CONTENTS="
+	usr/share
+"
+libuvgrtp4_CONTENTS="
+	usr/bin/cyg*-4.dll
+"
+libuvgrtp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+uvgrtp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libuvgrtp4_SUMMARY="${SUMMARY} (runtime)"
+libuvgrtp_devel_SUMMARY="${SUMMARY} (development)"

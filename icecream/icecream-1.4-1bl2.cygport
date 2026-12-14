@@ -3,19 +3,37 @@ SRC_URI="https://github.com/icecc/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Devel"
 SUMMARY="Distributed compiler with a central scheduler to share build load"
-DESCRIPTION="Icecream was created by SUSE based on distcc. Like distcc, Icecream takes
-compile jobs from a build and distributes it among remote machines allowing a
-parallel build. But unlike distcc, Icecream uses a central server that
-dynamically schedules the compile jobs to the fastest free server. This
+DESCRIPTION="Icecream was created by SUSE based on distcc. Like distcc, Icecream
+takes compile jobs from a build and distributes it among remote machines
+allowing a parallel build. But unlike distcc, Icecream uses a central server
+that dynamically schedules the compile jobs to the fastest free server. This
 advantage pays off mostly for shared computers, if you're the only user on x
 machines, you have full control over them."
 
-BUILD_REQUIRES="libarchive-devel liblzo2-devel libzstd-devel"
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	clang
+	docbook-xml45
+	docbook2X
+	libarchive-devel
+	libiconv
+	liblzo2-devel
+	libzstd-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
+CYGCONF_ARGS="
+	--enable-clang-rewrite-includes
+	--enable-clang-wrappers
+"
+
 DOCS="
 	BENCH
+	README.md
 "
 
 PKG_NAMES="
@@ -30,7 +48,7 @@ icecream_CONTENTS="
 	usr/share
 "
 libicecc0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygicecc-0.dll
 "
 libicecc_devel_CONTENTS="
 	usr/include

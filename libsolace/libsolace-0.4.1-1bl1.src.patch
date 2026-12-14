@@ -1,0 +1,91 @@
+--- origsrc/libsolace-0.4.1/CMakeLists.txt	2021-01-28 14:37:51.000000000 +0000
++++ src/libsolace-0.4.1/CMakeLists.txt	2026-12-13 23:57:21.690509800 +0000
+@@ -10,8 +10,14 @@ option(PKG_CONFIG "Enable installation o
+ # Include common compile flag
+ include(cmake/compile_flags.cmake)
+ include(GNUInstallDirs)
+-include(${CMAKE_BINARY_DIR}/conanbuildinfo.cmake)
+-conan_basic_setup()
++if(EXISTS "${CMAKE_BINARY_DIR}/conanbuildinfo.cmake")
++  include(${CMAKE_BINARY_DIR}/conanbuildinfo.cmake)
++  conan_basic_setup()
++endif()
++
++if(DEFINED VERSION)
++  set(PROJECT_VERSION "${VERSION}")
++endif()
+ 
+ # Configure the project:
+ configure_file(lib${PROJECT_NAME}.pc.in lib${PROJECT_NAME}.pc @ONLY)
+@@ -31,7 +37,7 @@ install(DIRECTORY include/ DESTINATION $
+ # Install pkgconfig descriptor
+ if(PKG_CONFIG)
+   install(FILES ${CMAKE_BINARY_DIR}/lib${PROJECT_NAME}.pc
+-      DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/pkgconfig)
++      DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ endif()
+ 
+ # ---------------------------------
+--- origsrc/libsolace-0.4.1/cmake/compile_flags.cmake	2021-01-28 14:37:51.000000000 +0000
++++ src/libsolace-0.4.1/cmake/compile_flags.cmake	2026-12-13 23:57:21.688482600 +0000
+@@ -67,7 +67,7 @@ endif (WITH_WARN_STRICT_NULL_SENTINEL)
+ 
+ 
+ # It's better to use fortify_sources if compiler supports it
+-if (UNIX AND NOT APPLE)
++if (UNIX AND NOT APPLE AND NOT CYGWIN)
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_FORTIFY_SOURCE=2")
+ 
+     # Some extra defins for libstdc++:
+@@ -98,7 +98,7 @@ endif (WITH_VTABLE_VERIFY)
+ # ---------------------------------
+ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -Ofast -D NDEBUG")
+ 
+-if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU" AND NOT "MINGW")
++if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU" AND NOT MINGW AND NOT CYGWIN)
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}  -fuse-ld=gold")
+     # Link time optimization: currently disabled as requires build system support.
+ #    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -fuse-linker-plugin -flto")
+--- origsrc/libsolace-0.4.1/include/solace/array.hpp	2021-01-28 14:37:51.000000000 +0000
++++ src/libsolace-0.4.1/include/solace/array.hpp	2026-12-13 23:57:21.690509800 +0000
+@@ -32,6 +32,8 @@
+ #include "solace/traits/callable.hpp"
+ #include "solace/details/array_utils.hpp"
+ 
++#include <initializer_list>
++
+ 
+ namespace Solace {
+ 
+--- origsrc/libsolace-0.4.1/src/CMakeLists.txt	2021-01-28 14:37:51.000000000 +0000
++++ src/libsolace-0.4.1/src/CMakeLists.txt	2026-12-13 23:57:21.692536800 +0000
+@@ -40,9 +40,13 @@ set(SOURCE_FILES
+         )
+ 
+ add_library(${PROJECT_NAME} ${SOURCE_FILES})
++if(DEFINED SOVERSION)
++  set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ target_link_libraries(${PROJECT_NAME} PUBLIC ${CONAN_LIBS})
+ 
+ install(TARGETS ${PROJECT_NAME}
+         PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
++        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+--- origsrc/libsolace-0.4.1/test/CMakeLists.txt	2021-01-28 14:37:51.000000000 +0000
++++ src/libsolace-0.4.1/test/CMakeLists.txt	2026-12-13 23:57:21.692536800 +0000
+@@ -39,11 +39,13 @@ set(TEST_SOURCE_FILES
+         )
+ 
+ enable_testing()
++find_package(GTest REQUIRED)
+ 
+ add_executable(test_${PROJECT_NAME} EXCLUDE_FROM_ALL ${TEST_SOURCE_FILES})
+ 
+ target_link_libraries(test_${PROJECT_NAME}
+     ${PROJECT_NAME}
++    GTest::gtest
+     $<$<NOT:$<PLATFORM_ID:Darwin>>:rt>
+     )
+ 

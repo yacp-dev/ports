@@ -1,16 +1,27 @@
 HOMEPAGE="https://github.com/vcflib/${PN}"
-SRC_URI="https://github.com/vcflib/${PN}/archive/refs/tags/v${PV}.tar.gz"
+SRC_URI="
+	https://github.com/vcflib/${PN}/archive/refs/tags/v${PV}.tar.gz
+	CMakeLists.txt
+"
 
 CATEGORY="Libs"
 SUMMARY="C++ wrapper to tabix indexer"
-DESCRIPTION="This is a C++ wrapper around tabix project which abstracts some of the details
-of opening and jumping in tabix-indexed files."
+DESCRIPTION="This is a C++ wrapper around tabix project which abstracts some of
+the details of opening and jumping in tabix-indexed files."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libhts-devel"
+BUILD_REQUIRES="
+	libhts-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
 
 src_test()
 {

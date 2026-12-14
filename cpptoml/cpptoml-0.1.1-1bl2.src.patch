@@ -1,0 +1,32 @@
+--- origsrc/cpptoml-0.1.1/CMakeLists.txt	2026-12-14 14:07:20.996370900 +0000
++++ src/cpptoml-0.1.1/CMakeLists.txt	2026-12-14 14:07:21.268766500 +0000
+@@ -91,3 +91,19 @@ install(FILES
+ export(EXPORT cpptoml-exports
+        FILE ${CMAKE_CURRENT_BINARY_DIR}/cpptoml/cpptomlTargets.cmake)
+ export(PACKAGE cpptoml)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cpptoml.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: cpptoml
++Description: Header-only library for parsing TOML
++Version: ${cpptoml_VERSION}
++Libs:
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cpptoml.pc"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+--- origsrc/cpptoml-0.1.1/include/cpptoml.h	2018-10-22 20:28:28.000000000 +0000
++++ src/cpptoml-0.1.1/include/cpptoml.h	2026-12-14 14:07:21.270523800 +0000
+@@ -14,6 +14,7 @@
+ #include <cstring>
+ #include <fstream>
+ #include <iomanip>
++#include <limits>
+ #include <map>
+ #include <memory>
+ #include <sstream>

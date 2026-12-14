@@ -1,0 +1,51 @@
+HOMEPAGE="https://github.com/waveygang/wfmash"
+SRC_URI="https://github.com/waveygang/${PN}/releases/download/v${PV}/${PN}-v${PV}.tar.gz"
+SRC_DIR="${PN}-v${PV}"
+
+CATEGORY="Science"
+SUMMARY="Base-accurate DNA sequence alignments using WFA and mashmap3"
+DESCRIPTION="wfmash is an aligner for pangenomes that combines efficient
+homology mapping with base-level alignment. It uses MashMap 3.5 to find
+approximate mappings between sequences, then applies WFA (Wave Front Alignment)
+to obtain base-level alignments."
+
+LICENSE="MIT AND BSD-3-Clause AND BSL-1.0 AND GPL-2.0-or-later AND LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-3-Clause AND BSL-1.0 AND GPL-2.0-or-later AND LGPL-2.1-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	bedtools
+	libbz2-devel
+	libdeflate-devel
+	libgsl-devel
+	libhts-devel
+	liblodepng-devel
+	liblzma-devel
+	libwfa2-devel
+	libwfa2cpp-devel
+	samtools
+	zlib-devel
+"
+
+inherit cmake
+
+CXXFLAGS+=" -D_GNU_SOURCE"
+
+CYGCMAKE_ARGS="
+	-DCMAKE_BUILD_TYPE:STRING=RelWithDebInfo
+	-DDISABLE_LTO:BOOL=ON
+"
+
+DOCS="
+	README.md
+"
+
+DIFF_EXCLUDES="
+	LPA.subset.*
+	index.idx
+	index.paf*
+	scerevisiae8.paf*
+	wfmash-time-LPA.output
+	x.maf
+	x.paf
+"

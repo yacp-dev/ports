@@ -5,14 +5,20 @@ CATEGORY="Net"
 SUMMARY="Next Generation DNS Server for fast and scalable sql based DNS services"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="LGPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libmariadb-devel"
+BUILD_REQUIRES="
+	gettext-devel
+	libmariadb-devel
+	libpq-devel
+"
 
 DIFF_EXCLUDES="
 	stamp-vti
 	version.texi
 "
+
+CFLAGS+=" -std=gnu17"
 

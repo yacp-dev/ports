@@ -1,5 +1,5 @@
---- origsrc/libgtask-0.1/gtask/Makefile.am	2004-02-03 14:29:54.000000000 +0900
-+++ src/libgtask-0.1/gtask/Makefile.am	2023-10-02 09:12:36.395045600 +0900
+--- origsrc/libgtask-0.1/gtask/Makefile.am	2004-02-03 05:29:54.000000000 +0000
++++ src/libgtask-0.1/gtask/Makefile.am	2026-12-14 14:03:19.202058900 +0000
 @@ -19,9 +19,11 @@ libgtask_la_SOURCES = \
  
  libgtask_la_CFLAGS  = ${GLIB_CFLAGS} ${GOBJECT_CFLAGS} ${LIBXML_CFLAGS} -I../ -DG_LOG_DOMAIN=\"GTask\" -Wall -Wmissing-prototypes -g3
@@ -14,8 +14,19 @@
  
  gtaskincludedir      = $(includedir)/gtask-$(LIBGTASK_RELEASE)/gtask/
  gtaskinclude_HEADERS = gtask.h \
---- origsrc/libgtask-0.1/gtask/gtask-file.h	2004-02-03 15:41:40.000000000 +0900
-+++ src/libgtask-0.1/gtask/gtask-file.h	2023-10-02 09:12:36.395045600 +0900
+--- origsrc/libgtask-0.1/gtask/gtask-event-dispatcher.c	2004-02-03 06:41:40.000000000 +0000
++++ src/libgtask-0.1/gtask/gtask-event-dispatcher.c	2026-12-14 14:03:19.200038500 +0000
+@@ -263,7 +263,7 @@ gtask_event_dispatcher_private_parse_cal
+     GObject              *packet;
+     GArray               *remove;
+     gchar                 buff[1025];
+-    guint                 num;
++    gsize                 num;
+     guint                 i;
+ 
+     g_debug( "IN: gtask_event_dispatcher_private_parse_callback()" );
+--- origsrc/libgtask-0.1/gtask/gtask-file.h	2004-02-03 06:41:40.000000000 +0000
++++ src/libgtask-0.1/gtask/gtask-file.h	2026-12-14 14:03:19.200038500 +0000
 @@ -23,7 +23,7 @@
  /** @addtogroup GTaskFile */
  
@@ -25,8 +36,8 @@
  
  /* @{ */
  
---- origsrc/libgtask-0.1/gtask/gtask-generic-task.h	2004-02-03 15:41:40.000000000 +0900
-+++ src/libgtask-0.1/gtask/gtask-generic-task.h	2023-10-02 09:12:36.395045600 +0900
+--- origsrc/libgtask-0.1/gtask/gtask-generic-task.h	2004-02-03 06:41:40.000000000 +0000
++++ src/libgtask-0.1/gtask/gtask-generic-task.h	2026-12-14 14:03:19.200038500 +0000
 @@ -21,7 +21,7 @@
  #define GTASK_GENERIC_TASK_H
  

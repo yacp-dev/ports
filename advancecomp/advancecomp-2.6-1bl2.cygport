@@ -1,16 +1,24 @@
 HOMEPAGE="https://github.com/amadvance/${PN}"
 SRC_URI="https://github.com/amadvance/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/advancecomp/8ca57f87be11140431aeb25f6da4b29be9cce1b8/advancecomp-system-libs.patch
+"
 
 CATEGORY="Archive"
 SUMMARY="Collection of recompression utilities"
-DESCRIPTION="AdvanceCOMP is a collection of recompression utilities for your .ZIP archives,
-.PNG snapshots, .MNG video clips and .GZ files."
+DESCRIPTION="AdvanceCOMP is a collection of recompression utilities for your
+.ZIP archives, .PNG snapshots, .MNG video clips and .GZ files."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libbz2-devel zlib-devel"
+BUILD_REQUIRES="
+	libbz2-devel
+	libdeflate-devel
+	libzopfli-devel
+	zlib-devel
+"
 
 CYGCONF_ARGS="
 	--enable-bzip2

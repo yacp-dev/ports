@@ -1,0 +1,40 @@
+HOMEPAGE="https://github.com/${PN}/${PN}"
+SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/unpaper/raw/7c9a58a579c04f238295005e8f301d753446aca1/f/unpaper-7.0.0-Use-avformat_alloc_output_context2-to-create-the-out.patch
+	https://src.fedoraproject.org/rpms/unpaper/raw/7c9a58a579c04f238295005e8f301d753446aca1/f/unpaper-7.0.0-Set-the-update-option-to-suppress-the-ffmpeg-5.1-war.patch
+	https://sources.debian.org/data/main/u/unpaper/7.0.0-5/debian/patches/1001_dummy_pts.patch
+"
+SRC_DIR="${PN}-${P}"
+
+CATEGORY="Publishing"
+SUMMARY="Post-processing tool for scanned sheets of paper"
+DESCRIPTION="unpaper is a post-processing tool for scanned sheets of paper,
+especially for book pages that have been scanned from previously created
+photocopies. The main purpose is to make scanned book pages better readable on
+screen after conversion to PDF. Additionally, unpaper might be useful to
+enhance the quality of scanned pages before performing optical character
+recognition (OCR)."
+
+LICENSE="0BSD AND Apache-2.0 AND GPL-2.0-only AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: 0BSD AND Apache-2.0 AND GPL-2.0-only AND MIT"
+LICENSE_URI="LICENSES"
+
+BUILD_REQUIRES="
+	libavcodec-devel
+	libavformat-devel
+	libavutil-devel
+	python3-alabaster
+	python3-sphinx
+	python3-sphinxcontrib-applehelp
+	python3-sphinxcontrib-devhelp
+	python3-sphinxcontrib-htmlhelp
+	python3-sphinxcontrib-jsmath
+	python3-sphinxcontrib-qthelp
+	python3-sphinxcontrib-serializinghtml
+"
+
+DIFF_EXCLUDES=".pytest_cache"
+
+inherit meson
+

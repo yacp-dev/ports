@@ -1,25 +1,27 @@
-HOMEPAGE="https://github.com/bcgsc/${PN}"
-GIT_URI="https://github.com/bcgsc/${PN}.git"
+HOMEPAGE="https://github.com/BirolLab/${PN}"
+GIT_URI="https://github.com/BirolLab/${PN}.git"
 GIT_TAG="v${PV}"
 PATCH_URI="
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}%2Bdfsg-2/debian/patches/find_object_files_at_right_loc.patch
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}%2Bdfsg-2/debian/patches/use_debian_packaged_libs.patch
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}%2Bdfsg-2/debian/patches/python3
+	https://sources.debian.org/data/main/b/btllib/1.8.0%2Bdfsg-1/debian/patches/find_object_files_at_right_loc.patch
+	https://sources.debian.org/data/main/b/btllib/1.8.0%2Bdfsg-1/debian/patches/use_debian_packaged_libs.patch
+	https://sources.debian.org/data/main/b/btllib/1.8.0%2Bdfsg-1/debian/patches/python3
 "
 
 CATEGORY="Libs"
 SUMMARY="Bioinformatics Technology Lab common code library"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
-LICENSE_URI="LICENSE"
+LICENSE="GPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
+LICENSE_URI="LICENSE subprojects/argparse/LICENSE"
 
 BUILD_REQUIRES="
+	cmake
 	cpptoml
 	libsdsl-devel
-	python39-devel
-	python39-setuptools
+	python3-devel
+	python3-setuptools
+	samtools
 "
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE -DO_CLOEXEC=0"
@@ -48,7 +50,7 @@ PKG_NAMES="
 	btllib
 	libbtllib1
 	libbtllib-devel
-	python39-btllib
+	python312-btllib
 "
 btllib_CONTENTS="
 	usr/bin/*.exe
@@ -62,10 +64,10 @@ libbtllib_devel_CONTENTS="
 	usr/lib/lib*.dll.a
 	usr/lib/pkgconfig
 "
-python39_btllib_CONTENTS="
-	usr/lib/python3.9
+python312_btllib_CONTENTS="
+	usr/lib/python3.12
 "
 btllib_SUMMARY="${SUMMARY} (licensing & readmes)"
-libbtllib0_SUMMARY="${SUMMARY} (runtime)"
+libbtllib1_SUMMARY="${SUMMARY} (runtime)"
 libbtllib_devel_SUMMARY="${SUMMARY} (development)"
-python39_btllib_SUMMARY="${SUMMARY} (python39 bindings)"
+python312_btllib_SUMMARY="${SUMMARY} (python312 bindings)"

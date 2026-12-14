@@ -9,7 +9,10 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libltc-devel libsndfile-devel"
+BUILD_REQUIRES="
+	libltc-devel
+	libsndfile-devel
+"
 
 src_compile()
 {
@@ -23,4 +26,11 @@ src_install()
 	cd ${B}
 	lndirs
 	cyginstall PREFIX=/usr
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./ltcdump.exe --version
+	verbose ./ltcgen.exe --version
 }

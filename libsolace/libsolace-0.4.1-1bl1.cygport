@@ -1,0 +1,52 @@
+HOMEPAGE="https://github.com/abbyssoul/${PN}"
+SRC_URI="https://github.com/abbyssoul/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Modern C++ framework for critical systems"
+DESCRIPTION="libSolace is a C++17 library of building blocks for efficient,
+reliable, mission-critical applications. It provides explicit memory
+management primitives and never spawns threads or allocates memory after
+initialization."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libgtest-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DPKG_CONFIG:BOOL=ON
+	-DSOVERSION:STRING=${PV[1]}
+	-DVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	verbose cmake --build . --target test_solace
+	PATH=${B}/src:${PATH} verbose ./test/test_solace.exe
+}
+
+PKG_NAMES="
+	libsolace
+	libsolace0
+	libsolace-devel
+"
+libsolace_CONTENTS="
+	usr/share
+"
+libsolace0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsolace_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libsolace_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsolace0_SUMMARY="${SUMMARY} (runtime)"
+libsolace_devel_SUMMARY="${SUMMARY} (development)"

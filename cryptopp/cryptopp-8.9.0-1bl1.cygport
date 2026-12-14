@@ -1,0 +1,80 @@
+HOMEPAGE="https://github.com/weidai11/${PN}"
+SRC_URI="
+	https://github.com/weidai11/${PN}/archive/CRYPTOPP_${PV//./_}.zip
+	https://raw.githubusercontent.com/noloader/${PN}-autotools/CRYPTOPP_${PV//./_}/configure.ac
+	https://raw.githubusercontent.com/noloader/${PN}-autotools/CRYPTOPP_${PV//./_}/Makefile.am
+	https://raw.githubusercontent.com/noloader/${PN}-autotools/CRYPTOPP_${PV//./_}/libcryptopp.pc.in
+"
+SRC_DIR="${PN}-CRYPTOPP_${PV//./_}"
+
+CATEGORY="Libs"
+SUMMARY="Free C++ class library of cryptographic schemes"
+DESCRIPTION="Crypto++ Library is a free C++ class library of cryptographic
+schemes."
+
+LICENSE="BSL-1.0 AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSL-1.0 AND BSD-3-Clause"
+LICENSE_URI="License.txt"
+
+CYGCONF_ARGS="
+	--disable-static
+"
+
+DIFF_EXCLUDES="
+	GNUmakefile
+	GNUmakefile-cross
+	adhoc.cpp
+"
+
+src_compile()
+{
+	cd ${S}
+	mkdir -p m4
+	cygautoreconf
+	cd ${B}
+	lndirs
+	cygconf
+	cygmake libcryptopp_la_LDFLAGS="\$(AM_LDFLAGS) -no-undefined -release ${PV} -version-info ${PV[1]}:${PV[2]}"
+}
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}/.libs:${PATH}" ./cryptest.exe v
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	sed -i "s/^Version:.*/Version: ${PV}/" libcryptopp.pc
+	insinto /usr/lib/pkgconfig
+	doins libcryptopp.pc
+	dosym libcryptopp.pc /usr/lib/pkgconfig/cryptopp.pc
+}
+
+DOCS="
+	History.txt
+	License.txt
+	Readme.txt
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}${PV[1]}.${PV[2]}
+	lib${PN}-devel
+"
+cryptopp_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libcryptopp8_9_CONTENTS="
+	usr/bin/cyg*-${PV[1]}-${PV[2]}-*.dll
+"
+libcryptopp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+cryptopp_SUMMARY="${SUMMARY} (utilities)"
+libcryptopp8_9_SUMMARY="${SUMMARY} (runtime)"
+libcryptopp_devel_SUMMARY="${SUMMARY} (development)"

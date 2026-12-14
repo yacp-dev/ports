@@ -1,0 +1,216 @@
+--- origsrc/scslib-1.4.1/Makefile.am	2003-05-28 15:57:25.000000000 +0000
++++ src/scslib-1.4.1/Makefile.am	2026-12-14 13:14:02.770398100 +0000
+@@ -1,13 +1,13 @@
+ ## Process this file with automake to produce Makefile.in
+ 
+ 
+-lib_LIBRARIES = libscs.a
++# lib_LIBRARIES = libscs.a
+ 
+ 
+ # shared libraries need libtool. We'll do it later.
+-#lib_LTLIBRARIES = libscs.la
++lib_LTLIBRARIES = libscs.la
+ 
+-libscs_a_SOURCES = scs.h scs_private.h \
++libscs_la_SOURCES = scs.h scs_private.h \
+ 	double2scs.c print_scs.c \
+ 	addition_scs.c multiplication_scs.c division_scs.c\
+ 	rand_scs.c poly_fct.c\
+@@ -15,6 +15,7 @@ libscs_a_SOURCES = scs.h scs_private.h \
+ 	scs2mpf.c scs2mpfr.c \
+ 	wrapper_scs.h
+ 
++libscs_la_LDFLAGS = -no-undefined
+ 
+ include_HEADERS = scs.h scs_config.h
+ 
+@@ -23,3 +24,6 @@ SUBDIRS = . tests
+ AM_CFLAGS =  -Wall -Wshadow -Wpointer-arith -Wcast-align -Wconversion -Waggregate-return -Wstrict-prototypes -Wnested-externs -Wlong-long -Winline 
+ 
+ EXTRA_DIST = VERSION  Doxyfile.user Doxyfile.dev Docs DocsDev
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc
+--- origsrc/scslib-1.4.1/addition_scs.c	2003-05-28 15:27:13.000000000 +0000
++++ src/scslib-1.4.1/addition_scs.c	2026-12-14 13:14:02.768387900 +0000
+@@ -252,7 +252,7 @@ void inline scs_add_no_renorm(scs_ptr re
+    non-zero. 
+  */
+ 
+-void inline do_add(scs_ptr result, scs_ptr x, scs_ptr y)
++static void do_add(scs_ptr result, scs_ptr x, scs_ptr y)
+ {
+ #if (SCS_NB_WORDS==8)  /* in this case we unroll all the loops */
+   int carry, Diff;
+@@ -422,7 +422,7 @@ int inline scs_cmp_mant(scs_ptr x, scs_p
+ */
+ 
+ 
+-void inline do_sub(scs_ptr result, scs_ptr x, scs_ptr y){
++static void do_sub(scs_ptr result, scs_ptr x, scs_ptr y){
+   int s, carry;
+   int Diff, i, j, cp;
+   int res[SCS_NB_WORDS];
+--- origsrc/scslib-1.4.1/configure.in	2003-05-05 09:54:03.000000000 +0000
++++ src/scslib-1.4.1/configure.in	2026-12-14 13:14:02.770398100 +0000
+@@ -39,7 +39,7 @@ dnl Checks for programs.
+ AC_PROG_CC(gcc-3.2 gcc-3.0 gcc cc)
+ AC_PROG_CXX
+ AC_PROG_INSTALL
+-AC_PROG_RANLIB
++LT_INIT
+ 
+ dnl Checks for header files.
+ AC_HEADER_STDC
+@@ -88,7 +88,7 @@ AC_ARG_ENABLE(usefpmul,
+ dnl Sometimes the following function is provided by aclocal, sometimes not.
+ dnl Copying it here is probably a bad way of managing this problem
+ 
+-AC_DEFUN(AC_ADD_PATH_LIBS,
++AC_DEFUN([AC_ADD_PATH_LIBS],
+ [
+ if ` test "$1" `
+ then  
+@@ -222,7 +222,7 @@ AC_CHECK_SIZEOF(int)
+ dnl defines SIZEOF_INT to be the size in bytes of int
+ 
+ 
+-AC_CONFIG_FILES([Makefile tests/Makefile])
++AC_CONFIG_FILES([scslib.pc Makefile tests/Makefile])
+ AC_OUTPUT
+ 
+ 
+--- origsrc/scslib-1.4.1/scslib.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/scslib-1.4.1/scslib.pc.in	2026-12-14 13:14:02.770398100 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: scslib
++Description: Software Carry-Save Multiple-Precision Library
++Version: @VERSION@
++Libs: -L${libdir} -lscs
++Cflags: -I${includedir}/scslib
+--- origsrc/scslib-1.4.1/tests/Makefile.am	2003-05-05 09:54:03.000000000 +0000
++++ src/scslib-1.4.1/tests/Makefile.am	2026-12-14 13:14:02.770398100 +0000
+@@ -2,12 +2,12 @@
+ 
+ bin_PROGRAMS =  scs_test_timing scs_test_accuracy
+ 
+-LDADD= $(top_builddir)/libscs.a
++LDADD= $(top_builddir)/libscs.la
+ INCLUDES=-I$(top_srcdir)
+ 
+-../libscs.a:
+-	cd $(top_srcdir); make libscs.a 
++$(top_builddir)/libscs.la:
++	cd $(top_srcdir); make libscs.la 
+ 
+ scs_test_timing_SOURCES = test_timing.c tbx_timing.h
+ 
+-scs_test_accuracy_SOURCES = test_accuracy.c
+\ No newline at end of file
++scs_test_accuracy_SOURCES = test_accuracy.c
+--- origsrc/scslib-1.4.1/tests/test_accuracy.c	2003-06-16 13:49:42.000000000 +0000
++++ src/scslib-1.4.1/tests/test_accuracy.c	2026-12-14 13:14:02.772406100 +0000
+@@ -25,11 +25,11 @@ Copyright (C) 2002  David Defour and Flo
+     Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ 
+  */
+-#include "scs.h"
+-#include "scs_private.h"
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <math.h>
++#include "scs.h"
++#include "scs_private.h"
+ 
+ 
+ /* Compile only if mpfr is present */
+@@ -37,9 +37,9 @@ Copyright (C) 2002  David Defour and Flo
+ 
+ #include <mpfr.h>
+ 
+-
+-void (* test_scs_fct) () = NULL;
+-int (* test_mpfr_fct) () = NULL;
++void (* test_scs_one_fct) (double *, scs_ptr) = NULL;
++void (* test_scs_two_fct) (scs_ptr, scs_ptr, scs_ptr) = NULL;
++int (* test_mpfr_fct) (mpfr_ptr, mpfr_srcptr, mpfr_srcptr, mpfr_rnd_t) = NULL;
+ mp_rnd_t ROUNDING = GMP_RNDN;
+ 
+ 
+@@ -132,7 +132,7 @@ void test_one_arg(int bcl){
+   
+   for(j=0; j<bcl; j++){
+     scs_rand(sc1, 1500); /* test some special cases */
+-    test_scs_fct(&scsd, sc1);
++    test_scs_one_fct(&scsd, sc1);
+ 
+     scs_get_mpfr(sc1, mpf1);  
+ 
+@@ -150,7 +150,7 @@ void test_one_arg(int bcl){
+     mpfr_out_str(stdout, 2, 150, mpfex, ROUNDING);  printf("\n");
+  
+     printf("SCS rounding : \n");
+-    test_scs_fct(&scsd, scex);
++    test_scs_one_fct(&scsd, scex);
+     printf("%.40e\n",scsd);
+     printf("In binary : \n");
+     mpfr_set_d(mpf1, scsd, ROUNDING); 
+@@ -191,7 +191,7 @@ void test_two_arg(int bcl){
+     sc1 -> h_word[1] = 1; 
+     sc2 -> h_word[1] = 1; 
+     #endif
+-    test_scs_fct(sc3, sc1, sc2);
++    test_scs_two_fct(sc3, sc1, sc2);
+ 
+     scs_get_mpfr(sc1, mp1);  scs_get_mpfr(sc2, mp2);  scs_get_mpfr(sc3, mp3);
+  
+@@ -277,35 +277,35 @@ int main(int argc, char *argv[]){
+ 
+   switch(fct){
+   case 1:
+-    test_scs_fct = scs_add;   test_mpfr_fct = mpfr_add;
++    test_scs_two_fct = scs_add;   test_mpfr_fct = mpfr_add;
+     test_two_arg(bcl);
+     break;
+   case 2:
+-    test_scs_fct = scs_sub;   test_mpfr_fct = mpfr_sub;
++    test_scs_two_fct = scs_sub;   test_mpfr_fct = mpfr_sub;
+     test_two_arg(bcl);
+     break;
+   case 3:
+-    test_scs_fct = scs_mul;   test_mpfr_fct = mpfr_mul;    
++    test_scs_two_fct = scs_mul;   test_mpfr_fct = mpfr_mul;    
+     test_two_arg(bcl);
+     break;
+   case 4:
+-    test_scs_fct = scs_div;   test_mpfr_fct = mpfr_div;    
++    test_scs_two_fct = scs_div;   test_mpfr_fct = mpfr_div;    
+     test_two_arg(bcl);
+    break;
+   case 5:
+-    test_scs_fct = scs_get_d;      ROUNDING = GMP_RNDN;
++    test_scs_one_fct = scs_get_d;      ROUNDING = GMP_RNDN;
+     test_one_arg(bcl);
+     break;
+   case 6:
+-    test_scs_fct = scs_get_d_minf; ROUNDING = GMP_RNDD;
++    test_scs_one_fct = scs_get_d_minf; ROUNDING = GMP_RNDD;
+     test_one_arg(bcl);
+     break;
+   case 7:
+-    test_scs_fct = scs_get_d_pinf; ROUNDING = GMP_RNDU;
++    test_scs_one_fct = scs_get_d_pinf; ROUNDING = GMP_RNDU;
+     test_one_arg(bcl);
+     break;
+   case 8:
+-    test_scs_fct = scs_get_d_zero; ROUNDING = GMP_RNDZ;
++    test_scs_one_fct = scs_get_d_zero; ROUNDING = GMP_RNDZ;
+     test_one_arg(bcl);
+     break;
+   case 9:

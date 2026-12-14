@@ -1,0 +1,152 @@
+--- origsrc/wfmash-v0.24.2/CMakeLists.txt	2026-01-31 02:30:14.000000000 +0000
++++ src/wfmash-v0.24.2/CMakeLists.txt	2026-12-14 12:56:17.478856800 +0000
+@@ -66,6 +66,8 @@ else ()
+ endif ()
+ 
+ find_package(PkgConfig REQUIRED)
++pkg_check_modules(WFA2CPP REQUIRED IMPORTED_TARGET libwfa2cpp)
++pkg_check_modules(LODEPNG REQUIRED IMPORTED_TARGET lodepng)
+ # include(FindCURL) # for htslib?
+ 
+ # When vendoring everything, we'll build these ourselves
+@@ -162,14 +164,6 @@ add_subdirectory(src/common/wflign EXCLU
+ 
+ include(ExternalProject)
+ 
+-add_subdirectory(deps/WFA2-lib)
+-set_target_properties(align_benchmark PROPERTIES EXCLUDE_FROM_ALL 1)
+-if (BUILD_STATIC)
+-  set_target_properties(wfa2cpp PROPERTIES EXCLUDE_FROM_ALL 1)
+-else()
+-  set_target_properties(wfa2cpp_static PROPERTIES EXCLUDE_FROM_ALL 1)
+-endif()
+-
+ # Vendor htslib if requested
+ if (VENDOR_HTSLIB)
+   message(STATUS "Vendoring htslib - downloading and building from source")
+@@ -371,16 +365,18 @@ target_include_directories(wfmash PRIVAT
+   src
+   src/common
+   src/common/wflign/deps
+-  deps/WFA2-lib
+-  deps/WFA2-lib/bindings/cpp
++  ${WFA2CPP_INCLUDE_DIRS}
++  ${WFA2CPP_INCLUDEDIR}/bindings/cpp
+ )
+ 
+ target_link_libraries(wfmash
+   m
+   pthread
+-  rt
+   Threads::Threads
+ )
++if (NOT CYGWIN)
++  target_link_libraries(wfmash rt)
++endif()
+ 
+ # Only link system compression libraries if not vendoring everything
+ if (NOT VENDOR_EVERYTHING)
+@@ -395,17 +391,11 @@ if (PROFILER)
+   target_link_libraries(wfmash profiler)
+ endif()
+ 
+-if (BUILD_STATIC)
+-  target_link_libraries(wfmash
+-    wflign_static
+-    wfa2cpp_static
+-  )
+-else()
+-  target_link_libraries(wfmash
+-    wflign
+-    wfa2cpp
+-  )
+-endif()
++target_link_libraries(wfmash
++  wflign_static
++  PkgConfig::WFA2CPP
++  PkgConfig::LODEPNG
++)
+ 
+ # This is to disable tests defined in CTestCustom.cmake:
+ configure_file(${CMAKE_SOURCE_DIR}/CTestCustom.cmake ${CMAKE_BINARY_DIR})
+@@ -460,33 +450,5 @@ add_test(
+ 
+ install(TARGETS wfmash DESTINATION bin)
+ 
+-if (BUILD_STATIC)
+-
+-  install(TARGETS wfa2cpp_static
+-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+-    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+-
+-  install(TARGETS wflign_static
+-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+-    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+-
+-  install(TARGETS wfa2_static
+-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+-    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+-else()
+-
+-  install(TARGETS wfa2cpp
+-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+-    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+-
+-  install(TARGETS wflign
+-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+-    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+-
+-  install(TARGETS wfa2
+-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+-    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+-endif()
+-
+ file(MAKE_DIRECTORY ${CMAKE_SOURCE_DIR}/include)
+ #execute_process(COMMAND bash ${CMAKE_SOURCE_DIR}/scripts/generate_git_version.sh ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common/wflign/src)
+--- origsrc/wfmash-v0.24.2/src/common/wflign/CMakeLists.txt	2026-01-31 02:30:01.000000000 +0000
++++ src/wfmash-v0.24.2/src/common/wflign/CMakeLists.txt	2026-12-14 12:56:17.480870400 +0000
+@@ -55,7 +55,6 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMA
+ 
+ set(wflign_SOURCE
+   deps/atomic_image.cpp
+-  deps/lodepng/lodepng.cpp
+   deps/atomic_image.cpp
+   src/wflign.cpp
+   src/wflign_alignment.cpp
+@@ -67,11 +66,11 @@ set(wflign_SOURCE
+ 
+ set(wflign_INCLUDE
+     deps/
+-    deps/lodepng
+     deps/PicoSHA2
+     deps/robin-hood-hashing
+-    ../../../deps/WFA2-lib
+-    ../../../deps/WFA2-lib/bindings/cpp
++    ${WFA2CPP_INCLUDE_DIRS}
++    ${WFA2CPP_INCLUDEDIR}/bindings/cpp
++    ${LODEPNG_INCLUDE_DIRS}
+ )
+ 
+ add_library(wflign_static STATIC ${wflign_SOURCE})
+--- origsrc/wfmash-v0.24.2/src/common/wflign/src/wflign.hpp	2026-01-31 02:30:01.000000000 +0000
++++ src/wfmash-v0.24.2/src/common/wflign/src/wflign.hpp	2026-12-14 12:56:17.482112200 +0000
+@@ -25,7 +25,7 @@
+ //#define VALIDATE_WFA_WFLIGN
+ 
+ #include "atomic_image.hpp"
+-#include "lodepng/lodepng.h"
++#include <lodepng.h>
+ 
+ 
+ /*
+--- origsrc/wfmash-v0.24.2/src/common/wflign/src/wflign_patch.hpp	2026-01-31 02:30:01.000000000 +0000
++++ src/wfmash-v0.24.2/src/common/wflign/src/wflign_patch.hpp	2026-12-14 12:56:17.482882800 +0000
+@@ -12,7 +12,7 @@
+ #include <functional>
+ #include <fstream>
+ #include <sstream>
+-#include <lodepng/lodepng.h>
++#include <lodepng.h>
+ 
+ #include "dna.hpp"
+ #include "rkmh.hpp"

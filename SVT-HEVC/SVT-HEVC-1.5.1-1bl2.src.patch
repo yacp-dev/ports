@@ -1,0 +1,73 @@
+--- origsrc/SVT-HEVC-1.5.1/CMakeLists.txt	2021-06-02 18:27:59.000000000 +0000
++++ src/SVT-HEVC-1.5.1/CMakeLists.txt	2026-12-14 02:54:05.008109600 +0000
+@@ -89,7 +89,7 @@ if(UNIX)
+         set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> Scr <TARGET> <LINK_FLAGS> <OBJECTS>")
+         set(CMAKE_C_ARCHIVE_FINISH   "<CMAKE_RANLIB> -no_warning_for_no_symbols -c <TARGET>")
+         set(CMAKE_CXX_ARCHIVE_FINISH "<CMAKE_RANLIB> -no_warning_for_no_symbols -c <TARGET>")
+-    else()
++    elseif(NOT CYGWIN)
+         set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -z noexecstack -z relro -z now -pie ")
+     endif()
+ endif()
+@@ -198,4 +198,6 @@ if(BUILD_APP)
+     add_subdirectory(Source/App)
+ endif()
+ 
++add_subdirectory(gstreamer-plugin)
++
+ install(DIRECTORY ${PROJECT_SOURCE_DIR}/Source/API/ DESTINATION "${CMAKE_INSTALL_FULL_INCLUDEDIR}/svt-hevc" FILES_MATCHING PATTERN "*.h")
+--- origsrc/SVT-HEVC-1.5.1/gstreamer-plugin/CMakeLists.txt	2021-06-02 18:27:59.000000000 +0000
++++ src/SVT-HEVC-1.5.1/gstreamer-plugin/CMakeLists.txt	2026-12-14 02:54:05.010099100 +0000
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 2.8)
++cmake_minimum_required(VERSION 3.5)
+ if(NOT CMAKE_BUILD_TYPE)
+     set(CMAKE_BUILD_TYPE Release)
+ endif()
+@@ -11,7 +11,12 @@ pkg_check_modules(GSTREAMER REQUIRED gst
+ pkg_check_modules(GSTREAMER_BASE REQUIRED gstreamer-base-1.0>=1.8)
+ pkg_check_modules(GSTREAMER_VIDEO REQUIRED gstreamer-video-1.0>=1.8)
+ pkg_check_modules(GSTREAMER_PBUTILS REQUIRED gstreamer-pbutils-1.0>=1.8)
+-pkg_check_modules(SVT_HEVC REQUIRED SvtHevcEnc>=1.3)
++if(TARGET SvtHevcEnc)
++    set(SVT_HEVC_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/Source/API")
++    set(SVT_HEVC_LIBRARIES SvtHevcEnc)
++else()
++    pkg_check_modules(SVT_HEVC REQUIRED SvtHevcEnc>=1.3)
++endif()
+ include_directories(${GSTREAMER_INCLUDE_DIRS}
+     ${GSTREAMER_BASE_INCLUDE_DIRS}
+     ${GSTREAMER_VIDEO_INCLUDE_DIRS}
+@@ -57,7 +62,7 @@ foreach(flag ${flags_to_test};${release_
+     endif()
+ endforeach()
+ 
+-if(UNIX AND NOT APPLE)
++if(UNIX AND NOT APPLE AND NOT CYGWIN)
+     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -z noexecstack -z relro -z now -pie")
+ endif()
+ 
+@@ -69,12 +74,19 @@ target_link_libraries(gstsvthevcenc
+     ${GSTREAMER_PBUTILS_LIBRARIES}
+     ${SVT_HEVC_LIBRARIES})
+ 
+-if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+-    set(CMAKE_INSTALL_PREFIX "${GSTREAMER_LIBDIR}")
+-    message("Install to: " ${GSTREAMER_LIBDIR})
++if(DEFINED GSTREAMER_LIBDIR AND NOT GSTREAMER_LIBDIR STREQUAL "")
++    string(REGEX MATCH "gstreamer-1.0$" _gst_has_suffix "${GSTREAMER_LIBDIR}")
++    if(_gst_has_suffix)
++        set(GST_PLUGIN_DESTINATION "${GSTREAMER_LIBDIR}")
++    else()
++        set(GST_PLUGIN_DESTINATION "${GSTREAMER_LIBDIR}/gstreamer-1.0")
++    endif()
++else()
++    set(GST_PLUGIN_DESTINATION "${CMAKE_INSTALL_LIBDIR}/gstreamer-1.0")
+ endif()
++message(STATUS "GStreamer plugin will install to: ${GST_PLUGIN_DESTINATION}")
+ 
+ install(TARGETS gstsvthevcenc
+-    LIBRARY DESTINATION gstreamer-1.0)
++    RUNTIME DESTINATION ${GST_PLUGIN_DESTINATION})
+ 
+ message("Build: " ${CMAKE_BUILD_TYPE})

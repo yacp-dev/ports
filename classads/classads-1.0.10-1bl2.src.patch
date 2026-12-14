@@ -1,0 +1,49 @@
+--- origsrc/classads-1.0.10/Makefile.am	2011-04-08 23:36:36.000000000 +0000
++++ src/classads-1.0.10/Makefile.am	2026-12-14 12:50:47.352698800 +0000
+@@ -136,9 +136,15 @@ TESTS =									\
+ TESTS_ENVIRONMENT=LD_LIBRARY_PATH=.libs
+ 
+ 
++check_SCRIPTS =								\
++	$(_classad_functional_tester_s)
++
+ check_PROGRAMS =							\
+ 	$(_classad_functional_tester)					\
+-	$(TESTS)
++	$(_classad_unit_tester)						\
++	$(_test_xml)							\
++	$(_sample)							\
++	$(_extra_tests)
+ 
+ libclassad_la_SOURCES = \
+ 	attrrefs.cpp classad.cpp common.cpp collection.cpp collectionBase.cpp debug.cpp	\
+@@ -147,8 +153,8 @@ libclassad_la_SOURCES = \
+ 	sink.cpp source.cpp transaction.cpp util.cpp value.cpp view.cpp xmlLexer.cpp	\
+ 	xmlSink.cpp xmlSource.cpp cclassad.cpp $(_libclassad_la_SOURCES)
+ 
+-libclassad_la_LDFLAGS = -version-info 1:2:0
+-libclassad_ns_la_LDFLAGS = -version-info 1:2:0
++libclassad_la_LDFLAGS = -no-undefined -version-info 1:2:0
++libclassad_ns_la_LDFLAGS = -no-undefined -version-info 1:2:0
+ 
+ if ENABLE_NAMESPACE
+ libclassad_ns_la_SOURCES = $(libclassad_la_SOURCES)
+@@ -259,14 +265,14 @@ Makefile.am: Makefile.am.m4
+ 	m4 Makefile.am.m4 > Makefile.am
+ 	chmod a-w Makefile.am
+ 
+-classad_functional_tester_s: classad_functional_tester
++classad_functional_tester_s: classad_functional_tester$(EXEEXT)
+ 	echo "#!/bin/sh" > classad_functional_tester_s
+-	echo "exec ./classad_functional_tester functional_tests.txt" >> classad_functional_tester_s
++	echo "exec ./classad_functional_tester$(EXEEXT) $(srcdir)/functional_tests.txt" >> classad_functional_tester_s
+ 	chmod a+x classad_functional_tester_s
+ 
+-classad_functional_tester_ns_s: classad_functional_tester_ns
++classad_functional_tester_ns_s: classad_functional_tester_ns$(EXEEXT)
+ 	echo "#!/bin/sh" > classad_functional_tester_ns_s
+-	echo "exec ./classad_functional_tester_ns functional_tests.txt" >> classad_functional_tester_ns_s
++	echo "exec ./classad_functional_tester_ns$(EXEEXT) $(srcdir)/functional_tests.txt" >> classad_functional_tester_ns_s
+ 	chmod a+x classad_functional_tester_ns_s
+ 
+ CLEANFILES = shared.so shared_ns.so classad_functional_tester_s classad_functional_tester_ns_s 

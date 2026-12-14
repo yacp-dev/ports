@@ -9,7 +9,9 @@ LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
 LICENSE_URI="LICENSE-2.0.txt"
 
-BUILD_REQUIRES="libpcre-devel"
+BUILD_REQUIRES="
+	libpcre-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -21,6 +23,38 @@ src_patch_hook()
 CYGCONF_ARGS="
 	--enable-namespace
 "
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	dodir /usr/lib/pkgconfig
+	cat <<_EOF > ${D}/usr/lib/pkgconfig/classad.pc
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: classad
+Description: ${SUMMARY}
+Version: ${PV}
+Libs: -L\${libdir} -lclassad
+Cflags: -I\${includedir}
+_EOF
+	cat <<_EOF > ${D}/usr/lib/pkgconfig/classad_ns.pc
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: classad_ns
+Description: ${SUMMARY} (namespace)
+Version: ${PV}
+Libs: -L\${libdir} -lclassad_ns
+Cflags: -I\${includedir} -DWANT_CLASSAD_NAMESPACE=1
+_EOF
+}
 
 PKG_NAMES="
 	classad

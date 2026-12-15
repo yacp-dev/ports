@@ -1,0 +1,22 @@
+--- origsrc/seabattle-1.1/Makefile	2021-12-23 18:57:53.000000000 +0000
++++ src/seabattle-1.1/Makefile	2026-12-15 05:00:43.354922200 +0000
+@@ -28,7 +28,7 @@ endif
+ #On FreeBSD/Linux, uncomment the following
+ #
+ 
+-PLATFORM = FreeBSD/Linux
++PLATFORM = Cygwin
+ DATADIR = ${PREFIX}/share/seabattle
+ C_OPTS = ${CFLAGS} -DDATADIR=\"${DATADIR}\"
+ L_OPTS = $(LDFLAGS) -lncurses
+--- origsrc/seabattle-1.1/binp.c	2021-12-23 18:57:53.000000000 +0000
++++ src/seabattle-1.1/binp.c	2026-12-15 05:00:43.354922200 +0000
+@@ -61,7 +61,7 @@ void set_color(int color,int bold) {
+ /* sequences */
+ void printxy(int x,int y,char *tempst) {
+ 	move(y,x);
+-	printw(tempst);
++	printw("%s", tempst);
+ }
+ 
+ 

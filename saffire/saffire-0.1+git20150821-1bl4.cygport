@@ -1,17 +1,41 @@
 HOMEPAGE="https://github.com/${PN}/${PN}"
 GIT_URI="https://github.com/${PN}/${PN}.git"
+GIT_REV="e06aa90496823c78f5becdc71e9374af12c902a5"
 GIT_BRANCH="develop"
+PATCH_URI="
+	saffire-bison38.patch
+"
 
 CATEGORY="Devel"
 SUMMARY="New, scripting language, based primarily on Python, PHP, and Ruby"
 DESCRIPTION="${SUMMARY}"
 
-BUILD_REQUIRES="CUnit libbz2-devel libedit-devel libfcgi-devel libicu-devel libpcre-devel libxml2-devel python27"
+LICENSE="BSD-3-Clause AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND Zlib"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	CUnit
+	bison
+	flex
+	libbz2-devel
+	libcpuid-devel
+	libedit-devel
+	libfcgi-devel
+	libicu-devel
+	libpcre-devel
+	libxml2-devel
+	python3
+"
 
 export LDFLAGS="${LDFLAGS} -Wl,--allow-multiple-definition"
 
 inherit cmake
 inherit git
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 src_test()
 {

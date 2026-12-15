@@ -1,9 +1,9 @@
 HOMEPAGE="https://github.com/Fedict/${PN}"
 SRC_URI="https://github.com/Fedict/${PN}/archive/refs/tags/v${PV}.tar.gz"
 PATCH_URI="
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/app-crypt/${PN}/files/0001-Do-not-build-xpi-module.patch
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/app-crypt/${PN}/files/0001-Fix-libdir-for-manifestdir.patch
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/app-crypt/${PN}/files/0001-Remove-uml-build.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/8ebd1d9a0846f5e8110a22bb88f428ae343c19c3/app-crypt/${PN}/files/0001-Do-not-build-xpi-module.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/8ebd1d9a0846f5e8110a22bb88f428ae343c19c3/app-crypt/${PN}/files/0001-Fix-libdir-for-manifestdir.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/8ebd1d9a0846f5e8110a22bb88f428ae343c19c3/app-crypt/${PN}/files/0001-Remove-uml-build.patch
 "
 
 CATEGORY="Security"
@@ -31,6 +31,10 @@ BUILD_REQUIRES="
 	libproxy-devel
 	libssl-devel
 	libxml2-devel
+"
+
+DIFF_EXCLUDES="
+	stamp-po
 "
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"

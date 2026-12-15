@@ -1,0 +1,55 @@
+HOMEPAGE="https://www.eyrie.org/~eagle/software/${PN}/"
+SRC_URI="https://archives.eyrie.org/software/kerberos/${P}.tar.xz"
+PATCH_URI="
+	https://sources.debian.org/data/main/r/remctl/3.18-5/debian/patches/avoid-comment-markers-in-extra_dist.patch
+	https://sources.debian.org/data/main/r/remctl/3.18-5/debian/patches/adjust-tbackendoptions.t-for-perl-5.42.patch
+	https://sources.debian.org/data/main/r/remctl/3.18-5/debian/patches/fix-test-failure-with-pcre-10.47.patch
+"
+
+CATEGORY="Net"
+SUMMARY="Kerberos-authenticated command execution"
+DESCRIPTION="remctl is a client/server application that supports remote
+execution of specific commands, using Kerberos GSS-API for authentication and
+confidentiality. Which commands a given user can execute is controlled by a
+configuration file and ACL files and can be easily tightly limited, unlike with
+rsh. The mapping of command to backend program is done by the configuration
+file, which allows some additional flexibility compared to ssh command
+restrictions and works with Kerberos authentications rather than being limited
+to public key authentications."
+
+LICENSE="MIT AND ISC AND FSFAP"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND ISC AND FSFAP"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libevent-devel
+	libkrb5-devel
+	libpcre2-devel
+"
+
+DIFF_EXCLUDES="
+	conf-simple
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+remctl_CONTENTS="
+	usr/bin/*.exe
+	usr/sbin
+	usr/share/doc
+	usr/share/man/man[18]
+"
+libremctl1_CONTENTS="
+	usr/bin/cygremctl-1.dll
+"
+libremctl_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man3
+"
+remctl_SUMMARY="${SUMMARY} (utilities)"
+libremctl1_SUMMARY="${SUMMARY} (runtime)"
+libremctl_devel_SUMMARY="${SUMMARY} (development)"

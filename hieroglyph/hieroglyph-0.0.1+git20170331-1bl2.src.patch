@@ -1,5 +1,5 @@
---- origsrc/hieroglyph/Makefile.am	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/Makefile.am	2023-10-04 16:15:43.725760500 +0900
+--- origsrc/hieroglyph/Makefile.am	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/Makefile.am	2026-12-15 02:11:34.937493000 +0000
 @@ -9,9 +9,7 @@ endif
  # to ensure "tests" is last entry.
  SUBDIRS += tests
@@ -11,8 +11,8 @@
  
  CONFIGURE_DEPENDENCIES =	\
  	requires		\
---- origsrc/hieroglyph/configure.ac	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/configure.ac	2023-10-04 16:23:35.613653200 +0900
+--- origsrc/hieroglyph/configure.ac	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/configure.ac	2026-12-15 02:11:34.937493000 +0000
 @@ -2,7 +2,7 @@ dnl Process this file with autoconf to p
  
  AC_INIT([hieroglyph], 0.0.1, [https://bugs.freedesktop.org/enter_bug.cgi?product=Hieroglyph])
@@ -30,8 +30,8 @@
  fi
  AM_CONDITIONAL(ENABLE_CAIRO, test x$with_cairo != xno)
  
---- origsrc/hieroglyph/devices/cairo/Makefile.am	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/devices/cairo/Makefile.am	2023-10-04 16:29:13.737865000 +0900
+--- origsrc/hieroglyph/devices/cairo/Makefile.am	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/devices/cairo/Makefile.am	2026-12-15 02:11:34.939504700 +0000
 @@ -4,8 +4,10 @@ NULL =
  INCLUDES =						\
  	$(GLIB_CFLAGS)					\
@@ -60,8 +60,8 @@
  	-module						\
  	$(LDFLAGS)					\
  	$(NULL)
---- origsrc/hieroglyph/hieroglyph/Makefile.am	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/hieroglyph/Makefile.am	2023-10-04 16:14:24.299392000 +0900
+--- origsrc/hieroglyph/hieroglyph/Makefile.am	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/hieroglyph/Makefile.am	2026-12-15 02:11:34.939504700 +0000
 @@ -128,7 +128,7 @@ hg_proto_files =						\
  stamp_files =							\
  	$(NULL)
@@ -79,8 +79,8 @@
 +	$(LDFLAGS) -no-undefined				\
  	-version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE)	\
  	$(NULL)
---- origsrc/hieroglyph/hieroglyph/hgallocator.c	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/hieroglyph/hgallocator.c	2023-10-04 16:14:24.299392000 +0900
+--- origsrc/hieroglyph/hieroglyph/hgallocator.c	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/hieroglyph/hgallocator.c	2026-12-15 02:11:34.939504700 +0000
 @@ -29,6 +29,7 @@
  #include <string.h>
  /* GLib is still needed for the mutex lock */
@@ -89,8 +89,17 @@
  #include "hgerror.h"
  #include "hgmessages.h"
  #include "hgquark.h"
---- origsrc/hieroglyph/hieroglyph/hgmessages.c	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/hieroglyph/hgmessages.c	2023-10-04 16:14:24.299392000 +0900
+@@ -621,7 +622,7 @@ _hg_allocator_realloc(hg_allocator_data_
+ 		volatile gint make_sure_if_no_referrer;
+ 
+ 		make_sure_if_no_referrer = g_atomic_int_get(&block->lock_count);
+-		hg_return_val_after_eval_if_fail (make_sure_if_no_referrer == 1, Qnil, _hg_allocator_real_unlock_object(block), HG_e_VMerror);
++		hg_return_val_after_eval_if_fail (make_sure_if_no_referrer == 1, Qnil, { _hg_allocator_real_unlock_object(block); G_UNLOCK (allocator); }, HG_e_VMerror);
+ 
+ 		index_ = _hg_allocator_bitmap_realloc(priv->bitmap, qdata, block->size, obj_size);
+ 		if (index_ != Qnil) {
+--- origsrc/hieroglyph/hieroglyph/hgmessages.c	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/hieroglyph/hgmessages.c	2026-12-15 02:11:34.939504700 +0000
 @@ -25,7 +25,9 @@
  #include "config.h"
  #endif
@@ -117,8 +126,8 @@
  }
  
  static void
---- origsrc/hieroglyph/hieroglyph/hgoperator.c	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/hieroglyph/hgoperator.c	2023-10-04 16:14:24.299392000 +0900
+--- origsrc/hieroglyph/hieroglyph/hgoperator.c	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/hieroglyph/hgoperator.c	2026-12-15 02:11:34.941518000 +0000
 @@ -5306,7 +5306,7 @@ DEFUNC_OPER (pop)
  DEFUNC_OPER (print)
  {
@@ -144,8 +153,8 @@
  		      sizeof (hg_char_t),
  		      hg_vm_string_length(vm, arg0));
  	if (HG_ERROR_IS_SUCCESS0 ()) {
---- origsrc/hieroglyph/hieroglyph/hgplugin.c	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/hieroglyph/hgplugin.c	2023-10-04 16:14:24.299392000 +0900
+--- origsrc/hieroglyph/hieroglyph/hgplugin.c	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/hieroglyph/hgplugin.c	2026-12-15 02:11:34.941518000 +0000
 @@ -98,10 +98,18 @@ hg_plugin_open(hg_mem_t         *mem,
  	realname = g_path_get_basename(name);
  	switch (type) {
@@ -165,8 +174,8 @@
  		    break;
  	    default:
  		    hg_warning("Unknown plugin type: %d", type);
---- origsrc/hieroglyph/plugins/libedit/Makefile.am	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/plugins/libedit/Makefile.am	2023-10-04 16:14:24.299392000 +0900
+--- origsrc/hieroglyph/plugins/libedit/Makefile.am	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/plugins/libedit/Makefile.am	2026-12-15 02:11:34.941518000 +0000
 @@ -6,6 +6,7 @@ INCLUDES =							\
  	$(LIBEDIT_CFLAGS)					\
  	-I$(top_srcdir)						\
@@ -184,8 +193,8 @@
  	-module							\
  	$(LDFLAGS)						\
  	$(NULL)
---- origsrc/hieroglyph/plugins/unittest/Makefile.am	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/plugins/unittest/Makefile.am	2023-10-04 16:14:24.299392000 +0900
+--- origsrc/hieroglyph/plugins/unittest/Makefile.am	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/plugins/unittest/Makefile.am	2026-12-15 02:11:34.943529400 +0000
 @@ -5,6 +5,7 @@ INCLUDES =							\
  	$(GLIB_CFLAGS)						\
  	-I$(top_srcdir)						\
@@ -203,8 +212,8 @@
  	-module							\
  	$(LDFLAGS)						\
  	$(NULL)
---- origsrc/hieroglyph/src/hgs/Makefile.am	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/src/hgs/Makefile.am	2023-10-04 16:14:24.299392000 +0900
+--- origsrc/hieroglyph/src/hgs/Makefile.am	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/src/hgs/Makefile.am	2026-12-15 02:11:34.943529400 +0000
 @@ -5,6 +5,7 @@ INCLUDES =							\
  	$(GLIB_CFLAGS)						\
  	-I$(top_srcdir)						\
@@ -213,8 +222,8 @@
  	-DHG_COMPILATION					\
  	$(NULL)
  LIBS =								\
---- origsrc/hieroglyph/tests/Makefile.am	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/tests/Makefile.am	2023-10-04 16:14:24.299392000 +0900
+--- origsrc/hieroglyph/tests/Makefile.am	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/tests/Makefile.am	2026-12-15 02:11:34.943529400 +0000
 @@ -8,6 +8,7 @@ INCLUDES =						\
  	$(CHECK_CFLAGS)					\
  	-I$(top_srcdir)					\
@@ -223,8 +232,8 @@
  	-DHG_COMPILATION				\
  	$(NULL)
  DEPS =							\
---- origsrc/hieroglyph/tests/ps/Makefile.am	2023-10-04 16:14:22.000000000 +0900
-+++ src/hieroglyph/tests/ps/Makefile.am	2023-10-04 16:14:24.299392000 +0900
+--- origsrc/hieroglyph/tests/ps/Makefile.am	2026-12-15 02:11:33.000000000 +0000
++++ src/hieroglyph/tests/ps/Makefile.am	2026-12-15 02:11:34.945285400 +0000
 @@ -15,7 +15,7 @@ EXTRA_DIST =						\
  ##
  # Local Rules

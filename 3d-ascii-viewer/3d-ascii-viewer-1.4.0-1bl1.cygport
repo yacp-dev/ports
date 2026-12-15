@@ -1,0 +1,28 @@
+HOMEPAGE="https://github.com/autopawn/${PN}"
+SRC_URI="https://github.com/autopawn/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Graphics"
+SUMMARY="Viewer of 3D models in ASCII without graphic libraries"
+DESCRIPTION="3d-ascii-viewer is a terminal viewer for 3D models (Wavefront .obj
+and STL .stl) rendered in ASCII without graphic libraries."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libncurses-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake CC="${CC}" CFLAGS="${CFLAGS} -Wall" LDFLAGS="${LDFLAGS} -lm -lncurses"
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

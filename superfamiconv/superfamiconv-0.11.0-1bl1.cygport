@@ -1,0 +1,42 @@
+HOMEPAGE="https://github.com/Optiroc/SuperFamiconv"
+SRC_URI="https://github.com/Optiroc/SuperFamiconv/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="SuperFamiconv-${PV}"
+
+CATEGORY="Graphics"
+SUMMARY="Tile graphics converter with flexible and composable command line options"
+DESCRIPTION="Flexible and composable tile graphics converter supporting
+Super Nintendo, Game Boy, Game Boy Color, Game Boy Advance, Mega Drive and PC
+Engine formats."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libfmt-devel
+	liblodepng-devel
+	pkg-config
+"
+
+inherit cmake
+
+CXXFLAGS+=" -Wno-error=return-type"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	rm -rf include/fmt include/LodePNG
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe --license
+}

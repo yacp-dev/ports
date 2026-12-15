@@ -1,0 +1,37 @@
+HOMEPAGE="https://github.com/c-koi/libboard"
+SRC_URI="https://github.com/c-koi/libboard/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="A vector graphics C++ library to produce EPS, SVG, and FIG files"
+DESCRIPTION="The board library is expected to allow the drawing of simple
+vector graphics using the C++ language, eventually exporting them as
+Encapsulated Postscript, SVG, or Xfig files."
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libMagick-devel
+"
+
+inherit cmake
+
+PKG_NAMES="
+	libboard
+	libboard0
+	libboard-devel
+"
+libboard_CONTENTS="
+	usr/share
+"
+libboard0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libboard_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libboard_SUMMARY="${SUMMARY} (licensing & readmes)"
+libboard0_SUMMARY="${SUMMARY} (runtime)"
+libboard_devel_SUMMARY="${SUMMARY} (development)"

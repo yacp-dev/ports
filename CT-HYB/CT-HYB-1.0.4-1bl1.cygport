@@ -3,17 +3,24 @@ SRC_URI="https://github.com/ALPSCore/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="ALPS Hybridization Expansion Matrix Code"
-DESCRIPTION="Hybridization expansion quantum Monte Carlo impurity solver: An open-source
-implementation of the continuous-time hybridization-expansion quantum Monte
-Carlo method."
+DESCRIPTION="Hybridization expansion quantum Monte Carlo impurity solver: An
+open-source implementation of the continuous-time hybridization-expansion
+quantum Monte Carlo method."
 
-BUILD_REQUIRES="libalps-devel libopenmpi-devel"
+# LICENSE omitted: LICENSE.TXT and src/main.*, src/impurity.hpp state GPLv2,
+# whereas src/solver.hpp states GPLv3 or later, so the source is contradictory.
+
+BUILD_REQUIRES="
+	libalps-devel
+	libopenmpi-devel
+"
 
 export LDFLAGS="${LDFLAGS} -Wl,--allow-multiple-definition"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 	-DVERSION:STRING=${PV}
 "
@@ -34,7 +41,7 @@ CT_HYB_CONTENTS="
 	usr/share
 "
 libalpscore_cthyb1_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-1.dll
 "
 libalpscore_cthyb_devel_CONTENTS="
 	usr/include

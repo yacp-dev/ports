@@ -1,5 +1,5 @@
---- origsrc/CT-HYB-1.0.3/CMakeLists.txt	2018-03-22 13:57:27.000000000 +0900
-+++ src/CT-HYB-1.0.3/CMakeLists.txt	2022-06-01 10:29:55.093116800 +0900
+--- origsrc/CT-HYB-1.0.4/CMakeLists.txt	2018-03-22 13:57:27.000000000 +0900
++++ src/CT-HYB-1.0.4/CMakeLists.txt	2022-06-01 10:29:55.093116800 +0900
 @@ -36,11 +36,10 @@ if(APPLE)
      set(CMAKE_MACOSX_RPATH ON)
  endif()
@@ -36,34 +36,28 @@
          EXPORT_LINK_INTERFACE_LIBRARIES)
  
  #install (TARGETS hybmat alpscore_cthyb
-@@ -139,3 +142,12 @@ install(EXPORT ALPSCoreCTHYB-export
+@@ -139,3 +142,19 @@ install(EXPORT ALPSCoreCTHYB-export
  #)
  #install (FILES "./src/solver.hpp" DESTINATION "include/alps/cthyb")
  #install (FILES "${CMAKE_BINARY_DIR}/ALPSCoreCTHYBConfig.cmake" DESTINATION "./share/ALPSCoreCTHYB/")
 +
-+if (CYGWIN)
-+  set(prefix ${CMAKE_INSTALL_PREFIX})
-+  set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+  set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+  set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+  configure_file(${CMAKE_SOURCE_DIR}/CT-HYB.pc.in ${CMAKE_BINARY_DIR}/CT-HYB.pc @ONLY)
-+  install(FILES ${CMAKE_BINARY_DIR}/CT-HYB.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
-+endif()
---- origsrc/CT-HYB-1.0.3/CT-HYB.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/CT-HYB-1.0.3/CT-HYB.pc.in	2022-06-01 10:30:15.070850400 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/CT-HYB.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: CT-HYB
 +Description: ALPS Hybridization Expansion Matrix Code
-+Version: @VERSION@
-+Libs: -L${libdir} -lalpscore_cthyb
-+Cflags: -I${includedir}
---- origsrc/CT-HYB-1.0.3/test/gtest-all.cc	2018-03-22 13:57:27.000000000 +0900
-+++ src/CT-HYB-1.0.3/test/gtest-all.cc	2022-06-01 08:54:14.090181100 +0900
++Version: ${VERSION}
++Libs: -L\${libdir} -lalpscore_cthyb
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/CT-HYB.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/CT-HYB-1.0.4/test/gtest-all.cc	2018-03-22 13:57:27.000000000 +0900
++++ src/CT-HYB-1.0.4/test/gtest-all.cc	2022-06-01 08:54:14.090181100 +0900
 @@ -6514,6 +6514,7 @@ void InitGoogleTest(int* argc, wchar_t**
  # endif  // GTEST_OS_MAC
  

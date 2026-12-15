@@ -3,11 +3,11 @@ SRC_URI="https://github.com/tschoonj/${PN}/releases/download/XMI-MSIM-${PV}/${P}
 
 CATEGORY="Science"
 SUMMARY="Monte Carlo simulation of X-ray fluorescence spectrometers"
-DESCRIPTION="XMI-MSIM is an open source tool designed for predicting the spectral response
-of energy-dispersive X-ray fluorescence spectrometers using Monte Carlo
-simulations. It comes with a fully functional graphical user interface in
-order to make it as user friendly as possible. Considerable effort has been
-taken to ensure easy installation on all major platforms."
+DESCRIPTION="XMI-MSIM is an open source tool designed for predicting the
+spectral response of energy-dispersive X-ray fluorescence spectrometers using
+Monte Carlo simulations. It comes with a fully functional graphical user
+interface in order to make it as user friendly as possible. Considerable effort
+has been taken to ensure easy installation on all major platforms."
 
 LICENSE="GPL-3.0-or-later AND LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND LGPL-2.1-or-later"
@@ -36,7 +36,18 @@ src_install()
 	cd ${B}
 	cyginstall
 
-	rm -f ${D}/usr/lib/xmimsim/xmimsim-cl.dll.a
+	verbose rm -f ${D}/usr/lib/xmimsim/xmimsim-cl.dll.a
+
+	dodir /etc/postinstall /etc/preremove
+	cat > "${D}/etc/postinstall/${PN}.sh" <<'EOF'
+#!/bin/sh
+/usr/bin/xmimsim-db /usr/share/xmimsim/xmimsimdata.h5
+EOF
+	cat > "${D}/etc/preremove/${PN}.sh" <<'EOF'
+#!/bin/sh
+rm -f /usr/share/xmimsim/xmimsimdata.h5
+EOF
+	chmod 0755 "${D}/etc/postinstall/${PN}.sh" "${D}/etc/preremove/${PN}.sh"
 }
 
 PKG_NAMES="
@@ -46,6 +57,8 @@ PKG_NAMES="
 	girepository-XmiMsim1.0
 "
 xmimsim_CONTENTS="
+	etc/postinstall
+	etc/preremove
 	usr/bin/*.exe
 	usr/lib/${PN}/*.dll
 	usr/share/doc

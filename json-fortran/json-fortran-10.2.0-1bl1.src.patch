@@ -1,6 +1,6 @@
---- origsrc/json-fortran-9.3.1/CMakeLists.txt	2026-04-09 19:21:48.000000000 +0000
-+++ src/json-fortran-9.3.1/CMakeLists.txt	2026-10-25 05:51:11.255331100 +0000
-@@ -129,9 +129,11 @@ endif ()
+--- origsrc/json-fortran-10.2.0/CMakeLists.txt	2026-12-15 01:44:49.000000000 +0000
++++ src/json-fortran-10.2.0/CMakeLists.txt	2026-12-15 21:43:37.652180800 +0000
+@@ -130,9 +130,11 @@ endif ()
  # Put package export CMake files where they can be found
  # use `find_package ( jsonfortran-${CMAKE_Fortran_COMPILER_ID} <version> REQUIRED )`
  if (USE_GNU_INSTALL_CONVENTION)
@@ -14,7 +14,7 @@
  endif ()
  
  if ( "${CMAKE_SYSTEM_NAME}" MATCHES "Darwin" )
-@@ -173,21 +175,27 @@ if(CMAKE_Fortran_COMPILER_ID STREQUAL In
+@@ -174,59 +176,71 @@ if(CMAKE_Fortran_COMPILER_ID STREQUAL In
      set_property(TARGET ${LIB_NAME}-obj PROPERTY POSITION_INDEPENDENT_CODE 1)
  
      add_library ( ${LIB_NAME}        SHARED $<TARGET_OBJECTS:${LIB_NAME}-obj> )
@@ -42,10 +42,25 @@
 +if (NOT BUILD_SHARED_LIBS)
 +  add_library ( ${PACKAGE_NAME}::${LIB_NAME}-static ALIAS ${LIB_NAME}-static )
 +endif()
+ # compiler-independent names, e.g., jsonfortran::jsonfortran
+ add_library ( ${PROJECT_NAME}::${LIB_NAME}        ALIAS ${LIB_NAME} )
+-add_library ( ${PROJECT_NAME}::${LIB_NAME}-static ALIAS ${LIB_NAME}-static )
++if (NOT BUILD_SHARED_LIBS)
++  add_library ( ${PROJECT_NAME}::${LIB_NAME}-static ALIAS ${LIB_NAME}-static )
++endif()
  
  if(JSON_FORTRAN_USE_OpenCoarrays)
    target_link_libraries(${LIB_NAME}
-@@ -200,29 +208,31 @@ target_include_directories(${LIB_NAME}
+     PRIVATE OpenCoarrays::caf_mpi_static)
+-  target_link_libraries(${LIB_NAME}-static
+-    PRIVATE OpenCoarrays::caf_mpi_static)
++  if (NOT BUILD_SHARED_LIBS)
++    target_link_libraries(${LIB_NAME}-static
++      PRIVATE OpenCoarrays::caf_mpi_static)
++  endif()
+ endif()
+ 
+ target_include_directories(${LIB_NAME}
    PUBLIC
    $<BUILD_INTERFACE:${MODULE_DIR}>
    $<INSTALL_INTERFACE:${INSTALL_MOD_DIR}>)
@@ -100,7 +115,7 @@
  endif()
  set_target_properties ( ${LIB_NAME}
    PROPERTIES
-@@ -331,7 +341,11 @@ if ( ENABLE_TESTS )
+@@ -335,7 +349,11 @@ if ( ENABLE_TESTS )
    # emulate GNU Autotools `make check`
    add_custom_target(check COMMAND ${CMAKE_CTEST_COMMAND} -C $<CONFIG> --output-on-failure)
    add_custom_target(build_tests) # Make target to build all tests
@@ -113,7 +128,7 @@
  
    find_program ( JSONLINT jsonlint )
  
-@@ -453,10 +467,17 @@ endif ()
+@@ -457,10 +475,17 @@ endif ()
  # Perform the installation
  #-------------------------
  
@@ -135,18 +150,3 @@
  
  # Code to  fix the dylib install name on Mac.
  include ( cmake/fixupInstallNameDir.cmake )
---- origsrc/json-fortran-9.3.1/packaging/CMakeLists.txt	2026-04-09 19:21:48.000000000 +0000
-+++ src/json-fortran-9.3.1/packaging/CMakeLists.txt	2026-10-25 05:51:11.257355300 +0000
-@@ -26,7 +26,11 @@ install ( FILES
- #----------------------------------------------
- # Make build tree targets accessible for import
- #----------------------------------------------
--export ( TARGETS ${LIB_NAME} ${LIB_NAME}-static FILE ${PACKAGE_NAME}-targets.cmake )
-+if (BUILD_SHARED_LIBS)
-+  export ( TARGETS ${LIB_NAME} FILE ${PACKAGE_NAME}-targets.cmake )
-+else()
-+  export ( TARGETS ${LIB_NAME} ${LIB_NAME}-static FILE ${PACKAGE_NAME}-targets.cmake )
-+endif()
- 
- # build tree package config file, NOT installed
- configure_file (

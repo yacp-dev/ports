@@ -1,0 +1,123 @@
+--- origsrc/libboard-0.9.6/CMakeLists.txt	2024-02-28 16:26:45.000000000 +0000
++++ src/libboard-0.9.6/CMakeLists.txt	2026-12-15 09:49:54.350879200 +0000
+@@ -56,58 +56,12 @@ ELSE(MSVC)
+   SET(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -DBOARD_DEBUG -Wall -Wno-unused-variable -Wno-unknown-pragmas")
+   SET(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -g -DBOARD_DEBUG -Wall -Wno-unused-variable -Wno-unknown-pragmas")
+ 
+-  SET(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_DEBUG} -pg")
+-  SET(CMAKE_C_FLAGS_RELWITHDEBINFO "${CMAKE_C_FLAGS_DEBUG} -pg")
+-
+   SET(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -Wno-unknown-pragmas")
+   SET(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -Wno-unknown-pragmas")
+ ENDIF(MSVC)
+ 
+-IF(NOT MYPROJ_RAN_ONCE)
+-  SET(MYPROJ_RAN_ONCE 1 CACHE INTERNAL "")
+-
+-  SET(
+-    CMAKE_INSTALL_PREFIX
+-    "${CMAKE_SOURCE_DIR}/out/"
+-    CACHE
+-    FILEPATH
+-    "Install path prefix, prepended onto install directories."
+-    FORCE
+-    )
+-
+-  SET(
+-    EXECUTABLE_OUTPUT_PATH
+-    "${CMAKE_SOURCE_DIR}/bin/"
+-    CACHE
+-    FILEPATH
+-    "Single output directory for building all executables."
+-    FORCE
+-    )
+-
+-  SET(
+-    LIBRARY_OUTPUT_PATH
+-    "${CMAKE_SOURCE_DIR}/lib/"
+-    CACHE
+-    FILEPATH
+-    "Single output directory for building all libraries."
+-    FORCE
+-    )
+-
+-  SET(
+-    CMAKE_BUILD_TYPE
+-    "Release"
+-    CACHE
+-    STRING
+-    "Description: Choose the type of build, options are: None(CMAKE_CXX_FLAGS or CMAKE_C_FLAGS used) Debug Release RelWithDebInfo MinSizeRel."
+-    FORCE
+-    )
+-
+-ENDIF(NOT MYPROJ_RAN_ONCE)
+-
+ INCLUDE_DIRECTORIES( include/ include/board )
+ 
+-LINK_DIRECTORIES( ${CMAKE_CURRENT_SOURCE_DIR}/lib/ )
+-
+ SET(lib_src
+   include/BoardConfig.h
+   include/board/Group.h
+@@ -172,19 +126,39 @@ SET(lib_src
+   src/Board.cpp
+ )
+ 
+-ADD_LIBRARY(board STATIC ${lib_src})
+-SET_TARGET_PROPERTIES(board PROPERTIES DEBUG_POSTFIX _d)
+-
+-ADD_LIBRARY(board-dynamic SHARED ${lib_src})
+-SET_TARGET_PROPERTIES(board-dynamic PROPERTIES OUTPUT_NAME "board")
+-SET_TARGET_PROPERTIES(board-dynamic PROPERTIES PREFIX "lib")
+-
+-install(DIRECTORY include/ DESTINATION include FILES_MATCHING PATTERN "*.h")
+-install(DIRECTORY include/board/ DESTINATION include/board FILES_MATCHING PATTERN "*.h")
+-install(TARGETS board DESTINATION lib)
+-install(TARGETS board-dynamic DESTINATION lib)
++ADD_LIBRARY(board SHARED ${lib_src})
++SET_TARGET_PROPERTIES(board PROPERTIES
++  VERSION ${PROJECT_VERSION}
++  SOVERSION 0
++)
++IF(ImageMagick_Magick++_FOUND)
++  TARGET_LINK_LIBRARIES(board ${ImageMagick_LIBRARIES})
++ENDIF(ImageMagick_Magick++_FOUND)
++
++include(GNUInstallDirs)
++install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} FILES_MATCHING PATTERN "*.h")
++install(DIRECTORY include/board/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/board FILES_MATCHING PATTERN "*.h")
++install(TARGETS board
++  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
++)
+ install(DIRECTORY examples/ DESTINATION share/libboard/examples FILES_MATCHING PATTERN "*.cpp")
+-install(FILES README.md LICENSE AUTHORS DESTINATION share/libboard )
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libboard.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libboard
++Description: A vector graphics C++ library to produce EPS, SVG, and FIG files
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lboard
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libboard.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ 
+ FILE(GLOB EXAMPLES examples/*.cpp)
+ 
+@@ -196,8 +170,7 @@ FOREACH( EXAMPLE_SRC_PATH ${EXAMPLES} )
+     )
+   TARGET_LINK_LIBRARIES(
+     ${EXAMPLE_EXE}
+-    debug board_d
+-    optimized board
++    board
+     )
+   TARGET_LINK_LIBRARIES(
+    ${EXAMPLE_EXE}

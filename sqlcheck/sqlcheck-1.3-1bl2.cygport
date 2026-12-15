@@ -3,19 +3,27 @@ SRC_URI="https://github.com/jarulraj/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Database"
 SUMMARY="Automatically identify anti-patterns in SQL queries"
-DESCRIPTION="SQLCheck automates the detection of common anti-patterns in SQL queries. Such
-anti-patterns often increase the time taken to run the queries on a database
-management system. Addressing these anti-patterns will, therefore, help
-improve the runtime performance of the queries. This tool targets all SQL
+DESCRIPTION="SQLCheck automates the detection of common anti-patterns in SQL
+queries. Such anti-patterns often increase the time taken to run the queries on
+a database management system. Addressing these anti-patterns will, therefore,
+help improve the runtime performance of the queries. This tool targets all SQL
 dialects."
 
-BUILD_REQUIRES="libgflags-devel"
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libgflags-devel
+	libgtest-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
-    -DBUILD_SHARED_LIBS:BOOL=ON
-    -DSOVERSION:STRING=${PV[1]}
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DSOVERSION:STRING=${PV[1]}
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 src_test()
@@ -34,7 +42,7 @@ sqlcheck_CONTENTS="
     usr/share
 "
 libsqlcheck1_CONTENTS="
-    usr/bin/*.dll
+	usr/bin/cygsqlcheck-1.dll
 "
 libsqlcheck_devel_CONTENTS="
     usr/include

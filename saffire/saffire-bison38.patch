@@ -1,0 +1,30 @@
+--- a/src/components/compiler/saffire.y	2026-12-15 18:33:07.654473097 +0900
++++ b/src/components/compiler/saffire.y	2026-12-15 19:04:39.156170913 +0900
+@@ -66,6 +66,7 @@
+ %}
+ 
+ %define api.pure
++%token-table
+ 
+ %lex-param      { yyscan_t scanner }
+ %parse-param    { yyscan_t scanner }
+@@ -772,12 +773,14 @@
+  * to the yytoknum and yytname otherwise in other source files.
+  */
+ char *get_token_string(int token) {
+-    for (int i=0; i!=YYNTOKENS; i++) {
+-        if (token == yytoknum[i]) {
+-            return (char *)yytname[i];
+-        }
++    if (token < 0) {
++        return "<unknown>";
++    }
++    int sym = YYTRANSLATE(token);
++    if (sym == 2) { /* YYSYMBOL_YYUNDEF / YYUNDEFTOK */
++        return "<unknown>";
+     }
+-    return "<unknown>";
++    return (char *)yytname[sym];
+ }
+ 
+ 

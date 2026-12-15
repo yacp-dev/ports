@@ -1,0 +1,221 @@
+--- origsrc/saffire/include/saffire/CMakeLists.txt	2026-12-15 10:21:19.000000000 +0000
++++ src/saffire/include/saffire/CMakeLists.txt	2026-12-15 10:21:22.969162700 +0000
+@@ -6,10 +6,14 @@
+ configure_file(${CMAKE_CURRENT_SOURCE_DIR}/config.h.cmake ${CMAKE_CURRENT_SOURCE_DIR}/config.h)
+ 
+ # Generate gitversion.h
+-execute_process(
+-    COMMAND           git rev-parse HEAD
+-    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+-    OUTPUT_VARIABLE   GITREV_SHA1
+-    OUTPUT_STRIP_TRAILING_WHITESPACE)
++if (EXISTS "${CMAKE_SOURCE_DIR}/.git")
++    execute_process(
++        COMMAND           git rev-parse HEAD
++        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
++        OUTPUT_VARIABLE   GITREV_SHA1
++        OUTPUT_STRIP_TRAILING_WHITESPACE)
++else()
++    set(GITREV1_SHA1 "")
++endif()
+ 
+ configure_file("${CMAKE_CURRENT_SOURCE_DIR}/gitversion.h.cmake" "${CMAKE_CURRENT_SOURCE_DIR}/gitversion.h" @ONLY)
+--- origsrc/saffire/src/components/modules/CMakeLists.txt	2026-12-15 10:21:19.000000000 +0000
++++ src/saffire/src/components/modules/CMakeLists.txt	2026-12-15 10:21:22.969162700 +0000
+@@ -23,7 +23,11 @@ add_library(modules STATIC ${sources})
+ 
+ add_dependencies(modules generate_interfaces generate_exceptions)
+ 
+-include(${CMAKE_SOURCE_DIR}/lib/CPUID.cmake)
++include(FindPkgConfig)
++pkg_check_modules(LIBCPUID libcpuid)
++if (NOT LIBCPUID_FOUND)
++    include(${CMAKE_SOURCE_DIR}/lib/CPUID.cmake)
++endif()
+ 
+ target_link_libraries(
+     modules
+--- origsrc/saffire/src/components/objects/CMakeLists.txt	2026-12-15 10:21:19.000000000 +0000
++++ src/saffire/src/components/objects/CMakeLists.txt	2026-12-15 10:21:22.970929500 +0000
+@@ -1,7 +1,7 @@
+ 
+ add_custom_target(
+     generate_interfaces
+-    COMMAND python
++    COMMAND python3
+         ${CMAKE_SOURCE_DIR}/support/generators/generate_interfaces.py
+         ${CMAKE_SOURCE_DIR}/src/components/objects/interfaces.dat
+         ${CMAKE_SOURCE_DIR}/src/components/objects/_generated_interfaces.inc
+@@ -10,7 +10,7 @@ add_custom_target(
+ 
+ add_custom_target(
+     generate_exceptions
+-    COMMAND python
++    COMMAND python3
+         ${CMAKE_SOURCE_DIR}/support/generators/generate_exceptions.py
+         ${CMAKE_SOURCE_DIR}/src/components/objects/exceptions.dat
+         ${CMAKE_SOURCE_DIR}/src/components/objects/_generated_exceptions.inc
+--- origsrc/saffire/src/components/objects/numerical.c	2026-12-15 10:21:19.000000000 +0000
++++ src/saffire/src/components/objects/numerical.c	2026-12-15 10:21:22.970929500 +0000
+@@ -25,9 +25,8 @@
+  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+ #include <stdio.h>
+-#include <string.h>
+-#include <stdlib.h>
+ #include <stdlib.h>
++#include <string.h>
+ #include <saffire/debug.h>
+ #include <saffire/objects/object.h>
+ #include <saffire/objects/objects.h>
+@@ -45,8 +44,7 @@ t_numerical_object **numerical_cache;
+ 
+ 
+ 
+-
+-static char *itoa(long value, char *result, int radix) {
++static char *itoa_(long value, char *result, int radix) {
+     if (radix < 2 || radix > 36) {
+         *result = '\0';
+         return result;
+@@ -75,7 +73,6 @@ static char *itoa(long value, char *resu
+ 
+ 
+ 
+-
+ /* ======================================================================
+  *   Object methods
+  * ======================================================================
+@@ -133,7 +130,7 @@ SAFFIRE_METHOD(numerical, bin) {
+     // Make sure we have room for all binary digits
+     char tmp[8 * sizeof(self->data.value) + 1];
+ 
+-    itoa(self->data.value, tmp, 2);
++    itoa_(self->data.value, tmp, 2);
+     RETURN_STRING_FROM_CHAR(tmp);
+ }
+ 
+--- origsrc/saffire/src/components/vm/CMakeLists.txt	2026-12-15 10:21:19.000000000 +0000
++++ src/saffire/src/components/vm/CMakeLists.txt	2026-12-15 10:21:22.972953000 +0000
+@@ -1,17 +1,19 @@
+ 
+ add_custom_target(
+     generate_vm_opcodes
+-    COMMAND python
++    COMMAND python3
+         ${CMAKE_SOURCE_DIR}/support/generators/generate_vm_opcodes.py
+         ${CMAKE_SOURCE_DIR}/src/components/vm/vm_opcodes.dat
+         ${CMAKE_SOURCE_DIR}/src/components/vm/_generated_vm_opcodes.c
+         ${CMAKE_SOURCE_DIR}/include/saffire/vm/_generated_vm_opcodes.h
+     COMMENT "Generating vm opcodes source files")
+ 
+-add_custom_command(
++if (NOT CYGWIN)
++    add_custom_command(
+     OUTPUT
+         ${CMAKE_CURRENT_SOURCE_DIR}/_generated_vm_opcodes.c
+     COMMAND generate_vm_opcodes)
++endif()
+ 
+ set_source_files_properties(_generated_vm_opcodes.c PROPERTIES GENERATED TRUE)
+ 
+@@ -23,7 +25,7 @@ set(sources
+     context.c
+     thread.c
+     import.c
+-    _generated_vm_opcodes.c)
++    ${CMAKE_CURRENT_SOURCE_DIR}/_generated_vm_opcodes.c)
+ 
+ add_library(vm STATIC ${sources})
+ 
+--- origsrc/saffire/support/generators/generate_exceptions.py	2026-12-15 10:21:19.000000000 +0000
++++ src/saffire/support/generators/generate_exceptions.py	2026-12-15 10:21:22.972953000 +0000
+@@ -29,7 +29,7 @@ for line in open(sys.argv[1]):
+     new_level = 0
+     while line[new_level] == ' ' :
+         new_level += 1
+-    new_level /= 4
++    new_level //= 4
+ 
+     line = line.strip()
+ 
+@@ -170,7 +170,7 @@ fp.write("\n\n")
+ for exception in exceptions :
+     (exception, parent) = exception
+ 
+-    if parent is not "" :
++    if parent != "" :
+         parent += "_"
+     fp.write("t_exception_object Object_Exception_%s_struct = { OBJECT_HEAD_INIT_WITH_BASECLASS(\"%s\", objectTypeException, OBJECT_TYPE_CLASS | OBJECT_FLAG_IMMUTABLE, &exception_funcs, (t_object *)&Object_Exception_%sstruct, NULL, sizeof(t_exception_object_data)), { NULL, 0 }, OBJECT_FOOTER };\n" % (exception, ucfirst(exception), parent))
+ 
+--- origsrc/saffire/support/generators/generate_interfaces.py	2026-12-15 10:21:19.000000000 +0000
++++ src/saffire/support/generators/generate_interfaces.py	2026-12-15 10:21:22.972953000 +0000
+@@ -15,7 +15,7 @@ for line in open(sys.argv[1]):
+     if not line or line[0] == '#' :
+         continue
+ 
+-    if line[0] <> ' ' :
++    if line[0] != ' ' :
+         line = line.strip()
+         interfaces[line] = []
+         cur_interface = line
+@@ -71,7 +71,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBI
+ fp.write(header)
+ 
+ 
+-for name, methods in interfaces.iteritems() :
++for name, methods in interfaces.items() :
+     fp.write("static void object_%s_init(void) {\n" % name)
+     fp.write("    Object_%s_struct.attributes = ht_create();\n" % name.title())
+     for method in methods :
+@@ -93,14 +93,14 @@ for name, methods in interfaces.iteritem
+ fp.write("\n\n")
+ 
+ fp.write("void object_interfaces_init(void) {\n")
+-for name, methods in interfaces.iteritems() :
++for name, methods in interfaces.items() :
+     fp.write("    object_%s_init();\n" % name)
+ 
+ fp.write("}\n")
+ fp.write("\n")
+ 
+ fp.write("void object_interfaces_fini(void) {\n")
+-for name, methods in reversed(sorted(interfaces.iteritems())) :
++for name, methods in reversed(sorted(interfaces.items())) :
+     fp.write("    object_%s_fini();\n" % name)
+ 
+ fp.write("}\n")
+@@ -161,7 +161,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBI
+ '''
+ fp.write(header)
+ 
+-for name, methods in interfaces.iteritems() :
++for name, methods in interfaces.items() :
+     fp.write("    // %s\n" % name)
+     fp.write("    t_interface_object Object_%s_struct;\n" % name.title())
+     fp.write("    #define Object_%s ((t_object *)&Object_%s_struct)\n" % (name.title(), name.title() ))
+--- origsrc/saffire/support/generators/generate_vm_opcodes.py	2026-12-15 10:21:19.000000000 +0000
++++ src/saffire/support/generators/generate_vm_opcodes.py	2026-12-15 10:21:22.974976200 +0000
+@@ -19,11 +19,10 @@ for line in open(sys.argv[1]):
+ 
+     match = re.match('[\t ]*([A-Z_0-9]+)[\t ]+([0-9A-Fx]+)', line, re.IGNORECASE)
+     if match is None:
+-        print "Encountered incorrect formated opcode at '%s'\n" % line
++        print("Encountered incorrect formated opcode at '%s'\n" % line)
+     opcodes[match.group(2)] = match.group(1)
+ 
+-opcode_keys = opcodes.keys()
+-opcode_keys.sort()
++opcode_keys = sorted(opcodes.keys())
+ 
+ 
+ #
+@@ -69,7 +68,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBI
+ '''
+ fp.write(header)
+ 
+-for hex_code,str_code in opcodes.iteritems():
++for hex_code,str_code in opcodes.items():
+     fp.write("    #define VM_%-20s%s\n" % (str_code.upper(), hex_code))
+ fp.write("\n\n")
+ 

@@ -1,0 +1,199 @@
+--- origsrc/dbi-ferite-module-1.0.0/dbi/dbi_Dbi.c	2005-03-04 07:45:11.000000000 +0000
++++ src/dbi-ferite-module-1.0.0/dbi/dbi_Dbi.c	2026-12-15 21:19:28.656935200 +0000
+@@ -244,14 +244,14 @@ FE_NATIVE_FUNCTION( ferite_dbi_Dbi_query
+ 		FE_RETURN_NULL_OBJECT;
+ 	    
+ 	    temp = fcalloc(sql->length+1, 1);
+-	    buf = ferite_buffer_new( 0 );
++	    buf = ferite_buffer_new( script, 0 );
+ 	    cp = ferite_get_parameter_count(params);
+ 	    
+ 	    for(i=0; i <= sql->length; i++) {
+ 		if(sql->data[i] == '\'' && sql->data[i-1] != '\\')
+ 		    in_quotes = (in_quotes) ? 0 : 1;
+ 		if(sql->data[i] == '?' && !in_quotes){
+-		    ferite_buffer_add(buf, temp, x);
++		    ferite_buffer_add( script, buf, temp, x );
+ 		    x = 0;
+ 		    
+ 		    if(++num > cp-1)
+@@ -260,23 +260,23 @@ FE_NATIVE_FUNCTION( ferite_dbi_Dbi_query
+ 		    ptr = ferite_get_parameter(params,num);
+ 		    switch( ptr->type ) {
+ 		    case F_VAR_LONG:
+-			ferite_buffer_printf(buf, "%ld", VAI(ptr));
++			ferite_buffer_printf( script, buf, "%ld", VAI(ptr) );
+ 			
+ 			break;
+ 		    case F_VAR_DOUBLE:
+-			ferite_buffer_printf(buf, "%f", VAF(ptr));
++			ferite_buffer_printf( script, buf, "%f", VAF(ptr) );
+ 			break;
+ 			
+ 		    case F_VAR_OBJ:
+ 			str = ferite_variable_to_str(script , ptr, FE_FALSE); /* call .toString */
+-			string = quote_internal(str->data);
+-			ferite_buffer_printf(buf, "'%s'", string );
+-			ferite_str_destroy( str );
++			string = quote_internal( script, str->data );
++			ferite_buffer_printf( script, buf, "'%s'", string );
++			ferite_str_destroy( script, str );
+ 			break;
+ 			
+ 		    case F_VAR_STR:
+-			string = quote_internal(FE_STR2PTR(ptr));
+-			ferite_buffer_printf(buf, "'%s'", string );
++			string = quote_internal( script, FE_STR2PTR(ptr) );
++			ferite_buffer_printf( script, buf, "'%s'", string );
+ 			ffree(string);
+ 			break;
+ 		       
+@@ -293,13 +293,13 @@ FE_NATIVE_FUNCTION( ferite_dbi_Dbi_query
+ 		dbi_conn_set_error(dbi->conn, 0,
+ 			"dbi called with %d arguments when %d are needed", (cp-1),num);
+ 		ffree(temp);
+-		ferite_buffer_delete(buf);
++		ferite_buffer_delete( script, buf );
+ 		FE_RETURN_NULL_OBJECT;
+ 	    }
+ 	   
+-	    ferite_buffer_add(buf, temp ,x);
+-	    sql_cmd = ferite_buffer_get(buf, &len);
+-	    ferite_buffer_delete(buf);
++	    ferite_buffer_add( script, buf, temp, x );
++	    sql_cmd = ferite_buffer_get( script, buf, &len );
++	    ferite_buffer_delete( script, buf );
+ 	    ffree(temp);
+ 	   
+ 	    if(!( result = dbi_conn_query( dbi->conn, sql_cmd ) ) ) {
+@@ -309,7 +309,7 @@ FE_NATIVE_FUNCTION( ferite_dbi_Dbi_query
+ 	    obj = return_result( script, result );
+ 	    
+ 	    if(VAO(obj) != NULL)
+-		add_result_list( dbi , ((RESData *)VAO(obj)->odata));
++		add_result_list( script, dbi , ((RESData *)VAO(obj)->odata));
+ 	    
+ 	    ffree( sql_cmd );
+ 	    
+@@ -343,7 +343,7 @@ FE_NATIVE_FUNCTION( ferite_dbi_Dbi_query
+ 	    if(!( result = dbi_conn_query_null( dbi->conn, sql->data, sql->length ) ) )
+ 		FE_RETURN_NULL_OBJECT;
+ 	    obj = return_result( script, result );
+-	    add_result_list( dbi, ((RESData *)VAO(obj)->odata));
++	    add_result_list( script, dbi, ((RESData *)VAO(obj)->odata));
+ 	    
+ 	    FE_RETURN_VAR( obj );
+      
+@@ -363,7 +363,7 @@ FE_NATIVE_FUNCTION( ferite_dbi_Dbi_destr
+ 
+     
+ 	    DBIData *dbi = self->odata;
+-	    deinit_result_list(dbi->result_list);
++	    deinit_result_list( script, dbi->result_list );
+ 	    if( dbi->connected && dbi->conn)
+ 		dbi_conn_close( dbi->conn );
+ 	    ffree ( dbi );
+@@ -466,7 +466,7 @@ FE_NATIVE_FUNCTION( ferite_dbi_Dbi_quote
+     
+ 	    FeriteVariable *var;
+ 	    char *quoted;
+-	    quoted = (char *) quote_internal( str->data );
++	    quoted = (char *) quote_internal( script, str->data );
+ 	    var = fe_new_str("dbi_quoted_string", quoted , 0, FE_CHARSET_DEFAULT);
+ 	    ffree( quoted );
+ 	    FE_RETURN_VAR( var );
+@@ -512,7 +512,7 @@ FE_NATIVE_FUNCTION( ferite_dbi_Dbi_disco
+ 
+     
+ 	    DBIData *dbi = self->odata;
+-	    deinit_result_list(dbi->result_list);
++	    deinit_result_list( script, dbi->result_list );
+ 	    dbi->result_list = NULL;
+ 	    if( dbi->connected && dbi->conn ) {
+ 		dbi_conn_close( dbi->conn );
+--- origsrc/dbi-ferite-module-1.0.0/dbi/dbi_DbiResult.c	2005-03-04 07:45:11.000000000 +0000
++++ src/dbi-ferite-module-1.0.0/dbi/dbi_DbiResult.c	2026-12-15 21:19:28.658947700 +0000
+@@ -24,7 +24,7 @@ FE_NATIVE_FUNCTION( ferite_dbi_DbiResult
+ 		    cols = dbi_result_get_numfields( res->result );
+ 		    for( i = 1; i <= cols; i++ )
+ 			if( value = (FeriteVariable *) dbi_get_entry( script, res->result, i ) )
+-			    ferite_uarray_add( script, VAUA( row ), value, value->name, FE_ARRAY_ADD_AT_END );
++			    ferite_uarray_add( script, VAUA( row ), value, value->vname, FE_ARRAY_ADD_AT_END );
+ 		    ferite_uarray_add( script, VAUA( array ), row, NULL, FE_ARRAY_ADD_AT_END );
+ 		}
+ 	    }
+@@ -80,7 +80,7 @@ FE_NATIVE_FUNCTION( ferite_dbi_DbiResult
+ 		    cols = dbi_result_get_numfields( res->result );
+ 		    for( i = 1; i <= cols; i++ )
+ 			if( value = (FeriteVariable *) dbi_get_entry( script, res->result, i ) )
+-			    ferite_add_variable_to_hash( script, VAO(obj)->variables->variables, value );
++			    ferite_object_set_var( script, VAO(obj), value->vname, value );
+ 		    FE_RETURN_VAR( obj );
+ 		}
+ 	    }
+@@ -113,7 +113,7 @@ FE_NATIVE_FUNCTION( ferite_dbi_DbiResult
+ 		    cols = dbi_result_get_numfields( res->result );
+ 		    for( i = 1; i <= cols; i++ )
+ 			if( value = (FeriteVariable *) dbi_get_entry( script, res->result, i ) )
+-			    ferite_add_variable_to_hash( script, VAO(obj)->variables->variables, value );
++			    ferite_object_set_var( script, VAO(obj), value->vname, value );
+ 		    ferite_uarray_add( script, VAUA( array ), obj,  NULL, FE_ARRAY_ADD_AT_END );
+ 		}
+ 	    }
+@@ -166,7 +166,7 @@ FE_NATIVE_FUNCTION( ferite_dbi_DbiResult
+ 		cols = dbi_result_get_numfields( res->result );
+ 		for( i = 1; i <= cols; i++ ) 
+ 		    if( value = (FeriteVariable *) dbi_get_entry( script, res->result, i ) )
+-			ferite_uarray_add( script, VAUA( row ), value, value->name, FE_ARRAY_ADD_AT_END ); 
++			ferite_uarray_add( script, VAUA( row ), value, value->vname, FE_ARRAY_ADD_AT_END ); 
+ 	    }	
+ 	    FE_RETURN_VAR( row );
+     
+--- origsrc/dbi-ferite-module-1.0.0/dbi/utility.c	2004-12-15 09:16:52.000000000 +0000
++++ src/dbi-ferite-module-1.0.0/dbi/utility.c	2026-12-15 21:19:28.658947700 +0000
+@@ -62,7 +62,7 @@ DBIData *ferite_dbi_connect( FeriteScrip
+     return dbi;
+ }
+ 
+-int add_result_list( DBIData *self_struct, RESData *obj)
++int add_result_list( FeriteScript *script, DBIData *self_struct, RESData *obj)
+ {
+     struct llist *tmp = fcalloc(1,sizeof(struct llist));
+     if( tmp == NULL ) 
+@@ -74,7 +74,7 @@ int add_result_list( DBIData *self_struc
+     return 0;
+ }	
+ 
+-void deinit_result_list(struct llist *root) {
++void deinit_result_list(FeriteScript *script, struct llist *root) {
+     struct llist *curr = root;
+     while( curr ) {
+ 	root = curr;
+@@ -91,7 +91,7 @@ void deinit_result_list(struct llist *ro
+ }
+ 
+ 
+-char *quote_internal( char *str ) 
++char *quote_internal( FeriteScript *script, char *str ) 
+ {
+     char *new,*orig, *dest,*end,c;
+     int  len = strlen( str );
+--- origsrc/dbi-ferite-module-1.0.0/dbi/utility.h	2002-11-28 20:00:36.000000000 +0000
++++ src/dbi-ferite-module-1.0.0/dbi/utility.h	2026-12-15 21:19:28.660959400 +0000
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (C) 2002 Christian M. Stamgren, Stephan Engström,
++ * Copyright (C) 2002 Christian M. Stamgren, Stephan EngstrÃ¶m,
+  *                    Sveinung Haslestad, Andreas Johansson, Chris Ross
+  * All rights reserved.
+  *
+@@ -62,6 +62,6 @@ DBIData *ferite_dbi_connect( FeriteScrip
+ 	                     FeriteString *hostname, FeriteString *database );
+ FeriteVariable *dbi_get_entry( FeriteScript *, dbi_result, int );
+ FeriteVariable *return_result( FeriteScript *, dbi_result ); 
+-char *quote_internal(char  * );
+-int add_result_list( DBIData *self_struct, RESData *obj);
+-void deinit_result_list(struct llist *root);
++char *quote_internal( FeriteScript *script, char * );
++int add_result_list( FeriteScript *script, DBIData *self_struct, RESData *obj );
++void deinit_result_list( FeriteScript *script, struct llist *root );

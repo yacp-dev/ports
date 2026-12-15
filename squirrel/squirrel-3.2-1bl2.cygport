@@ -1,12 +1,20 @@
 HOMEPAGE="https://sourceforge.net/projects/${PN}/"
 SRC_URI="mirror://sourceforge/${PN}/${PN}_${PV//./_}_stable.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/0b7170965e4009600dd85b72f1411b07c5eafe36/dev-lang/squirrel/files/squirrel-3.2-CVE-2022-30292.patch
+"
 SRC_DIR="${PN}${PV[1]}"
 
 CATEGORY="Devel"
 SUMMARY="High level imperative/OO programming language"
-DESCRIPTION="Squirrel is a high level imperative, object-oriented programming language,
-designed to be a light-weight scripting language that fits in the size, memory
-bandwidth, and real-time requirements of applications like video games."
+DESCRIPTION="Squirrel is a high level imperative, object-oriented programming
+language, designed to be a light-weight scripting language that fits in the
+size, memory bandwidth, and real-time requirements of applications like video
+games."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYRIGHT"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -18,6 +26,7 @@ src_patch_hook()
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DDISABLE_STATIC:BOOL=ON
 "
 
@@ -37,7 +46,7 @@ squirrel_CONTENTS="
 	usr/share
 "
 libsquirrel0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-0.dll
 "
 libsquirrel_devel_CONTENTS="
 	usr/include

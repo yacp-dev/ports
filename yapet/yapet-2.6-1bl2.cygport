@@ -1,0 +1,51 @@
+HOMEPAGE="https://github.com/RafaelOstertag/${PN}"
+SRC_URI="https://github.com/RafaelOstertag/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/y/yapet/2.6-2/debian/patches/crypt-blowfish-Remove-EVP_CIPHER_CTX_set_key_length.patch
+	https://sources.debian.org/data/main/y/yapet/2.6-2/debian/patches/crypt-aes-Remove-EVP_CIPHER_CTX_set_key_length.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Yet Another Password Encryption Tool"
+DESCRIPTION="YAPET is a text based password manager using the Blowfish
+encryption algorithm. Because of its small footprint and very few library
+dependencies, it is suited for installing on desktop and server systems alike."
+
+LICENSE="GPL-3.0-or-later AND LicenseRef-yapet-OpenSSL-exception"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND LicenseRef-yapet-OpenSSL-exception"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	asciidoctor
+	cppunit
+	gettext-devel
+	libargon2-devel
+	libintl-devel
+	libncurses-devel
+	libssl-devel
+	libyacurs-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE -I/usr/include/yacurs"
+
+CYGCONF_ARGS="
+    --enable-install-doc
+"
+
+src_test()
+{
+    cd ${B}
+    ./src/${PN}/${PN}.exe -V
+}
+
+DIFF_EXCLUDES="
+    NEWS
+    README
+    Doxyfile
+    *.adoc
+    *.doc.in
+    *.html
+    *.1
+    yapet_c*.5
+    stamp-po
+"

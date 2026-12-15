@@ -1,5 +1,5 @@
---- origsrc/yapet-2.6/Makefile.am	2022-03-13 03:26:44.000000000 +0900
-+++ src/yapet-2.6/Makefile.am	2022-06-21 17:16:25.640908800 +0900
+--- origsrc/yapet-2.6/Makefile.am	2022-03-12 18:26:44.000000000 +0000
++++ src/yapet-2.6/Makefile.am	2026-12-15 09:54:53.758231300 +0000
 @@ -6,7 +6,7 @@ LICENSE INSTALL.generic yapet.desktop.in
  
  DIST_SUBDIRS = libyacurs src po tests doc
@@ -9,8 +9,8 @@
  
  desktopfile_DATA = yapet.desktop
  desktopfiledir = $(datadir)/applications
---- origsrc/yapet-2.6/configure.ac	2022-03-13 03:26:44.000000000 +0900
-+++ src/yapet-2.6/configure.ac	2022-06-21 17:16:25.644940300 +0900
+--- origsrc/yapet-2.6/configure.ac	2022-03-12 18:26:44.000000000 +0000
++++ src/yapet-2.6/configure.ac	2026-12-15 09:54:53.758231300 +0000
 @@ -5,7 +5,6 @@ AC_CONFIG_AUX_DIR([build-aux])
  AC_CONFIG_SRCDIR([config.h.in])
  AC_CONFIG_HEADERS([config.h])
@@ -31,24 +31,24 @@
  
  # Some conditionals for the makefileS
  AM_CONDITIONAL([USE_NLS], [test x$USE_NLS = xyes])
---- origsrc/yapet-2.6/doc/Makefile.am	2022-03-13 03:26:44.000000000 +0900
-+++ src/yapet-2.6/doc/Makefile.am	2022-06-21 17:16:25.649939700 +0900
+--- origsrc/yapet-2.6/doc/Makefile.am	2022-03-12 18:26:44.000000000 +0000
++++ src/yapet-2.6/doc/Makefile.am	2026-12-15 09:54:53.760252300 +0000
 @@ -15,3 +15,5 @@ endif # !DISABLEINSTALLDOC
  
  distclean-local:
  	rm -f Makefile.doc
 +
 +-include Makefile.doc
---- origsrc/yapet-2.6/src/converters/csv2yapet/Makefile.am	2022-03-13 03:26:44.000000000 +0900
-+++ src/yapet-2.6/src/converters/csv2yapet/Makefile.am	2022-06-21 17:16:25.654944000 +0900
+--- origsrc/yapet-2.6/src/converters/csv2yapet/Makefile.am	2022-03-12 18:26:44.000000000 +0000
++++ src/yapet-2.6/src/converters/csv2yapet/Makefile.am	2026-12-15 09:54:53.760252300 +0000
 @@ -45,4 +45,4 @@ csv2yapet_LDADD = $(builddir)/libyapet-i
  	$(yapet_build_libdir)/globals/libyapet-globals.la \
  	$(yapet_build_libdir)/cfg/libyapet-cfg.la \
  	$(yapet_build_libdir)/libyapet-logger.la \
 -	$(top_builddir)/libyacurs/src/libyacurs.la
 +	$(LIBYACURS_LIBS) -lncursesw
---- origsrc/yapet-2.6/src/converters/yapet2csv/Makefile.am	2022-03-13 03:26:44.000000000 +0900
-+++ src/yapet-2.6/src/converters/yapet2csv/Makefile.am	2022-06-21 17:16:25.658934000 +0900
+--- origsrc/yapet-2.6/src/converters/yapet2csv/Makefile.am	2022-03-12 18:26:44.000000000 +0000
++++ src/yapet-2.6/src/converters/yapet2csv/Makefile.am	2026-12-15 09:54:53.760252300 +0000
 @@ -45,6 +45,6 @@ yapet2csv_LDADD = $(builddir)/libyapet-e
      $(yapet_build_libdir)/globals/libyapet-globals.la \
  	$(yapet_build_libdir)/cfg/libyapet-cfg.la \
@@ -57,8 +57,8 @@
 +	$(LIBYACURS_LIBS) -lncursesw
  
  
---- origsrc/yapet-2.6/src/yapet/Makefile.am	2022-03-13 03:26:44.000000000 +0900
-+++ src/yapet-2.6/src/yapet/Makefile.am	2022-06-21 17:16:25.662954400 +0900
+--- origsrc/yapet-2.6/src/yapet/Makefile.am	2022-03-12 18:26:44.000000000 +0000
++++ src/yapet-2.6/src/yapet/Makefile.am	2026-12-15 09:54:53.762269000 +0000
 @@ -40,7 +40,7 @@ LDADD = $(yapet_build_libsdir)/ui/libyap
  	$(yapet_build_libsdir)/passwordrecord/libyapet-passwordrecord.la	\
  	$(yapet_build_libsdir)/globals/libyapet-globals.la \
@@ -68,8 +68,8 @@
  
  AM_LDFLAGS = $(LIBINTL)
  
---- origsrc/yapet-2.6/tests/preload/Makefile.am	2022-03-13 03:26:44.000000000 +0900
-+++ src/yapet-2.6/tests/preload/Makefile.am	2022-06-21 17:16:25.667930500 +0900
+--- origsrc/yapet-2.6/tests/preload/Makefile.am	2022-03-12 18:26:44.000000000 +0000
++++ src/yapet-2.6/tests/preload/Makefile.am	2026-12-15 09:54:53.762269000 +0000
 @@ -36,8 +36,7 @@ checktestpwrecord_LDADD = $(yapet_libs)/
  	$(yapet_libs)/globals/libyapet-globals.la \
  	$(yapet_libs)/cfg/libyapet-cfg.la \

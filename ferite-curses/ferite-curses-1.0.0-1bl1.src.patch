@@ -1,0 +1,154 @@
+--- origsrc/curses-ferite-module-1.0.0/curses/curses.fec	2004-12-16 13:24:58.000000000 +0000
++++ src/curses-ferite-module-1.0.0/curses/curses.fec	2026-12-15 21:58:56.428102400 +0000
+@@ -69,7 +69,7 @@ module-init {
+ 		fv = ferite_create_number_long_variable(script,
+ 			constant_names[i], constant_values[i], FE_STATIC);
+ 		MARK_VARIABLE_AS_FINALSET(fv);
+-		ferite_register_ns_variable(script, Cursesns, fv);
++		ferite_register_ns_variable(script, Cursesns, constant_names[i], fv);
+ 	}
+ }
+ 
+@@ -391,7 +391,7 @@ namespace modifies Curses {
+ 		fv = (FeriteVariable *)nsb->data;
+ 		VAI(fv) = COLS;
+ 
+-		args = ferite_create_parameter_list(3);
++		args = ferite_create_parameter_list(script, 3);
+ 		obj = ferite_new_object(script, cls, args);
+ 		ferite_delete_parameter_list(script, args);
+ 
+@@ -433,7 +433,7 @@ namespace modifies Curses {
+ 			FE_RETURN_NULL_OBJECT;
+ 		}
+ 
+-		args = ferite_create_parameter_list(3);
++		args = ferite_create_parameter_list(script, 3);
+ 		obj = ferite_new_object(script, cls, args);
+ 		ferite_delete_parameter_list(script, args);
+ 
+@@ -476,7 +476,7 @@ namespace modifies Curses {
+ 			FE_RETURN_NULL_OBJECT;
+ 		}
+ 
+-		args = ferite_create_parameter_list(3);
++		args = ferite_create_parameter_list(script, 3);
+ 		obj = ferite_new_object(script, cls, args);
+ 		ferite_delete_parameter_list(script, args);
+ 
+@@ -1098,7 +1098,7 @@ namespace modifies Curses {
+ 				FE_RETURN_NULL_OBJECT;
+ 			}
+ 
+-			args = ferite_create_parameter_list(3);
++			args = ferite_create_parameter_list(script, 3);
+ 			obj = ferite_new_object(script, cls, args);
+ 			ferite_delete_parameter_list(script, args);
+ 
+@@ -1137,7 +1137,7 @@ namespace modifies Curses {
+ 				FE_RETURN_NULL_OBJECT;
+ 			}
+ 
+-			args = ferite_create_parameter_list(3);
++			args = ferite_create_parameter_list(script, 3);
+ 			obj = ferite_new_object(script, cls, args);
+ 			ferite_delete_parameter_list(script, args);
+ 
+@@ -1796,7 +1796,7 @@ namespace modifies Curses {
+ 				FE_RETURN_NULL_OBJECT;
+ 			}
+ 
+-			args = ferite_create_parameter_list(3);
++			args = ferite_create_parameter_list(script, 3);
+ 			obj = ferite_new_object(script, cls, args);
+ 			ferite_delete_parameter_list(script, args);
+ 
+@@ -2910,7 +2910,7 @@ namespace modifies Curses {
+ 				FE_RETURN_NULL_OBJECT;
+ 			}
+ 
+-			args = ferite_create_parameter_list(3);
++			args = ferite_create_parameter_list(script, 3);
+ 			obj = ferite_new_object(script, cls, args);
+ 			ferite_delete_parameter_list(script, args);
+ 
+--- origsrc/curses-ferite-module-1.0.0/curses/curses_Curses.c	2005-05-26 13:13:29.000000000 +0000
++++ src/curses-ferite-module-1.0.0/curses/curses_Curses.c	2026-12-15 21:58:56.430115600 +0000
+@@ -356,7 +356,7 @@ FE_NATIVE_FUNCTION( ferite_curses_Curses
+ 		fv = (FeriteVariable *)nsb->data;
+ 		VAI(fv) = COLS;
+ 
+-		args = ferite_create_parameter_list(3);
++		args = ferite_create_parameter_list(script, 3);
+ 		obj = ferite_new_object(script, cls, args);
+ 		ferite_delete_parameter_list(script, args);
+ 
+@@ -394,7 +394,7 @@ FE_NATIVE_FUNCTION( ferite_curses_Curses
+ 			FE_RETURN_NULL_OBJECT;
+ 		}
+ 
+-		args = ferite_create_parameter_list(3);
++		args = ferite_create_parameter_list(script, 3);
+ 		obj = ferite_new_object(script, cls, args);
+ 		ferite_delete_parameter_list(script, args);
+ 
+@@ -636,7 +636,7 @@ FE_NATIVE_FUNCTION( ferite_curses_Curses
+ 			FE_RETURN_NULL_OBJECT;
+ 		}
+ 
+-		args = ferite_create_parameter_list(3);
++		args = ferite_create_parameter_list(script, 3);
+ 		obj = ferite_new_object(script, cls, args);
+ 		ferite_delete_parameter_list(script, args);
+ 
+--- origsrc/curses-ferite-module-1.0.0/curses/curses_Curses_Pad.c	2005-05-26 13:13:29.000000000 +0000
++++ src/curses-ferite-module-1.0.0/curses/curses_Curses_Pad.c	2026-12-15 21:58:56.430115600 +0000
+@@ -34,7 +34,7 @@ FE_NATIVE_FUNCTION( ferite_curses_Curses
+ 				FE_RETURN_NULL_OBJECT;
+ 			}
+ 
+-			args = ferite_create_parameter_list(3);
++			args = ferite_create_parameter_list(script, 3);
+ 			obj = ferite_new_object(script, cls, args);
+ 			ferite_delete_parameter_list(script, args);
+ 
+--- origsrc/curses-ferite-module-1.0.0/curses/curses_Curses_Window.c	2005-05-26 13:13:29.000000000 +0000
++++ src/curses-ferite-module-1.0.0/curses/curses_Curses_Window.c	2026-12-15 21:58:56.430115600 +0000
+@@ -1466,7 +1466,7 @@ FE_NATIVE_FUNCTION( ferite_curses_Curses
+ 				FE_RETURN_NULL_OBJECT;
+ 			}
+ 
+-			args = ferite_create_parameter_list(3);
++			args = ferite_create_parameter_list(script, 3);
+ 			obj = ferite_new_object(script, cls, args);
+ 			ferite_delete_parameter_list(script, args);
+ 
+@@ -1704,7 +1704,7 @@ FE_NATIVE_FUNCTION( ferite_curses_Curses
+ 				FE_RETURN_NULL_OBJECT;
+ 			}
+ 
+-			args = ferite_create_parameter_list(3);
++			args = ferite_create_parameter_list(script, 3);
+ 			obj = ferite_new_object(script, cls, args);
+ 			ferite_delete_parameter_list(script, args);
+ 
+@@ -1846,7 +1846,7 @@ FE_NATIVE_FUNCTION( ferite_curses_Curses
+ 				FE_RETURN_NULL_OBJECT;
+ 			}
+ 
+-			args = ferite_create_parameter_list(3);
++			args = ferite_create_parameter_list(script, 3);
+ 			obj = ferite_new_object(script, cls, args);
+ 			ferite_delete_parameter_list(script, args);
+ 
+--- origsrc/curses-ferite-module-1.0.0/curses/curses_core.c	2005-05-26 13:13:29.000000000 +0000
++++ src/curses-ferite-module-1.0.0/curses/curses_core.c	2026-12-15 21:58:56.432136700 +0000
+@@ -182,7 +182,7 @@ void ferite_curses_init( FeriteScript *s
+ 		fv = ferite_create_number_long_variable(script,
+ 			constant_names[i], constant_values[i], FE_STATIC);
+ 		MARK_VARIABLE_AS_FINALSET(fv);
+-		ferite_register_ns_variable(script, Cursesns, fv);
++		ferite_register_ns_variable(script, Cursesns, constant_names[i], fv);
+ 	}
+ }
+ 

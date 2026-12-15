@@ -1,5 +1,5 @@
---- origsrc/frei0r-3.9.0/cmake/Frei0rBundleSymbolAudit.cmake	2026-12-10 12:37:19.000000000 +0000
-+++ src/frei0r-3.9.0/cmake/Frei0rBundleSymbolAudit.cmake	2026-12-12 00:08:37.020847000 +0000
+--- origsrc/frei0r-3.9.1/cmake/Frei0rBundleSymbolAudit.cmake	2026-12-13 09:57:40.000000000 +0000
++++ src/frei0r-3.9.1/cmake/Frei0rBundleSymbolAudit.cmake	2026-12-15 22:03:03.096501500 +0000
 @@ -55,8 +55,43 @@ foreach(manifest_spec IN LISTS manifests
        return()
      endif()
@@ -61,8 +61,8 @@
        # U is undefined; V/W are weak.  The remaining uppercase definitions are
        # link-visible definitions that can collide in a static or shared bundle.
        if(type STREQUAL "U" OR type STREQUAL "V" OR type STREQUAL "W")
---- origsrc/frei0r-3.9.0/test/check-bundle-symbols.cmake	2026-12-10 12:37:19.000000000 +0000
-+++ src/frei0r-3.9.0/test/check-bundle-symbols.cmake	2026-12-12 00:08:37.020847000 +0000
+--- origsrc/frei0r-3.9.1/test/check-bundle-symbols.cmake	2026-12-13 09:57:40.000000000 +0000
++++ src/frei0r-3.9.1/test/check-bundle-symbols.cmake	2026-12-15 22:03:03.096980200 +0000
 @@ -1,11 +1,5 @@
 -execute_process(
 -  COMMAND "${NM}" -D --defined-only "${PROBE}"
@@ -77,8 +77,8 @@
  string(REGEX MATCH "[ \t]f0r_(init|deinit|get_plugin_info|get_param_info|construct|destruct|set_param_value|get_param_value|update|update2)(\\n|$)" leaked "${symbols}")
  if(leaked)
    message(FATAL_ERROR "bundle exported a plugin entry point: ${leaked}")
---- origsrc/frei0r-3.9.0/test/check-ordinary-module-symbols.cmake	2026-12-10 12:37:19.000000000 +0000
-+++ src/frei0r-3.9.0/test/check-ordinary-module-symbols.cmake	2026-12-12 00:08:37.020847000 +0000
+--- origsrc/frei0r-3.9.1/test/check-ordinary-module-symbols.cmake	2026-12-13 09:57:40.000000000 +0000
++++ src/frei0r-3.9.1/test/check-ordinary-module-symbols.cmake	2026-12-15 22:03:03.096980200 +0000
 @@ -1,11 +1,5 @@
 -execute_process(
 -  COMMAND "${NM}" -D --defined-only "${PROBE}"
@@ -93,8 +93,8 @@
  foreach(symbol f0r_init f0r_deinit f0r_get_plugin_info f0r_get_param_info f0r_construct f0r_destruct f0r_set_param_value f0r_get_param_value f0r_update)
    string(FIND "${symbols}" " ${symbol}" exported)
    if(exported EQUAL -1)
---- origsrc/frei0r-3.9.0/test/frei0r-dynamic-symbols.cmake	1970-01-01 00:00:00.000000000 +0000
-+++ src/frei0r-3.9.0/test/frei0r-dynamic-symbols.cmake	2026-12-12 00:08:37.022859700 +0000
+--- origsrc/frei0r-3.9.1/test/frei0r-dynamic-symbols.cmake	1970-01-01 00:00:00.000000000 +0000
++++ src/frei0r-3.9.1/test/frei0r-dynamic-symbols.cmake	2026-12-15 22:03:03.098993100 +0000
 @@ -0,0 +1,43 @@
 +# frei0r_dynamic_symbols(<probe> <out-var>)
 +#

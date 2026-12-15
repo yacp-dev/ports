@@ -1,0 +1,59 @@
+HOMEPAGE="https://wiki.freedesktop.org/Software/VDPAU/"
+SRC_URI="https://gitlab.freedesktop.org/vdpau/${PN}/-/archive/${PV}/${P}.tar.bz2"
+PATCH_URI="
+	https://gitlab.freedesktop.org/vdpau/libvdpau/-/commit/2afa3f989af24a922692ac719fae23c321776cdb.diff#/libvdpau-av1-trace.patch
+"
+
+CATEGORY="X11"
+SUMMARY="Video Decode and Presentation API for UNIX"
+DESCRIPTION="VDPAU is the Video Decode and Presentation API for UNIX. It
+provides an interface to video decode acceleration and presentation hardware
+present in modern GPUs."
+
+LICENSE="MIT AND ICU"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND ICU"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libX11-devel
+	libXext-devel
+	xorgproto
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit meson
+
+CYGMESON_ARGS="
+	-Ddocumentation=false
+"
+
+src_install()
+{
+	cd ${S}
+	meson_install
+
+	verbose rm -f ${D}/usr/lib/vdpau/libvdpau_trace.dll.a
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+"
+libvdpau_CONTENTS="
+	etc
+	usr/share
+"
+libvdpau1_CONTENTS="
+	usr/bin/cygvdpau-1.dll
+	usr/lib/vdpau/*.dll
+"
+libvdpau_devel_CONTENTS="
+	usr/include
+	usr/lib/${PN}*
+	usr/lib/pkgconfig
+"
+libvdpau_SUMMARY="${SUMMARY} (licensing & readmes)"
+libvdpau1_SUMMARY="${SUMMARY} (runtime)"
+libvdpau_devel_SUMMARY="${SUMMARY} (development)"

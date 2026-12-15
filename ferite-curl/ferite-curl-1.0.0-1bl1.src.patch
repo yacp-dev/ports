@@ -1,0 +1,186 @@
+--- origsrc/curl-ferite-module-1.0.0/curl/curl_Curl.c	2005-05-26 14:01:28.000000000 +0000
++++ src/curl-ferite-module-1.0.0/curl/curl_Curl.c	2026-12-15 22:03:47.033953600 +0000
+@@ -19,7 +19,7 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_ver
+         data = curl_version_info(CURLVERSION_NOW);
+ 
+         if (data == NULL) {
+-             FE_RETURN_FALSE
++             FE_RETURN_FALSE;
+         }
+ 
+ 	v_info = ferite_create_uarray_variable( script, "version_info", FE_ARRAY_DEFAULT_SIZE, FE_STATIC );
+@@ -47,7 +47,7 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_ver
+ 
+ 	ferite_uarray_add( script, VAUA(v_info), v_proto, "protocols", FE_ARRAY_ADD_AT_END );
+ 
+-        FE_RETURN_VAR(v_info)
++        FE_RETURN_VAR(v_info);
+     
+    }
+    FE_RETURN_VOID;
+@@ -63,7 +63,7 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_ver
+  
+     
+         FE_RETURN_VAR( fe_new_str("curl_version", 
+-                       curl_version( ), 0, FE_CHARSET_DEFAULT )) 
++                       curl_version( ), 0, FE_CHARSET_DEFAULT ));
+     
+    }
+    FE_RETURN_VOID;
+--- origsrc/curl-ferite-module-1.0.0/curl/curl_Curl_Curl.c	2005-05-26 14:01:28.000000000 +0000
++++ src/curl-ferite-module-1.0.0/curl/curl_Curl_Curl.c	2026-12-15 22:03:47.035966800 +0000
+@@ -19,7 +19,7 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_Cur
+                 FE_RETURN_STR( VAS(crl->header_buffer) , FE_FALSE );
+             } 
+             FE_RETURN_VAR( fe_new_str("headerst", 
+-                           "", 0, FE_CHARSET_DEFAULT )) 
++                           "", 0, FE_CHARSET_DEFAULT ));
+         
+    }
+    FE_RETURN_VOID;
+@@ -41,16 +41,16 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_Cur
+ 
+             if( crl->handle == NULL ) {
+                 ferite_error( script, 0, "[Ferite::Curl] Invalid Curl Handle sent to exec()");
+-                FE_RETURN_FALSE
++                FE_RETURN_FALSE;
+             }
+ 
+             res = curl_easy_perform( crl->handle );
+ 
+             if (res != 0) {
+-                FE_RETURN_FALSE
++                FE_RETURN_FALSE;
+             }
+             else {
+-                FE_RETURN_TRUE
++                FE_RETURN_TRUE;
+             }
+         
+    }
+@@ -73,7 +73,7 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_Cur
+                 FE_RETURN_STR( VAS(crl->content_buffer) , FE_FALSE);
+             }
+             FE_RETURN_VAR( fe_new_str("content", 
+-                           "", 0, FE_CHARSET_DEFAULT )) 
++                           "", 0, FE_CHARSET_DEFAULT ));
+         
+    }
+    FE_RETURN_VOID;
+@@ -99,7 +99,7 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_Cur
+ 
+             if( crl->handle == NULL ) {
+                 ferite_error( script, 0, "[Ferite::Curl] Invalid Curl Handle sent to set_option(number)");
+-                FE_RETURN_FALSE
++                FE_RETURN_FALSE;
+             }
+ 
+             if( opt == CURLOPT_RETURNTRANSFER ) {
+@@ -115,15 +115,15 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_Cur
+                 curl_easy_setopt( crl->handle, CURLOPT_HEADERFUNCTION, h_cb );
+                 curl_easy_setopt( crl->handle, CURLOPT_WRITEHEADER, self->odata );
+ 
+-                FE_RETURN_TRUE
++                FE_RETURN_TRUE;
+             } 
+             else {
+                 res = curl_easy_setopt( crl->handle, opt, value );
+                 if(res == 0) {
+-                     FE_RETURN_TRUE
++                     FE_RETURN_TRUE;
+                 }
+                 else {
+-                    FE_RETURN_FALSE
++                    FE_RETURN_FALSE;
+                 }
+             }
+         
+@@ -151,16 +151,16 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_Cur
+ 
+             if( crl->handle == NULL ) {
+                 ferite_error( script, 0, "[Ferite::Curl] Invalid Curl Handle sent to set_option(string)");
+-                FE_RETURN_FALSE
++                FE_RETURN_FALSE;
+             }
+ 
+             res = curl_easy_setopt( crl->handle, opt, value->data );
+ 
+             if(res == 0) {
+-                FE_RETURN_TRUE
++                FE_RETURN_TRUE;
+             }
+             else {
+-                FE_RETURN_FALSE
++                FE_RETURN_FALSE;
+             }
+         
+    }
+@@ -212,7 +212,7 @@ FE_NATIVE_FUNCTION( ferite_curl_Curl_Cur
+                 }
+             }
+ 
+-            FE_RETURN_TRUE
++            FE_RETURN_TRUE;
+         
+    }
+    FE_RETURN_VOID;
+--- origsrc/curl-ferite-module-1.0.0/curl/curl_core.c	2005-05-26 14:01:28.000000000 +0000
++++ src/curl-ferite-module-1.0.0/curl/curl_core.c	2026-12-15 22:03:47.035966800 +0000
+@@ -47,7 +47,6 @@ void ferite_curl_init( FeriteScript *scr
+                                         CURLOPT_NETRC,
+                                         CURLOPT_FOLLOWLOCATION,
+                                         CURLOPT_PUT,
+-                                        CURLOPT_MUTE,
+                                         CURLOPT_TIMEOUT,
+                                         CURLOPT_LOW_SPEED_LIMIT,
+                                         CURLOPT_LOW_SPEED_TIME,
+@@ -128,7 +127,6 @@ void ferite_curl_init( FeriteScript *scr
+                                         "CURLOPT_NETRC",
+                                         "CURLOPT_FOLLOWLOCATION",
+                                         "CURLOPT_PUT",
+-                                        "CURLOPT_MUTE",
+                                         "CURLOPT_TIMEOUT",
+                                         "CURLOPT_LOW_SPEED_LIMIT",
+                                         "CURLOPT_LOW_SPEED_TIME",
+@@ -200,7 +198,7 @@ void ferite_curl_init( FeriteScript *scr
+                 fv = ferite_create_number_long_variable(script,
+                         constant_names[i], constant_values[i], FE_STATIC);
+                 MARK_VARIABLE_AS_FINALSET(fv);
+-                ferite_register_ns_variable(script, CurlNS, fv);
++                ferite_register_ns_variable(script, CurlNS, constant_names[i], fv);
+         }
+ }
+ 
+--- origsrc/curl-ferite-module-1.0.0/curl/utility.c	2004-12-16 13:24:58.000000000 +0000
++++ src/curl-ferite-module-1.0.0/curl/utility.c	2026-12-15 22:03:47.037979400 +0000
+@@ -27,10 +27,10 @@ size_t ferite_curl_write_callback( int f
+     }
+ 
+     if(flags == 1 ) {
+-        ferite_str_data_cat( VAS(crl->content_buffer), ptr, w_size);
++        ferite_str_data_cat( crl->script, VAS(crl->content_buffer), ptr, w_size);
+     } 
+     else {
+-        ferite_str_data_cat( VAS(crl->header_buffer), ptr, w_size);
++        ferite_str_data_cat( crl->script, VAS(crl->header_buffer), ptr, w_size);
+     }
+ 
+     return w_size;
+@@ -41,6 +41,7 @@ curl_object *ferite_curl_object_init( Fe
+     int res;
+     curl_object *crl = fmalloc( sizeof( curl_object ) );
+ 
++    crl->script = script;
+     crl->httppost = NULL;
+     crl->httpheader = NULL;
+     crl->http200aliases = NULL;
+--- origsrc/curl-ferite-module-1.0.0/curl/utility.h	2004-12-16 13:24:58.000000000 +0000
++++ src/curl-ferite-module-1.0.0/curl/utility.h	2026-12-15 22:03:47.039741300 +0000
+@@ -5,6 +5,7 @@
+ #define CURLOPT_RETURNTRANSFER  -1
+ 
+ typedef struct curl_object {
++    FeriteScript *script;
+     CURL *handle;
+     struct curl_httppost *httppost;
+     struct curl_slist *httpheader;

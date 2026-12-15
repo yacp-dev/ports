@@ -1,5 +1,5 @@
---- origsrc/template-ferite-module-1.0.0/template/template_Template.c	2005-05-27 00:39:13.000000000 +0900
-+++ src/template-ferite-module-1.0.0/template/template_Template.c	2022-06-30 15:28:51.036005600 +0900
+--- origsrc/template-ferite-module-1.0.0/template/template_Template.c	2005-05-26 15:39:13.000000000 +0000
++++ src/template-ferite-module-1.0.0/template/template_Template.c	2026-12-15 15:07:45.448187300 +0000
 @@ -40,7 +40,7 @@ FE_NATIVE_FUNCTION( ferite_template_Temp
      
  	struct tag_ctx *ctx = self->odata;
@@ -57,8 +57,35 @@
  	if( ctx->filedata )
  	    ffree( ctx->filedata);
  
---- origsrc/template-ferite-module-1.0.0/template/utility.c	2005-02-13 00:31:10.000000000 +0900
-+++ src/template-ferite-module-1.0.0/template/utility.c	2022-06-30 15:30:37.244284800 +0900
+--- origsrc/template-ferite-module-1.0.0/template/utility.c	2005-02-12 15:31:10.000000000 +0000
++++ src/template-ferite-module-1.0.0/template/utility.c	2026-12-15 15:07:45.450202800 +0000
+@@ -23,7 +23,7 @@ void tag_run( FeriteScript * script, str
+                     tag_run( script, ctx, tree->child, VAUA( v )->array[i], level + 1 );
+ 		}
+             } else if ( ctx->debug )
+-                ferite_buffer_printf( ctx->buf, "[%.*s doesn't exist(loop)]", tree->name_length, tree->name );
++                ferite_buffer_printf( script, ctx->buf, "[%.*s doesn't exist(loop)]", tree->name_length, tree->name );
+         }
+ 
+ 	if( tree->type & TAG_CONDITION )
+@@ -39,7 +39,7 @@ void tag_run( FeriteScript * script, str
+ 		}
+ 
+ 		if( ctx->debug )
+-		    ferite_buffer_printf(ctx->buf, "[%.*s doesn't exist]",tree->name_length,tree->name);
++		    ferite_buffer_printf(script, ctx->buf, "[%.*s doesn't exist]",tree->name_length,tree->name);
+ 	    } else {
+ 		int vstate = ferite_variable_is_false( script, v );
+ 		if(vstate && (tree->type & TAG_INVERSED)) {
+@@ -49,7 +49,7 @@ void tag_run( FeriteScript * script, str
+ 		    state = 1;
+ 		} else {
+ 		    if( ctx->debug > 1 )
+-			ferite_buffer_printf(ctx->buf, "[%.*s was false]",tree->name_length,tree->name);
++			ferite_buffer_printf(script, ctx->buf, "[%.*s was false]",tree->name_length,tree->name);
+ 		}
+ 	    }
+ 			
 @@ -58,7 +58,7 @@ void tag_run( FeriteScript * script, str
  	}
  	
@@ -68,6 +95,21 @@
          }
  
          if( tree->type & TAG_SUBSTITUTE ) {
+@@ -66,12 +66,12 @@ void tag_run( FeriteScript * script, str
+             v = tag_expand( script, tree, o );
+             if( v == NULL ) {
+                 if( ctx->debug )
+-                    ferite_buffer_printf( ctx->buf, "[%.*s was empty]", tree->name_length, tree->name );
++                    ferite_buffer_printf( script, ctx->buf, "[%.*s was empty]", tree->name_length, tree->name );
+             } else {
+                 if( v->type == F_VAR_UARRAY ) {
+                     if( VAUA( v )->size == 0 ) {
+                         if( ctx->debug )
+-                            ferite_buffer_printf( ctx->buf, "[%.*s: array size == 0]", tree->name_length, tree->name );
++                            ferite_buffer_printf( script, ctx->buf, "[%.*s: array size == 0]", tree->name_length, tree->name );
+                     } else {
+                         if( tree->iter == VAUA( v )->size )
+                             tree->iter = 0;
 @@ -81,8 +81,8 @@ void tag_run( FeriteScript * script, str
                  } else {
                      str = ferite_variable_to_str( script, v, 0 );
@@ -79,7 +121,7 @@
              }
          }
          tree = tree->next;
-@@ -128,19 +128,19 @@ FeriteVariable *tag_expand( FeriteScript
+@@ -128,47 +128,47 @@ FeriteVariable *tag_expand( FeriteScript
      return v;
  }
  
@@ -102,9 +144,10 @@
  {
      char *sep = "                                                    ";
      struct node *node = tree;
-@@ -148,27 +148,27 @@ void tag_dump( FeriteBuffer *buf, struct
+     while( node )
      {
- 	ferite_buffer_printf(buf, "%.*s", level, sep );
+-	ferite_buffer_printf(buf, "%.*s", level, sep );
++	ferite_buffer_printf(script, buf, "%.*s", level, sep );
      	if( node->type & TAG_NOMOREDATA )
 -	    ferite_buffer_add_str( buf, "[TAG_NOMOREDATA]" );
 +	    ferite_buffer_add_str( script, buf, "[TAG_NOMOREDATA]" );
@@ -150,9 +193,13 @@
  	    ffree(node);
              return NULL;
          }
---- origsrc/template-ferite-module-1.0.0/template/utility.h	2002-12-03 22:14:09.000000000 +0900
-+++ src/template-ferite-module-1.0.0/template/utility.h	2022-06-30 15:27:09.369445900 +0900
-@@ -42,5 +42,5 @@ struct tag_ctx {
+--- origsrc/template-ferite-module-1.0.0/template/utility.h	2002-12-03 13:14:09.000000000 +0000
++++ src/template-ferite-module-1.0.0/template/utility.h	2026-12-15 15:07:45.451426900 +0000
+@@ -39,8 +39,9 @@ struct tag_ctx {
+ #define TAG_INCLUDE		256
+ #define TAG_INVERSED		512
+ 
++void tag_run( FeriteScript * script, struct tag_ctx *ctx, struct node *tree, FeriteVariable * current, int level );
  FeriteVariable *tag_expand( FeriteScript *script, struct node *node, FeriteVariable *o );
  struct node *tag_parse( FeriteScript *script, struct tag_ctx *ctx, char * );
  int tag_get_piece( struct tag_ctx *ctx, struct node *, char ** );

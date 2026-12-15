@@ -1,0 +1,24 @@
+--- origsrc/serial-ferite-module-1.0.0/serial/serial.fec	2004-12-16 13:25:00.000000000 +0000
++++ src/serial-ferite-module-1.0.0/serial/serial.fec	2026-12-15 21:06:56.109893500 +0000
+@@ -25,6 +25,9 @@ struct Port_odata {
+ #define PORTTI (((struct Port_odata *)self->odata)->ti)
+ #define PORTSI (((struct Port_odata *)self->odata)->si)
+ #define PORTLOCKFILE (((struct Port_odata *)self->odata)->lockfile)
++
++speed_t consttobaud(speed_t constant);
++speed_t baudtoconst(speed_t baud);
+ }
+ 
+ /**
+--- origsrc/serial-ferite-module-1.0.0/serial/serial_header.h	2005-05-26 15:01:08.000000000 +0000
++++ src/serial-ferite-module-1.0.0/serial/serial_header.h	2026-12-15 21:06:56.109893500 +0000
+@@ -31,6 +31,9 @@ struct Port_odata {
+ #define PORTSI (((struct Port_odata *)self->odata)->si)
+ #define PORTLOCKFILE (((struct Port_odata *)self->odata)->lockfile)
+ 
++speed_t consttobaud(speed_t constant);
++speed_t baudtoconst(speed_t baud);
++
+     /* End user defined header code */
+ 
+ FE_NATIVE_FUNCTION( ferite_serial_Serial_Port_saveSettings_ );

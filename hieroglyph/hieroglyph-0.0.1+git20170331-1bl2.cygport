@@ -1,21 +1,33 @@
-HOMEPAGE="https://cgit.freedesktop.org/${PN}/"
+HOMEPAGE="https://gitlab.freedesktop.org/archived-projects/${PN}"
 GIT_URI="https://gitlab.freedesktop.org/archived-projects/${PN}"
+GIT_REV="221c592535b8d03695ed8070461a02f5053a9ffb"
 
 CATEGORY="Libs"
 SUMMARY="PostScript rendering library"
-DESCRIPTION="Hieroglyph is a PostScript rendering library with the own PostScript
-interpreter, supporting the pluggable I/O devices and the extensions."
+DESCRIPTION="Hieroglyph is a PostScript rendering library with the own
+PostScript interpreter, supporting the pluggable I/O devices and the
+extensions."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libcairo-devel libedit-devel libglib2.0-devel libX11-devel"
+BUILD_REQUIRES="
+	libcairo-devel
+	libedit-devel
+	libglib2.0-devel
+	libX11-devel
+	gnome-common
+	intltool
+	flex
+	check
+"
 
 inherit git
 
+CFLAGS+=" -std=gnu17 -D_GNU_SOURCE"
+
 CYGCONF_ARGS="
-	--enable-maintainer-mode
 	--enable-compile-warnings=minimum
 "
 
@@ -27,6 +39,9 @@ src_test()
 	pushd lib
 	cp ${S}/lib/*.ps .
 	popd
+	pushd plugins/unittest
+	cp ${S}/plugins/unittest/*.ps .
+	popd
 	pushd tests
 	cp ${S}/tests/run.sh .
 	pushd ps
@@ -35,7 +50,7 @@ src_test()
 	popd
 	popd
 	cygtest
-	rm -f lib/*.ps tests/run.sh tests/ps/*.ps tests/ps/*.sh
+	rm -f lib/*.ps plugins/unittest/*.ps tests/run.sh tests/ps/*.ps tests/ps/*.sh
 }
 
 PKG_NAMES="
@@ -48,7 +63,7 @@ hieroglyph_CONTENTS="
 	usr/share
 "
 libhieroglyph0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyghieroglyph-0.dll
 	usr/lib/${PN}/0.0/*/*.dll
 "
 libhieroglyph_devel_CONTENTS="

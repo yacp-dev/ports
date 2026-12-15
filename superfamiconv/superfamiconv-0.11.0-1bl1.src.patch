@@ -1,0 +1,42 @@
+--- origsrc/SuperFamiconv-0.11.0/CMakeLists.txt	2024-12-04 22:33:58.000000000 +0000
++++ src/SuperFamiconv-0.11.0/CMakeLists.txt	2026-12-15 09:38:05.252665300 +0000
+@@ -19,10 +19,15 @@ if(MSVC)
+   set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /MTd")
+ endif()
+ 
++find_package(fmt REQUIRED)
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(LODEPNG REQUIRED IMPORTED_TARGET lodepng)
++
+ if(MSVC)
+-  set(SOURCES include/fmt/format.cpp include/LodePNG/lodepng.cpp include/getopt-win/getopt.c src/superfamiconv.cpp src/sfc_palette.cpp src/sfc_tiles.cpp src/sfc_map.cpp src/Image.cpp src/Map.cpp src/Palette.cpp src/Tiles.cpp)
++  set(SOURCES include/getopt-win/getopt.c src/superfamiconv.cpp src/sfc_palette.cpp src/sfc_tiles.cpp src/sfc_map.cpp src/Image.cpp src/Map.cpp src/Palette.cpp src/Tiles.cpp)
+ else()
+-  set(SOURCES include/fmt/format.cpp include/LodePNG/lodepng.cpp src/superfamiconv.cpp src/sfc_palette.cpp src/sfc_tiles.cpp src/sfc_map.cpp src/Image.cpp src/Map.cpp src/Palette.cpp src/Tiles.cpp)
++  set(SOURCES src/superfamiconv.cpp src/sfc_palette.cpp src/sfc_tiles.cpp src/sfc_map.cpp src/Image.cpp src/Map.cpp src/Palette.cpp src/Tiles.cpp)
+ endif()
+ 
+ add_executable(superfamiconv ${SOURCES})
++target_link_libraries(superfamiconv PRIVATE fmt::fmt PkgConfig::LODEPNG)
+--- origsrc/SuperFamiconv-0.11.0/src/Common.h	2024-12-04 22:33:58.000000000 +0000
++++ src/SuperFamiconv-0.11.0/src/Common.h	2026-12-15 09:38:05.253896500 +0000
+@@ -8,7 +8,7 @@
+ #include <fstream>
+ #include <set>
+ #include <nlohmann/json.hpp>
+-#include <fmt/core.h>
++#include <fmt/format.h>
+ 
+ typedef uint8_t index_t;   // color index (typedefd in case more than 8 bits are needed down the road)
+ typedef uint8_t channel_t; // rgba color channel
+--- origsrc/SuperFamiconv-0.11.0/src/Image.h	2024-12-04 22:33:58.000000000 +0000
++++ src/SuperFamiconv-0.11.0/src/Image.h	2026-12-15 09:38:05.254687700 +0000
+@@ -4,7 +4,7 @@
+ 
+ #pragma once
+ 
+-#include <LodePNG/lodepng.h>
++#include <lodepng.h>
+ 
+ #include "Common.h"
+ #include "Mode.h"

@@ -1,0 +1,106 @@
+--- origsrc/cpprestsdk-2.10.22-cpprest-lts/CMakeLists.txt	2026-12-10 15:30:44.000000000 +0000
++++ src/cpprestsdk-2.10.22-cpprest-lts/CMakeLists.txt	2026-12-16 14:46:12.608523600 +0000
+@@ -2,3 +2,18 @@ cmake_minimum_required(VERSION 3.10)
+ project(cpprestsdk-root NONE)
+ enable_testing()
+ add_subdirectory(Release)
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cpprestsdk.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: cpprestsdk
++Description: C++ libraries for cloud-based client-server communication
++Version: ${VERSION}
++Libs: -L\${libdir} -lcpprest
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cpprestsdk.pc"
++	DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/cpprestsdk-2.10.22-cpprest-lts/Release/include/cpprest/details/cpprest_compat.h	2026-12-10 15:30:44.000000000 +0000
++++ src/cpprestsdk-2.10.22-cpprest-lts/Release/include/cpprest/details/cpprest_compat.h	2026-12-16 14:46:12.608523600 +0000
+@@ -28,7 +28,9 @@
+ 
+ #else // ^^^ _WIN32 ^^^ // vvv !_WIN32 vvv
+ 
++#if !defined(__CYGWIN__)
+ #define __declspec(x) __attribute__((x))
++#endif
+ #define novtable /* no novtable equivalent */
+ #define __assume(x)                                                                                                    \
+     do                                                                                                                 \
+--- origsrc/cpprestsdk-2.10.22-cpprest-lts/Release/src/pch/stdafx.h	2026-12-10 15:30:44.000000000 +0000
++++ src/cpprestsdk-2.10.22-cpprest-lts/Release/src/pch/stdafx.h	2026-12-16 14:46:12.610542200 +0000
+@@ -62,7 +62,9 @@
+ #include "boost/thread/mutex.hpp"
+ #include <fcntl.h>
+ #include <sys/stat.h>
++#if !defined(__CYGWIN__)
+ #include <sys/syscall.h>
++#endif
+ #include <unistd.h>
+ #endif // _WIN32
+ 
+--- origsrc/cpprestsdk-2.10.22-cpprest-lts/Release/src/pplx/pplxlinux.cpp	2026-12-10 15:30:44.000000000 +0000
++++ src/cpprestsdk-2.10.22-cpprest-lts/Release/src/pplx/pplxlinux.cpp	2026-12-16 14:46:12.612558400 +0000
+@@ -15,7 +15,9 @@
+ 
+ #include "pplx/pplx.h"
+ #include "pplx/threadpool.h"
++#if !defined(__CYGWIN__)
+ #include "sys/syscall.h"
++#endif
+ #include <thread>
+ 
+ #ifdef _WIN32
+--- origsrc/cpprestsdk-2.10.22-cpprest-lts/Release/src/pplx/threadpool.cpp	2026-12-10 15:30:44.000000000 +0000
++++ src/cpprestsdk-2.10.22-cpprest-lts/Release/src/pplx/threadpool.cpp	2026-12-16 14:46:12.612558400 +0000
+@@ -6,6 +6,10 @@
+ 
+ #if !defined(_WIN32) || !defined(CPPREST_EXCLUDE_WEBSOCKETS) || defined(CPPREST_FORCE_HTTP_CLIENT_ASIO) || defined(CPPREST_FORCE_HTTP_LISTENER_ASIO)
+ #include "pplx/threadpool.h"
++
++#if defined(__CYGWIN__)
++#include <signal.h>
++#endif
+ #include <boost/asio/detail/thread.hpp>
+ #include <new>
+ #include <type_traits>
+@@ -164,6 +168,22 @@ struct uninitialized
+         initialized = true;
+     }
+ };
++#if defined(__CYGWIN__)
++// Boost.Asio passes MSG_NOSIGNAL only on Linux, so a write to a closed connection
++// would kill the process. Ignore SIGPIPE unless the program has set its own action.
++struct ignore_sigpipe
++{
++    ignore_sigpipe()
++    {
++        struct sigaction action;
++        if (sigaction(SIGPIPE, nullptr, &action) == 0 && action.sa_handler == SIG_DFL)
++        {
++            signal(SIGPIPE, SIG_IGN);
++        }
++    }
++} const ignore_sigpipe_instance;
++#endif // defined(__CYGWIN__)
++
+ } // unnamed namespace
+ 
+ std::pair<bool, platform_shared_threadpool*> initialize_shared_threadpool(size_t num_threads)
+--- origsrc/cpprestsdk-2.10.22-cpprest-lts/Release/tests/common/TestRunner/test_module_loader.cpp	2026-12-10 15:30:44.000000000 +0000
++++ src/cpprestsdk-2.10.22-cpprest-lts/Release/tests/common/TestRunner/test_module_loader.cpp	2026-12-16 14:46:12.614574200 +0000
+@@ -87,6 +87,10 @@ public:
+             }
+             m_handle = nullptr;
+             return 0;
++#elif defined(__CYGWIN__)
++            // dlclose() here would join cygcpprest's threads while the DLL detaches, which deadlocks.
++            m_handle = nullptr;
++            return 0;
+ #else
+             if (dlclose(m_handle) != 0)
+             {

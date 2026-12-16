@@ -3,16 +3,18 @@ SRC_URI="https://github.com/CESNET/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="YANG data modeling language library"
-DESCRIPTION="libyang is a YANG data modelling language parser and toolkit written (and
-providing API) in C."
+DESCRIPTION="libyang is a YANG data modelling language parser and toolkit
+written (and providing API) in C."
 
-LICENSE="BSD-3-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE="BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT"
 LICENSE_URI="LICENSE"
 
 BUILD_REQUIRES="
+	libcbor
+	libcbor-devel
 	libcmocka-devel
-	libpcre-devel
+	libpcre2-devel
 	libxxhash-devel
 "
 
@@ -28,6 +30,16 @@ src_test()
 {
 	cd ${B}
 	PATH=${B}:${PATH} ninja_test
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	cd ${S}
+	newdoc tools/lint/linenoise/LICENSE LICENSE.linenoise
+	# libcbor is linked statically: Cygwin has no shared libcbor
+	newdoc /usr/share/doc/libcbor/LICENSE.md LICENSE.libcbor
 }
 
 DOCS="

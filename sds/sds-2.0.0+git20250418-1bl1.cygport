@@ -1,0 +1,39 @@
+HOMEPAGE="https://github.com/antirez/${PN}"
+GIT_URI="https://github.com/antirez/${PN}.git"
+GIT_REV="5347739b1581fcba74fd5cab1fc21d2aef317d71"
+
+CATEGORY="Libs"
+SUMMARY="Simple Dynamic Strings library"
+DESCRIPTION="This is an updated version of SDS in an attempt to finally unify
+Redis, Disque, Hiredis, and the stand alone SDS versions. This version is NOT
+binary compatible* with SDS verison 1, but the API is 99% compatible so
+switching to the new lib should be trivial."
+
+LICENSE="BSD-2-Clause AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+inherit git cmake
+
+SRC_URI+="
+	CMakeLists.txt
+"
+
+PKG_NAMES="
+	sds
+	libsds0
+	libsds-devel
+"
+sds_CONTENTS="
+	usr/share
+"
+libsds0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsds_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+sds_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsds0_SUMMARY="${SUMMARY} (runtime)"
+libsds_devel_SUMMARY="${SUMMARY} (development)"

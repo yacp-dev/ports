@@ -3,19 +3,15 @@ SRC_URI="https://github.com/drowe67/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Audio"
 SUMMARY="Next-Generation Digital Voice for Two-Way Radio"
-DESCRIPTION="Codec 2 is an open source (LGPL licensed) speech codec for 2400 bit/s and
-below. This package contains the development files required to compile
-programs that use codec2."
+DESCRIPTION="Codec 2 is an open source (LGPL licensed) speech codec for 2400
+bit/s and below. This package contains the development files required to
+compile programs that use codec2."
 
-LICENSE="LGPL-2.1-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE="LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause"
 LICENSE_URI="COPYING"
 
 inherit cmake
-
-CYGCMAKE_ARGS="
-	-DINSTALL_EXAMPLES:BOOL=TRUE
-"
 
 # need octave 
 #src_test()
@@ -26,7 +22,11 @@ CYGCMAKE_ARGS="
 
 DOCS="
 	*.md
-	doc/*
+	doc/*.pdf
+	doc/*.ods
+	doc/*.png
+	doc/*.jpg
+	doc/*.wav
 "
 
 DIFF_EXCLUDES="
@@ -41,7 +41,7 @@ PKG_NAMES="
 codec2_CONTENTS="
 	usr/share
 "
-libcodec2_1_2_CONTENTS="
+libcodec2_1_3_CONTENTS="
 	usr/bin/cyg*-${PV[1]}.${PV[2]}.dll
 "
 libcodec2_devel_CONTENTS="
@@ -49,5 +49,5 @@ libcodec2_devel_CONTENTS="
 	usr/lib
 "
 codec2_SUMMARY="${SUMMARY} (licensing & readmes)"
-libcodec2_1_2_SUMMARY="${SUMMARY} (runtime)"
+libcodec2_1_3_SUMMARY="${SUMMARY} (runtime)"
 libcodec2_devel_SUMMARY="${SUMMARY} (development)"

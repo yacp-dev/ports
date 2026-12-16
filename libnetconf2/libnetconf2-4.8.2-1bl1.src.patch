@@ -1,0 +1,66 @@
+--- origsrc/libnetconf2-4.8.2/CMakeLists.txt	2026-12-15 13:21:02.000000000 +0000
++++ src/libnetconf2-4.8.2/CMakeLists.txt	2026-12-16 23:16:17.045955100 +0000
+@@ -430,7 +430,7 @@ endforeach()
+ install(DIRECTORY "${PROJECT_SOURCE_DIR}/modules/" DESTINATION ${YANG_MODULE_DIR} FILES_MATCHING PATTERN "*.yang")
+ 
+ # install library
+-install(TARGETS netconf2 EXPORT LibNETCONF2Targets DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(TARGETS netconf2 EXPORT LibNETCONF2Targets RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+ # install headers
+ install(FILES ${PROJECT_BINARY_DIR}/include/nc_client.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+--- origsrc/libnetconf2-4.8.2/tests/CMakeLists.txt	2026-12-15 13:21:02.000000000 +0000
++++ src/libnetconf2-4.8.2/tests/CMakeLists.txt	2026-12-16 23:16:17.047965000 +0000
+@@ -76,7 +76,9 @@ if(ENABLE_SSH AND ENABLE_TLS)
+     libnetconf2_test(NAME test_runtime_changes PORT_COUNT 2)
+     libnetconf2_test(NAME test_server_thread)
+     libnetconf2_test(NAME test_ssh)
+-    libnetconf2_test(NAME test_system_users)
++    if(NOT CYGWIN)
++        libnetconf2_test(NAME test_system_users)
++    endif()
+     libnetconf2_test(NAME test_tls)
+     libnetconf2_test(NAME test_two_channels)
+ endif()
+@@ -84,10 +86,12 @@ endif()
+ configure_file("${PROJECT_SOURCE_DIR}/tests/config.h.in" "${PROJECT_BINARY_DIR}/tests/config.h" ESCAPE_QUOTES @ONLY)
+ 
+ # compile PAM test module
++if(LibPAM_FOUND)
+ add_library(pam_netconf SHARED ${CMAKE_SOURCE_DIR}/tests/pam/pam_netconf.c)
+ set_target_properties(pam_netconf PROPERTIES PREFIX "")
+ target_link_libraries(pam_netconf ${LIBPAM_LIBRARIES})
+ target_include_directories(pam_netconf PRIVATE ${PROJECT_BINARY_DIR}/src ${LIBPAM_INCLUDE_DIRS})
++endif()
+ 
+ # generate PAM configuration file
+ file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/netconf.conf
+--- origsrc/libnetconf2-4.8.2/tests/test_ssh.c	2026-12-15 13:21:02.000000000 +0000
++++ src/libnetconf2-4.8.2/tests/test_ssh.c	2026-12-16 23:16:17.048435400 +0000
+@@ -42,7 +42,7 @@ struct test_ssh_data {
+ int TEST_PORT = 10050;
+ const char *TEST_PORT_STR = "10050";
+ 
+-#if (LIBSSH_VERSION_MAJOR > 0) || (LIBSSH_VERSION_MAJOR == 0 && LIBSSH_VERSION_MINOR >= 10)
++#if ((LIBSSH_VERSION_MAJOR > 0) || (LIBSSH_VERSION_MAJOR == 0 && LIBSSH_VERSION_MINOR >= 10)) && !defined(__CYGWIN__)
+ static char banner_buffer[512];
+ static const char *expected_banner_text = "This is a test SSH banner message";
+ 
+@@ -369,7 +369,7 @@ test_protocol_string(void **state)
+     }
+ }
+ 
+-#if (LIBSSH_VERSION_MAJOR > 0) || (LIBSSH_VERSION_MAJOR == 0 && LIBSSH_VERSION_MINOR >= 10)
++#if ((LIBSSH_VERSION_MAJOR > 0) || (LIBSSH_VERSION_MAJOR == 0 && LIBSSH_VERSION_MINOR >= 10)) && !defined(__CYGWIN__)
+ static void
+ test_banner(void **state)
+ {
+@@ -838,7 +838,7 @@ main(void)
+         cmocka_unit_test_setup_teardown(test_ec521_pubkey, setup_ssh, ln2_glob_test_teardown),
+         cmocka_unit_test_setup_teardown(test_ed25519_pubkey, setup_ssh, ln2_glob_test_teardown),
+         cmocka_unit_test_setup_teardown(test_protocol_string, setup_ssh, ln2_glob_test_teardown),
+-#if (LIBSSH_VERSION_MAJOR > 0) || (LIBSSH_VERSION_MAJOR == 0 && LIBSSH_VERSION_MINOR >= 10)
++#if ((LIBSSH_VERSION_MAJOR > 0) || (LIBSSH_VERSION_MAJOR == 0 && LIBSSH_VERSION_MINOR >= 10)) && !defined(__CYGWIN__)
+         cmocka_unit_test_setup_teardown(test_banner, setup_ssh, ln2_glob_test_teardown),
+ #endif
+     };

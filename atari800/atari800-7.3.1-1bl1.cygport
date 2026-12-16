@@ -1,0 +1,38 @@
+HOMEPAGE="https://github.com/${PN}/${PN}"
+SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/ATARI800_${PV//./_}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/Atari800/1443f917daf672b5587fb87d82967b72cd882db3/Atari800-gcc.patch
+"
+SRC_DIR="${PN}-ATARI800_${PV//./_}"
+
+CATEGORY="Games"
+SUMMARY="Portable and free Atari 8-bit emulator"
+DESCRIPTION="Atari800 is the emulator of Atari 8-bit computer systems and 5200
+game console for Unix, Linux, Amiga, MS-DOS, Atari TT/Falcon, MS-Windows, MS
+WinCE, Sega Dreamcast, Android and other systems supported by the SDL library.
+Our main objective is to create a freely distributable portable emulator (i.e.
+with source code available)."
+
+LICENSE="GPL-2.0-or-later AND LGPL-2.1-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND LGPL-2.1-or-later AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libcurl-devel
+	libmp3lame-devel
+	libpng-devel
+	libreadline-devel
+	libSDL2-devel
+	zlib-devel
+"
+
+CYGCONF_ARGS="
+	--with-sound=sdl2
+	--with-video=sdl2
+"
+
+src_test()
+{
+	cd ${B}
+	cygmake check
+}

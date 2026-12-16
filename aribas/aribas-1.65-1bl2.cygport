@@ -1,14 +1,14 @@
-HOMEPAGE="https://www.mathematik.uni-muenchen.de/~forster/sw/aribas.html"
+HOMEPAGE="https://www.math.lmu.de/~forster/sw/aribas.html"
 SRC_URI="mirror://debian/pool/main/${PN:0:1}/${PN}/${PN}_${PV}.orig.tar.gz"
-SRC_DIR="${PN}${PV//./}"
 PATCH_URI="
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-1/debian/patches/manpage-improved
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-1/debian/patches/fix-make-clean
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-1/debian/patches/compile-with-debug-symbols
+	https://sources.debian.org/data/main/a/aribas/1.65-1/debian/patches/manpage-improved
+	https://sources.debian.org/data/main/a/aribas/1.65-1/debian/patches/fix-make-clean
+	https://sources.debian.org/data/main/a/aribas/1.65-1/debian/patches/compile-with-debug-symbols
 "
+SRC_DIR="${PN}${PV//./}"
 
 CATEGORY="Math"
-SUMMARY="Interactive interpreter for big integer arithmetic and multi-precision floating point arithmetic"
+SUMMARY="Interpreter for big integer/multi-precision floating point arithmetic"
 DESCRIPTION="ARIBAS is an interactive interpreter for big integer arithmetic and
 multi-precision floating point arithmetic. It has a syntax similar to Pascal
 or Modula-2, but contains also features from other programming languages like
@@ -17,6 +17,8 @@ C, Lisp, Oberon. In ease of use it is comparable to Basic."
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="gnugpl.txt"
+
+CFLAGS+=" -std=gnu89"
 
 src_compile()
 {

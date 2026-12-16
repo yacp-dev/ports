@@ -10,12 +10,21 @@ LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
 LICENSE_URI="LICENSE"
 
 BUILD_REQUIRES="
+	libcriterion-devel
 	libgcrypt-devel
 "
 
 inherit cmake
 
-# -DBUILD_TESTS:BOOL=ON : Need criterion
+CYGCMAKE_ARGS="
+	-DBUILD_TESTS:BOOL=ON
+"
+
+src_test()
+{
+	cd "${B}"
+	PATH=${B}:${PATH} ninja_test
+}
 
 DOCS="
 	SECURITY.md

@@ -1,0 +1,19 @@
+--- origsrc/libcotp-4.3.0/CMakeLists.txt	2026-12-11 16:00:01.000000000 +0000
++++ src/libcotp-4.3.0/CMakeLists.txt	2026-12-16 22:50:20.190013400 +0000
+@@ -122,7 +122,7 @@ function(cotp_configure_target target)
+                 $<$<CONFIG:Release>:-O3>)
+     endif()
+ 
+-    if(NOT APPLE AND NOT MSVC)
++    if(NOT APPLE AND NOT MSVC AND NOT CYGWIN)
+         target_link_options(${target} PRIVATE
+                 "LINKER:-z,relro,-z,now"
+                 "LINKER:-z,noexecstack")
+@@ -155,6 +155,7 @@ install(
+   EXPORT cotpTargets
+   ARCHIVE DESTINATION ${COTP_LIB_DIR}
+   LIBRARY DESTINATION ${COTP_LIB_DIR}
++  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+   COMPONENT library
+ )
+ 

@@ -1,0 +1,29 @@
+--- origsrc/websocketpp-0.8.4-cpprest-lts/CMakeLists.txt	2026-11-06 17:14:11.000000000 +0000
++++ src/websocketpp-0.8.4-cpprest-lts/CMakeLists.txt	2026-12-16 11:35:42.238585300 +0000
+@@ -225,7 +225,7 @@ if (BUILD_TESTS OR BUILD_EXAMPLES)
+     set (Boost_DEBUG FALSE)
+     set (Boost_USE_MULTITHREADED TRUE)
+ 
+-    find_package (Boost 1.70.0 CONFIG COMPONENTS ${WEBSOCKETPP_BOOST_LIBS})
++    find_package (Boost 1.66.0 COMPONENTS ${WEBSOCKETPP_BOOST_LIBS})
+ 
+     if (Boost_FOUND)
+         # Boost is a project wide global dependency.
+--- origsrc/websocketpp-0.8.4-cpprest-lts/test/transport/integration.cpp	2026-11-06 17:14:11.000000000 +0000
++++ src/websocketpp-0.8.4-cpprest-lts/test/transport/integration.cpp	2026-12-16 11:35:42.240123600 +0000
+@@ -31,6 +31,15 @@
+ #include <chrono>
+ #include <thread>
+ 
++#ifdef __CYGWIN__
++#include <csignal>
++// Boost.Asio passes MSG_NOSIGNAL only on Linux, so a write to a closed
++// connection raises SIGPIPE here.
++static struct ignore_sigpipe {
++    ignore_sigpipe() { std::signal(SIGPIPE, SIG_IGN); }
++} const ignore_sigpipe_instance;
++#endif
++
+ #include <websocketpp/common/thread.hpp>
+ 
+ #include <websocketpp/config/core.hpp>

@@ -1,0 +1,46 @@
+HOMEPAGE="https://github.com/tschoonj/${PN}"
+SRC_URI="https://github.com/tschoonj/${PN}/releases/download/${PN}-${PV}/${P}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="A scientific plotting library for Gtkmm leveraging the power of PLplot"
+DESCRIPTION="gtkmm-plplot is a scientific plotting library for Gtkmm leveraging
+the power of PLplot."
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/LGPL-3.0-or-later.html"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libcairomm1.0-devel
+	libgtkmm3.0-devel
+	libplplot-devel
+	libsigc2.0-devel
+"
+
+inherit meson
+
+CYGMESON_ARGS="
+	-Dbuild-documentation=disabled
+"
+
+PKG_NAMES="
+	gtkmm-plplot
+	libgtkmm-plplot2.0_3
+	libgtkmm-plplot2.0-devel
+"
+gtkmm_plplot_CONTENTS="
+	usr/share/doc
+"
+libgtkmm_plplot2_0_3_CONTENTS="
+	usr/bin/cyggtkmm-plplot-2.0-3.dll
+"
+libgtkmm_plplot2_0_devel_CONTENTS="
+	usr/include
+	usr/lib/gtkmm-plplot-2.0
+	usr/lib/lib*.dll.a
+	usr/lib/pkgconfig
+"
+gtkmm_plplot_SUMMARY="${SUMMARY} (licensing & readmes)"
+libgtkmm_plplot2_0_3_SUMMARY="${SUMMARY} (runtime)"
+libgtkmm_plplot2_0_devel_SUMMARY="${SUMMARY} (development)"

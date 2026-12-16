@@ -1,0 +1,375 @@
+HOMEPAGE="https://plplot.sourceforge.net/"
+SRC_URI="https://downloads.sourceforge.net/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/plplot/raw/ae5f7850dcc241a26f2458ff9df602d7f926afa5/f/plplot-cmake-c99.patch
+	https://src.fedoraproject.org/rpms/plplot/raw/ae5f7850dcc241a26f2458ff9df602d7f926afa5/f/plplot-signal.patch
+	https://src.fedoraproject.org/rpms/plplot/raw/ae5f7850dcc241a26f2458ff9df602d7f926afa5/f/plplot-numpy.patch
+	https://src.fedoraproject.org/rpms/plplot/raw/ae5f7850dcc241a26f2458ff9df602d7f926afa5/f/plplot-python3.13.patch
+	https://src.fedoraproject.org/rpms/plplot/raw/ae5f7850dcc241a26f2458ff9df602d7f926afa5/f/plplot-5.15.0-swig-4.3.patch
+	https://raw.githubusercontent.com/pld-linux/plplot/8bfe7f48d353ffbbd5ae6520a141722bbf1b5944/swig-4.4.patch
+	https://src.fedoraproject.org/rpms/plplot/raw/ae5f7850dcc241a26f2458ff9df602d7f926afa5/f/plplot-swig45.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/46228bc3401fc33a878bf9a43fa87f543a11c1f4/sci-libs/plplot/files/plplot-5.15.0_p15-sighandler_t.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/46228bc3401fc33a878bf9a43fa87f543a11c1f4/sci-libs/plplot/files/plplot-5.15.0_p15-fixPython.patch
+	https://aur.archlinux.org/cgit/aur.git/plain/plplot-numpy.patch?h=plplot&id=eeed28bf7fdd7a4de549e5770e5f3d52b4ae6a02#/plplot-numpy-include.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Scientific plotting library"
+DESCRIPTION="PLplot is a cross-platform library for creating scientific plots:
+x-y plots, semi-log and log-log plots, contour plots, 3D surface and mesh plots,
+bar charts and pie charts. It writes to many file formats and interactive
+devices, and has bindings for C, C++, Fortran, Lua, Python and Tcl/Tk."
+
+LICENSE="LGPL-2.0-or-later AND GPL-2.0-or-later AND BSD-3-Clause AND BSD-Source-Code AND HPND AND HPND-DEC AND CC-BY-SA-3.0 AND OGL-UK-3.0 AND Qhull"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later AND GPL-2.0-or-later AND BSD-3-Clause AND BSD-Source-Code AND HPND AND HPND-DEC AND CC-BY-SA-3.0 AND OGL-UK-3.0 AND Qhull"
+LICENSE_URI="COPYING.LIB"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	libcairo-devel
+	libhpdf-devel
+	libLASi-devel
+	liblua-devel
+	libpango1.0-devel
+	libqhull-devel
+	libQt5Core-devel
+	libQt5Gui-devel
+	libQt5Svg-devel
+	libshp-devel
+	libtool
+	libwx_baseu3.1-devel
+	libwx_gtk3u3.1-devel
+	libX11-devel
+	lua
+	python3-devel
+	python312-numpy
+	python312-setuptools
+	qhull
+	swig
+	tcl-devel
+	tcl-tk-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_TEST:BOOL=ON
+	-DENABLE_ada:BOOL=OFF
+	-DENABLE_d:BOOL=OFF
+	-DENABLE_itcl:BOOL=OFF
+	-DENABLE_itk:BOOL=OFF
+	-DENABLE_java:BOOL=OFF
+	-DENABLE_ocaml:BOOL=OFF
+	-DENABLE_octave:BOOL=OFF
+	-DENABLE_pyqt4:BOOL=OFF
+	-DENABLE_pyqt5:BOOL=OFF
+	-DLUA_DIR:PATH=/usr/lib/lua/5.3/plplot
+	-DPLD_cgm:BOOL=OFF
+	-DPLPLOT_USE_QT5:BOOL=ON
+	-DQHULL_LIBRARY:FILEPATH=/usr/lib/libqhullstatic.a
+	-DUSE_RPATH:BOOL=OFF
+"
+
+DOCS="
+	COPYING.LIB
+	Copyright
+"
+
+# the examples for every device take over 10 minutes
+YACP_CHECK_TIMEOUT_MINUTES=20
+
+src_test()
+{
+	cd ${B}
+	# the CI has no X display for the Qt devices
+	export QT_QPA_PLATFORM=offscreen
+	PATH=${B}/dll:${PATH} verbose ctest --output-on-failure
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	# qhull is linked statically: Cygwin has no shared non-reentrant libqhull
+	newdoc /usr/share/doc/qhull/COPYING.txt COPYING.qhull
+	verbose sed -i -e 's/ -lqhull\b//g' ${D}/usr/lib/pkgconfig/plplot.pc
+}
+
+PKG_NAMES="
+	${PN}
+	libcsirocsa0
+	libcsironn0
+	lib${PN}17
+	lib${PN}cxx15
+	lib${PN}fortran0
+	lib${PN}qt2
+	lib${PN}tcltk14
+	lib${PN}tcltk_Main1
+	lib${PN}wxwidgets1
+	libqsastime0
+	libtclmatrix10
+	libcsirocsa-devel
+	libcsironn-devel
+	lib${PN}-devel
+	lib${PN}cxx-devel
+	lib${PN}fortran-devel
+	lib${PN}qt-devel
+	lib${PN}tcltk-devel
+	lib${PN}tcltk_Main-devel
+	lib${PN}wxwidgets-devel
+	libqsastime-devel
+	libtclmatrix-devel
+	${PN}-driver-cairo
+	${PN}-driver-pdf
+	${PN}-driver-psttf
+	${PN}-driver-qt
+	${PN}-driver-tk
+	${PN}-driver-wingcc
+	${PN}-driver-wxwidgets
+	${PN}-driver-xwin
+	${PN}-tcl
+	lua-${PN}
+	python312-${PN}
+	${PN}-examples
+"
+plplot_CONTENTS="
+	usr/bin/pltek.exe
+	usr/lib/cmake/plplot/export_pltek[.-]*
+	usr/share/doc
+	usr/share/man/man1/pltek.1*
+"
+libcsirocsa0_CONTENTS="
+	usr/bin/cygcsirocsa-0.dll
+"
+libcsironn0_CONTENTS="
+	usr/bin/cygcsironn-0.dll
+"
+libplplot17_CONTENTS="
+	usr/bin/cygplplot-17.dll
+	usr/lib/plplot${PV}/drivers/mem.*
+	usr/lib/plplot${PV}/drivers/null.*
+	usr/lib/plplot${PV}/drivers/ps.*
+	usr/lib/plplot${PV}/drivers/svg.*
+	usr/lib/plplot${PV}/drivers/xfig.*
+	usr/share/plplot${PV}/*.fnt
+	usr/share/plplot${PV}/*.pal
+	usr/share/plplot${PV}/*.shp
+	usr/share/plplot${PV}/*.shx
+	usr/share/plplot${PV}/ss
+"
+libplplotcxx15_CONTENTS="
+	usr/bin/cygplplotcxx-15.dll
+"
+libplplotfortran0_CONTENTS="
+	usr/bin/cygplplotfortran-0.dll
+"
+libplplotqt2_CONTENTS="
+	usr/bin/cygplplotqt-2.dll
+"
+libplplottcltk14_CONTENTS="
+	usr/bin/cygplplottcltk-14.dll
+	usr/share/plplot${PV}/pkgIndex.tcl
+	usr/share/plplot${PV}/tcl
+"
+libplplottcltk_Main1_CONTENTS="
+	usr/bin/cygplplottcltk_Main-1.dll
+"
+libplplotwxwidgets1_CONTENTS="
+	usr/bin/cygplplotwxwidgets-1.dll
+"
+libqsastime0_CONTENTS="
+	usr/bin/cygqsastime-0.dll
+"
+libtclmatrix10_CONTENTS="
+	usr/bin/cygtclmatrix-10.dll
+"
+libcsirocsa_devel_CONTENTS="
+	usr/include/plplot/csa.h
+	usr/include/plplot/csadll.h
+	usr/lib/cmake/plplot/export_csirocsa[.-]*
+	usr/lib/libcsirocsa.dll.a
+"
+libcsironn_devel_CONTENTS="
+	usr/include/plplot/nn.h
+	usr/include/plplot/nndll.h
+	usr/lib/cmake/plplot/export_csironn[.-]*
+	usr/lib/libcsironn.dll.a
+"
+libplplot_devel_CONTENTS="
+	usr/include/plplot/disptab.h
+	usr/include/plplot/drivers.h
+	usr/include/plplot/pdf.h
+	usr/include/plplot/plConfig.h
+	usr/include/plplot/plDevs.h
+	usr/include/plplot/pldebug.h
+	usr/include/plplot/pldll.h
+	usr/include/plplot/plevent.h
+	usr/include/plplot/plplot.h
+	usr/include/plplot/plplotP.h
+	usr/include/plplot/plstrm.h
+	usr/include/plplot/plxwd.h
+	usr/lib/cmake/plplot/export_mem[.-]*
+	usr/lib/cmake/plplot/export_null[.-]*
+	usr/lib/cmake/plplot/export_plplot[.-]*
+	usr/lib/cmake/plplot/export_ps[.-]*
+	usr/lib/cmake/plplot/export_svg[.-]*
+	usr/lib/cmake/plplot/export_xfig[.-]*
+	usr/lib/cmake/plplot/plplotConfig.cmake
+	usr/lib/cmake/plplot/plplot_exports.cmake
+	usr/lib/libplplot.dll.a
+	usr/lib/pkgconfig/plplot.pc
+"
+libplplotcxx_devel_CONTENTS="
+	usr/include/plplot/plstream.h
+	usr/lib/cmake/plplot/export_plplotcxx[.-]*
+	usr/lib/libplplotcxx.dll.a
+	usr/lib/pkgconfig/plplot-c++.pc
+"
+libplplotfortran_devel_CONTENTS="
+	usr/lib/cmake/plplot/export_plfortrandemolib[.-]*
+	usr/lib/cmake/plplot/export_plplotfortran[.-]*
+	usr/lib/fortran
+	usr/lib/libplfortrandemolib.a
+	usr/lib/libplplotfortran.dll.a
+	usr/lib/pkgconfig/plplot-fortran.pc
+"
+libplplotqt_devel_CONTENTS="
+	usr/include/plplot/qt.h
+	usr/lib/cmake/plplot/export_plplotqt[.-]*
+	usr/lib/cmake/plplot/export_qt[.-]*
+	usr/lib/libplplotqt.dll.a
+	usr/lib/pkgconfig/plplot-qt.pc
+"
+libplplottcltk_devel_CONTENTS="
+	usr/include/plplot/pltcl.h
+	usr/include/plplot/pltk.h
+	usr/lib/cmake/plplot/export_Pltk_init[.-]*
+	usr/lib/cmake/plplot/export_plplottcltk[.-]*
+	usr/lib/cmake/plplot/export_tk[.-]*
+	usr/lib/cmake/plplot/export_tkwin[.-]*
+	usr/lib/libplplottcltk.dll.a
+	usr/lib/pkgconfig/plplot-tcl.pc
+"
+libplplottcltk_Main_devel_CONTENTS="
+	usr/lib/cmake/plplot/export_plplottcltk_Main[.-]*
+	usr/lib/libplplottcltk_Main.dll.a
+	usr/lib/pkgconfig/plplot-tcl_Main.pc
+"
+libplplotwxwidgets_devel_CONTENTS="
+	usr/include/plplot/wxPLplot_nanosec.h
+	usr/include/plplot/wxPLplotstream.h
+	usr/include/plplot/wxPLplotwindow.h
+	usr/lib/cmake/plplot/export_plplotwxwidgets[.-]*
+	usr/lib/libplplotwxwidgets.dll.a
+	usr/lib/pkgconfig/plplot-wxwidgets.pc
+"
+libqsastime_devel_CONTENTS="
+	usr/include/plplot/qsastime.h
+	usr/include/plplot/qsastimedll.h
+	usr/lib/cmake/plplot/export_qsastime[.-]*
+	usr/lib/libqsastime.dll.a
+"
+libtclmatrix_devel_CONTENTS="
+	usr/include/plplot/tclMatrix.h
+	usr/lib/cmake/plplot/export_tclmatrix[.-]*
+	usr/lib/libtclmatrix.dll.a
+"
+plplot_driver_cairo_CONTENTS="
+	usr/lib/cmake/plplot/export_cairo[.-]*
+	usr/lib/plplot${PV}/drivers/cairo.*
+"
+plplot_driver_pdf_CONTENTS="
+	usr/lib/cmake/plplot/export_pdf[.-]*
+	usr/lib/plplot${PV}/drivers/pdf.*
+"
+plplot_driver_psttf_CONTENTS="
+	usr/lib/cmake/plplot/export_psttf[.-]*
+	usr/lib/plplot${PV}/drivers/psttf.*
+"
+plplot_driver_qt_CONTENTS="
+	usr/lib/plplot${PV}/drivers/qt.*
+"
+plplot_driver_tk_CONTENTS="
+	usr/lib/cmake/plplot/export_ntk[.-]*
+	usr/lib/plplot${PV}/drivers/ntk.*
+	usr/lib/plplot${PV}/drivers/tk.*
+	usr/lib/plplot${PV}/drivers/tkwin.*
+"
+plplot_driver_wingcc_CONTENTS="
+	usr/lib/cmake/plplot/export_wingcc[.-]*
+	usr/lib/plplot${PV}/drivers/wingcc.*
+"
+plplot_driver_wxwidgets_CONTENTS="
+	usr/bin/wxPLViewer.exe
+	usr/lib/cmake/plplot/export_wxPLViewer[.-]*
+	usr/lib/cmake/plplot/export_wxwidgets[.-]*
+	usr/lib/plplot${PV}/drivers/wxwidgets.*
+"
+plplot_driver_xwin_CONTENTS="
+	usr/lib/cmake/plplot/export_xwin[.-]*
+	usr/lib/plplot${PV}/drivers/xwin.*
+"
+plplot_tcl_CONTENTS="
+	usr/bin/plserver.exe
+	usr/bin/pltcl.exe
+	usr/lib/cmake/plplot/export_plserver[.-]*
+	usr/lib/cmake/plplot/export_pltcl[.-]*
+	usr/share/man/man1/plserver.1*
+	usr/share/man/man1/pltcl.1*
+"
+lua_plplot_CONTENTS="
+	usr/lib/cmake/plplot/export_plplotluac[.-]*
+	usr/lib/lua
+"
+python312_plplot_CONTENTS="
+	usr/lib/cmake/plplot/export_plplotc[.-]*
+	usr/lib/python3.12
+"
+plplot_examples_CONTENTS="
+	usr/share/plplot${PV}/examples
+"
+plplot_SUMMARY="${SUMMARY} (utilities, licensing & readmes)"
+libcsirocsa0_SUMMARY="${SUMMARY} (runtime / CSA)"
+libcsironn0_SUMMARY="${SUMMARY} (runtime / natural neighbours)"
+libplplot17_SUMMARY="${SUMMARY} (runtime)"
+libplplotcxx15_SUMMARY="${SUMMARY} (runtime / C++)"
+libplplotfortran0_SUMMARY="${SUMMARY} (runtime / Fortran)"
+libplplotqt2_SUMMARY="${SUMMARY} (runtime / Qt5)"
+libplplottcltk14_SUMMARY="${SUMMARY} (runtime / Tcl/Tk)"
+libplplottcltk_Main1_SUMMARY="${SUMMARY} (runtime / Tcl/Tk main program)"
+libplplotwxwidgets1_SUMMARY="${SUMMARY} (runtime / wxWidgets)"
+libqsastime0_SUMMARY="${SUMMARY} (runtime / time conversion)"
+libtclmatrix10_SUMMARY="${SUMMARY} (runtime / Tcl matrix)"
+libcsirocsa_devel_SUMMARY="${SUMMARY} (development / CSA)"
+libcsironn_devel_SUMMARY="${SUMMARY} (development / natural neighbours)"
+libplplot_devel_SUMMARY="${SUMMARY} (development)"
+libplplotcxx_devel_SUMMARY="${SUMMARY} (development / C++)"
+libplplotfortran_devel_SUMMARY="${SUMMARY} (development / Fortran)"
+libplplotqt_devel_SUMMARY="${SUMMARY} (development / Qt5)"
+libplplottcltk_devel_SUMMARY="${SUMMARY} (development / Tcl/Tk)"
+libplplottcltk_Main_devel_SUMMARY="${SUMMARY} (development / Tcl/Tk main program)"
+libplplotwxwidgets_devel_SUMMARY="${SUMMARY} (development / wxWidgets)"
+libqsastime_devel_SUMMARY="${SUMMARY} (development / time conversion)"
+libtclmatrix_devel_SUMMARY="${SUMMARY} (development / Tcl matrix)"
+plplot_driver_cairo_SUMMARY="${SUMMARY} (cairo driver)"
+plplot_driver_pdf_SUMMARY="${SUMMARY} (PDF driver)"
+plplot_driver_psttf_SUMMARY="${SUMMARY} (PostScript TrueType driver)"
+plplot_driver_qt_SUMMARY="${SUMMARY} (Qt5 driver)"
+plplot_driver_tk_SUMMARY="${SUMMARY} (Tk drivers)"
+plplot_driver_wingcc_SUMMARY="${SUMMARY} (Windows GDI driver)"
+plplot_driver_wxwidgets_SUMMARY="${SUMMARY} (wxWidgets driver)"
+plplot_driver_xwin_SUMMARY="${SUMMARY} (X11 driver)"
+plplot_tcl_SUMMARY="${SUMMARY} (Tcl shells)"
+lua_plplot_SUMMARY="${SUMMARY} (Lua bindings)"
+python312_plplot_SUMMARY="${SUMMARY} (python312 bindings)"
+plplot_examples_SUMMARY="${SUMMARY} (examples)"
+libplplot_devel_REQUIRES="libcsirocsa-devel libcsironn-devel libqsastime-devel"
+libplplotcxx_devel_REQUIRES="libplplot-devel"
+libplplotfortran_devel_REQUIRES="libplplot-devel"
+libplplotqt_devel_REQUIRES="libplplot-devel plplot-driver-qt"
+libplplottcltk_devel_REQUIRES="libplplot-devel libtclmatrix-devel plplot-driver-tk python312-plplot tcl-tk-devel"
+libplplottcltk_Main_devel_REQUIRES="libplplot-devel"
+libplplotwxwidgets_devel_REQUIRES="libplplot-devel libplplotcxx-devel"
+libtclmatrix_devel_REQUIRES="libplplot-devel tcl-devel"
+plplot_examples_REQUIRES="libplplot-devel libplplotcxx-devel libplplotfortran-devel libplplotqt-devel libplplottcltk-devel libplplottcltk_Main-devel libplplotwxwidgets-devel lua-plplot plplot-tcl python312-plplot"

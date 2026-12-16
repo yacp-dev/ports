@@ -4,14 +4,39 @@ SRC_DIR="${PN}-${P}"
 
 CATEGORY="Libs"
 SUMMARY="Libraries to write tests in C, C++ and shell"
-DESCRIPTION="ATF, or Automated Testing Framework, is a collection of libraries to write
-test programs in C, C++ and POSIX shell."
+DESCRIPTION="ATF, or Automated Testing Framework, is a collection of libraries
+to write test programs in C, C++ and POSIX shell."
 
 LICENSE="BSD-2-Clause AND BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause"
 LICENSE_URI="COPYING"
 
+BUILD_REQUIRES="
+	kyua
+"
+
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+src_test() {
+	local testinst="${B}/test-inst"
+	local status=0
+	rm -rf "${testinst}"
+	cd "${B}"
+	cygmake install DESTDIR="${testinst}"
+	find "${testinst}/usr/share/atf" -type f -exec sed -i \
+		"1s|^#![[:space:]]*/usr/bin/atf-sh|#!${testinst}/usr/bin/atf-sh|" {} +
+	cd "${testinst}/usr/share/atf"
+	PATH="${testinst}/usr/bin:${PATH}" \
+	PKG_CONFIG_PATH="${testinst}/usr/lib/pkgconfig:${PKG_CONFIG_PATH}" \
+	PKG_CONFIG_SYSROOT_DIR="${testinst}" \
+	ATF_SH="${testinst}/usr/bin/atf-sh" \
+	ATF_LIBEXECDIR="${testinst}/usr/libexec" \
+	ATF_PKGDATADIR="${testinst}/usr/share/atf" \
+	ATF_INCLUDEDIR="${testinst}/usr/include" \
+		kyua --config=none test || status=$?
+	kyua --config=none report --verbose || true
+	return "${status}"
+}
 
 PKG_NAMES="
 	atf

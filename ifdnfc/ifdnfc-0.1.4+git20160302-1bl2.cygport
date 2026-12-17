@@ -1,0 +1,68 @@
+HOMEPAGE="https://github.com/nfc-tools/${PN}"
+GIT_URI="https://github.com/nfc-tools/${PN}.git"
+GIT_REV="0e48e8e107dc42f68fb472bb06d257503ad45b1d"
+
+CATEGORY="Utils"
+SUMMARY="PC/SC IFD Handler"
+DESCRIPTION="Aim of this project is to bring PC/SC support for all readers
+supported by libnfc."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libnfc-devel
+	libpcsclite-devel
+	pcsc-lite
+	pkg-config
+"
+
+inherit git
+
+# upstream has no tests. pcscd loads the driver just built, through the
+# reader.conf entry with its four lines enabled, and ifdnfc-activate asks it
+# for its status. No NFC device is needed. The DLL is copied out of the build
+# tree, as reader.conf cannot hold the "+" in the version.
+src_test() {
+	cd ${B}/src
+	mkdir -p ${T}/reader.conf.d /run
+	local dir=$(mktemp -d /tmp/ifdnfc.XXXXXX)
+	verbose cp .libs/cygifdnfc-0.dll ${dir}
+	sed -e 's/^#\(FRIENDLYNAME\|DEVICENAME\|LIBPATH\|CHANNELID\)/\1/' \
+		-e 's/TARGETNAME/"IFD-NFC"/' \
+		-e "s#TARGETPATH#${dir}/cygifdnfc-0.dll#" \
+		${S}/src/reader.conf.in > ${T}/reader.conf.d/ifdnfc
+
+	verbose /usr/sbin/pcscd.exe --version
+	/usr/sbin/pcscd.exe --foreground --debug --disable-polkit \
+		--config ${T}/reader.conf.d > ${T}/pcscd.log 2>&1 &
+	local pid=$! i out status=0
+	for i in {1..30}; do
+		[ -e /run/pcscd/pcscd.comm ] && break
+		sleep 1
+	done
+	sleep 5
+
+	out=$(verbose timeout 60 ./ifdnfc-activate.exe status) || status=$?
+	echo "${out}"
+	kill ${pid} || :
+	wait ${pid} || :
+	cat ${T}/pcscd.log
+	verbose rm -rf ${dir}
+
+	[ ${status} -eq 0 ] && grep -q "IFD-NFC is inactive" <<< "${out}"
+}
+
+src_install() {
+	cd ${B}
+	cyginstall
+
+	# nothing links against the driver, pcscd loads the DLL at runtime. The .la
+	# goes too: cygport fails when the import library it names is missing.
+	verbose rm -f ${D}/usr/lib/libifdnfc.dll.a ${D}/usr/lib/libifdnfc.la
+}
+
+DOCS="
+	README.md
+"

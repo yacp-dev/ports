@@ -5,13 +5,31 @@ CATEGORY="Libs"
 SUMMARY="Perseus Software Defined Radio Control Library for Linux"
 DESCRIPTION="${SUMMARY}"
 
-BUILD_REQUIRES="libusb1.0-devel xxd"
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING.LESSER"
+
+BUILD_REQUIRES="
+	libusb1.0-devel
+	xxd
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
+DOCS="
+	COPYING.LESSER
+	README.md
+"
 DIFF_EXCLUDES="
 	.version
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	echo ${PV} > .tarball-version
+}
 
 src_test()
 {
@@ -29,7 +47,7 @@ libperseus_sdr_CONTENTS="
 	usr/share
 "
 libperseus_sdr0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-0.dll
 "
 libperseus_sdr_devel_CONTENTS="
 	usr/include

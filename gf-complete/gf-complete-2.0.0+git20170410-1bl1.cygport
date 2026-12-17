@@ -1,14 +1,23 @@
-HOMEPAGE="http://jerasure.org/"
-SRC_URI="http://lab.jerasure.org/jerasure/${PN}/repository/archive.tar.gz?ref=v${PV}"
-SRC_DIR="${PN}.git"
+HOMEPAGE="https://github.com/ceph/gf-complete"
+GIT_URI="https://github.com/ceph/gf-complete.git"
+GIT_REV="a6862d10c9db467148f20eef2c6445ac9afd94d8"
 
 CATEGORY="Libs"
 SUMMARY="Comprehensive Library for Galois Field Arithmetic"
 DESCRIPTION="${SUMMARY}"
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+inherit git
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/AC_INIT(gf-complete, 1\.0)/AC_INIT(gf-complete, ${PV%%+*})/" configure.ac
+}
 
 PKG_NAMES="
 	gf-complete
@@ -20,7 +29,7 @@ gf_complete_CONTENTS="
 	usr/share
 "
 libgf_complete1_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-1.dll
 "
 libgf_complete_devel_CONTENTS="
 	usr/include

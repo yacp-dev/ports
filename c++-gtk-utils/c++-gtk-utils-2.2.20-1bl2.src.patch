@@ -1,5 +1,5 @@
---- origsrc/c++-gtk-utils-2.2.20/Makefile.am	2020-01-22 02:14:35.000000000 +0900
-+++ src/c++-gtk-utils-2.2.20/Makefile.am	2021-02-24 22:08:48.317025500 +0900
+--- origsrc/c++-gtk-utils-2.2.20/Makefile.am	2020-01-21 17:14:35.000000000 +0000
++++ src/c++-gtk-utils-2.2.20/Makefile.am	2026-12-17 17:33:05.233601900 +0000
 @@ -1,6 +1,6 @@
  ## Process this file with automake to produce Makefile.in
  
@@ -17,8 +17,8 @@
  pkgdoc_DATA = README BUGS COPYING NEWS PORTING-TO-2.2
  
  EXTRA_DIST =	m4/ChangeLog m4/*.m4 config.rpath compile test-driver	\
---- origsrc/c++-gtk-utils-2.2.20/c++-gtk-utils/Makefile.am	2020-01-21 01:38:43.000000000 +0900
-+++ src/c++-gtk-utils-2.2.20/c++-gtk-utils/Makefile.am	2021-02-24 22:08:48.326034100 +0900
+--- origsrc/c++-gtk-utils-2.2.20/c++-gtk-utils/Makefile.am	2020-01-20 16:38:43.000000000 +0000
++++ src/c++-gtk-utils-2.2.20/c++-gtk-utils/Makefile.am	2026-12-17 17:33:05.231589400 +0000
 @@ -33,13 +33,13 @@ pkginclude_HEADERS =  fdstream.h fdstrea
  
  AM_CXXFLAGS = -D_XOPEN_SOURCE=600 @PTHREAD_FLAG_CXX@ @GTK_UNIX_PRINT_CFLAGS@	\
@@ -35,8 +35,20 @@
  
  EXTRA_DIST =	LGPL.TXT doxygen.main doxygen.main.in cgu_config.h.in \
  		prog-presenter/make_bindings.sh prog-presenter/prog-presenter.xml
---- origsrc/c++-gtk-utils-2.2.20/tests/Makefile.am	2020-01-21 01:47:44.000000000 +0900
-+++ src/c++-gtk-utils-2.2.20/tests/Makefile.am	2021-02-24 22:08:48.336029000 +0900
+--- origsrc/c++-gtk-utils-2.2.20/configure.ac	2020-12-17 16:37:13.000000000 +0000
++++ src/c++-gtk-utils-2.2.20/configure.ac	2026-12-17 17:33:05.231589400 +0000
+@@ -10,6 +10,9 @@ pushdef([CXX_GTK_UTILS_VERSION], MAJOR_V
+ 
+ AC_INIT([c++-gtk-utils], CXX_GTK_UTILS_VERSION, [See BUGS file], [c++-gtk-utils])
+ 
++dnl PKG_CONFIG_MIN_VERSION is a shell variable of acinclude.m4, not a macro
++m4_pattern_allow([^PKG_CONFIG_MIN_VERSION$])
++
+ dnl Require autoconf 2.59c or greater for docdir and htmldir
+ AC_PREREQ(2.59c)
+ 
+--- origsrc/c++-gtk-utils-2.2.20/tests/Makefile.am	2020-01-20 16:47:44.000000000 +0000
++++ src/c++-gtk-utils-2.2.20/tests/Makefile.am	2026-12-17 17:33:05.233601900 +0000
 @@ -9,7 +9,7 @@ libcxx_gtk_utils = $(top_builddir)/c++-g
  
  AM_CXXFLAGS =	-I.. @PTHREAD_FLAG_CXX@ @GTK_UNIX_PRINT_CFLAGS@ \

@@ -1,6 +1,6 @@
---- origsrc/lfortran-0.69.0/src/bin/lfortran.cpp	2026-11-10 13:59:09.000000000 +0000
-+++ src/lfortran-0.69.0/src/bin/lfortran.cpp	2026-12-07 22:33:14.330931700 +0000
-@@ -1803,7 +1803,7 @@ int compile_to_object_file_cpp(const std
+--- origsrc/lfortran-0.71.0/src/bin/lfortran.cpp	2026-12-16 09:15:41.000000000 +0000
++++ src/lfortran-0.71.0/src/bin/lfortran.cpp	2026-12-17 02:02:01.112186300 +0000
+@@ -1949,7 +1949,7 @@ int compile_to_object_file_cpp(const std
          }
          if (kokkos) {
              std::string kokkos_includedir = LCompilers::LFortran::get_kokkos_includedir();
@@ -8,10 +8,10 @@
 +            options += "-std=c++20 -I" + kokkos_includedir;
          }
          options += " -I" + rtlib_header_dir;
-         std::string cmd = CXX + " " + options + " -o " + outfile + " -c " + cppfile;
---- origsrc/lfortran-0.69.0/src/lfortran/fortran_evaluator.cpp	2026-11-10 13:59:09.000000000 +0000
-+++ src/lfortran-0.69.0/src/lfortran/fortran_evaluator.cpp	2026-12-07 22:33:14.330931700 +0000
-@@ -587,7 +587,7 @@ Result<FortranEvaluator::EvalResult> For
+         std::string cmd = CXX + " " + options + " -o " + quote_path(outfile)
+--- origsrc/lfortran-0.71.0/src/lfortran/fortran_evaluator.cpp	2026-12-16 09:15:41.000000000 +0000
++++ src/lfortran-0.71.0/src/lfortran/fortran_evaluator.cpp	2026-12-17 02:02:01.113864200 +0000
+@@ -671,7 +671,7 @@ Result<FortranEvaluator::EvalResult> For
                  ASR::ttype_t *ret_type = ASRUtils::expr_type(fn->m_return_var);
                  if (ASRUtils::is_logical(*ret_type)) {
                      return_type = "logical";
@@ -20,27 +20,27 @@
                          ASRUtils::is_complex(*ret_type)) {
                      int kind = ASRUtils::extract_kind_from_ttype_t(ret_type);
                      LCOMPILERS_ASSERT(kind == 4 || kind == 8);
-@@ -633,7 +633,7 @@ Result<FortranEvaluator::EvalResult> For
+@@ -761,7 +761,7 @@ Result<FortranEvaluator::EvalResult> For
          result.f64 = r;
      } else if (return_type == "complex4") {
          result.type = EvalResult::complex4;
 -        if (compiler_options.platform == Platform::Windows) {
 +        if (compiler_options.win64_complex_abi()) {
              // The JIT returns the two floats in an i64, not a C++ class.
-             uint64_t r = e.execfn<uint64_t>(run_fn);
+             uint64_t r = run_cell_code<uint64_t>(e, trap, run_fn);
              float parts[2];
-@@ -659,7 +659,7 @@ Result<FortranEvaluator::EvalResult> For
+@@ -787,7 +787,7 @@ Result<FortranEvaluator::EvalResult> For
          }
      } else if (return_type == "complex8") {
          result.type = EvalResult::complex8;
 -        if (compiler_options.platform == Platform::Windows) {
 +        if (compiler_options.win64_complex_abi()) {
              double parts[2];
-             e.execfn<void>(run_fn, parts);
+             run_cell_code<void>(e, trap, run_fn, parts);
              result.c64.re = parts[0];
---- origsrc/lfortran-0.69.0/src/libasr/codegen/KaleidoscopeJIT.h	2026-11-10 13:59:09.000000000 +0000
-+++ src/lfortran-0.69.0/src/libasr/codegen/KaleidoscopeJIT.h	2026-12-07 22:33:14.332436400 +0000
-@@ -56,6 +56,10 @@
+--- origsrc/lfortran-0.71.0/src/libasr/codegen/KaleidoscopeJIT.h	2026-12-16 09:15:40.000000000 +0000
++++ src/lfortran-0.71.0/src/libasr/codegen/KaleidoscopeJIT.h	2026-12-17 02:02:01.122225900 +0000
+@@ -58,6 +58,10 @@
  #    define RM_OPTIONAL_TYPE llvm::Optional
  #endif
  
@@ -51,7 +51,7 @@
  namespace llvm {
  namespace orc {
  
-@@ -132,6 +136,11 @@ public:
+@@ -191,6 +195,11 @@ public:
      // such as msvcrt.dll's, which does not run them.
      defineHostSymbol("exit", reinterpret_cast<void *>(&::exit));
  #endif
@@ -63,9 +63,9 @@
    }
  
    // Resolves `name` in the code it compiles to `address` in the host.
---- origsrc/lfortran-0.69.0/src/libasr/codegen/asr_to_llvm.cpp	2026-11-10 13:59:09.000000000 +0000
-+++ src/lfortran-0.69.0/src/libasr/codegen/asr_to_llvm.cpp	2026-12-07 22:33:14.336194600 +0000
-@@ -11208,7 +11208,7 @@ public:
+--- origsrc/lfortran-0.71.0/src/libasr/codegen/asr_to_llvm.cpp	2026-12-16 09:15:40.000000000 +0000
++++ src/lfortran-0.71.0/src/libasr/codegen/asr_to_llvm.cpp	2026-12-17 02:02:01.120260900 +0000
+@@ -13980,7 +13980,7 @@ public:
          // Windows complex(kind=8) uses "pass-as-subroutine" (sret-style) ABI:
          // the LLVM function has an extra hidden first argument to store the
          // return value, while ASR still models it as a function with a return var.
@@ -74,7 +74,16 @@
              x.m_return_var != nullptr &&
              ASR::is_a<ASR::Complex_t>(*ASRUtils::expr_type(x.m_return_var)) &&
              ASRUtils::extract_kind_from_ttype_t(ASRUtils::expr_type(x.m_return_var)) == 8 &&
-@@ -12303,7 +12303,7 @@ public:
+@@ -14554,7 +14554,7 @@ public:
+                     fn_name.rfind("_allocate_", 0) != 0 &&
+                     fn_name.rfind("finalize_", 0) != 0) {
+                 bool has_win_sret =
+-                    compiler_options.platform == Platform::Windows &&
++                    compiler_options.win64_complex_abi() &&
+                     x.m_return_var != nullptr &&
+                     ASR::is_a<ASR::Complex_t>(*ASRUtils::expr_type(x.m_return_var)) &&
+                     ASRUtils::extract_kind_from_ttype_t(
+@@ -15780,7 +15780,7 @@ public:
                  // On Windows, complex(kind=8) returns use the "pass-as-subroutine" ABI:
                  // write the return value into the hidden first argument.
                  ASR::ttype_t* ret_type = ASRUtils::expr_type(x.m_return_var);
@@ -83,7 +92,7 @@
                      ASR::is_a<ASR::Complex_t>(*ret_type) &&
                      ASRUtils::extract_kind_from_ttype_t(ret_type) == 8) {
                      LCOMPILERS_ASSERT(current_sret_arg != nullptr);
-@@ -12335,7 +12335,7 @@ public:
+@@ -15812,7 +15812,7 @@ public:
                          arg_type,
                          module.get());
                      if (c_kind == 4) {
@@ -92,34 +101,34 @@
                              // tmp is {float, float}*
                              // type_fx2p is i64*
                              llvm::Type* type_fx2p = llvm::Type::getInt64Ty(context)->getPointerTo();
-@@ -12358,7 +12358,7 @@ public:
+@@ -15835,7 +15835,7 @@ public:
                          }
                      } else {
-                         LCOMPILERS_ASSERT(c_kind == 8)
--                        if (compiler_options.platform == Platform::Windows) {
-+                        if (compiler_options.win64_complex_abi()) {
+                         LCOMPILERS_ASSERT(c_kind == 8 || c_kind == 10 || c_kind == 16)
+-                        if (c_kind == 8 && compiler_options.platform == Platform::Windows) {
++                        if (c_kind == 8 && compiler_options.win64_complex_abi()) {
                              // 128 bit aggregate type is passed by reference
                          } else {
                              // Pass by value
-@@ -26687,7 +26687,7 @@ public:
-                                         if (!startswith(compiler_options.target, "wasm")) {
-                                             int c_kind = ASRUtils::extract_kind_from_ttype_t(arg_type);
-                                             if (c_kind == 4) {
--                                                if (compiler_options.platform == Platform::Windows) {
-+                                                if (compiler_options.win64_complex_abi()) {
-                                                     // tmp is {float, float}*
-                                                     // type_fx2 is i64
-                                                     llvm::Type* type_fx2 = llvm::Type::getInt64Ty(context);
-@@ -26709,7 +26709,7 @@ public:
-                                                 }
-                                             } else {
-                                                 LCOMPILERS_ASSERT(c_kind == 8)
--                                                if (compiler_options.platform == Platform::Windows) {
-+                                                if (compiler_options.win64_complex_abi()) {
-                                                     // 128 bit aggregate type is passed by reference
-                                                 } else {
-                                                     // Pass by value
-@@ -29987,7 +29987,7 @@ public:
+@@ -32536,7 +32536,7 @@ public:
+         int c_kind = ASRUtils::extract_kind_from_ttype_t(arg_type);
+         if (c_kind == 4) {
+             llvm::Type* type_fx2 = nullptr;
+-            if (compiler_options.platform == Platform::Windows) {
++            if (compiler_options.win64_complex_abi()) {
+                 // ptr is {float, float}*, type_fx2 is i64
+                 type_fx2 = llvm::Type::getInt64Ty(context);
+             } else if (compiler_options.platform == Platform::macOS_ARM) {
+@@ -32550,7 +32550,7 @@ public:
+             return llvm_utils->CreateLoad2(type_fx2, c32_as_abi_ptr);
+         }
+         LCOMPILERS_ASSERT(c_kind == 8 || c_kind == 10 || c_kind == 16)
+-        if (compiler_options.platform == Platform::Windows) {
++        if (compiler_options.win64_complex_abi()) {
+             // 128-bit aggregate type is passed by reference
+             return ptr;
+         }
+@@ -36450,7 +36450,7 @@ public:
              // variable, so we materialize the return value here.
              if (ASR::is_a<ASR::Complex_t>(*asr_return_type) &&
                  ASRUtils::extract_kind_from_ttype_t(asr_return_type) == 8 &&
@@ -128,7 +137,7 @@
                  llvm::Value* sret_tmp = llvm_utils->CreateAlloca(complex_type_8, nullptr, "complex_ret_tmp");
                  args.insert(args.begin(), sret_tmp);
                  builder->CreateCall(fn, args);
-@@ -30342,7 +30342,7 @@ public:
+@@ -36815,7 +36815,7 @@ public:
                  if (is_a<ASR::Complex_t>(*return_var_type0)) {
                      int a_kind = checked_integer_cast<int>(down_cast<ASR::Complex_t>(return_var_type0)->m_kind);
                      if (a_kind == 8) {
@@ -137,9 +146,9 @@
                              tmp = llvm_utils->CreateAlloca(complex_type_8, nullptr, "complex_ret_tmp");
                              args.insert(args.begin(), tmp);
                              builder->CreateCall(fn, args);
---- origsrc/lfortran-0.69.0/src/libasr/codegen/llvm_utils.cpp	2026-11-10 13:59:09.000000000 +0000
-+++ src/lfortran-0.69.0/src/libasr/codegen/llvm_utils.cpp	2026-12-07 22:33:14.338713300 +0000
-@@ -1146,7 +1146,7 @@ namespace LCompilers {
+--- origsrc/lfortran-0.71.0/src/libasr/codegen/llvm_utils.cpp	2026-12-16 09:15:40.000000000 +0000
++++ src/lfortran-0.71.0/src/libasr/codegen/llvm_utils.cpp	2026-12-17 02:02:01.124243700 +0000
+@@ -1216,7 +1216,7 @@ namespace LCompilers {
                      if (arg_m_abi == ASR::abiType::BindC
                              && arg_m_value_attr) {
                          if (a_kind == 4) {
@@ -148,16 +157,16 @@
                                  // type_fx2 is i64
                                  llvm::Type* type_fx2 = llvm::Type::getInt64Ty(context);
                                  type = type_fx2;
-@@ -1161,7 +1161,7 @@ namespace LCompilers {
+@@ -1231,7 +1231,7 @@ namespace LCompilers {
                              }
                          } else {
-                             LCOMPILERS_ASSERT(a_kind == 8)
+                             LCOMPILERS_ASSERT(a_kind == 8 || a_kind == 10 || a_kind == 16)
 -                            if (compiler_options.platform == Platform::Windows) {
 +                            if (compiler_options.win64_complex_abi()) {
                                  // 128 bit aggregate type is passed by reference
                                  type = getComplexType(a_kind, true);
                              } else {
-@@ -1480,7 +1480,7 @@ namespace LCompilers {
+@@ -1888,7 +1888,7 @@ namespace LCompilers {
  
      llvm::Type* LLVMUtils::get_complex_return_type(int a_kind) {
          if (a_kind == 4) {
@@ -166,16 +175,16 @@
                  // i64
                  return llvm::Type::getInt64Ty(context);
              } else if (compiler_options.platform == Platform::macOS_ARM) {
-@@ -1491,7 +1491,7 @@ namespace LCompilers {
+@@ -1899,7 +1899,7 @@ namespace LCompilers {
              return FIXED_VECTOR_TYPE::get(llvm::Type::getFloatTy(context), 2);
          }
-         LCOMPILERS_ASSERT(a_kind == 8)
--        if (compiler_options.platform == Platform::Windows) {
-+        if (compiler_options.win64_complex_abi()) {
+         LCOMPILERS_ASSERT(a_kind == 8 || a_kind == 10 || a_kind == 16)
+-        if (a_kind == 8 && compiler_options.platform == Platform::Windows) {
++        if (a_kind == 8 && compiler_options.win64_complex_abi()) {
              return nullptr;
          }
          return getComplexType(a_kind);
-@@ -1667,7 +1667,7 @@ namespace LCompilers {
+@@ -2088,7 +2088,7 @@ namespace LCompilers {
          if (a_kind != 4) {
              return tmp;
          }
@@ -184,20 +193,42 @@
              // tmp is i64, have to convert to {float, float}
              // i64
              llvm::Type* type_fx2 = llvm::Type::getInt64Ty(context);
---- origsrc/lfortran-0.69.0/src/libasr/runtime/lfortran_intrinsics.h	2026-11-10 13:59:09.000000000 +0000
-+++ src/lfortran-0.69.0/src/libasr/runtime/lfortran_intrinsics.h	2026-12-07 22:33:14.338713300 +0000
-@@ -28,7 +28,7 @@ typedef float _Complex float_complex_t;
- typedef double _Complex double_complex_t;
- #endif
+--- origsrc/lfortran-0.71.0/src/libasr/runtime/lfortran_int128.h	2026-12-16 09:15:40.000000000 +0000
++++ src/lfortran-0.71.0/src/libasr/runtime/lfortran_int128.h	2026-12-17 02:02:01.126260100 +0000
+@@ -16,7 +16,7 @@
+ #include "lfortran_float128_llvm.h"
  
+ #ifndef LFORTRAN_API
 -#ifdef _WIN32
 +#if defined(_WIN32) || defined(__CYGWIN__)
  #define LFORTRAN_API __declspec(dllexport)
  #elif defined(__linux__)
  #define LFORTRAN_API __attribute__((visibility("default")))
---- origsrc/lfortran-0.69.0/src/libasr/utils.h	2026-11-10 13:59:09.000000000 +0000
-+++ src/lfortran-0.69.0/src/libasr/utils.h	2026-12-07 22:33:14.340207300 +0000
-@@ -240,6 +240,15 @@ struct CompilerOptions {
+--- origsrc/lfortran-0.71.0/src/libasr/runtime/lfortran_intrinsics.c	2026-12-16 09:15:40.000000000 +0000
++++ src/lfortran-0.71.0/src/libasr/runtime/lfortran_intrinsics.c	2026-12-17 02:02:01.130288300 +0000
+@@ -22325,7 +22325,7 @@ LFORTRAN_API int32_t _lfortran_getpid(vo
+ // External symbol alias for Fortran code declaring `integer, external :: getpid`
+ // under `--mangle-underscore-external`. Marked weak where supported so a
+ // user-defined external `getpid` procedure still takes precedence.
+-#if (defined(__GNUC__) || defined(__clang__)) && !defined(_WIN32)
++#if (defined(__GNUC__) || defined(__clang__)) && !defined(_WIN32) && !defined(__CYGWIN__)
+ __attribute__((weak))
+ #endif
+ LFORTRAN_API int32_t getpid_(void) {
+--- origsrc/lfortran-0.71.0/src/libasr/runtime/lfortran_intrinsics.h	2026-12-16 09:15:40.000000000 +0000
++++ src/lfortran-0.71.0/src/libasr/runtime/lfortran_intrinsics.h	2026-12-17 02:02:01.130288300 +0000
+@@ -29,7 +29,7 @@ typedef double _Complex double_complex_t
+ #endif
+ 
+ #ifndef LFORTRAN_API
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__CYGWIN__)
+ #define LFORTRAN_API __declspec(dllexport)
+ #elif defined(__linux__)
+ #define LFORTRAN_API __attribute__((visibility("default")))
+--- origsrc/lfortran-0.71.0/src/libasr/utils.h	2026-12-16 09:15:40.000000000 +0000
++++ src/lfortran-0.71.0/src/libasr/utils.h	2026-12-17 02:02:01.132309100 +0000
+@@ -303,6 +303,15 @@ struct CompilerOptions {
      bool detect_leaks = false;
  
      CompilerOptions () : platform{get_platform()} {};
@@ -213,12 +244,12 @@
  };
  
  bool present(Vec<char*> &v, const char* name);
---- origsrc/lfortran-0.69.0/src/runtime/legacy/CMakeLists.txt	2026-11-10 13:59:09.000000000 +0000
-+++ src/lfortran-0.69.0/src/runtime/legacy/CMakeLists.txt	2026-12-07 22:33:14.340207300 +0000
-@@ -31,13 +31,17 @@ if (HAVE_INTERNAL_ALLOC_CHECK)
- endif()
- set_target_properties(lfortran_runtime_static PROPERTIES
-     LIBRARY_OUTPUT_DIRECTORY ..)
+--- origsrc/lfortran-0.71.0/src/runtime/legacy/CMakeLists.txt	2026-12-16 09:15:41.000000000 +0000
++++ src/lfortran-0.71.0/src/runtime/legacy/CMakeLists.txt	2026-12-17 02:02:01.133856700 +0000
+@@ -49,13 +49,17 @@ set_target_properties(lfortran_runtime_s
+     # The driver looks for liblfortran_runtime_static.a next to the shared
+     # runtime. LIBRARY_OUTPUT_DIRECTORY does not move a static archive.
+     ARCHIVE_OUTPUT_DIRECTORY ..)
 -if (WIN32)
 +if (WIN32 OR CYGWIN)
      # Static and import libraries (ARCHIVE) and DLLs (RUNTIME) go next to the

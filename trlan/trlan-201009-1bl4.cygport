@@ -1,0 +1,61 @@
+HOMEPAGE="https://sdm.lbl.gov/~kewu/${PN}.html"
+SRC_URI="
+	https://web.archive.org/web/20161223173140id_/https://codeforge.lbl.gov/frs/download.php/210/${P}.tar.gz
+	CMakeLists.txt
+	https://sdm.lbl.gov/~kewu/trlan-license.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="Thick-restart Lanczos method for eigenproblems"
+DESCRIPTION="This software package implements the thick-restart Lanczos method."
+
+LICENSE="LicenseRef-trlan"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-trlan"
+LICENSE_URI="https://sdm.lbl.gov/~kewu/trlan-license.txt"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	liblapack-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+# The example computes the 10 smallest eigenvalues of diag(1, 4, 9, ...) but
+# doesn't check them: add the check.
+src_test() {
+	cd ${B}
+	sed \
+		-e '/^End Program simple/i If (info%stat /= 0 .or. info%nec < ned) Stop 1' \
+		-e '/^End Program simple/i If (any(abs(eval - exact) > 1d-5 * exact)) Stop 2' \
+		${S}/examples/SUN/simple.f90 > simple_test.f90 || return 1
+	grep -q 'Stop 2' simple_test.f90 || return 1
+	verbose gfortran -Imod -o simple_test.exe simple_test.f90 libtrlan.dll.a || return 1
+	PATH=${B}:${PATH} verbose ./simple_test.exe
+}
+
+DOCS="
+	trlan-license.txt
+"
+
+PKG_NAMES="
+    ${PN}
+    lib${PN}0
+    lib${PN}-devel
+"
+trlan_CONTENTS="
+    usr/share
+"
+libtrlan0_CONTENTS="
+    usr/bin/cyg*-0.dll
+"
+libtrlan_devel_CONTENTS="
+    usr/include
+    usr/lib
+"
+trlan_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtrlan0_SUMMARY="${SUMMARY} (runtime)"
+libtrlan_devel_SUMMARY="${SUMMARY} (development)"

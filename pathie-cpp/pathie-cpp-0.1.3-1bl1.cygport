@@ -1,0 +1,101 @@
+HOMEPAGE="https://github.com/kroketio/${PN}"
+SRC_URI="https://github.com/kroketio/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Small C++ library for crossplatform Unicode path management"
+DESCRIPTION="This is the Pathie project. It aims to provide a C++ library that
+covers all needs of pathname manipulation and filename fiddling, without
+having to worry about the underlying platform. That is, it is a glue library
+that allows you to create platform-independent filename handling code with
+special regard to Unicode path names."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libiconv-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+DOCS="
+	CHANGELOG
+"
+
+src_test()
+{
+	local t status=0
+	local home=${B}/test/home
+
+	verbose rm -rf ${B}/test
+	verbose mkdir -p ${home}/.config
+	cd ${B}/test
+
+	cat > ${home}/.config/user-dirs.dirs <<-'_EOF'
+	XDG_DESKTOP_DIR="$HOME/Desktop"
+	XDG_DOCUMENTS_DIR="$HOME/Documents"
+	XDG_DOWNLOAD_DIR="$HOME/Downloads"
+	XDG_MUSIC_DIR="$HOME/Music"
+	XDG_PICTURES_DIR="$HOME/Pictures"
+	XDG_PUBLICSHARE_DIR="$HOME/Public"
+	XDG_TEMPLATES_DIR="$HOME/Templates"
+	XDG_VIDEOS_DIR="$HOME/Videos"
+	_EOF
+	cat > testsettings.conf <<-_EOF
+	username=$(id -un)
+	homedir=${home}
+	datadir=${home}/.local/share
+	configdir=${home}/.config
+	cachedir=${home}/.cache
+	tempdir=/tmp
+	desktopdir=${home}/Desktop
+	documentsdir=${home}/Documents
+	downloaddir=${home}/Downloads
+	templatesdir=${home}/Templates
+	publicsharedir=${home}/Public
+	musicdir=${home}/Music
+	picturesdir=${home}/Pictures
+	videosdir=${home}/Videos
+	_EOF
+	printf 'There is some testtext\nin this file.\n' > testfile.txt
+	printf 'Thäre is ßöme testtext\nin this file.\n' > tästfile.txt
+
+	# pathie_streams.cpp needs PATHIE_BUILD_STREAM_REPLACEMENTS (off)
+	for t in path encodings; do
+		verbose ${CXX} ${CPPFLAGS} ${CXXFLAGS} -std=c++11 -I${S}/include \
+			-include pathie/path.hpp -include fstream -include stdexcept \
+			${S}/test/${t}.cpp ${LDFLAGS} -L${B} -lpathie-cpp -o ${t}.test
+		PATH=${B}:${PATH} verbose env -u TMPDIR -u LC_ALL -u XDG_CACHE_HOME \
+			-u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_RUNTIME_DIR \
+			HOME=${home} LANG=C.UTF-8 ./${t}.test > ${t}.log 2>&1 || status=1
+		cat ${t}.log
+		# the tests exit 0 even when an assertion fails
+		if grep -q FAIL ${t}.log; then
+			status=1
+		fi
+	done
+
+	return ${status}
+}
+
+PKG_NAMES="
+	pathie-cpp
+	libpathie-cpp0
+	libpathie-cpp-devel
+"
+pathie_cpp_CONTENTS="
+	usr/share
+"
+libpathie_cpp0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libpathie_cpp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+pathie_cpp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libpathie_cpp0_SUMMARY="${SUMMARY} (runtime)"
+libpathie_cpp_devel_SUMMARY="${SUMMARY} (development)"

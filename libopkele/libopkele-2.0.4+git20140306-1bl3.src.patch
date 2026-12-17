@@ -1,5 +1,5 @@
---- origsrc/libopkele/Makefile.am	2020-10-29 23:08:30.000000000 +0900
-+++ src/libopkele/Makefile.am	2020-10-29 23:08:34.604696100 +0900
+--- origsrc/libopkele/Makefile.am	2026-12-17 15:52:00.000000000 +0000
++++ src/libopkele/Makefile.am	2026-12-17 15:52:02.693533200 +0000
 @@ -1,7 +1,7 @@
  SUBDIRS=include lib test
  EXTRA_DIST= NEWS NEWS.xml NEWS.xsl
@@ -18,8 +18,8 @@
  
  if HAVE_DOXYGEN
  dox: Doxyfile
---- origsrc/libopkele/configure.ac	2020-10-29 23:08:31.000000000 +0900
-+++ src/libopkele/configure.ac	2020-10-29 23:08:34.617690100 +0900
+--- origsrc/libopkele/configure.ac	2026-12-17 15:52:00.000000000 +0000
++++ src/libopkele/configure.ac	2026-12-17 15:52:02.693533200 +0000
 @@ -1,7 +1,7 @@
  AC_INIT([libopkele], [2.0.4], [libopkele-bugs@klever.net])
  AC_CONFIG_SRCDIR([include/opkele/opkele-config.h])
@@ -29,16 +29,27 @@
  AC_CONFIG_AUX_DIR([aux.d])
  AM_INIT_AUTOMAKE([dist-bzip2])
  
---- origsrc/libopkele/lib/Makefile.am	2020-10-29 23:08:31.000000000 +0900
-+++ src/libopkele/lib/Makefile.am	2020-10-29 23:08:34.629701100 +0900
+--- origsrc/libopkele/include/opkele/tidy.h	2026-12-17 15:52:00.000000000 +0000
++++ src/libopkele/include/opkele/tidy.h	2026-12-17 15:52:02.695554000 +0000
+@@ -4,7 +4,7 @@
+ #include <cassert>
+ #ifdef HAVE_TIDY_H
+ # include <tidy.h>
+-# include <buffio.h>
++# include <tidybuffio.h>
+ #elif HAVE_TIDY_TIDY_H
+ # include <tidy/tidy.h>
+ # include <tidy/buffio.h>
+--- origsrc/libopkele/lib/Makefile.am	2026-12-17 15:52:00.000000000 +0000
++++ src/libopkele/lib/Makefile.am	2026-12-17 15:52:02.695554000 +0000
 @@ -30,4 +30,4 @@ libopkele_la_SOURCES = \
  		       basic_op.cc verify_op.cc \
  		       ax.cc oauth_ext.cc
  libopkele_la_LDFLAGS = \
 -	-version-info 3:0:0
 +	-no-undefined -version-info 3:0:0
---- origsrc/libopkele/test/Makefile.am	2020-10-29 23:08:31.000000000 +0900
-+++ src/libopkele/test/Makefile.am	2020-10-29 23:08:34.644779900 +0900
+--- origsrc/libopkele/test/Makefile.am	2026-12-17 15:52:00.000000000 +0000
++++ src/libopkele/test/Makefile.am	2026-12-17 15:52:02.697575200 +0000
 @@ -19,7 +19,7 @@ if    HAVE_SQLITE3
  if     HAVE_KINGATE
  if      HAVE_UUID
@@ -48,8 +59,8 @@
  
  RP_cgi_SOURCES = RP.cc
  nodist_RP_cgi_SOURCES = RP-db.cc
---- origsrc/libopkele/test/OP.cc	2020-10-29 23:08:31.000000000 +0900
-+++ src/libopkele/test/OP.cc	2020-10-29 23:08:34.743762300 +0900
+--- origsrc/libopkele/test/OP.cc	2026-12-17 15:52:00.000000000 +0000
++++ src/libopkele/test/OP.cc	2026-12-17 15:52:02.697575200 +0000
 @@ -1,6 +1,7 @@
  #include <uuid/uuid.h>
  #include <iostream>

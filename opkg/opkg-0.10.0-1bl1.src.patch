@@ -1,6 +1,6 @@
---- origsrc/opkg-0.9.0/libopkg/CMakeLists.txt	2025-06-28 05:47:29.000000000 +0900
-+++ src/opkg-0.9.0/libopkg/CMakeLists.txt	2026-01-30 12:26:23.183036500 +0900
-@@ -125,15 +125,17 @@ set(SOURCE_FILES
+--- origsrc/opkg-0.10.0/libopkg/CMakeLists.txt	2026-06-26 19:06:23.000000000 +0000
++++ src/opkg-0.10.0/libopkg/CMakeLists.txt	2026-12-17 08:10:28.796288900 +0000
+@@ -125,18 +125,20 @@ set(SOURCE_FILES
      xsystem.c
  )
  
@@ -19,9 +19,13 @@
 +endif()
 +set_target_properties(opkg PROPERTIES VERSION 1.0.0 SOVERSION 1)
  
+ if(CMAKE_C_BYTE_ORDER STREQUAL "BIG_ENDIAN")
+-    target_compile_definitions(libopkg PRIVATE WORDS_BIGENDIAN=1)
++    target_compile_definitions(opkg PRIVATE WORDS_BIGENDIAN=1)
+ endif()
+ 
  find_package(PkgConfig REQUIRED)
- if(STATIC_LIBOPKG)
-@@ -145,26 +147,26 @@ endif()
+@@ -149,26 +151,26 @@ endif()
  
  # Always require libarchive
  find_package(LibArchive REQUIRED)
@@ -53,7 +57,7 @@
  endif()
  
  if(WITH_CURL)
-@@ -174,38 +176,44 @@ if(WITH_CURL)
+@@ -178,38 +180,44 @@ if(WITH_CURL)
  
      # Do not use "IMPORTED_TARGET", because libraries are missing from PkgConfig::curl_pkgconfig
      pkg_check_modules(curl_pkgconfig REQUIRED libcurl)
@@ -67,7 +71,7 @@
 +    target_link_libraries(opkg OpenSSL::Crypto OpenSSL::SSL)
  endif()
  
- if(USE_ACL)
+ if(WITH_ACL)
 -    pkg_check_modules(acl REQUIRED IMPORTED_TARGET libacl)
 -    target_link_libraries(libopkg PkgConfig::acl)
 +    if(CYGWIN)
@@ -108,8 +112,8 @@
      # Only install headers if we're building the API
      install(FILES ${HEADER_FILES} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/libopkg)
  endif()
---- origsrc/opkg-0.9.0/src/CMakeLists.txt	2025-06-28 05:47:29.000000000 +0900
-+++ src/opkg-0.9.0/src/CMakeLists.txt	2026-01-30 13:38:54.291814000 +0900
+--- origsrc/opkg-0.10.0/src/CMakeLists.txt	2026-06-26 19:06:23.000000000 +0000
++++ src/opkg-0.10.0/src/CMakeLists.txt	2026-12-17 08:10:28.797758400 +0000
 @@ -1,11 +1,12 @@
 -add_executable(opkg
 +add_executable(opkgexe

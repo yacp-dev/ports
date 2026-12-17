@@ -1,0 +1,111 @@
+--- origsrc/libvarnam-3.2.6/CMakeLists.txt	2017-03-23 16:06:12.000000000 +0000
++++ src/libvarnam-3.2.6/CMakeLists.txt	2026-12-17 11:01:07.286987600 +0000
+@@ -34,6 +34,9 @@ option(BUILD_TOOLS "Build tools?" OFF)
+ option(BUILD_VST "Compile VST files?" ON)
+ 
+ set(CMAKE_C_FLAGS "-Wall -ansi -pedantic -Wno-long-long -Wconversion -Wformat=2 -Wshadow -Wcast-qual -Wwrite-strings -fPIC")
++if (CYGWIN)
++  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99")
++endif()
+ set(CMAKE_C_FLAGS_DEBUG "-g")
+ set(CMAKE_C_FLAGS_RELEASE "-O2")
+ set(SQLITE3_LIBRARIES "")
+@@ -148,6 +151,10 @@ SET_TARGET_PROPERTIES(${VARNAM_LIBRARY_N
+                                              VERSION ${VARNAM_VERSION_MAJOR}.${VARNAM_VERSION_MINOR}.${VARNAM_VERSION_PATCH}
+                                              SOVERSION ${VARNAM_VERSION_MAJOR})
+ 
++if (NOT EMBED_SQLITE)
++  target_link_libraries(${VARNAM_LIBRARY_NAME_STATIC} ${SQLITE3_LIBRARY})
++  target_link_libraries(${VARNAM_LIBRARY_NAME} ${SQLITE3_LIBRARY})
++endif()
+ 
+ # a custom target to compile all scheme files
+ # this is just a highlevel target and there are individual targets which depends on this
+@@ -179,7 +186,7 @@ else()
+   set(VARNAM_LIB_INSTALL_DIR ${CMAKE_INSTALL_PREFIX}/lib)
+ endif()
+ 
+-INSTALL ( TARGETS ${VARNAM_LIBRARY_NAME} DESTINATION ${VARNAM_LIB_INSTALL_DIR})
++INSTALL ( TARGETS ${VARNAM_LIBRARY_NAME} RUNTIME DESTINATION bin ARCHIVE DESTINATION ${VARNAM_LIB_INSTALL_DIR})
+ INSTALL ( TARGETS ${VARNAM_LIBRARY_NAME_STATIC} DESTINATION ${VARNAM_LIB_INSTALL_DIR})
+ INSTALL ( FILES ${VARNAM_INCLUDE_FILES} DESTINATION ${CMAKE_INSTALL_PREFIX}/include/lib${VARNAM_LIBRARY_NAME})
+ INSTALL ( FILES deps/sqlite3.h DESTINATION ${CMAKE_INSTALL_PREFIX}/include/lib${VARNAM_LIBRARY_NAME}/deps)
+--- origsrc/libvarnam-3.2.6/varnamc	2017-03-23 16:06:12.000000000 +0000
++++ src/libvarnam-3.2.6/varnamc	2026-12-17 11:01:07.287950200 +0000
+@@ -34,11 +34,11 @@ def find_libvarnam
+   # Trying to find out libvarnam in the predefined locations if
+   # absolute path to the library is not specified
+   libvarnam_search_paths = ['.', File.dirname(File.expand_path(__FILE__)), '/usr/local/lib', '/usr/local/lib/i386-linux-gnu', '/usr/local/lib/x86_64-linux-gnu', '/usr/lib/i386-linux-gnu', '/usr/lib/x86_64-linux-gnu', '/usr/lib']
+-  libvarnam_names = ['libvarnam.so', "libvarnam.so.#{$libvarnam_major_version}", 'libvarnam.dylib', 'varnam.dll']
++  libvarnam_names = ['libvarnam.so', "libvarnam.so.#{$libvarnam_major_version}", 'libvarnam.dylib', 'varnam.dll', "cygvarnam-#{$libvarnam_major_version}.dll"]
+   libvarnam_search_paths.each do |path|
+     libvarnam_names.each do |fname|
+       fullpath = File.join(path, fname)
+-      if File.exists?(fullpath)
++      if File.exist?(fullpath)
+         return fullpath
+       end
+     end
+@@ -136,7 +136,7 @@ optparse = OptionParser.new do |opts|
+   end
+ 
+   opts.on('-f', '--learn-from FILE|DIRECTORY', 'Reads from the specified file/directory') do |path|
+-    if File.exists? (path)
++    if File.exist? (path)
+       if File.directory?(path)
+         set_action('learn-from-directory')
+       else
+@@ -150,7 +150,7 @@ optparse = OptionParser.new do |opts|
+   end
+ 
+   opts.on('--train-from FILE|DIRECTORY', 'Reads the specified file/directory and trains all the words specified') do |path|
+-    if File.exists? (path)
++    if File.exist? (path)
+       if File.directory?(path)
+         set_action('train-from-directory')
+       else
+@@ -172,7 +172,7 @@ optparse = OptionParser.new do |opts|
+   end
+ 
+   opts.on('--import-learnings-from FILE|DIRECTORY', 'Import learned data from the specified file/directory') do |path|
+-    if File.exists? (path)
++    if File.exist? (path)
+       if File.directory?(path)
+         set_action('import-learnings-from-directory')
+       else
+@@ -266,7 +266,7 @@ def initialize_varnam_handle
+       $vst_file_name = get_file_path(File.basename($vst_file_name))
+     end
+ 
+-    if File.exists?($vst_file_name)
++    if File.exist?($vst_file_name)
+       File.delete($vst_file_name)
+     end
+   else
+@@ -336,7 +336,7 @@ def make_suggestions_dir_if_required
+   if not $options[:output_directory].nil?
+       out_dir = $options[:output_directory]
+   end
+-  FileUtils.mkdir_p out_dir if not Dir.exists?(out_dir)
++  FileUtils.mkdir_p out_dir if not Dir.exist?(out_dir)
+ end
+ 
+ def do_action
+@@ -474,7 +474,7 @@ def _ensure_sanity_of_element(element)
+ end
+ 
+ def _ensure_type_safety(element)
+-  valid_types = [Fixnum, String, Array]
++  valid_types = [Integer, String, Array]
+   error "#{element.class} is not a valid type. Valid types are #{valid_types.to_s}" if not valid_types.include?(element.class)
+ end
+ 
+@@ -1252,7 +1252,7 @@ ImportFailureCallback = FFI::Function.ne
+ end
+ 
+ def import_learned_words_in_the_file(fname)
+-    if not File.exists?(fname)
++    if not File.exist?(fname)
+         puts "Invalid file: #{fname}"
+         exit (1)
+     end

@@ -1,16 +1,21 @@
---- origsrc/medida/CMakeLists.txt	2020-02-20 11:39:26.000000000 +0900
-+++ src/medida/CMakeLists.txt	2020-02-20 11:47:47.006614100 +0900
-@@ -97,7 +97,8 @@ set_target_properties(medida PROPERTIES
+--- origsrc/medida/CMakeLists.txt	2026-12-17 10:34:12.000000000 +0000
++++ src/medida/CMakeLists.txt	2026-12-17 10:34:15.033122100 +0000
+@@ -129,12 +129,13 @@ set_target_properties(medida PROPERTIES
  )
  
  install(TARGETS medida
 -  LIBRARY DESTINATION lib
 +  RUNTIME DESTINATION bin
-+  ARCHIVE DESTINATION lib
+   ARCHIVE DESTINATION lib
  )
  
  install(FILES
-@@ -169,12 +170,11 @@ if(BUILD_DOCS)
+   src/medida/medida.h
++  src/medida/buckets.h
+   src/medida/counter.h
+   src/medida/histogram.h
+   src/medida/meter.h
+@@ -205,12 +206,11 @@ if(BUILD_DOCS)
      COMMAND ${DOXYGEN_EXECUTABLE} ${PROJECT_BINARY_DIR}/doxygen.cfg
      SOURCES ${PROJECT_BINARY_DIR}/doxygen.cfg
    )
@@ -26,8 +31,8 @@
  
  ## Examples
  
---- origsrc/medida/libmedida.pc.in	2020-02-20 11:39:26.000000000 +0900
-+++ src/medida/libmedida.pc.in	2020-02-20 11:49:54.285493000 +0900
+--- origsrc/medida/libmedida.pc.in	2026-12-17 10:34:12.000000000 +0000
++++ src/medida/libmedida.pc.in	2026-12-17 10:34:15.034589000 +0000
 @@ -1,7 +1,7 @@
  prefix=@CMAKE_INSTALL_PREFIX@
  exec_prefix=@CMAKE_INSTALL_PREFIX@

@@ -1,14 +1,30 @@
 HOMEPAGE="https://github.com/stellar/${PN}"
-GIT_URI="git://github.com/stellar/${PN}.git"
+GIT_URI="https://github.com/stellar/${PN}.git"
+GIT_REV="bcccd65783ec9195844eca53bb2c9cb6509499cd"
 
 CATEGORY="Libs"
 SUMMARY="Simple metrics library for C++ programs"
 DESCRIPTION="${SUMMARY}"
 
+LICENSE="Apache-2.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND MIT"
+LICENSE_URI="LICENSE"
+
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 inherit cmake
 inherit git
+
+# doc/medida is a symlink to ".", which cygport diff cannot recurse into
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	verbose rm -f doc/medida
+}
 
 src_test()
 {
@@ -23,9 +39,10 @@ PKG_NAMES="
 "
 medida_CONTENTS="
 	usr/share/doc/${PN}
+	usr/share/doc/Cygwin
 "
 libmedida0_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-0.dll
 "
 libmedida_devel_CONTENTS="
 	usr/include

@@ -1,0 +1,58 @@
+HOMEPAGE="https://github.com/rabauke/${PN}"
+SRC_URI="https://github.com/rabauke/${PN}/archive/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Tina's Random Number Generator Library"
+DESCRIPTION="Tina's Random Number Generator Library (TRNG) is a state of the
+art C++ pseudo-random number generator library for sequential and parallel
+Monte Carlo simulations. Its design principles are based on a proposal for an
+extensible random number generator facility, that has become part of the C++11
+standard."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libCatch2-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DUSE_EXTERNAL_CATCH2:BOOL=ON
+"
+
+# TRNG4_EXPORT only marks static data, which turns off auto-export
+LDFLAGS+=" -Wl,--export-all-symbols"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/trng:${PATH} ./tests/test_all.exe
+}
+
+DOCS="
+	doc/*.pdf
+	README.md
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}_29
+	lib${PN}-devel
+"
+trng4_CONTENTS="
+	usr/share
+"
+libtrng4_29_CONTENTS="
+	usr/bin/cyg*-29.dll
+"
+libtrng4_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+trng4_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtrng4_29_SUMMARY="${SUMMARY} (runtime)"
+libtrng4_devel_SUMMARY="${SUMMARY} (development)"

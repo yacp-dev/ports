@@ -6,40 +6,40 @@ simulations. Its design principles are based on a proposal for an extensible
 random number generator facility, that has become part of the C++11 standard.
 
 Runtime requirements:
-  cygwin-3.1.7-1
-  libtrng4-devel-4.23-1bl1
-  libtrng4_23-4.23-1bl1
-  pkg-config-1.6.3-1
+  cygwin-3.6.12-1
+  libtrng4-devel-4.29-1bl1
+  libtrng4_29-4.29-1bl1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
-  binutils-2.34+1git.de9c1b7cfe-1
-  cmake-3.17.3-2
-  cygport-0.34.0-1
-  gcc-core-10.2.0-1
-  gcc-g++-10.2.0-1
-  ninja-1.10.1-1
+  binutils-2.47-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
+  gcc-g++-14.4.0-1
+  libCatch2-devel-3.16.1-1bl2
+  ninja-1.13.2-1
 
 Canonical website:
   https://github.com/rabauke/trng4
 
 Canonical download:
-  https://github.com/rabauke/trng4/archive/v4.23.tar.gz
+  https://github.com/rabauke/trng4/archive/v4.29.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack trng4-4.23-X-src.tar.xz
+  1. unpack trng4-4.29-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./trng4-4.23-X.cygport all
+        % cygport ./trng4-4.29-X.cygport all
 
 This will create:
-  /usr/src/trng4-4.23-X-src.tar.xz
-  /usr/src/trng4-4.23-X.tar.xz
-  /usr/src/libtrng4_23-4.23-X.tar.xz
-  /usr/src/libtrng4-devel-4.23-X.tar.xz
+  /usr/src/trng4-4.29-X-src.tar.xz
+  /usr/src/trng4-4.29-X.tar.xz
+  /usr/src/libtrng4_29-4.29-X.tar.xz
+  /usr/src/libtrng4-devel-4.29-X.tar.xz
 
 -------------------------------------------
 
@@ -50,11 +50,11 @@ Files included in the binary package:
   /usr/share/doc/trng4/AUTHORS
   /usr/share/doc/trng4/COPYING
   /usr/share/doc/trng4/NEWS
-  /usr/share/doc/trng4/README
+  /usr/share/doc/trng4/README.md
   /usr/share/doc/trng4/trng.pdf
 
-(libtrng4_23)
-  /usr/bin/cygtrng4-22.dll
+(libtrng4_29)
+  /usr/bin/cygtrng4-29.dll
 
 (libtrng4-devel)
   /usr/include/trng/bernoulli_dist.hpp
@@ -64,6 +64,7 @@ Files included in the binary package:
   /usr/include/trng/chi_square_dist.hpp
   /usr/include/trng/constants.hpp
   /usr/include/trng/correlated_normal_dist.hpp
+  /usr/include/trng/count128_lcg_shift.hpp
   /usr/include/trng/cuda.hpp
   /usr/include/trng/discrete_dist.hpp
   /usr/include/trng/exponential_dist.hpp
@@ -80,6 +81,7 @@ Files included in the binary package:
   /usr/include/trng/lagfib4plus.hpp
   /usr/include/trng/lagfib4xor.hpp
   /usr/include/trng/lcg64.hpp
+  /usr/include/trng/lcg64_count_shift.hpp
   /usr/include/trng/lcg64_shift.hpp
   /usr/include/trng/limits.hpp
   /usr/include/trng/linear_algebra.hpp
@@ -98,6 +100,11 @@ Files included in the binary package:
   /usr/include/trng/mrg_status.hpp
   /usr/include/trng/mt19937.hpp
   /usr/include/trng/mt19937_64.hpp
+  /usr/include/trng/mwc128x.hpp
+  /usr/include/trng/mwc128x32.hpp
+  /usr/include/trng/mwc192x.hpp
+  /usr/include/trng/mwc64x32.hpp
+  /usr/include/trng/mwc_detail.hpp
   /usr/include/trng/negative_binomial_dist.hpp
   /usr/include/trng/normal_dist.hpp
   /usr/include/trng/pareto_dist.hpp
@@ -108,14 +115,17 @@ Files included in the binary package:
   /usr/include/trng/special_functions.hpp
   /usr/include/trng/student_t_dist.hpp
   /usr/include/trng/tent_dist.hpp
+  /usr/include/trng/trng_export.hpp
   /usr/include/trng/truncated_normal_dist.hpp
   /usr/include/trng/twosided_exponential_dist.hpp
+  /usr/include/trng/uint128.hpp
   /usr/include/trng/uniform01_dist.hpp
   /usr/include/trng/uniform_dist.hpp
   /usr/include/trng/uniform_int_dist.hpp
   /usr/include/trng/uniformxx.hpp
   /usr/include/trng/utility.hpp
   /usr/include/trng/weibull_dist.hpp
+  /usr/include/trng/xoshiro256plus.hpp
   /usr/include/trng/yarn2.hpp
   /usr/include/trng/yarn3.hpp
   /usr/include/trng/yarn3s.hpp
@@ -123,12 +133,19 @@ Files included in the binary package:
   /usr/include/trng/yarn5.hpp
   /usr/include/trng/yarn5s.hpp
   /usr/include/trng/zero_truncated_poisson_dist.hpp
+  /usr/lib/cmake/trng4/trng4Config.cmake
+  /usr/lib/cmake/trng4/trng4ConfigVersion.cmake
+  /usr/lib/cmake/trng4/trng4Targets-relwithdebinfo.cmake
+  /usr/lib/cmake/trng4/trng4Targets.cmake
   /usr/lib/libtrng4.dll.a
   /usr/lib/pkgconfig/trng4.pc
 
 ------------------
 
 Port Notes:
+
+----- version 4.29-1bl1 -----
+Version bump.
 
 ----- version 4.23-1bl1 -----
 Version bump.

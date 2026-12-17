@@ -1,0 +1,22 @@
+--- origsrc/memcached-1.6.47/t/idle-timeout.t	2024-08-01 18:54:00.000000000 +0000
++++ src/memcached-1.6.47/t/idle-timeout.t	2026-12-17 03:11:03.461900000 +0000
+@@ -34,10 +34,18 @@ sleep(1);
+ # '' upon disconnecting with the server.
+ if (enabled_tls_testing()) {
+     is($sock->connected(),'', "check disconnected");
++} elsif ($^O eq 'cygwin') {
++    # Cygwin's getpeername() still returns the peer address after the
++    # server closed the connection, so connected() stays true and
++    # $server->sock() hands back the dead socket. A read sees the error.
++    require IO::Select;
++    my $sel = IO::Select->new($sock);
++    my $n = $sel->can_read(5) ? $sock->sysread(my $buf, 1) : 1;
++    ok(!$n, "check disconnected");
+ } else {
+     is($sock->connected(),undef, "check disconnected");
+ }
+ 
+-$sock = $server->sock;
++$sock = $^O eq 'cygwin' ? $server->new_sock : $server->sock;
+ $stats = mem_stats($sock);
+ isnt($stats->{idle_kicks}, 0, "check stats timeout");

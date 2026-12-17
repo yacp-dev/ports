@@ -1,0 +1,72 @@
+--- origsrc/vsearch-2.33.0/src/Makefile	2026-12-15 08:09:08.000000000 +0000
++++ src/vsearch-2.33.0/src/Makefile	2026-12-17 09:55:31.487738500 +0000
+@@ -255,10 +255,13 @@ endif
+ #    explicitly below.
+ ##############################################################################
+ 
++# System CityHash instead of the vendored copy.
++LIBS += -lcityhash
++
+ COMMON_SOURCES := \
+   $(filter-out utils/fatal_exit.cpp utils/fatal_throw.cpp vsearch.cc, \
+     $(wildcard core/*.cpp commands/*.cpp utils/*.cpp os/*.cpp *.cpp *.cc)) \
+-  vendored/city.cc vendored/md5.c vendored/sha1.c \
++  vendored/md5.c vendored/sha1.c \
+   $(ARCH_SOURCES) $(OS_SOURCES) $(CPU_SOURCES)
+ 
+ EXE_SOURCES := $(COMMON_SOURCES) vsearch.cc utils/fatal_exit.cpp
+@@ -300,11 +303,7 @@ EXE_OBJS := $(addprefix $(EXE_DIR)/, $(a
+ LIB_OBJS := $(addprefix $(LIB_DIR)/, $(addsuffix .o, $(basename $(LIB_SOURCES))))
+ DEPFILES := $(EXE_OBJS:.o=.d) $(LIB_OBJS:.o=.d)
+ 
+-# Per-file flags, applied to both object trees at once.  city.cc is vendored
+-# upstream (Google CityHash) and its many implicit integer conversions are
+-# intrinsic to that code, not ours to fix.
+-$(EXE_DIR)/vendored/city.o $(LIB_DIR)/vendored/city.o: \
+-  PRIVATE := -Wno-sign-compare -Wno-conversion -Wno-sign-conversion -Ivendored
++# Per-file flags, applied to both object trees at once.
+ $(EXE_DIR)/arch/x86_64/SSE2/increment_counters.o \
+ $(LIB_DIR)/arch/x86_64/SSE2/increment_counters.o:  PRIVATE := -msse2
+ $(EXE_DIR)/arch/x86_64/SSSE3/increment_counters.o \
+--- origsrc/vsearch-2.33.0/src/commands/derep_smallmem.cpp	2026-12-15 08:09:08.000000000 +0000
++++ src/vsearch-2.33.0/src/commands/derep_smallmem.cpp	2026-12-17 09:55:31.485723500 +0000
+@@ -66,7 +66,7 @@
+ #include "core/fasta.hpp"
+ #include "core/fastx.hpp"
+ #include "utils/progress.hpp"
+-#include "vendored/city.h"
++#include <city.h>
+ #include "utils/base_mapping.hpp"
+ #include "utils/fatal.hpp"
+ #include "utils/grow_to_fit.hpp"  // vsearch::grow_to_fit
+--- origsrc/vsearch-2.33.0/src/os/dynlibs.cpp	2026-12-15 08:09:08.000000000 +0000
++++ src/vsearch-2.33.0/src/os/dynlibs.cpp	2026-12-17 09:55:31.487738500 +0000
+@@ -77,6 +77,8 @@
+ std::string const gz_libname = "zlib1.dll";
+ # elif defined(__APPLE__)
+ std::string const gz_libname = "libz.dylib";
++# elif defined(__CYGWIN__)
++std::string const gz_libname = "cygz.dll";
+ # elif defined(__FreeBSD__)
+ std::string const gz_libname = "libz.so.6";
+ # else
+@@ -89,6 +91,8 @@ std::string const gz_libname = "libz.so.
+ std::string const bz2_libname = "libbz2.dll";
+ # elif defined(__APPLE__)
+ std::string const bz2_libname = "libbz2.dylib";
++# elif defined(__CYGWIN__)
++std::string const bz2_libname = "cygbz2-1.dll";
+ # elif defined(__FreeBSD__)
+ std::string const bz2_libname = "libbz2.so.4";
+ # else
+--- origsrc/vsearch-2.33.0/src/utils/cityhash.hpp	2026-12-15 08:09:08.000000000 +0000
++++ src/vsearch-2.33.0/src/utils/cityhash.hpp	2026-12-17 09:55:31.489500400 +0000
+@@ -61,7 +61,7 @@
+ #pragma once
+ 
+ #include "utils/view.hpp"
+-#include "vendored/city.h"  // CityHash64, CityHash128, uint128
++#include <city.h>  // CityHash64, CityHash128, uint128
+ #include <cassert>
+ #include <cstddef>  // std::size_t
+ #include <cstdint>  // uint64_t

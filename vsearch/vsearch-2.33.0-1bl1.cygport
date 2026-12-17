@@ -1,5 +1,5 @@
 HOMEPAGE="https://github.com/torognes/${PN}"
-SRC_URI="https://github.com/torognes/${PN}/archive/refs/tags/v${PV}.tar.gz"
+SRC_URI="https://github.com/torognes/${PN}/releases/download/v${PV}/${P}.tar.gz"
 
 CATEGORY="Science"
 SUMMARY="USEARCH-compatible metagenomic sequence tool"
@@ -17,10 +17,23 @@ BUILD_REQUIRES="
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
+src_compile()
+{
+	lndirs
+	cd ${B}
+	cygmake PREFIX=/usr
+}
+
 src_test()
 {
 	cd ${B}/bin
 	verbose ./${PN}.exe --version
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall PREFIX=/usr
 }
 
 DOCS="

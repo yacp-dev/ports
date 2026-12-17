@@ -1,11 +1,18 @@
 HOMEPAGE="https://sourceforge.net/projects/polyclipping/"
 SRC_URI="mirror://sourceforge/polyclipping/${PN}_ver${PV}.zip"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/polyclipping/09b465b903945c9723a119a1fabb4500a35fb771/polyclipping-pc.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Polygon and line clipping and offsetting library"
-DESCRIPTION="The Clipper library performs line & polygon clipping - intersection, union,
-difference & exclusive-or, and line & polygon offsetting. The library is based
-on Vatti's clipping algorithm."
+DESCRIPTION="The Clipper library performs line & polygon clipping -
+intersection, union, difference & exclusive-or, and line & polygon offsetting.
+The library is based on Vatti's clipping algorithm."
+
+LICENSE="BSL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: BSL-1.0"
+LICENSE_URI="License.txt"
 
 unzip()
 {
@@ -15,6 +22,7 @@ unzip()
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DVERSION:STRING=${PV}
 "
 
@@ -27,6 +35,10 @@ src_compile()
 	cygninja
 }
 
+DOCS="
+	License.txt
+"
+
 PKG_NAMES="
 	clipper
 	libpolyclipping22
@@ -36,7 +48,7 @@ clipper_CONTENTS="
 	usr/share
 "
 libpolyclipping22_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-22.dll
 "
 libpolyclipping_devel_CONTENTS="
 	usr/include

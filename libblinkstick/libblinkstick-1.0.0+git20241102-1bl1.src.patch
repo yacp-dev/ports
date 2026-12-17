@@ -1,0 +1,84 @@
+--- origsrc/libblinkstick/CMakeLists.txt	2026-12-17 14:50:45.000000000 +0000
++++ src/libblinkstick/CMakeLists.txt	2026-12-17 14:50:47.084107100 +0000
+@@ -34,16 +34,6 @@ if(BUILD_DOCS)
+   endif (DOXYGEN_FOUND)
+ endif(BUILD_DOCS)
+ 
+-file(GLOB_RECURSE ALL_SOURCE_FILES *.cpp *.h)
+-add_custom_target(
+-    clangformat
+-    ALL
+-    COMMAND clang-format
+-    -style=Chromium
+-    -i
+-    ${ALL_SOURCE_FILES}
+-)
+-
+ set(INSTALL_BIN_DIR "${CMAKE_INSTALL_PREFIX}/bin" CACHE PATH "Installation directory for executables")
+ set(INSTALL_LIB_DIR "${CMAKE_INSTALL_PREFIX}/lib" CACHE PATH "Installation directory for libraries")
+ set(INSTALL_INC_DIR "${CMAKE_INSTALL_PREFIX}/include" CACHE PATH "Installation directory for headers")
+--- origsrc/libblinkstick/cmake/libblinkstickConfig.cmake.in	2026-12-17 14:50:45.000000000 +0000
++++ src/libblinkstick/cmake/libblinkstickConfig.cmake.in	2026-12-17 14:50:47.086120300 +0000
+@@ -1,4 +1,7 @@
+ 
+ @PACKAGE_INIT@
+ 
++include(CMakeFindDependencyMacro)
++find_dependency(hidapi)
++
+ include("${CMAKE_CURRENT_LIST_DIR}/libblinkstickTargets.cmake")
+\ No newline at end of file
+--- origsrc/libblinkstick/libblinkstick.pc.in	2026-12-17 14:50:45.000000000 +0000
++++ src/libblinkstick/libblinkstick.pc.in	2026-12-17 14:50:47.086120300 +0000
+@@ -8,6 +8,6 @@ Name: libblinkstick
+ Description: blinkstick library
+ Version: @VERSION@
+ 
+-Requires:
+-Libs: -L${libdir} -L${sharedlibdir} -lz
++Requires: hidapi
++Libs: -L${libdir} -lblinkstick
+ Cflags: -I${includedir}
+--- origsrc/libblinkstick/src/CMakeLists.txt	2026-12-17 14:50:45.000000000 +0000
++++ src/libblinkstick/src/CMakeLists.txt	2026-12-17 14:50:47.086120300 +0000
+@@ -6,6 +6,7 @@ target_include_directories(libblinkstick
+ 
+ target_link_libraries(libblinkstick PUBLIC hidapi::hidapi)
+ set_target_properties(libblinkstick PROPERTIES OUTPUT_NAME blinkstick)
++set_target_properties(libblinkstick PROPERTIES SOVERSION ${libblinkstick_VERSION_MAJOR})
+ set_property(TARGET libblinkstick PROPERTY C_STANDARD 11)
+ 
+ install(TARGETS libblinkstick EXPORT libblinkstickTargets
+@@ -29,7 +30,7 @@ if(BUILD_CLI)
+     add_executable(${cli_tool_name} blinkstick.c)
+     add_dependencies(${cli_tool_name} libblinkstick)
+     target_link_libraries(${cli_tool_name} PUBLIC libblinkstick)
+-    set_target_properties(${cli_tool_name} PROPERTIES OUPUT_NAME blinkstick)
++    set_target_properties(${cli_tool_name} PROPERTIES OUTPUT_NAME blinkstick)
+ 
+     install(TARGETS ${cli_tool_name} EXPORT libblinkstickTargets
+             RUNTIME DESTINATION "${INSTALL_BIN_DIR}"
+@@ -45,20 +46,20 @@ export(EXPORT
+ configure_package_config_file(
+         ${PROJECT_SOURCE_DIR}/cmake/libblinkstickConfig.cmake.in # input
+         ${CMAKE_BINARY_DIR}/libblinkstick/libblinkstickConfig.cmake # output
+-        INSTALL_DESTINATION ${CMAKE_INSTALL_PREFIX}/cmake)
++        INSTALL_DESTINATION ${INSTALL_LIB_DIR}/cmake/libblinkstick)
+ 
+ install(EXPORT 
+             libblinkstickTargets
+         FILE 
+             libblinkstickTargets.cmake
+         DESTINATION 
+-            cmake)
++            ${INSTALL_LIB_DIR}/cmake/libblinkstick)
+ 
+ install(FILES
+             "${CMAKE_BINARY_DIR}/libblinkstick/libblinkstickConfig.cmake"
+             "${CMAKE_BINARY_DIR}/libblinkstick/libblinkstickConfigVersion.cmake"
+         DESTINATION
+-                cmake
++                ${INSTALL_LIB_DIR}/cmake/libblinkstick
+         COMPONENT
+                 Devel)
+ 

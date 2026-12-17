@@ -1,0 +1,58 @@
+HOMEPAGE="https://github.com/ebenoist/${PN}"
+GIT_URI="https://github.com/ebenoist/${PN}.git"
+GIT_REV="6621f66f15c057697378cfbbd557d2a41c6714c0"
+
+CATEGORY="Libs"
+SUMMARY="A library for the BlinkStick LED controller"
+DESCRIPTION="libblinkstick is a simple library written in portable C for talking
+to BlinkStick USB LED devices through hidapi. It can turn the LEDs on and off
+and set their colors and modes on multiple devices, and comes with a command
+line tool."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libhidapi-devel
+"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DBUILD_DOCS:BOOL=OFF
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DINSTALL_PKGCONFIG_DIR:PATH=/usr/lib/pkgconfig
+	-DVERSION:STRING=${PV%+git*}
+"
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./target/blinkstick.exe --help
+}
+
+PKG_NAMES="
+	libblinkstick
+	libblinkstick1
+	libblinkstick-devel
+"
+libblinkstick_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libblinkstick1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libblinkstick_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libblinkstick_SUMMARY="${SUMMARY} (utilities)"
+libblinkstick1_SUMMARY="${SUMMARY} (runtime)"
+libblinkstick_devel_SUMMARY="${SUMMARY} (development)"

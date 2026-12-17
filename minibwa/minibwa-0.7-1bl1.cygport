@@ -1,0 +1,55 @@
+HOMEPAGE="https://github.com/lh3/${PN}"
+SRC_URI="https://github.com/lh3/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="Successor of bwa-mem for short-read alignment"
+DESCRIPTION="Minibwa aligns short reads against a reference genome. It is the
+successor of bwa-mem with a different algorithm, over three times as fast as the
+original bwa-mem and twice as fast as bwa-mem2 at comparable accuracy. It also
+works with accurate long reads."
+
+LICENSE="MIT AND GPL-2.0-or-later AND LicenseRef-QSufSort"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND GPL-2.0-or-later AND LicenseRef-QSufSort"
+LICENSE_URI="LICENSE.txt"
+
+BUILD_REQUIRES="
+	libmimalloc-devel
+	libsais-devel
+	zlib-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	# Use the system mimalloc instead of the bundled one. Its DLL exports only
+	# mi_*, so malloc is redirected at compile time by mimalloc-override.h.
+	# omp=1: the Makefile's OpenMP probe (-o /dev/null) finds nothing here.
+	cygmake \
+		CFLAGS="${CFLAGS} -std=gnu99 -O3" \
+		CPPFLAGS="${CPPFLAGS} -include stdlib.h -include string.h -include mimalloc-override.h" \
+		LDFLAGS="${LDFLAGS}" \
+		MALLOC_O= \
+		omp=1 \
+		LIBS="-lsais -lmimalloc -lpthread -lz -lm"
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe index ${S}/test/chrM-human.fa.gz chrM-human
+	verbose ./${PN}.exe map -o aln.sam chrM-human ${S}/test/chrM-read_1.fa.gz ${S}/test/chrM-read_2.fa.gz
+	awk '!/^@/ && $3 != "*" { n++ } END { print n+0, "mapped records"; exit !n }' aln.sam
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+	doman ${S}/${PN}.1
+}
+
+DOCS="
+	NEWS.md
+	README.md
+"

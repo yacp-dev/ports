@@ -1,0 +1,24 @@
+--- origsrc/minibwa-0.7/Makefile	2026-08-06 22:24:09.000000000 +0000
++++ src/minibwa-0.7/Makefile	2026-12-17 14:16:49.214293900 +0000
+@@ -5,7 +5,7 @@ LDFLAGS=
+ INCLUDES=
+ LOBJS=		kommon.o kalloc.o bwt.o l2bit.o options.o seed.o map-algo.o lchain.o align.o pe.o cs.o format.o \
+ 			ksw2_extz2_sse.o ksw2_extd2_sse.o ksw2_ll_sse.o
+-AOBJS=		kthread.o libsais.o libsais64.o index.o bseq.o map-main.o fastmap.o
++AOBJS=		kthread.o index.o bseq.o map-main.o fastmap.o
+ MALLOC_O=	mimalloc.o
+ PROG=		minibwa
+ LIBS=		-lpthread -lz -lm
+--- origsrc/minibwa-0.7/index.c	2026-08-06 22:24:09.000000000 +0000
++++ src/minibwa-0.7/index.c	2026-12-17 14:16:49.216321800 +0000
+@@ -1,8 +1,8 @@
+ #include <stdlib.h>
+ #include <assert.h>
+ #include <stdio.h>
+-#include "libsais.h"
+-#include "libsais64.h"
++#include <libsais.h>
++#include <libsais64.h>
+ #include "kommon.h"
+ #include "ketopt.h"
+ #include "mbpriv.h"

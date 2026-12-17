@@ -1,13 +1,26 @@
 HOMEPAGE="https://github.com/herumi/${PN}/"
-SRC_URI="https://github.com/herumi/${PN}/archive/v${PV}.tar.gz"
+SRC_URI="
+	https://github.com/herumi/${PN}/archive/v${PV}.tar.gz
+	CMakeLists.txt
+"
 
 CATEGORY="Math"
-SUMMARY="High-Speed Software Implementation of the Optimal Ate Pairing over Barreto-Naehrig Curves"
+SUMMARY="Optimal ate pairing over Barreto-Naehrig curves"
 DESCRIPTION="High-Speed Software Implementation of the Optimal Ate Pairing over
 Barreto-Naehrig Curves"
 
-DIFF_EXCLUDES="
-	Makefile
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="https://spdx.org/licenses/BSD-3-Clause.txt"
+
+BUILD_REQUIRES="
+	xbyak
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
 "
 
 PKG_NAMES="
@@ -19,7 +32,7 @@ ate_pairing_CONTENTS="
 	usr/share
 "
 libzm0_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-0.dll
 "
 libzm_devel_CONTENTS="
 	usr/include

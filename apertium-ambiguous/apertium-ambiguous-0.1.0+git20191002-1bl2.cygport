@@ -1,0 +1,27 @@
+HOMEPAGE="https://github.com/sevilaybayatli/${PN}"
+GIT_URI="https://github.com/sevilaybayatli/${PN}.git"
+GIT_REV="b86748138b41ecc4c89905a4b70e142c1189a1d4"
+
+CATEGORY="Text"
+SUMMARY="Allow old apertium transfer rules to be ambiguous"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libicu-devel
+	libpugixml-devel
+"
+
+inherit git
+
+src_test()
+{
+	cd ${B}/src
+	local status=0
+	verbose ./rules-applier.exe > usage.log || status=$?
+	cat usage.log
+	[[ ${status} -eq 255 ]] && grep -F 'Error in parameters !' usage.log
+}

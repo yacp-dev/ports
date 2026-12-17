@@ -1,0 +1,64 @@
+HOMEPAGE="https://github.com/DavidPH/GDCC"
+SRC_URI="https://github.com/DavidPH/GDCC/archive/v${PV}.tar.gz"
+SRC_DIR="GDCC-${PV}"
+
+CATEGORY="Devel"
+SUMMARY="Game Data Compiler Collection"
+DESCRIPTION="A collection of programs for compiling/processing source code for
+use by video games. This includes compiling to bytecode as well as
+preprocessing definition data. The programs are meant to be suitable for use in
+automated build systems."
+
+LICENSE="GPL-2.0-only AND LGPL-2.1-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-only AND LGPL-2.1-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgmp-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+DOCS="
+	COPYING
+	COPYLIB
+	README
+"
+
+src_test()
+{
+	cd ${B}
+	PATH="$(find ${B} -name '*.dll' -printf '%h:')${PATH}" verbose ./CC/gdcc-cc.exe --version
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	verbose rm -f ${D}/usr/share/gdcc/doc/{COPYING,COPYLIB}
+}
+
+PKG_NAMES="
+	gdcc
+	libgdcc0
+	libgdcc-devel
+"
+gdcc_CONTENTS="
+	usr/bin/*.exe
+	usr/share/doc
+	usr/share/gdcc
+"
+libgdcc0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libgdcc_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+gdcc_SUMMARY="${SUMMARY} (utilities)"
+libgdcc0_SUMMARY="${SUMMARY} (runtime / C++)"
+libgdcc_devel_SUMMARY="${SUMMARY} (development / C++)"

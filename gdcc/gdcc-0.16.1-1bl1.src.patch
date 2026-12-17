@@ -1,0 +1,33 @@
+--- origsrc/GDCC-0.16.1/CMakeLists.txt	2019-04-16 20:22:10.000000000 +0000
++++ src/GDCC-0.16.1/CMakeLists.txt	2026-12-17 15:40:30.570217500 +0000
+@@ -53,6 +53,9 @@ function(GDCC_INSTALL_PART name nameAPI
+    endif()
+ 
+    if(wantLib AND GDCC_INSTALL_LIB)
++      if (CYGWIN)
++         set_target_properties(gdcc-${name}-lib PROPERTIES SOVERSION 0)
++      endif()
+       if(GDCC_INSTALL_API)
+          install(TARGETS gdcc-${name}-lib
+             RUNTIME DESTINATION bin
+--- origsrc/GDCC-0.16.1/Core/Array.hpp	2019-04-16 20:22:10.000000000 +0000
++++ src/GDCC-0.16.1/Core/Array.hpp	2026-12-17 15:40:30.572236600 +0000
+@@ -16,6 +16,7 @@
+ #include "../Core/Compare.hpp"
+ 
+ #include <algorithm>
++#include <limits>
+ #include <initializer_list>
+ #include <iterator>
+ #include <memory>
+--- origsrc/GDCC-0.16.1/Target/Info.cpp	2019-04-16 20:22:10.000000000 +0000
++++ src/GDCC-0.16.1/Target/Info.cpp	2026-12-17 15:40:30.572236600 +0000
+@@ -324,6 +324,8 @@ namespace GDCC::Target
+       case Engine::Zandronum:
+          return false;
+       }
++
++      return false;
+    }
+ 
+    //

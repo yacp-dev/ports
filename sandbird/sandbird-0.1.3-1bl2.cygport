@@ -1,10 +1,23 @@
 HOMEPAGE="https://github.com/rxi/${PN}"
-SRC_URI="https://github.com/rxi/${PN}/archive/v${PV}.tar.gz"
+SRC_URI="
+	https://github.com/rxi/${PN}/archive/v${PV}.tar.gz
+	CMakeLists.txt
+"
 
 CATEGORY="Libs"
 SUMMARY="Tiny embeddable HTTP server"
-DESCRIPTION="A tiny (~800sloc) embeddable HTTP server written in C89, compatible with
-Linux, OSX and Windows."
+DESCRIPTION="A tiny (~800sloc) embeddable HTTP server written in C89, compatible
+with Linux, OSX and Windows."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
 
 PKG_NAMES="
 	sandbird
@@ -15,7 +28,7 @@ sandbird_CONTENTS="
 	usr/share
 "
 libsandbird0_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-0.dll
 "
 libsandbird_devel_CONTENTS="
 	usr/include

@@ -1,0 +1,53 @@
+--- origsrc/pathie-cpp-0.1.3/CMakeLists.txt	2022-12-31 01:46:11.000000000 +0000
++++ src/pathie-cpp-0.1.3/CMakeLists.txt	2026-12-17 14:34:40.615109000 +0000
+@@ -107,13 +107,13 @@ file(GLOB_RECURSE test_sources
+ # Targets
+ 
+ # Libraries
+-add_library(pathie STATIC ${pathie_sources})
++add_library(pathie SHARED ${pathie_sources})
+ set_target_properties(pathie PROPERTIES
+-        VERSION "${PATHIE_VERSION_MAJOR}.${PATHIE_VERSION_MINOR}.${PATHIE_VERSION_PATCH}"
+-        SOVERSION "${PATHIE_VERSION_MAJOR}"
++        VERSION "${PROJECT_VERSION}"
++        SOVERSION "${PROJECT_VERSION_MAJOR}"
+         OUTPUT_NAME pathie-cpp
+         )
+-if(APPLE)
++if(APPLE OR CYGWIN)
+   target_link_libraries(pathie iconv)
+ endif()
+ 
+@@ -193,6 +193,21 @@ install(FILES
+         DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/pathie
+         )
+ 
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pathie-cpp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: pathie-cpp
++Description: Small C++ library for crossplatform Unicode path management
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lpathie-cpp
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/pathie-cpp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+ ########################################
+ # Status message
+ 
+--- origsrc/pathie-cpp-0.1.3/src/path.cpp	2022-12-31 01:46:11.000000000 +0000
++++ src/pathie-cpp-0.1.3/src/path.cpp	2026-12-17 14:34:40.615560100 +0000
+@@ -926,7 +926,7 @@ Path Path::pwd()
+  */
+ Path Path::exe()
+ {
+-#if defined(__linux__)
++#if defined(__linux__) || defined(__CYGWIN__)
+   char buf[PATH_MAX];
+   ssize_t size = ::readlink("/proc/self/exe", buf, PATH_MAX);
+ 

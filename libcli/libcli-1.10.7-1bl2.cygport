@@ -1,0 +1,44 @@
+HOMEPAGE="https://github.com/dparrish/${PN}"
+SRC_URI="
+	https://github.com/dparrish/${PN}/archive/V${PV}.tar.gz
+	CMakeLists.txt
+"
+PATCH_URI="
+	https://sources.debian.org/data/main/libc/libcli/1.10.7-3/debian/patches/02-fix-transposed-calloc-args
+"
+
+CATEGORY="Libs"
+SUMMARY="Cisco style telnet command-line interface"
+DESCRIPTION="libcli provides a shared library for including a Cisco-like
+command-line interface into other software. It's a telnet interface
+which supports command-line editing, history, authentication and
+callbacks for a user-definable function tree."
+
+LICENSE="LGPL-2.1-only"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libcrypt-devel
+"
+
+inherit cmake
+
+PKG_NAMES="
+	${PN}
+	libcli1.10
+	${PN}-devel
+"
+libcli_CONTENTS="
+	usr/share
+"
+libcli1_10_CONTENTS="
+	usr/bin/cyg*-1.10.dll
+"
+libcli_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libcli_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcli1_10_SUMMARY="${SUMMARY} (runtime)"
+libcli_devel_SUMMARY="${SUMMARY} (development)"

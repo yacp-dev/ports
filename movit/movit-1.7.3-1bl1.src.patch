@@ -1,12 +1,12 @@
---- origsrc/movit-1.7.2/Makefile.in	2025-09-06 18:31:03.000000000 +0000
-+++ src/movit-1.7.2/Makefile.in	2026-12-04 22:30:42.736423700 +0000
+--- origsrc/movit-1.7.3/Makefile.in	2026-12-15 20:50:08.000000000 +0000
++++ src/movit-1.7.3/Makefile.in	2026-12-17 02:57:34.285486500 +0000
 @@ -27,7 +27,7 @@ CXXFLAGS += -DHAVE_BENCHMARK
  endif
  LDFLAGS=@LDFLAGS@
  LDLIBS=@epoxy_LIBS@ @FFTW3_LIBS@ -lpthread
--TEST_LDLIBS=@epoxy_LIBS@ @SDL2_LIBS@ @benchmark_LIBS@ -lpthread
-+TEST_LDLIBS=@epoxy_LIBS@ @SDL2_LIBS@ @benchmark_LIBS@ -lpthread @gtest_LIBS@
- DEMO_LDLIBS=@SDL2_image_LIBS@ -lrt -lpthread @libpng_LIBS@ @FFTW3_LIBS@
+-TEST_LDLIBS=@epoxy_LIBS@ @SDL3_LIBS@ @benchmark_LIBS@ -lpthread
++TEST_LDLIBS=@epoxy_LIBS@ @SDL3_LIBS@ @benchmark_LIBS@ -lpthread @gtest_LIBS@
+ DEMO_LDLIBS=@SDL3_image_LIBS@ -lrt -lpthread @libpng_LIBS@ @FFTW3_LIBS@
  SHELL=@SHELL@
  LIBTOOL=@LIBTOOL@ --tag=CXX
 @@ -100,12 +100,7 @@ endif
@@ -32,8 +32,8 @@
  
  %.lo: %.cpp
  	$(LIBTOOL) --mode=compile $(CXX) -MMD -MP $(CPPFLAGS) $(CXXFLAGS) -o $@ -c $<
---- origsrc/movit-1.7.2/configure.ac	2026-12-04 22:30:42.258060100 +0000
-+++ src/movit-1.7.2/configure.ac	2026-12-04 22:30:42.736423700 +0000
+--- origsrc/movit-1.7.3/configure.ac	2026-12-17 02:57:33.929053500 +0000
++++ src/movit-1.7.3/configure.ac	2026-12-17 02:57:34.284983600 +0000
 @@ -22,6 +22,7 @@ PKG_CHECK_MODULES([libpng], [libpng], []
  
  # This is only needed for microbenchmarks, so optional.
@@ -42,8 +42,8 @@
  
  AC_SUBST([with_demo_app])
  AC_SUBST([with_benchmark])
---- origsrc/movit-1.7.2/movit.pc.in	2025-09-06 18:31:03.000000000 +0000
-+++ src/movit-1.7.2/movit.pc.in	2026-12-04 22:30:42.738450200 +0000
+--- origsrc/movit-1.7.3/movit.pc.in	2026-12-15 20:50:08.000000000 +0000
++++ src/movit-1.7.3/movit.pc.in	2026-12-17 02:57:34.287011400 +0000
 @@ -10,7 +10,7 @@ shaderdir=@datadir@/movit
  
  Name: movit

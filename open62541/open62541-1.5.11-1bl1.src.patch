@@ -1,5 +1,5 @@
---- origsrc/open62541-1.5.10/CMakeLists.txt	2026-10-31 23:23:54.372305800 +0000
-+++ src/open62541-1.5.10/CMakeLists.txt	2026-10-31 23:23:56.470062400 +0000
+--- origsrc/open62541-1.5.11/CMakeLists.txt	2026-12-17 08:23:47.025407800 +0000
++++ src/open62541-1.5.11/CMakeLists.txt	2026-12-17 08:23:49.020663300 +0000
 @@ -535,7 +535,7 @@ if(UA_ENABLE_ENCRYPTION_OPENSSL)
      # use the OpenSSL encryption library
      # https://cmake.org/cmake/help/v3.13/module/FindOpenSSL.html
@@ -9,8 +9,8 @@
      list(APPEND pkgcfg_requiresprivate "openssl")
  endif()
  
---- origsrc/open62541-1.5.10/arch/posix/eventloop_posix.c	2026-10-30 09:47:12.000000000 +0000
-+++ src/open62541-1.5.10/arch/posix/eventloop_posix.c	2026-10-31 23:23:56.472080100 +0000
+--- origsrc/open62541-1.5.11/arch/posix/eventloop_posix.c	2026-12-11 20:08:16.000000000 +0000
++++ src/open62541-1.5.11/arch/posix/eventloop_posix.c	2026-12-17 08:23:49.022672500 +0000
 @@ -703,8 +703,10 @@ UA_EventLoopPOSIX_setReusable(UA_FD sock
  #ifndef UA_ARCHITECTURE_WIN32
      int res = UA_setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR,
@@ -22,8 +22,8 @@
      return (res == 0) ? UA_STATUSCODE_GOOD : UA_STATUSCODE_BADINTERNALERROR;
  #else
      int res = UA_setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR,
---- origsrc/open62541-1.5.10/examples/CMakeLists.txt	2026-10-30 09:47:12.000000000 +0000
-+++ src/open62541-1.5.10/examples/CMakeLists.txt	2026-10-31 23:23:56.472080100 +0000
+--- origsrc/open62541-1.5.11/examples/CMakeLists.txt	2026-12-11 20:08:16.000000000 +0000
++++ src/open62541-1.5.11/examples/CMakeLists.txt	2026-12-17 08:23:49.022672500 +0000
 @@ -133,7 +133,11 @@ if(UA_ENABLE_ENCRYPTION OR
     UA_ENABLE_ENCRYPTION STREQUAL "MBEDTLS" OR
     UA_ENABLE_ENCRYPTION STREQUAL "OPENSSL")
@@ -47,8 +47,8 @@
          add_example(server_pubsub_publish_rt_state_machine
                      pubsub_realtime/server_pubsub_publish_rt_state_machine.c)
          target_link_libraries(server_pubsub_publish_rt_state_machine "rt")
---- origsrc/open62541-1.5.10/tests/CMakeLists.txt	2026-10-30 09:47:12.000000000 +0000
-+++ src/open62541-1.5.10/tests/CMakeLists.txt	2026-10-31 23:23:56.473340300 +0000
+--- origsrc/open62541-1.5.11/tests/CMakeLists.txt	2026-12-11 20:08:16.000000000 +0000
++++ src/open62541-1.5.11/tests/CMakeLists.txt	2026-12-17 08:23:49.024681000 +0000
 @@ -35,6 +35,8 @@ include_directories("${PROJECT_SOURCE_DI
  include_directories("${PROJECT_SOURCE_DIR}/src/pubsub")
  include_directories("${PROJECT_SOURCE_DIR}/src/client")
@@ -58,18 +58,18 @@
  # testing_clock.h
  include_directories("${CMAKE_CURRENT_SOURCE_DIR}/testing-plugins")
  # #include <src_generated/<...>.h>
-@@ -389,7 +391,8 @@ if(UA_ENABLE_PUBSUB)
-     ua_add_test(pubsub/check_pubsub_publishspeed.c)
+@@ -391,7 +393,8 @@ if(UA_ENABLE_PUBSUB)
  
      ua_add_test(pubsub/check_pubsub_offset.c)
+     ua_add_test(pubsub/check_pubsub_stack.c)
 -    if(UA_ARCHITECTURE_POSIX)
 +    ## Joins a multicast group with ip_mreqn, which Cygwin does not have
 +    if(UA_ARCHITECTURE_POSIX AND NOT CYGWIN)
          ua_add_test(pubsub/check_pubsub_custom_state_machine.c)
      endif()
  
---- origsrc/open62541-1.5.10/tools/ua-cli/ua.c	2026-10-30 09:47:12.000000000 +0000
-+++ src/open62541-1.5.10/tools/ua-cli/ua.c	2026-10-31 23:23:56.475362700 +0000
+--- origsrc/open62541-1.5.11/tools/ua-cli/ua.c	2026-12-11 20:08:16.000000000 +0000
++++ src/open62541-1.5.11/tools/ua-cli/ua.c	2026-12-17 08:23:49.024681000 +0000
 @@ -11,6 +11,8 @@
  #include <open62541/client_config_default.h>
  #include <open62541/plugin/certificategroup_default.h>

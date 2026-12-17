@@ -5,24 +5,24 @@ UPnP renderer front-end for MPD
 Runtime requirements:
   bash-5.2.21-1
   cygwin-3.6.12-1
-  libcurl4-8.23.0-1
+  libcurl4-8.24.0-1
   libgcc1-14.4.0-1
   libjsoncpp27-1.9.8-1
-  libmicrohttpd12-1.0.10-1bl1
+  libmicrohttpd12-1.0.11-1bl1
   libmpdclient2-2.14-1
   libstdc++6-14.4.0-1
-  libupnpp17-1.0.4-1bl1
+  libupnpp17-1.0.5-1bl1
 
 Build requirements:
 (besides corresponding -devel packages)
   binutils-2.47-1
-  cygport-0.37.12-1
+  cygport-0.37.13-1
   gcc-g++-14.4.0-1
-  libcurl-devel-8.23.0-1
+  libcurl-devel-8.24.0-1
   libjsoncpp-devel-1.9.8-1
-  libmicrohttpd-devel-1.0.10-1bl1
+  libmicrohttpd-devel-1.0.11-1bl1
   libmpdclient-devel-2.14-1
-  libupnpp-devel-1.0.4-1bl1
+  libupnpp-devel-1.0.5-1bl1
   meson-1.10.2-1
   ninja-1.13.2-1
 
@@ -30,28 +30,29 @@ Canonical website:
   https://www.lesbonscomptes.com/upmpdcli/
 
 Canonical download:
-  https://www.lesbonscomptes.com/upmpdcli/downloads/upmpdcli-1.10.1.tar.gz
+  https://www.lesbonscomptes.com/upmpdcli/downloads/upmpdcli-1.10.2.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack upmpdcli-1.10.1-X-src.tar.xz
+  1. unpack upmpdcli-1.10.2-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./upmpdcli-1.10.1-X.cygport all
+        % cygport ./upmpdcli-1.10.2-X.cygport all
 
 This will create:
-  /usr/src/upmpdcli-1.10.1-X-src.tar.xz
-  /usr/src/upmpdcli-1.10.1-X.tar.xz
+  /usr/src/upmpdcli-1.10.2-X-src.tar.xz
+  /usr/src/upmpdcli-1.10.2-X.tar.xz
 
 -------------------------------------------
 
 Files included in the binary package:
 
 (upmpdcli)
-  /etc/upmpdcli.conf
-  /etc/upmpdcli.conf-dist
+  /etc/defaults/etc/upmpdcli.conf
+  /etc/postinstall/upmpdcli.sh
+  /etc/preremove/upmpdcli.sh
   /usr/bin/upmpdcli.exe
   /usr/share/doc/Cygwin/upmpdcli.README
   /usr/share/doc/upmpdcli/AUTHORS
@@ -78,6 +79,7 @@ Files included in the binary package:
   /usr/share/upmpdcli/cdplugins/hra/hra-icon.png
   /usr/share/upmpdcli/cdplugins/hra/hraapi.py
   /usr/share/upmpdcli/cdplugins/hra/session.py
+  /usr/share/upmpdcli/cdplugins/pycommon/auto_reload_json.py
   /usr/share/upmpdcli/cdplugins/pycommon/cmdtalk.py
   /usr/share/upmpdcli/cdplugins/pycommon/cmdtalkplugin.py
   /usr/share/upmpdcli/cdplugins/pycommon/conftree.py
@@ -87,6 +89,7 @@ Files included in the binary package:
   /usr/share/upmpdcli/cdplugins/pycommon/routing.py
   /usr/share/upmpdcli/cdplugins/pycommon/sqlhelper.py
   /usr/share/upmpdcli/cdplugins/pycommon/sqlite3util.py
+  /usr/share/upmpdcli/cdplugins/pycommon/string_util.py
   /usr/share/upmpdcli/cdplugins/pycommon/upmpdmeta.py
   /usr/share/upmpdcli/cdplugins/pycommon/upmplgmodels.py
   /usr/share/upmpdcli/cdplugins/pycommon/upmplgutils.py
@@ -117,7 +120,6 @@ Files included in the binary package:
   /usr/share/upmpdcli/cdplugins/radio-paradise/upnp_util.py
   /usr/share/upmpdcli/cdplugins/subsonic/album_metadata.py
   /usr/share/upmpdcli/cdplugins/subsonic/album_property_key.py
-  /usr/share/upmpdcli/cdplugins/subsonic/album_property_metadata.py
   /usr/share/upmpdcli/cdplugins/subsonic/album_util.py
   /usr/share/upmpdcli/cdplugins/subsonic/art_retriever.py
   /usr/share/upmpdcli/cdplugins/subsonic/artist_from_album.py
@@ -142,10 +144,11 @@ Files included in the binary package:
   /usr/share/upmpdcli/cdplugins/subsonic/entry_creator.py
   /usr/share/upmpdcli/cdplugins/subsonic/generate_config-md.py
   /usr/share/upmpdcli/cdplugins/subsonic/identifier_util.py
-  /usr/share/upmpdcli/cdplugins/subsonic/images/static/unknown-artist.svg
-  /usr/share/upmpdcli/cdplugins/subsonic/images/static/unknown-cover.svg
+  /usr/share/upmpdcli/cdplugins/subsonic/images/static/unknown-artist.jpg
+  /usr/share/upmpdcli/cdplugins/subsonic/images/static/unknown-cover.jpg
   /usr/share/upmpdcli/cdplugins/subsonic/item_identifier.py
   /usr/share/upmpdcli/cdplugins/subsonic/item_identifier_key.py
+  /usr/share/upmpdcli/cdplugins/subsonic/mapping.py
   /usr/share/upmpdcli/cdplugins/subsonic/metadata.py
   /usr/share/upmpdcli/cdplugins/subsonic/metadata_converter.py
   /usr/share/upmpdcli/cdplugins/subsonic/metadata_model.py
@@ -153,7 +156,6 @@ Files included in the binary package:
   /usr/share/upmpdcli/cdplugins/subsonic/option_key.py
   /usr/share/upmpdcli/cdplugins/subsonic/option_util.py
   /usr/share/upmpdcli/cdplugins/subsonic/persistence.py
-  /usr/share/upmpdcli/cdplugins/subsonic/persistence_constants.py
   /usr/share/upmpdcli/cdplugins/subsonic/persistence_tuple.py
   /usr/share/upmpdcli/cdplugins/subsonic/radio_entry_type.py
   /usr/share/upmpdcli/cdplugins/subsonic/release.md
@@ -169,11 +171,44 @@ Files included in the binary package:
   /usr/share/upmpdcli/cdplugins/subsonic/song_metadata.py
   /usr/share/upmpdcli/cdplugins/subsonic/subsonic-app.py
   /usr/share/upmpdcli/cdplugins/subsonic/subsonic-icon.png
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/__init__.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/album.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/album_list.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/artist.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/artist_cover.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/artist_info.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/artist_list_item.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/artists.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/artists_initial.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/configuration.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/connector.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/default_config.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/genre.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/genres.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/internet_radio_station.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/internet_radio_stations.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/item.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/list_type.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/multi_value.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/music_folder.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/music_folders.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/playlist.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/playlist_entry.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/playlists.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/random_songs.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/response.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/search_result.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/similar_artist.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/similar_songs.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/song.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/starred.py
+  /usr/share/upmpdcli/cdplugins/subsonic/subsonic_connector/top_songs.py
   /usr/share/upmpdcli/cdplugins/subsonic/subsonic_init.py
   /usr/share/upmpdcli/cdplugins/subsonic/subsonic_util.py
   /usr/share/upmpdcli/cdplugins/subsonic/table_name.py
   /usr/share/upmpdcli/cdplugins/subsonic/tag_to_entry_context.py
   /usr/share/upmpdcli/cdplugins/subsonic/tag_type.py
+  /usr/share/upmpdcli/cdplugins/subsonic/text_util.py
   /usr/share/upmpdcli/cdplugins/subsonic/upnp_util.py
   /usr/share/upmpdcli/cdplugins/subsonic/value_holder.py
   /usr/share/upmpdcli/cdplugins/tidal/album_adapter.py
@@ -273,6 +308,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 1.10.2-1bl1 -----
+Version bump.
 
 ----- version 1.10.1-1bl1 -----
 Version bump.

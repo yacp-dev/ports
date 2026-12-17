@@ -10,6 +10,10 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
+BUILD_REQUIRES="
+	python3
+"
+
 inherit cmake
 
 DIFF_EXCLUDES="
@@ -20,6 +24,14 @@ PKG_IGNORE="
 	usr/lib/libopencsd.a
 	usr/lib/libopencsd_c_api.a
 "
+
+src_test()
+{
+	cd ${S}/decoder/tests
+	verbose python3 run_pkt_decode_tests.py --bin-dir ${S}/decoder/tests/bin/builddir
+	verbose bin/builddir/mem-acc-test.exe
+	verbose bin/builddir/context-ts-test.exe
+}
 
 PKG_NAMES="
 	opencsd

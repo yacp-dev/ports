@@ -1,0 +1,130 @@
+--- origsrc/ate-pairing-1.2/include/bn.h	2014-12-15 05:33:17.000000000 +0000
++++ src/ate-pairing-1.2/include/bn.h	2026-12-17 15:39:17.959658500 +0000
+@@ -13,6 +13,10 @@
+ 
+ //#define BN_SUPPORT_SNARK
+ 
++#if defined(_P)
++#undef _P
++#endif
++
+ #ifdef MIE_ATE_USE_GMP
+ #include <gmpxx.h>
+ 
+@@ -3206,3 +3210,51 @@ inline void millerLoop2(Fp12& f, const s
+ } // components
+ 
+ } // bn
++
++#if defined(__CYGWIN__) && !defined(ATE_PAIRING_BUILD)
++// A PE executable gets its own copy of a template's static data members, which
++// cygzm never initializes: import the ones in the DLL instead.
++namespace bn { namespace ate_import {
++typedef Fp2T<mie::Fp> F2;
++typedef Fp6T<F2> F6;
++typedef Fp12T<F6> F12;
++typedef ParamT<F2> P;
++typedef CompressT<F2> C;
++typedef mie::ZmZ<mie::Vuint, mie::Fp> Z;
++} }
++#define ATE_PAIRING_IMPORT(x) extern template decltype(bn::ate_import::x) bn::ate_import::x
++#define ATE_PAIRING_IMPORT_Z(x) extern template decltype(mie::ZmZ<mie::Vuint, mie::Fp>::x) mie::ZmZ<mie::Vuint, mie::Fp>::x
++ATE_PAIRING_IMPORT(P::siTbl);
++ATE_PAIRING_IMPORT(F2::add);
++ATE_PAIRING_IMPORT(F2::addNC);
++ATE_PAIRING_IMPORT(F2::sub);
++ATE_PAIRING_IMPORT(F2::subNC);
++ATE_PAIRING_IMPORT(F2::mul);
++ATE_PAIRING_IMPORT(F2::square);
++ATE_PAIRING_IMPORT(F2::mul_xi);
++ATE_PAIRING_IMPORT(F2::mul_Fp_0);
++ATE_PAIRING_IMPORT(F2::divBy2);
++ATE_PAIRING_IMPORT(F2::Dbl::add);
++ATE_PAIRING_IMPORT(F2::Dbl::addNC);
++ATE_PAIRING_IMPORT(F2::Dbl::neg);
++ATE_PAIRING_IMPORT(F2::Dbl::sub);
++ATE_PAIRING_IMPORT(F2::Dbl::subNC);
++ATE_PAIRING_IMPORT(F2::Dbl::mulOpt1);
++ATE_PAIRING_IMPORT(F2::Dbl::mulOpt2);
++ATE_PAIRING_IMPORT(F2::Dbl::square);
++ATE_PAIRING_IMPORT(F2::Dbl::mod);
++ATE_PAIRING_IMPORT(F2::Dbl::mul_xi);
++ATE_PAIRING_IMPORT(F6::add);
++ATE_PAIRING_IMPORT(F6::sub);
++ATE_PAIRING_IMPORT(F6::mul);
++ATE_PAIRING_IMPORT(F6::pointDblLineEval);
++ATE_PAIRING_IMPORT(F6::pointDblLineEvalWithoutP);
++ATE_PAIRING_IMPORT(F6::Dbl::mul);
++ATE_PAIRING_IMPORT(F12::square);
++ATE_PAIRING_IMPORT(F12::mul);
++ATE_PAIRING_IMPORT(F12::Dbl::mul_Fp2_024);
++ATE_PAIRING_IMPORT(C::square_n);
++ATE_PAIRING_IMPORT_Z(m_);
++#undef ATE_PAIRING_IMPORT_Z
++#undef ATE_PAIRING_IMPORT
++#endif
+--- origsrc/ate-pairing-1.2/src/zm2.cpp	2014-12-15 05:33:17.000000000 +0000
++++ src/ate-pairing-1.2/src/zm2.cpp	2026-12-17 15:39:17.961669300 +0000
+@@ -679,7 +679,7 @@ struct PairingCode : Xbyak::CodeGenerato
+ 	}
+ 	void make_Fp_addNC(int n)
+ 	{
+-#ifdef _WIN32
++#ifdef XBYAK64_WIN
+ 		const Reg64& z = rcx;
+ 		const Reg64& x = rdx;
+ 		const Reg64& y = r8;
+@@ -699,7 +699,7 @@ struct PairingCode : Xbyak::CodeGenerato
+ 	}
+ 	void make_Fp_subNC()
+ 	{
+-#ifdef _WIN32
++#ifdef XBYAK64_WIN
+ 		const Reg64& z = rcx;
+ 		const Reg64& x = rdx;
+ 		const Reg64& y = r8;
+@@ -1026,7 +1026,7 @@ L("@@");
+ 
+ 	void make_Fp_neg()
+ 	{
+-#ifdef _WIN32
++#ifdef XBYAK64_WIN
+ 		const Reg64& z = rcx;
+ 		const Reg64& x = rdx;
+ #else
+@@ -1122,7 +1122,7 @@ L("@@");
+ 	}
+ 	void make_Fp_shr(uint8 n = 1)
+ 	{
+-#ifdef _WIN32
++#ifdef XBYAK64_WIN
+ 		const Reg64& z = rcx;
+ 		const Reg64& x = rdx;
+ #else
+@@ -3217,7 +3217,7 @@ L("@@");
+ 		, gtn_(0)
+ 		, a(rax)
+ 		, d(rdx)
+-#ifdef _WIN32
++#ifdef XBYAK64_WIN
+ 		, gp1(rcx)
+ 		, gp2(r9) // rdx => r9
+ 		, gp3(r8)
+@@ -3259,7 +3259,7 @@ L("@@");
+ 		};
+ 		assert(0 <= gtn && gtn <= 10);
+ 		gtn_ = gtn;
+-#ifdef _WIN32
++#ifdef XBYAK64_WIN
+ 		const int P = 8 * (std::max(0, gtn - 6) + numQword);
+ 		if (P > 0) sub(rsp, P);
+ 		for (int i = 3; i <= std::min(gtn, 6); i++) {
+@@ -3287,7 +3287,7 @@ L("@@");
+ 			gt3, gt4, gt5, gt6, gt7, gt8, gt9, gt10
+ 		};
+ 		assert(0 <= gtn_ && gtn_ <= 10);
+-#ifdef _WIN32
++#ifdef XBYAK64_WIN
+ 		for (int i = 3; i <= std::min(gtn_, 6); i++) {
+ 			mov(tbl[i - 3], ptr [rsp + P + (i - 2) * 8]);
+ 		}

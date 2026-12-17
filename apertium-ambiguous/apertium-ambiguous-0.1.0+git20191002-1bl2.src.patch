@@ -1,0 +1,113 @@
+--- origsrc/apertium-ambiguous/src/CLExec.cpp	2026-12-17 10:32:39.000000000 +0000
++++ src/apertium-ambiguous/src/CLExec.cpp	2026-12-17 10:33:20.778339100 +0000
+@@ -14,8 +14,9 @@
+ #include <algorithm>
+ #include <cfloat>
+ #include <sstream>
+-#include <apertium-3.5/apertium/string_utils.h>
+-#include <apertium-3.5/apertium/utf_converter.h>
++#include <unicode/locid.h>
++#include <unicode/uchar.h>
++#include <unicode/unistr.h>
+ 
+ #include "CLExec.h"
+ #include "TranElemLiterals.h"
+@@ -113,29 +114,32 @@ map<string, map<string, vector<float> >
+ 	return classWeights;
+ }
+ 
+-string CLExec::toLowerCase(string s, string localeId) {
+-	wstring ws = UtfConverter::fromUtf8(s);
+-	ws = StringUtils::tolower(ws);
+-	s = UtfConverter::toUtf8(ws);
++// apertium dropped UtfConverter and StringUtils (std::wstring), so use ICU.
++static icu::UnicodeString fromUtf8(const string& s) {
++	return icu::UnicodeString::fromUTF8(s);
++}
++
++static string toUtf8(const icu::UnicodeString& us) {
++	string s;
++	us.toUTF8String(s);
+ 
+ 	return s;
+ }
+ 
+-string CLExec::toUpperCase(string s, string localeId) {
+-	wstring ws = UtfConverter::fromUtf8(s);
+-	ws = StringUtils::toupper(ws);
+-	s = UtfConverter::toUtf8(ws);
++string CLExec::toLowerCase(string s, string localeId) {
++	return toUtf8(fromUtf8(s).toLower(icu::Locale::getRoot()));
++}
+ 
+-	return s;
++string CLExec::toUpperCase(string s, string localeId) {
++	return toUtf8(fromUtf8(s).toUpper(icu::Locale::getRoot()));
+ }
+ 
+ string CLExec::FirLetUpperCase(string s, string localeId) {
+-	wstring ws = UtfConverter::fromUtf8(s);
+-	ws = StringUtils::tolower(ws);
+-	ws[0] = (wchar_t) towupper(ws[0]);
+-	s = UtfConverter::toUtf8(ws);
++	icu::UnicodeString us = fromUtf8(s).toLower(icu::Locale::getRoot());
++	if (!us.isEmpty())
++		us.setCharAt(0, (char16_t) u_toupper(us.charAt(0)));
+ 
+-	return s;
++	return toUtf8(us);
+ }
+ 
+ // The result of bitwise character comparison: 0 if this contains
+@@ -143,19 +147,14 @@ string CLExec::FirLetUpperCase(string s,
+ // bitwise less than the characters in text, +1 if the characters
+ // in this are bitwise greater than the characters in text.
+ int CLExec::compare(string s1, string s2) {
+-	wstring ws1 = UtfConverter::fromUtf8(s1);
+-	wstring ws2 = UtfConverter::fromUtf8(s2);
+-
+-	return ws1.compare(ws2);
++	return fromUtf8(s1).compare(fromUtf8(s2));
+ }
+ 
+ int CLExec::compareCaseless(string s1, string s2, string localeId) {
+-	wstring ws1 = UtfConverter::fromUtf8(s1);
+-	ws1 = StringUtils::tolower(ws1);
+-	wstring ws2 = UtfConverter::fromUtf8(s2);
+-	ws2 = StringUtils::tolower(ws2);
++	icu::UnicodeString us1 = fromUtf8(s1).toLower(icu::Locale::getRoot());
++	icu::UnicodeString us2 = fromUtf8(s2).toLower(icu::Locale::getRoot());
+ 
+-	return ws1.compare(ws2);
++	return us1.compare(us2);
+ }
+ 
+ // to sort translations from best to worth by their weight
+--- origsrc/apertium-ambiguous/src/Makefile.am	2026-12-17 10:32:39.000000000 +0000
++++ src/apertium-ambiguous/src/Makefile.am	2026-12-17 10:33:20.780353000 +0000
+@@ -5,19 +5,19 @@ cc_sources = CLExec.cpp RuleExecution.cp
+ bin_PROGRAMS = beam-search yasmet-formatter rules-applier langMod-analysis order-ambig-sents comb-align
+ 
+ beam_search_SOURCES = BeamSearch.cpp $(cc_sources)
+-beam_search_LDFLAGS = -lpugixml -lapertium3
++beam_search_LDFLAGS = -lpugixml -licuuc
+ 
+ yasmet_formatter_SOURCES = YasmetFormatter.cpp $(cc_sources)
+-yasmet_formatter_LDFLAGS = -lpugixml -lapertium3
++yasmet_formatter_LDFLAGS = -lpugixml -licuuc
+ 
+ rules_applier_SOURCES = RulesApplier.cpp $(cc_sources)
+-rules_applier_LDFLAGS = -lpugixml -lapertium3 
++rules_applier_LDFLAGS = -lpugixml -licuuc 
+ 	
+ langMod_analysis_SOURCES= LangModAnalysis.cpp $(cc_sources)
+-langMod_analysis_LDFLAGS= -lpugixml -lapertium3
++langMod_analysis_LDFLAGS= -lpugixml -licuuc
+ 
+ order_ambig_sents_SOURCES= OrderAmbigSents.cpp $(cc_sources)
+-order_ambig_sents_LDFLAGS= -lpugixml -lapertium3
++order_ambig_sents_LDFLAGS= -lpugixml -licuuc
+ 
+ comb_align_SOURCES= CombAlign.cpp $(cc_sources)
+-comb_align_LDFLAGS= -lpugixml -lapertium3
++comb_align_LDFLAGS= -lpugixml -licuuc

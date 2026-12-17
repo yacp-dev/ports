@@ -1,0 +1,80 @@
+--- origsrc/ifdnfc/src/Makefile.am	2026-12-17 11:09:44.000000000 +0000
++++ src/ifdnfc/src/Makefile.am	2026-12-17 11:09:45.243734200 +0000
+@@ -3,8 +3,10 @@ IFDNFC_BUNDLE = ifdnfc.bundle
+ 
+ lib_LTLIBRARIES = libifdnfc.la
+ libifdnfc_la_SOURCES = ifd-nfc.c atr.c
+-libifdnfc_la_LIBADD = $(LIBNFC_LIBS)
++libifdnfc_la_LDFLAGS = -no-undefined
++libifdnfc_la_LIBADD = $(LIBNFC_LIBS) $(PCSC_LIBS)
+ libifdnfc_la_CFLAGS = $(LIBNFC_CFLAGS) $(PCSC_CFLAGS)
++libifdnfc_la_CPPFLAGS = -DNO_LOG
+ 
+ bin_PROGRAMS = ifdnfc-activate
+ ifdnfc_activate_SOURCES = ifdnfc-activate.c
+@@ -17,9 +19,9 @@ EXTRA_DIST = reader.conf.in
+ 
+ ifdnfcdropdir = $(DESTDIR)$(usbdropdir)/$(IFDNFC_BUNDLE)/Contents/$(BUNDLE_HOST)
+ 
+-install-data-local: install_ifdnfc_config
++#install-data-local: install_ifdnfc_config
+ 
+-install-exec-local: install_ifdnfc install_ifdnfc_activate
++#install-exec-local: install_ifdnfc install_ifdnfc_activate
+ 
+ install_ifdnfc: libifdnfc.la
+ 	$(mkinstalldirs) $(ifdnfcdropdir)/
+@@ -42,3 +44,10 @@ uninstall: uninstall-libLTLIBRARIES
+ 	rm -f $(DESTDIR)$(usbdropdir)/$(IFDNFC_BUNDLE)/Contents/$(BUNDLE_HOST)/$(IFDNFC_LIB).$(VERSION)
+ 	rm -f $(DESTDIR)$(bindir)/ifdnfc-activate
+ 	rm -f $(DESTDIR)$(sysconfdir)/reader.conf.d/ifdnfc
++
++install-data-local:
++	$(mkinstalldirs) $(DESTDIR)$(sysconfdir)/reader.conf.d
++	sed "s#TARGETNAME#`awk '/IFDNFC_READER_NAME/ {print $$3}' $(srcdir)/ifd-nfc.h`#;\
++	s#TARGETPATH#$(bindir)/cygifdnfc-0.dll#"   $(srcdir)/reader.conf.in \
++		> $(DESTDIR)$(sysconfdir)/reader.conf.d/ifdnfc
++
+--- origsrc/ifdnfc/src/ifd-nfc.c	2026-12-17 11:09:44.000000000 +0000
++++ src/ifdnfc/src/ifd-nfc.c	2026-12-17 11:09:45.243734200 +0000
+@@ -146,7 +146,7 @@ static int lun2device_index(DWORD Lun)
+ {
+   size_t i;
+   // Find slot containing Lun
+-  for (i = 0; i < sizeof(ifd_devices); i++)
++  for (i = 0; i < IFDNFC_MAX_DEVICES; i++)
+     if (ifd_devices[i].Lun == Lun) {
+       return i;
+     }
+@@ -167,7 +167,6 @@ static void ifdnfc_disconnect(struct ifd
+     nfc_close(ifdnfc->device);
+     ifdnfc->connected = false;
+     ifdnfc->device = NULL;
+-    ifdnfc->Lun = -1;
+   }
+ }
+ 
+@@ -401,6 +400,7 @@ IFDHCreateChannelByName(DWORD Lun, LPSTR
+   ifdnfc->device = NULL;
+   ifdnfc->connected = false;
+   ifdnfc->slot.present = false;
++  ifdnfc->Lun = Lun;
+ 
+   // USB DeviceNames can be immediately handled, e.g.:
+   // usb:1fd3/0608:libudev:0:/dev/bus/usb/002/079
+@@ -422,7 +422,6 @@ IFDHCreateChannelByName(DWORD Lun, LPSTR
+       memcpy(ifd_connstring + 8, filename, 3);
+       ifdnfc->device = nfc_open(context, ifd_connstring);
+       ifdnfc->connected = (ifdnfc->device) ? true : false;
+-      ifdnfc->Lun = Lun;
+     }
+   }
+   free(vidpid);
+@@ -460,6 +459,7 @@ IFDHCloseChannel(DWORD Lun)
+     return IFD_COMMUNICATION_ERROR;
+   struct ifd_device *ifdnfc = &ifd_devices[device_index];
+   ifdnfc_disconnect(ifdnfc);
++  ifdnfc->Lun = -1;
+ 
+   // Check if there are still devices used
+   int i;

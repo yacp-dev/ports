@@ -1,0 +1,56 @@
+HOMEPAGE="https://web.archive.org/web/20250722003825/https://www.land.ufrj.br/tools/${PN}/${PN}.html"
+SRC_URI="https://web.archive.org/web/20250621130503/https://www.land.ufrj.br/tools/${PN}/download/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="IP Multicast library"
+DESCRIPTION="The IP Multicast is a very useful way to transmit data to a group,
+because only one packet is sent through any physical link so you can save
+bandwidth. But the IP Multicast use UDP datagrams to send data, so there's no
+reliability and packets may be lost. To solve this problem we developed a
+library based on a Reliable Multicast Protocol. This library, the Reliable
+Multicast Library (RML), provides a reliable multicast environment for data
+transmission."
+
+LICENSE="QPL-1.0 AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: QPL-1.0 AND GPL-2.0-or-later"
+LICENSE_URI="LICENSE.QPL"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	chmod -R u+w *
+}
+
+src_test()
+{
+	cd ${B}/rmchat
+	local out status=0
+	out=$(PATH=${B}/src/.libs:${PATH} verbose ./rmchat.exe 2>&1) || status=$?
+	printf '%s\n' "${out}"
+	[ ${status} -eq 1 ] || error "expected exit status 1, got ${status}"
+	printf '%s\n' "${out}" | grep -q "Usage:" || error "no usage message"
+}
+
+DOCS="
+	LICENSE.QPL
+"
+PKG_NAMES="
+	rmcast
+	librmcast0
+	librmcast-devel
+"
+rmcast_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+librmcast0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+librmcast_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+rmcast_SUMMARY="${SUMMARY} (licensing & readmes)"
+librmcast0_SUMMARY="${SUMMARY} (runtime)"
+librmcast_devel_SUMMARY="${SUMMARY} (development)"

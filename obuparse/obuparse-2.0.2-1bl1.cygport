@@ -1,0 +1,53 @@
+HOMEPAGE="https://github.com/dwbuiten/${PN}"
+SRC_URI="
+	https://github.com/dwbuiten/${PN}/archive/refs/tags/v${PV}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="Simple and portable single file AV1 OBU parser"
+DESCRIPTION="A simple and portable single file AV1 OBU parser written in
+mostly C89 with a tiny bit of C99, with a permissive license."
+
+LICENSE="ISC"
+LICENSE_SPDX="SPDX-License-Identifier: ISC"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	local out status=0
+	out=$(verbose ./obudump.exe) || status=$?
+	echo "${out}"
+	[[ ${status} -eq 1 && "${out}" == *"Usage: "* ]]
+}
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	obuparse
+	libobuparse2
+	libobuparse-devel
+"
+obuparse_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libobuparse2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+libobuparse_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+obuparse_SUMMARY="${SUMMARY} (utilities)"
+libobuparse2_SUMMARY="${SUMMARY} (runtime)"
+libobuparse_devel_SUMMARY="${SUMMARY} (development)"

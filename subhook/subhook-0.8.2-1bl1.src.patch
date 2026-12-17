@@ -1,0 +1,77 @@
+--- origsrc/subhook-0.8.2/CMakeLists.txt	2020-12-25 14:24:59.000000000 +0000
++++ src/subhook-0.8.2/CMakeLists.txt	2026-12-17 10:14:43.263845800 +0000
+@@ -47,6 +47,9 @@ if(SUBHOOK_STATIC)
+   add_library(subhook STATIC ${SUBHOOK_HEADERS} ${SUBHOOK_SOURCES})
+ else()
+   add_library(subhook SHARED ${SUBHOOK_HEADERS} ${SUBHOOK_SOURCES})
++  if(CYGWIN)
++    set_target_properties(subhook PROPERTIES SOVERSION 0)
++  endif()
+ endif()
+ 
+ include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+@@ -96,3 +99,19 @@ if(BUILD_TESTING AND SUBHOOK_TESTS)
+   enable_testing()
+   add_subdirectory(tests)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/subhook.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: subhook
++Description: Simple hooking library for C/C++
++Version: ${SUBHOOK_VERSION}
++Libs: -L\${libdir} -lsubhook
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/subhook.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/subhook-0.8.2/subhook.h	2020-12-25 14:24:59.000000000 +0000
++++ src/subhook-0.8.2/subhook.h	2026-12-17 10:14:43.263845800 +0000
+@@ -39,10 +39,11 @@
+   #error Unsupported architecture
+ #endif
+ 
+-#if defined _WIN32 || defined __CYGWIN__
++#if defined _WIN32
+   #define SUBHOOK_WINDOWS
+ #elif defined __linux__ || defined __APPLE__ \
+-   || defined __FreeBSD__ || defined __OpenBSD__ || defined __NetBSD__
++   || defined __FreeBSD__ || defined __OpenBSD__ || defined __NetBSD__ \
++   || defined __CYGWIN__
+   #define SUBHOOK_UNIX
+ #else
+   #error Unsupported operating system
+@@ -74,7 +75,7 @@
+ #endif
+ 
+ #if !defined SUBHOOK_EXPORT
+-  #if defined SUBHOOK_WINDOWS
++  #if defined SUBHOOK_WINDOWS || defined(__CYGWIN__)
+     #if defined SUBHOOK_IMPLEMENTATION
+       #define SUBHOOK_EXPORT SUBHOOK_EXTERN __declspec(dllexport)
+     #else
+--- origsrc/subhook-0.8.2/tests/CMakeLists.txt	2020-12-25 14:24:59.000000000 +0000
++++ src/subhook-0.8.2/tests/CMakeLists.txt	2026-12-17 10:14:43.265873300 +0000
+@@ -8,7 +8,7 @@ endif()
+ 
+ set(asm_file foo_${BITS}.asm)
+ if(CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT SUBHOOK_FORCE_32BIT)
+-  if(WIN32)
++  if(WIN32 OR CYGWIN)
+     set(asm_file foo_64_win.asm)
+   elseif(UNIX)
+     set(asm_file foo_64_unix.asm)
+@@ -19,7 +19,7 @@ if(NOT asm_obj_file)
+   set(asm_obj_file ${asm_file}.obj)
+ endif()
+ 
+-if(WIN32)
++if(WIN32 OR CYGWIN)
+   set(asm_format "win${BITS}")
+ elseif(APPLE)
+   set(asm_format "macho${BITS}")

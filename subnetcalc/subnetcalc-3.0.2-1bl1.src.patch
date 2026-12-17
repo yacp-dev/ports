@@ -1,6 +1,6 @@
---- origsrc/subnetcalc-3.0.1/CMakeLists.txt	2026-12-07 13:04:00.000000000 +0000
-+++ src/subnetcalc-3.0.1/CMakeLists.txt	2026-12-10 09:43:49.564905700 +0000
-@@ -111,7 +111,7 @@ ENDIF()
+--- origsrc/subnetcalc-3.0.2/CMakeLists.txt	2026-12-12 21:28:31.000000000 +0000
++++ src/subnetcalc-3.0.2/CMakeLists.txt	2026-12-17 08:03:41.124881200 +0000
+@@ -113,7 +113,7 @@ ENDIF()
  #### OS-DEPENDENT                                                        ####
  #############################################################################
  
@@ -9,9 +9,9 @@
     MESSAGE(STATUS "${CMAKE_SYSTEM_NAME} supported")
  ELSEIF (CMAKE_SYSTEM_NAME MATCHES "FreeBSD")
     MESSAGE(STATUS "${CMAKE_SYSTEM_NAME} supported")
---- origsrc/subnetcalc-3.0.1/src/tools.cc	2026-12-07 08:25:58.000000000 +0000
-+++ src/subnetcalc-3.0.1/src/tools.cc	2026-12-10 09:43:49.564905700 +0000
-@@ -439,6 +439,14 @@ static bool resolveNameToAddress(const c
+--- origsrc/subnetcalc-3.0.2/src/tools.cc	2026-12-10 17:03:53.000000000 +0000
++++ src/subnetcalc-3.0.2/src/tools.cc	2026-12-17 08:03:41.124881200 +0000
+@@ -446,6 +446,14 @@ static bool resolveNameToAddress(const c
  #ifdef AI_IDN
     hints.ai_flags    = AI_IDN;
  #endif
@@ -26,7 +26,7 @@
  
     struct addrinfo* resList = nullptr;
     if((getaddrinfo(targetHost, nullptr, &hints, &resList) != 0) || (resList == nullptr)) {
-@@ -457,6 +465,13 @@ static bool resolveNameToAddress(const c
+@@ -464,6 +472,13 @@ static bool resolveNameToAddress(const c
        }
     }
  

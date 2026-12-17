@@ -1,0 +1,60 @@
+HOMEPAGE="https://github.com/PolyClipping/Clipper2"
+SRC_URI="https://github.com/PolyClipping/Clipper2/archive/refs/tags/Clipper2_${PV}.tar.gz"
+SRC_DIR="Clipper2-Clipper2_${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Polygon clipping and offsetting library"
+DESCRIPTION="The Clipper2 library performs intersection, union, difference and
+XOR boolean operations on both simple and complex polygons. It also performs
+polygon offsetting."
+
+LICENSE="BSL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: BSL-1.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gmock-devel
+	gtest-devel
+"
+
+inherit cmake
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCLIPPER2_EXAMPLES:BOOL=OFF
+	-DUSE_EXTERNAL_GTEST:BOOL=ON
+"
+
+src_compile()
+{
+	CYGCMAKE_SOURCE=${S}/CPP
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	cygcmake
+	cygninja
+}
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	clipper2
+	libclipper2_3
+	libclipper2-devel
+"
+clipper2_CONTENTS="
+	usr/share
+"
+libclipper2_3_CONTENTS="
+	usr/bin/cyg*-3.dll
+"
+libclipper2_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+clipper2_SUMMARY="${SUMMARY} (licensing & readmes)"
+libclipper2_3_SUMMARY="${SUMMARY} (runtime)"
+libclipper2_devel_SUMMARY="${SUMMARY} (development)"

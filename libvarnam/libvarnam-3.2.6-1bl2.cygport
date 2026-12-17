@@ -1,0 +1,96 @@
+HOMEPAGE="https://github.com/varnamproject/${PN}"
+SRC_URI="
+	https://github.com/varnamproject/${PN}/archive/v${PV}.tar.gz
+	https://rubygems.org/downloads/ffi-1.17.4.gem
+"
+
+CATEGORY="Libs"
+SUMMARY="Open source, cross platform transliterator for Indian languages"
+DESCRIPTION="libvarnam is a cross platform, self learning, open source library
+which support transliteration and reverse transliteration for Indian
+languages. At the core is a C shared library providing algorithms and patterns
+for transliteration. libvarnam has a simple learning module built-in which can
+learn words to improve the transliteration experience."
+
+LICENSE="MPL-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND BSD-1-Clause AND LicenseRef-Frontier-Artistic"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND BSD-1-Clause AND LicenseRef-Frontier-Artistic"
+LICENSE_URI="LICENSE.txt"
+
+BUILD_REQUIRES="
+	check
+	libffi-devel
+	libsqlite3-devel
+	make
+	ruby
+	ruby-devel
+"
+
+CYGCMAKE_ARGS="
+	-DEMBED_SQLITE:BOOL=OFF
+	-DBUILD_TESTS:BOOL=ON
+	-DBUILD_EXAMPLES:BOOL=ON
+	-DBUILD_TOOLS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+inherit cmake
+
+src_compile()
+{
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	cygcmake
+	cygninja
+
+	# varnamc needs the ffi gem to compile the scheme files
+	verbose gem install --local --no-document --install-dir ${B}/gems \
+		${DISTDIR}/ffi-1.17.4.gem -- --enable-system-libffi
+	verbose ln -fs ${S}/varnamc ${S}/varnamruby.rb ${S}/schemes .
+	GEM_PATH=${B}/gems cygninja vst
+}
+
+src_test()
+{
+	cd ${B}
+	mkdir -p tests/output
+	# upstream runs the tests in the source tree, next to these
+	verbose ln -sfn ${S}/schemes ${S}/tests/testdata ${S}/tests/test_output_cleanup.rb \
+		${S}/tests/initialization.c tests/
+	export GEM_PATH=${B}/gems
+	ninja_test
+}
+
+DOCS="
+	CHANGELOG
+"
+
+DIFF_EXCLUDES="
+	*.vst
+"
+
+PKG_IGNORE="
+	usr/lib/libvarnamstatic.a
+	usr/lib/pkgconfig/varnamstatic.pc
+"
+
+PKG_NAMES="
+	libvarnam
+	libvarnam3
+	libvarnam-devel
+"
+libvarnam_CONTENTS="
+	usr/bin/varnamc
+	usr/lib/*.rb
+	usr/share
+"
+libvarnam3_CONTENTS="
+	usr/bin/cyg*-3.dll
+"
+libvarnam_devel_CONTENTS="
+	usr/include
+	usr/lib/libvarnam.dll.a
+	usr/lib/pkgconfig/varnam.pc
+"
+libvarnam_SUMMARY="${SUMMARY} (licensing & readmes)"
+libvarnam3_SUMMARY="${SUMMARY} (runtime)"
+libvarnam_devel_SUMMARY="${SUMMARY} (development)"

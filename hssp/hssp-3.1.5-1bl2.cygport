@@ -1,0 +1,48 @@
+HOMEPAGE="https://github.com/cmbi/${PN}"
+SRC_URI="https://github.com/cmbi/${PN}/archive/${PV}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="Create DSSP and HSSP files"
+DESCRIPTION="The source code for building the mkhssp and hsspconv programs is
+bundled in the hssp project. The mkhssp executable creates stockholm files with
+hssp annotations in them. The hsspconv executable converts stockholm to the
+original hssp format."
+
+LICENSE="BSL-1.0 AND GPL-3.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: BSL-1.0 AND GPL-3.0-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libbz2-devel
+	zlib-devel
+"
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	lndirs
+	cygconf
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./test_conv.exe
+	verbose ./test_fasta.exe
+	verbose ./test_readpdb.exe
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	verbose rm -f ${D}/usr/bin/test_conv.exe ${D}/usr/bin/test_fasta.exe ${D}/usr/bin/test_readpdb.exe
+}
+
+DOCS="
+	LICENSE_1_0.txt
+"

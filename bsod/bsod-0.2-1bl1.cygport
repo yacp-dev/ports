@@ -1,0 +1,41 @@
+HOMEPAGE="https://github.com/folkertvanheusden/bsod"
+SRC_URI="https://github.com/folkertvanheusden/bsod/archive/refs/tags/v0.2.tar.gz"
+
+CATEGORY="Games"
+SUMMARY="Windows XP blue screen of death simulator"
+DESCRIPTION="bsod simulates the Windows XP blue screen of death in a terminal.
+It shows a random STOP error code, driver file name and memory addresses, and
+exits when a key is pressed."
+
+LICENSE="LicenseRef-Public-Domain"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-Public-Domain"
+LICENSE_URI="README.md"
+
+BUILD_REQUIRES="
+	libncurses-devel
+	util-linux
+"
+
+DOCS="
+	README.md
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	printf 'q\n' | TERM=xterm verbose timeout 30 script -qec ./bsod.exe /dev/null |
+		grep -a 'A problem has been detected'
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

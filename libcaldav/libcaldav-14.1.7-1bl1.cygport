@@ -1,0 +1,72 @@
+HOMEPAGE="https://scm.trinitydesktop.org/gitea/TDE/libcaldav"
+SRC_URI="https://mirror.ppa.trinitydesktop.org/trinity/releases/R${PV}/main/dependencies/libcaldav-trinity-${PV}.tar.xz
+	https://mirror.ppa.trinitydesktop.org/trinity/releases/R${PV}/main/dependencies/tde-cmake-trinity-${PV}.tar.xz"
+SRC_DIR="libcaldav-trinity-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Client library adding support for the CalDAV protocol (rfc4791)"
+DESCRIPTION="A client library adding support for the CalDAV protocol (rfc4791).
+The intension is to have a library which fully implements the protocol so that
+anybody with relative ease can add CalDAV support to there application."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libcurl-devel
+	libglib2.0-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_CALDAV_TEST:BOOL=ON
+	-DBUILD_UNITTEST:BOOL=ON
+"
+
+DOCS="
+	test/ics
+"
+
+src_compile()
+{
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	cygcmake -DCMAKE_MODULE_PATH:PATH=${srcdir}/tde-cmake-trinity-${PV}/modules
+	cygninja
+}
+
+src_test()
+{
+	cd ${B}/test/src
+	PATH=${B}/src:${PATH} verbose ./caldav-test.exe -h
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	# Keep the name of the program shipped by the previous packages.
+	verbose mv ${D}/usr/bin/unittest.exe ${D}/usr/bin/caldav-unittest.exe
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libcaldav_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libcaldav0_CONTENTS="
+	usr/bin/cygcaldav-0.dll
+"
+libcaldav_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libcaldav_SUMMARY="${SUMMARY} (utilities)"
+libcaldav0_SUMMARY="${SUMMARY} (runtime)"
+libcaldav_devel_SUMMARY="${SUMMARY} (development)"

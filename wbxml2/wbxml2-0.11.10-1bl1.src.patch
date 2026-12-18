@@ -1,0 +1,33 @@
+--- origsrc/libwbxml-libwbxml-0.11.10/src/wbxml_charset.c	2024-06-17 18:37:15.000000000 +0000
++++ src/libwbxml-libwbxml-0.11.10/src/wbxml_charset.c	2026-12-18 08:52:25.206552800 +0000
+@@ -35,6 +35,7 @@
+ 
+ #include "wbxml_charset.h"
+ #include "wbxml_internals.h"
++#include "wbxml_config_internals.h"
+ 
+ /* Structures */
+ 
+@@ -200,12 +201,16 @@ WBXML_DECLARE(WBXMLError) wbxml_charset_
+         inbuf_pos = in_buf;
+         inbuf_ref = (WB_TINY **__restrict__) &inbuf_pos;
+     
+-        /* Convert ! */
+-        (void) iconv(cd,
+-                     inbuf_ref,
+-                     (size_t*)io_bytes,
+-                     &tmp_buf,
+-                     (size_t*)&tmp_len_left);
++        /* Convert ! (iconv takes size_t, which is wider than WB_ULONG) */
++        {
++            size_t in_left  = *io_bytes;
++            size_t out_left = tmp_len_left;
++
++            (void) iconv(cd, inbuf_ref, &in_left, &tmp_buf, &out_left);
++
++            *io_bytes    = (WB_ULONG) in_left;
++            tmp_len_left = (WB_ULONG) out_left;
++        }
+ 
+         /** @todo Check errno (but it doesn't seems to work on windows) */
+ 

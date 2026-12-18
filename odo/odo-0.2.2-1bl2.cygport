@@ -3,11 +3,15 @@ SRC_URI="https://github.com/atomicobject/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Utils"
 SUMMARY="Atomic odometer"
-DESCRIPTION="odo atomically updates a count in a file, which will be created if not
-present. The count is text-formatted (e.g. '00012345\\n'), and will be
+DESCRIPTION="odo atomically updates a count in a file, which will be created if
+not present. The count is text-formatted (e.g. '00012345\\n'), and will be
 accurately incremented or reset even when multiple processes attempt to change
 the counter at the same time. (It uses memory mapping and atomic
 compare-and-swap operations to eliminate race conditions.)"
+
+LICENSE="ISC"
+LICENSE_SPDX="SPDX-License-Identifier: ISC"
+LICENSE_URI="https://spdx.org/licenses/ISC.txt"
 
 src_compile()
 {
@@ -28,3 +32,7 @@ src_install()
 	dobin ${PN}.exe
 	doman man/${PN}.1
 }
+
+DOCS="
+	README.md
+"

@@ -1,5 +1,5 @@
---- origsrc/cpmtools-2.24/Makefile.in	2023-01-31 04:32:25.000000000 +0900
-+++ src/cpmtools-2.24/Makefile.in	2023-03-25 11:08:34.882538400 +0900
+--- origsrc/cpmtools-2.24/Makefile.in	2026-11-04 21:46:02.000000000 +0000
++++ src/cpmtools-2.24/Makefile.in	2026-12-18 11:16:30.179143500 +0000
 @@ -41,29 +41,29 @@ all:		$(ALL)
  LibDsk/libdsk.a:
  		cd LibDsk && make
@@ -52,8 +52,8 @@
  
 -include .depend
 +include @srcdir@/.depend
---- origsrc/cpmtools-2.24/configure.in	2023-01-28 06:07:48.000000000 +0900
-+++ src/cpmtools-2.24/configure.in	2023-03-25 11:09:15.450575400 +0900
+--- origsrc/cpmtools-2.24/configure.in	2026-11-14 16:01:13.000000000 +0000
++++ src/cpmtools-2.24/configure.in	2026-12-18 11:16:30.179143500 +0000
 @@ -50,7 +50,7 @@ AC_CHECK_LIB(curses, printw, FSED_CPM=fs
  if test x"$FSED_CPM" = x""; then
    AC_CHECK_LIB(ncurses, printw, FSED_CPM=fsed.cpm LIBS="-lncurses $LIBS", FSED_CPM=)
@@ -63,19 +63,8 @@
      AC_CHECK_HEADERS(ncurses/ncurses.h,have_ncurses_ncurses_h=yes)
    fi
  fi
---- origsrc/cpmtools-2.24/cpm.5	2023-02-19 07:59:02.000000000 +0900
-+++ src/cpmtools-2.24/cpm.5	2023-03-25 11:15:25.387876000 +0900
-@@ -1,7 +1,7 @@
- .\" Believe it or not, reportedly there are nroffs which do not know \(en
- .if n .ds en -
- .if t .ds en \(en
--.TH CPM 5 "January 15, 2023" "CP/M tools" "File formats"
-+.TH CPM 5 "January 27, 2023" "CP/M tools" "File formats"
- .SH NAME \"{{{roff}}}\"{{{
- cpm \- CP/M disk and file system format
- .\"}}}
---- origsrc/cpmtools-2.24/cpmchattr.c	2023-01-17 04:24:54.000000000 +0900
-+++ src/cpmtools-2.24/cpmchattr.c	2023-03-25 11:09:47.142693900 +0900
+--- origsrc/cpmtools-2.24/cpmchattr.c	2023-01-16 19:24:54.000000000 +0000
++++ src/cpmtools-2.24/cpmchattr.c	2026-12-18 11:16:30.179143500 +0000
 @@ -2,11 +2,12 @@
  #include "config.h"
  
@@ -90,8 +79,8 @@
  #include "cpmfs.h"
  /*}}}*/
  
---- origsrc/cpmtools-2.24/cpmchmod.c	2023-01-17 04:24:54.000000000 +0900
-+++ src/cpmtools-2.24/cpmchmod.c	2023-03-25 11:10:08.804283700 +0900
+--- origsrc/cpmtools-2.24/cpmchmod.c	2023-01-16 19:24:54.000000000 +0000
++++ src/cpmtools-2.24/cpmchmod.c	2026-12-18 11:16:30.181151200 +0000
 @@ -3,11 +3,12 @@
  
  #include <ctype.h>
@@ -106,10 +95,10 @@
  #include "cpmfs.h"
  /*}}}*/
  
---- origsrc/cpmtools-2.24/cpmcp.c	2023-02-07 02:30:49.000000000 +0900
-+++ src/cpmtools-2.24/cpmcp.c	2023-03-25 11:10:27.377914800 +0900
-@@ -5,13 +5,14 @@
- #include <sys/types.h>
+--- origsrc/cpmtools-2.24/cpmcp.c	2023-05-12 11:05:45.000000000 +0000
++++ src/cpmtools-2.24/cpmcp.c	2026-12-18 11:16:30.181921700 +0000
+@@ -6,13 +6,14 @@
+ #include <assert.h>
  #include <ctype.h>
  #include <errno.h>
 +#include <fcntl.h>
@@ -124,8 +113,8 @@
  #include "cpmfs.h"
  #include "filename.h"
  /*}}}*/
---- origsrc/cpmtools-2.24/cpmfs.c	2023-02-19 07:57:54.000000000 +0900
-+++ src/cpmtools-2.24/cpmfs.c	2023-03-25 11:10:54.176602700 +0900
+--- origsrc/cpmtools-2.24/cpmfs.c	2026-11-14 15:30:03.000000000 +0000
++++ src/cpmtools-2.24/cpmfs.c	2026-12-18 11:16:30.183158100 +0000
 @@ -5,10 +5,13 @@
  #include <assert.h>
  #include <ctype.h>
@@ -140,8 +129,8 @@
  
  #include "cpmdir.h"
  #include "cpmfs.h"
---- origsrc/cpmtools-2.24/cpmfs.h	2023-01-28 05:51:56.000000000 +0900
-+++ src/cpmtools-2.24/cpmfs.h	2023-03-25 11:28:39.543341600 +0900
+--- origsrc/cpmtools-2.24/cpmfs.h	2023-06-26 07:42:46.000000000 +0000
++++ src/cpmtools-2.24/cpmfs.h	2026-12-18 11:16:30.183928100 +0000
 @@ -5,6 +5,9 @@
  extern "C" {
  #endif
@@ -152,8 +141,8 @@
  #include "device.h"
  
  /* CP/M file attributes */
---- origsrc/cpmtools-2.24/cpmls.c	2023-01-17 04:24:54.000000000 +0900
-+++ src/cpmtools-2.24/cpmls.c	2023-03-25 11:11:30.505287900 +0900
+--- origsrc/cpmtools-2.24/cpmls.c	2023-08-14 07:42:14.000000000 +0000
++++ src/cpmtools-2.24/cpmls.c	2026-12-18 11:16:30.183928100 +0000
 @@ -3,12 +3,13 @@
  
  #include <ctype.h>
@@ -169,8 +158,8 @@
  #include "cpmfs.h"
  /*}}}*/
  
---- origsrc/cpmtools-2.24/cpmrm.c	2023-01-17 04:24:54.000000000 +0900
-+++ src/cpmtools-2.24/cpmrm.c	2023-03-25 11:11:46.330909000 +0900
+--- origsrc/cpmtools-2.24/cpmrm.c	2023-01-16 19:24:54.000000000 +0000
++++ src/cpmtools-2.24/cpmrm.c	2026-12-18 11:16:30.185164700 +0000
 @@ -3,11 +3,12 @@
  
  #include <ctype.h>
@@ -185,8 +174,8 @@
  #include "cpmfs.h"
  /*}}}*/
  
---- origsrc/cpmtools-2.24/device.h	2023-01-17 04:24:54.000000000 +0900
-+++ src/cpmtools-2.24/device.h	2023-03-25 11:12:11.861087000 +0900
+--- origsrc/cpmtools-2.24/device.h	2023-01-16 19:24:54.000000000 +0000
++++ src/cpmtools-2.24/device.h	2026-12-18 11:16:30.185938900 +0000
 @@ -8,6 +8,12 @@
  #define CPMDRV_WINNT 2 /* Windows NT floppy drive accessed via CreateFile */
  #endif
@@ -200,19 +189,8 @@
  struct Device
  {
    int opened;
---- origsrc/cpmtools-2.24/diskdefs.5	2023-02-19 07:59:02.000000000 +0900
-+++ src/cpmtools-2.24/diskdefs.5	2023-03-25 11:15:35.569024700 +0900
-@@ -1,7 +1,7 @@
- .\" Believe it or not, reportedly there are nroffs which do not know \(en
- .if n .ds en -
- .if t .ds en \(en
--.TH DISKDEFS 5 "January 15, 2023" "CP/M tools" "File formats"
-+.TH DISKDEFS 5 "January 27, 2023" "CP/M tools" "File formats"
- .SH NAME \"{{{roff}}}\"{{{
- diskdefs \- CP/M disk and file system format definitions
- .\"}}}
---- origsrc/cpmtools-2.24/fsck.cpm.c	2023-01-28 05:45:02.000000000 +0900
-+++ src/cpmtools-2.24/fsck.cpm.c	2023-03-25 11:12:33.575197600 +0900
+--- origsrc/cpmtools-2.24/fsck.cpm.c	2026-11-04 21:44:26.000000000 +0000
++++ src/cpmtools-2.24/fsck.cpm.c	2026-12-18 11:16:30.185938900 +0000
 @@ -3,12 +3,13 @@
  
  #include <assert.h>
@@ -228,8 +206,8 @@
  #include "cpmdir.h"
  #include "cpmfs.h"
  /*}}}*/
---- origsrc/cpmtools-2.24/fsed.cpm.c	2023-01-26 21:03:03.000000000 +0900
-+++ src/cpmtools-2.24/fsed.cpm.c	2023-03-25 11:12:51.218182300 +0900
+--- origsrc/cpmtools-2.24/fsed.cpm.c	2026-11-14 15:57:47.000000000 +0000
++++ src/cpmtools-2.24/fsed.cpm.c	2026-12-18 11:16:30.187172600 +0000
 @@ -4,13 +4,14 @@
  #include <assert.h>
  #include <ctype.h>
@@ -246,8 +224,8 @@
  #include "term.h"
  /*}}}*/
  
---- origsrc/cpmtools-2.24/mkfs.cpm.c	2023-01-17 04:24:54.000000000 +0900
-+++ src/cpmtools-2.24/mkfs.cpm.c	2023-03-25 11:13:15.345870900 +0900
+--- origsrc/cpmtools-2.24/mkfs.cpm.c	2026-11-14 15:53:10.000000000 +0000
++++ src/cpmtools-2.24/mkfs.cpm.c	2026-12-18 11:16:30.187946100 +0000
 @@ -3,12 +3,14 @@
  
  #include <ctype.h>

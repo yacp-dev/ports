@@ -1,0 +1,28 @@
+--- origsrc/qodem-1.0.1/source/netclient.c	2021-02-15 05:44:56.000000000 +0000
++++ src/qodem-1.0.1/source/netclient.c	2026-12-18 00:43:13.365354600 +0000
+@@ -496,7 +496,7 @@ static Q_BOOL upnp_init() {
+      */
+     device_list = upnpDiscover(2000, NULL, NULL, 0, 0, 2, NULL);
+ #    else
+-#      if (MINIUPNPC_API_VERSION == 17)
++#      if (MINIUPNPC_API_VERSION >= 17)
+     /*
+      * Version 17
+      *
+@@ -516,8 +516,16 @@ static Q_BOOL upnp_init() {
+ 
+     if (device_list != NULL) {
+ 
++#if defined(MINIUPNPC_API_VERSION) && (MINIUPNPC_API_VERSION >= 18)
++        /*
++         * Version 18 added the WAN address arguments.
++         */
++        rc = UPNP_GetValidIGD(device_list, &upnp_urls, &upnp_igd_datas,
++                              local_host, sizeof(local_host), NULL, 0);
++#else
+         rc = UPNP_GetValidIGD(device_list, &upnp_urls, &upnp_igd_datas,
+                               local_host, sizeof(local_host));
++#endif
+ 
+         switch (rc) {
+ 

@@ -1,0 +1,37 @@
+HOMEPAGE="https://${PN}.sourceforge.io/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+
+CATEGORY="Comm"
+SUMMARY="Terminal emulator and communications package"
+DESCRIPTION="Qodem is an open-source re-implementation of the Qmodem(tm)
+shareware communications package, updated for more modern uses."
+
+LICENSE="CC0-1.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: CC0-1.0 AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libminiupnpc-devel
+	libncurses-devel
+	libSDL-devel
+"
+
+CYGCONF_ARGS="
+	--disable-gpm
+"
+
+src_test()
+{
+	cd ${B}
+	# --version exits with EXIT_VERSION (2), not 0
+	local out status=0
+	out=$(verbose ./${PN}.exe --version) || status=$?
+	printf '%s\n' "${out}"
+	[ ${status} -eq 2 ] && grep -q "qodem version ${PV}" <<< "${out}"
+}
+
+DOCS="
+	FILE_ID.DIZ
+	docs/*.txt
+	docs/*.md
+"

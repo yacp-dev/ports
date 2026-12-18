@@ -1,5 +1,8 @@
 HOMEPAGE="https://github.com/mcpcpc/${PN}"
 SRC_URI="https://github.com/mcpcpc/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://github.com/mcpcpc/kfc/commit/5c8017255c976ca47bd027dda76df3e07010f667.patch
+"
 
 CATEGORY="Utils"
 SUMMARY="Terminal-emulator color palette setter written in POSIX C99"
@@ -14,6 +17,12 @@ src_compile()
 	cd ${B}
 	lndirs
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./kfc.exe -v
 }
 
 src_install()

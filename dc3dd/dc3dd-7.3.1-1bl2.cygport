@@ -1,0 +1,68 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.zip"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/dc3dd/raw/cd90f6abcf82461e646b21d0e44ef53ebe33ee58/f/dc3dd-01_automake.patch
+	https://src.fedoraproject.org/rpms/dc3dd/raw/cd90f6abcf82461e646b21d0e44ef53ebe33ee58/f/dc3dd-configure-c99.patch
+	https://sources.debian.org/data/main/d/dc3dd/7.3.1-4/debian/patches/FTBFS-with-gcc-15.patch
+"
+
+CATEGORY="Security"
+SUMMARY="dd program useful for computer forensics"
+DESCRIPTION="dc3dd is a patched version of GNU dd to include a number of
+features useful for computer forensics."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext-devel
+	perl-Locale-gettext
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	chmod u+x build-aux/git-version-gen
+	echo "${PV}" > .version
+}
+
+DIFF_EXCLUDES="
+	config.hin
+"
+
+PKG_IGNORE="
+	usr/lib/charset.alias	
+"
+# Upstream's tests are not part of "make check".  The device tests need root
+# and real drives.  ref-pat.img is not in the source archive: generate it.
+src_test()
+{
+	cd ${B}
+	cp -r ${S}/tests .
+	mkdir -p ${B}/../test_data/reference_images
+	perl -e 'print "AABBCCDD" x (12345 * 64)' > ${B}/../test_data/reference_images/ref-pat.img
+
+	cd ${B}/tests
+	# A mismatch does not always reach the script's exit status.
+	bash ./test-hashing.sh | tee test-hashing.log
+	if grep mismatch test-hashing.log
+	then
+		return 1
+	fi
+	# The interrupt tests need an input that is still being copied after 1s;
+	# 221 MB is not on a fast machine.
+	sed -i 's/^REF_FILE_SECTORS=452767$/REF_FILE_SECTORS=1811068/' test-file-imaging.sh
+	# Without hashing even that is done within 1s: interrupt a longer input.
+	sed -i 's|if="$INPUT_FILE" of="$OUTPUT_FILE" log="$LOG" &|if="/dev/zero" cnt="20000000" of="$OUTPUT_FILE" log="$LOG" \&|' test-file-imaging.sh
+	bash ./test-file-imaging.sh
+}
+
+PKG_NAMES="
+	${PN}
+"
+dc3dd_CONTENTS="
+	usr/bin
+	usr/share
+"

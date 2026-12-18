@@ -1,0 +1,54 @@
+--- origsrc/libcaldav-trinity-14.1.7/src/CMakeLists.txt	2026-02-26 01:48:21.000000000 +0000
++++ src/libcaldav-trinity-14.1.7/src/CMakeLists.txt	2026-12-18 06:31:47.665722900 +0000
+@@ -32,23 +32,15 @@ tde_add_library( caldav SHARED
+       ${CURL_LIBRARIES}
+       
+    VERSION 0.0.6
+-
+-  DESTINATION ${LIB_INSTALL_DIR}
+ )
+ 
+-
+-if( BUILD_CALDAV_TEST OR BUILD_UNITTEST )
+-##### caldav (static)
+-
+-tde_add_library( caldav STATIC
+-
+-  SOURCES
+-        ${_SRC}
+-   LINK
+-      ${GTHREAD_LIBRARIES}
+-      ${CURL_LIBRARIES}
++# DLL to bin, import library to lib.
++install( TARGETS caldav-shared
++  RUNTIME DESTINATION ${BIN_INSTALL_DIR}
++  LIBRARY DESTINATION ${LIB_INSTALL_DIR}
++  ARCHIVE DESTINATION ${LIB_INSTALL_DIR}
+ )
+-endif()
++
+ 
+ 
+ #### pkg-config
+--- origsrc/libcaldav-trinity-14.1.7/test/src/CMakeLists.txt	2026-02-26 01:48:21.000000000 +0000
++++ src/libcaldav-trinity-14.1.7/test/src/CMakeLists.txt	2026-12-18 06:31:47.666740700 +0000
+@@ -14,7 +14,7 @@ tde_add_executable( caldav-test
+   SOURCES
+         caldav-test.c
+   LINK
+-     caldav-static
++     caldav-shared
+  
+   DESTINATION ${BIN_INSTALL_DIR}
+ )
+--- origsrc/libcaldav-trinity-14.1.7/test/unittest/CMakeLists.txt	2026-02-26 01:48:21.000000000 +0000
++++ src/libcaldav-trinity-14.1.7/test/unittest/CMakeLists.txt	2026-12-18 06:31:47.667263000 +0000
+@@ -14,7 +14,7 @@ tde_add_executable( unittest
+   SOURCES
+         libunit.c
+   LINK
+-     caldav-static
++     caldav-shared
+ 
+   DESTINATION ${BIN_INSTALL_DIR}
+ )

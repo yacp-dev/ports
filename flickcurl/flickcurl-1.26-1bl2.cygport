@@ -1,0 +1,59 @@
+HOMEPAGE="https://librdf.org/${PN}/"
+SRC_URI="https://download.dajobe.org/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/f/flickcurl/1.26-9/debian/patches/oauth_request_fix.diff
+	https://sources.debian.org/data/main/f/flickcurl/1.26-9/debian/patches/0001-Make-form-use-free-api-saner-and-prevent-double-free.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/4a6f32064d6c347562cd5675643758a0f79e5e56/media-libs/flickcurl/files/flickcurl-1.26-c99-configure.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/4a6f32064d6c347562cd5675643758a0f79e5e56/media-libs/flickcurl/files/flickcurl-1.26-c99.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Library for the Flickr API"
+DESCRIPTION="Flickcurl is a C library for the Flickr API, handling creating the
+requests, signing, token management, calling the API, marshalling request
+parameters and decoding responses. It uses libcurl to call the REST web service
+and libxml2 to manipulate the XML responses. Flickcurl supports all of the API
+(see Flickcurl API coverage for details) including the functions for photo/video
+uploading, browsing, searching, adding and editing comments, groups, notes,
+photosets, categories, activity, blogs, favorites, places, tags, machine tags,
+institutions, pandas and photo/video metadata. It also includes a program
+flickrdf to turn photo metadata, tags, machine tags and places into an RDF
+triples description."
+
+LICENSE="(LGPL-2.1-or-later OR GPL-2.0-or-later OR Apache-2.0) AND Unlicense"
+LICENSE_SPDX="SPDX-License-Identifier: (LGPL-2.1-or-later OR GPL-2.0-or-later OR Apache-2.0) AND Unlicense"
+LICENSE_URI="LICENSE.html"
+
+BUILD_REQUIRES="
+	libcurl-devel
+	libraptor2-devel
+"
+
+DOCS="
+	LICENSE-2.0.txt
+	LICENSE.html
+"
+
+PKG_NAMES="
+	flickcurl
+	libflickcurl0
+	libflickcurl-devel
+"
+flickcurl_CONTENTS="
+	usr/bin/*.exe
+	usr/share/doc
+	usr/share/man/man1/${PN}.1*
+	usr/share/man/man1/flickrdf.1*
+"
+libflickcurl0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libflickcurl_devel_CONTENTS="
+	usr/bin/${PN}-config
+	usr/include
+	usr/lib
+	usr/share/man/man1/${PN}-config.1*
+"
+flickcurl_SUMMARY="${SUMMARY} (utilities)"
+libflickcurl0_SUMMARY="${SUMMARY} (runtime)"
+libflickcurl_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,22 +1,35 @@
 HOMEPAGE="https://github.com/vitalif/${PN}2"
 SRC_URI="https://github.com/vitalif/${PN}2/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://github.com/vitalif/grive2/commit/3cf1c058a3e61deb370dde36024a106a213ab2c6.patch
+	https://github.com/vitalif/grive2/commit/5c8e87ee9a201123bbab30e1a238f7e67fa9ff0a.patch
+	https://github.com/vitalif/grive2/commit/d679c5731f700bb1e8dd25fd1fc466b3069c7364.patch
+"
 SRC_DIR="${PN}2-${PV}"
 
 CATEGORY="Net"
 SUMMARY="Open source Linux client for Google Drive"
-DESCRIPTION="Grive can be considered still beta quality. It simply downloads all the files
-in your Google Drive into the current directory."
+DESCRIPTION="Grive can be considered still beta quality. It simply downloads all
+the files in your Google Drive into the current directory."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libboost-devel libcurl-devel libexpat-devel libgcrypt-devel libyajl-devel"
+BUILD_REQUIRES="
+	cppunit
+	libboost-devel
+	libcurl-devel
+	libexpat-devel
+	libgcrypt-devel
+	libyajl-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE -DPOLLRDHUP=0"
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 inherit cmake
@@ -47,7 +60,7 @@ grive_CONTENTS="
 	usr/share
 "
 libgrive0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-0.dll
 "
 libgrive_devel_CONTENTS="
 	usr/include

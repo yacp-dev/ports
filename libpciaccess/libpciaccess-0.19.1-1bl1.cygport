@@ -4,11 +4,11 @@ SRC_DIR="${PN}-${P}"
 
 CATEGORY="X11"
 SUMMARY="Generic PCI access library"
-DESCRIPTION="libpciaccess is a library for portable PCI access routines across multiple
-operating systems."
+DESCRIPTION="libpciaccess is a library for portable PCI access routines across
+multiple operating systems."
 
-LICENSE="X11"
-LICENSE_SPDX="SPDX-License-Identifier: X11"
+LICENSE="MIT AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND ISC"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
@@ -16,6 +16,18 @@ BUILD_REQUIRES="
 "
 
 inherit meson
+
+src_test()
+{
+	cd ${S}/_build.${CHOST}
+	export PATH=${S}/_build.${CHOST}/src:${PATH}
+
+	# with an unknown option it prints its usage and exits 2
+	local out status=0
+	out=$(verbose ./scanpci/scanpci.exe -h 2>&1) || status=$?
+	echo "${out}"
+	[[ ${status} == 2 && ${out} == *"usage: "*"[-v]"* ]]
+}
 
 src_install()
 {

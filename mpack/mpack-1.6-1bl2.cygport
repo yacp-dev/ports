@@ -1,0 +1,40 @@
+HOMEPAGE="https://web.archive.org/web/20190220145801/ftp.andrew.cmu.edu/pub/${PN}/"
+SRC_URI="https://ftp.gwdg.de/pub/misc/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/mpack/866b5cc1f39745c1503b82cb7adf69a7ab96b413/mpack-tmp.patch
+	https://raw.githubusercontent.com/pld-linux/mpack/866b5cc1f39745c1503b82cb7adf69a7ab96b413/mpack-prototypes.patch
+	https://raw.githubusercontent.com/pld-linux/mpack/866b5cc1f39745c1503b82cb7adf69a7ab96b413/mpack-perms.patch
+	https://raw.githubusercontent.com/pld-linux/mpack/866b5cc1f39745c1503b82cb7adf69a7ab96b413/mpack-md5-uint32.patch
+	https://raw.githubusercontent.com/pld-linux/mpack/866b5cc1f39745c1503b82cb7adf69a7ab96b413/mpack-disposition-filename.patch
+	https://sources.debian.org/data/main/m/mpack/1.6-19/debian/patches/04_fix-return-error-code.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="MIME mail packing and unpacking"
+DESCRIPTION="Mpack and munpack are utilities for encoding and decoding
+(respectively) binary files in MIME (Multipurpose Internet Mail
+Extensions) format mail messages.  For compatibility with older forms
+of transferring binary files, the munpack program can also decode
+messages in split-uuencoded format.  The Macintosh version can also
+decode messages in split-BinHex format."
+
+LICENSE="HPND-sell-variant AND metamail AND RSA-MD"
+LICENSE_SPDX="SPDX-License-Identifier: HPND-sell-variant AND metamail AND RSA-MD"
+LICENSE_URI="https://spdx.org/licenses/HPND-sell-variant.html"
+
+# K&R source: cygport passes -std=gnu23 (gcc 14), which rejects implicit declarations
+CFLAGS+=" -std=gnu89"
+
+DOCS="
+	README*
+"
+
+src_test()
+{
+	cd ${B}
+	printf 'hello mpack\n' > roundtrip.bin
+	verbose mkdir -p roundtrip
+	verbose ./mpack.exe -s test -o roundtrip.eml roundtrip.bin
+	verbose ./munpack.exe -C roundtrip ../roundtrip.eml
+	verbose cmp roundtrip.bin roundtrip/roundtrip.bin
+}

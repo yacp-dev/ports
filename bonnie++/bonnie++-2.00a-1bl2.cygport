@@ -1,0 +1,45 @@
+HOMEPAGE="https://doc.coker.com.au/projects/bonnie/"
+SRC_URI="https://www.coker.com.au/bonnie++/${P}.tgz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/bonnie++/raw/84cc957d457f2d7a8a48c64941029f1237dc26f1/f/bonnie++-2.00a-warnings.patch
+	https://src.fedoraproject.org/rpms/bonnie++/raw/84cc957d457f2d7a8a48c64941029f1237dc26f1/f/bonnie++-2.00a-security.patch
+	bonnie++-2.00a-cygwin-lfs.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Free software file system benchmarking tool"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-only"
+LICENSE_URI="https://spdx.org/licenses/GPL-2.0-only.html"
+
+DOCS="
+	changelog.txt
+	copyright.txt
+	credits.txt
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygautoreconf
+	cygconf
+	cygmake MORECFLAGS="${CXXFLAGS} -std=gnu++14"
+}
+
+src_test()
+{
+	cd ${B}
+	# a file over 2 GB checks large file support; the default is twice the RAM
+	verbose ./${PN}.exe -d . -s 2100 -r 1024 -n 1 -f
+}
+
+src_install()
+{
+	cd ${B}
+	dobin bon_csv2html bon_csv2txt generate_randfile
+	dosbin bonnie++ zcav getc_putc getc_putc_helper
+	doman bon_csv2html.1 bon_csv2txt.1 generate_randfile.1 bonnie++.8 zcav.8 getc_putc.8
+}

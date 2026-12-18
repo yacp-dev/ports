@@ -1,0 +1,11 @@
+--- origsrc/hashdeep-4.4/configure.ac	2015-04-01 00:12:52.000000000 +0000
++++ src/hashdeep-4.4/configure.ac	2026-12-18 06:34:36.441813400 +0000
+@@ -221,6 +221,8 @@ if test  x"$mingw" = x"yes";  then
+   CXXFLAGS="$CXXFLAGS -mthreads "
+   AC_DEFINE(HAVE_PTHREAD,1,[Defined to POSIX threads for mingw])
+ else
++  # The echo below prints this macro name literally.
++  m4_pattern_allow([^AX_PTHREAD$])
+   m4_include([m4/ax_pthread.m4])
+   AX_PTHREAD([
+     echo Using settings from [AX_PTHREAD] macro

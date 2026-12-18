@@ -1,0 +1,60 @@
+HOMEPAGE="https://github.com/jessek/${PN}"
+SRC_URI="https://github.com/jessek/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/h/hashdeep/4.4-7.1/debian/patches/0001-Fix-errors-found-by-clang.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Set of cross-platform tools to computer hashes"
+DESCRIPTION="This is md5deep, a set of cross-platform tools to computer hashes,
+or message digests, for any number of files while optionally recursively digging
+through the directory structure. It can also take a list of known hashes and
+display the filenames of input files whose hashes either do or do not match any
+of the known hashes. This version supports MD5, SHA-1, SHA-256, Tiger, and
+Whirlpool hashes."
+
+LICENSE="GPL-2.0-or-later AND LGPL-2.1-or-later AND BSL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND LGPL-2.1-or-later AND BSL-1.0"
+LICENSE_URI="COPYING"
+
+
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	# self-referential symlinks make cygport diff loop; no test reads them
+	verbose rm -rf tests/testfiles/symlinktest
+}
+
+src_test()
+{
+	# upstream's tests.sh needs a known good md5deep to compare against,
+	# so check the digests of "abc" instead
+	local md5=900150983cd24fb0d6963f7d28e17f72
+	local sha1=a9993e364706816aba3e25717850c26c9cd0d89d
+	local sha256=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+	local tiger=2aab1484e8c158f2bfb8c5ff41b57a525129131c957b5f93
+	local whirlpool=4e2448a4c6f486bb16b6562c73b4020bf3043e3a731bce721ae1b303d97e6d4c7181eebdb6c57e277d0e34957114cbd6c797fc9d95d8b582d225292076d4eef5
+	local out
+
+	cd ${B}/src
+	printf abc > abc.txt
+
+	check_digest()
+	{
+		local expected=$1
+		shift
+		echo "$*"
+		out=$("$@") || error "$* failed"
+		echo "${out}"
+		[[ ${out} == *"${expected}"* ]] || error "$*: expected ${expected}"
+	}
+
+	check_digest ${md5} ./md5deep.exe abc.txt
+	check_digest ${md5} ./md5deep.exe -Fm abc.txt
+	check_digest ${sha1} ./sha1deep.exe abc.txt
+	check_digest ${sha256} ./sha256deep.exe abc.txt
+	check_digest ${tiger} ./tigerdeep.exe abc.txt
+	check_digest ${whirlpool} ./whirlpooldeep.exe abc.txt
+	check_digest "3,${md5},${sha1},${sha256},${tiger},${whirlpool}," \
+		./hashdeep.exe -c md5,sha1,sha256,tiger,whirlpool abc.txt
+}

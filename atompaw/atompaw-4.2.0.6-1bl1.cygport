@@ -3,22 +3,39 @@ SRC_URI="https://users.wfu.edu/natalie/papers/pwpaw/${P}.tar.gz"
 
 CATEGORY="Science"
 SUMMARY="PAW dataset generator for 1st-principle simulations"
-DESCRIPTION="A Projector Augmented Wave (PAW) code for generating atom-centered functions."
+DESCRIPTION="A Projector Augmented Wave (PAW) code for generating atom-centered
+functions."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="liblapack-devel libxc-devel"
+BUILD_REQUIRES="
+	gcc-fortran
+	liblapack-devel
+	libxc-devel
+"
 
 CYGCONF_ARGS="
 	--enable-libxc
+"
+
+DOCS="
+	CHANGELOG
 "
 
 DIFF_EXCLUDES="
 	VERSION
 	pkginfo.f90
 "
+
+src_test()
+{
+	cd ${B}
+	verbose ./src/atompaw.exe < ${S}/example/Li/lda/Li.input > atompaw.log || { cat atompaw.log; return 1; }
+	cat atompaw.log
+	verbose grep "End atompaw" atompaw.log && verbose test -s Li.LDA-PW-paw.abinit
+}
 
 PKG_NAMES="
 	atompaw

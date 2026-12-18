@@ -4,29 +4,32 @@ VMime is a powerful C++ class library for working with RFC-822 and MIME
 messages and Internet messaging services like IMAP, POP or SMTP.
 
 Runtime requirements:
-  cygwin-3.4.6-1
-  libgcc1-11.3.0-1
-  libgnutls-devel-3.6.9-1
-  libgnutls30-3.6.9-1
-  libgsasl-devel-2.2.0-2
-  libgsasl18-2.2.0-2
-  libicu72-72.1-1
-  libstdc++6-11.3.0-1
-  libvmime-devel-0.9.2+git20220327-1bl2
-  libvmime1-0.9.2+git20220327-1bl2
-  pkg-config-1.9.4-1
+  cygwin-3.6.12-1
+  libgcc1-14.4.0-1
+  libgnutls-devel-3.8.14-1
+  libgnutls30-3.8.14-1
+  libgsasl-devel-2.2.4-1
+  libgsasl18-2.2.4-1
+  libicu-devel-76.1-2
+  libicu76-76.1-2
+  libidn2-devel-2.3.8-1
+  libidn2_0-2.3.8-1
+  libstdc++6-14.4.0-1
+  libvmime-devel-0.9.2+git20261218-1bl1
+  libvmime1-0.9.2+git20261218-1bl1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
-  binutils-2.40-1
-  cmake-3.23.2-1
-  cygport-0.36.1-1
-  gcc-core-11.3.0-1
-  gcc-g++-11.3.0-1
-  libgnutls-devel-3.6.9-1
-  libgsasl-devel-2.2.0-2
-  libicu-devel-72.1-1
-  ninja-1.11.1-1
+  binutils-2.47-1
+  cmake-4.4.5-1
+  cppunit-1.13.2-1
+  cygport-0.37.13-1
+  gcc-g++-14.4.0-1
+  libgnutls-devel-3.8.14-1
+  libgsasl-devel-2.2.4-1
+  libicu-devel-76.1-2
+  ninja-1.13.2-1
 
 Canonical website:
   https://www.vmime.org/
@@ -37,17 +40,17 @@ Canonical download:
 -------------------------------------------
 
 Build instructions:
-  1. unpack libvmime-0.9.2+git20220327-X-src.tar.xz
+  1. unpack libvmime-0.9.2+git20261218-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./libvmime-0.9.2+git20220327-X.cygport all
+        % cygport ./libvmime-0.9.2+git20261218-X.cygport all
 
 This will create:
-  /usr/src/libvmime-0.9.2+git20220327-X-src.tar.xz
-  /usr/src/libvmime-0.9.2+git20220327-X.tar.xz
-  /usr/src/libvmime1-0.9.2+git20220327-X.tar.xz
-  /usr/src/libvmime-devel-0.9.2+git20220327-X.tar.xz
+  /usr/src/libvmime-0.9.2+git20261218-X-src.tar.xz
+  /usr/src/libvmime-0.9.2+git20261218-X.tar.xz
+  /usr/src/libvmime1-0.9.2+git20261218-X.tar.xz
+  /usr/src/libvmime-devel-0.9.2+git20261218-X.tar.xz
 
 -------------------------------------------
 
@@ -247,6 +250,8 @@ Files included in the binary package:
   /usr/include/vmime/security/digest/messageDigest.hpp
   /usr/include/vmime/security/digest/messageDigestFactory.hpp
   /usr/include/vmime/security/digest/sha1/sha1MessageDigest.hpp
+  /usr/include/vmime/security/sasl/OAuth2SASLAuthenticator.hpp
+  /usr/include/vmime/security/sasl/OAuthBearerSASLMechanism.hpp
   /usr/include/vmime/security/sasl/SASLAuthenticator.hpp
   /usr/include/vmime/security/sasl/SASLContext.hpp
   /usr/include/vmime/security/sasl/SASLMechanism.hpp
@@ -255,8 +260,10 @@ Files included in the binary package:
   /usr/include/vmime/security/sasl/SASLSocket.hpp
   /usr/include/vmime/security/sasl/XOAuth2SASLAuthenticator.hpp
   /usr/include/vmime/security/sasl/XOAuth2SASLMechanism.hpp
-  /usr/include/vmime/security/sasl/builtinSASLMechanism.hpp
   /usr/include/vmime/security/sasl/defaultSASLAuthenticator.hpp
+  /usr/include/vmime/security/sasl/gsasl/SASLMechanism_GSASL.hpp
+  /usr/include/vmime/security/sasl/loginSASLMechanism.hpp
+  /usr/include/vmime/security/sasl/plainSASLMechanism.hpp
   /usr/include/vmime/streamContentHandler.hpp
   /usr/include/vmime/stringContentHandler.hpp
   /usr/include/vmime/text.hpp
@@ -265,6 +272,11 @@ Files included in the binary package:
   /usr/include/vmime/types.hpp
   /usr/include/vmime/utility/childProcess.hpp
   /usr/include/vmime/utility/datetimeUtils.hpp
+  /usr/include/vmime/utility/details/bufferedOutputStream.hpp
+  /usr/include/vmime/utility/details/classicIStringStream.hpp
+  /usr/include/vmime/utility/details/classicOStringStream.hpp
+  /usr/include/vmime/utility/details/countingOutputStream.hpp
+  /usr/include/vmime/utility/details/lineBreakCheckingOutputStream.hpp
   /usr/include/vmime/utility/encoder/b64Encoder.hpp
   /usr/include/vmime/utility/encoder/binaryEncoder.hpp
   /usr/include/vmime/utility/encoder/eightBitEncoder.hpp
@@ -276,6 +288,7 @@ Files included in the binary package:
   /usr/include/vmime/utility/encoder/uuEncoder.hpp
   /usr/include/vmime/utility/file.hpp
   /usr/include/vmime/utility/filteredStream.hpp
+  /usr/include/vmime/utility/idna.hpp
   /usr/include/vmime/utility/inputStream.hpp
   /usr/include/vmime/utility/inputStreamAdapter.hpp
   /usr/include/vmime/utility/inputStreamByteBufferAdapter.hpp
@@ -289,6 +302,7 @@ Files included in the binary package:
   /usr/include/vmime/utility/outputStreamStringAdapter.hpp
   /usr/include/vmime/utility/parserInputStreamAdapter.hpp
   /usr/include/vmime/utility/path.hpp
+  /usr/include/vmime/utility/prefixedInputStream.hpp
   /usr/include/vmime/utility/progressListener.hpp
   /usr/include/vmime/utility/random.hpp
   /usr/include/vmime/utility/seekableInputStream.hpp
@@ -298,12 +312,13 @@ Files included in the binary package:
   /usr/include/vmime/utility/stringUtils.hpp
   /usr/include/vmime/utility/sync/autoLock.hpp
   /usr/include/vmime/utility/sync/criticalSection.hpp
+  /usr/include/vmime/utility/uriReference.hpp
   /usr/include/vmime/utility/url.hpp
   /usr/include/vmime/utility/urlUtils.hpp
   /usr/include/vmime/vmime.hpp
   /usr/include/vmime/word.hpp
   /usr/include/vmime/wordEncoder.hpp
-  /usr/lib/cmake/vmime/vmime-config-release.cmake
+  /usr/lib/cmake/vmime/vmime-config-relwithdebinfo.cmake
   /usr/lib/cmake/vmime/vmime-config.cmake
   /usr/lib/libvmime.dll.a
   /usr/lib/pkgconfig/vmime.pc
@@ -311,6 +326,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 0.9.2+git20261218-1bl1 -----
+Version bump.
 
 ----- version 0.9.2+git20220327-1bl2 -----
 Rebuild for libicu

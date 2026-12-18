@@ -1,0 +1,68 @@
+HOMEPAGE="https://github.com/Wohlstand/${PN}"
+SRC_URI="https://github.com/Wohlstand/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="MIDI play library with OPN2 (YM2612) emulator"
+DESCRIPTION="libOPNMIDI is a free MIDI to WAV conversion library with OPN2
+(YM2612) emulation."
+
+LICENSE="GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND LGPL-2.1-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND BSL-1.0 AND MIT AND LicenseRef-fmgen"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND LGPL-2.1-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND BSL-1.0 AND MIT AND LicenseRef-fmgen"
+LICENSE_URI="LICENSE.GPL-3.txt"
+
+BUILD_REQUIRES="
+	libSDL2-devel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DMIDIPLAY_PREFER_SDL:BOOL=ON
+	-DWITH_DAC_UTIL:BOOL=ON
+	-DWITH_EXTRA_BANKS:BOOL=ON
+	-DWITH_MIDI2VGM:BOOL=ON
+	-DWITH_MIDIPLAY:BOOL=ON
+	-DWITH_UNIT_TESTS:BOOL=ON
+	-DWITH_WOPN2HPP:BOOL=ON
+	-DlibOPNMIDI_SHARED:BOOL=ON
+	-DlibOPNMIDI_STATIC:BOOL=OFF
+"
+
+src_test()
+{
+	cd ${B}
+	ninja_test
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	cd ${S}
+	newdoc src/chips/np2/LICENSE LICENSE.fmgen.txt
+	newdoc src/midiseq/LICENSE.txt LICENSE.midiseq.txt
+	newdoc src/models/LICENSE.txt LICENSE.models.txt
+	newdoc utils/midi2vgm/compact/LICENSE LICENSE.GPL-2.txt
+}
+
+PKG_NAMES="
+	libOPNMIDI
+	libOPNMIDI${PV[1]}
+	libOPNMIDI-devel
+"
+libOPNMIDI_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libOPNMIDI1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libOPNMIDI_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libOPNMIDI_SUMMARY="${SUMMARY} (licensing & readmes)"
+libOPNMIDI0_SUMMARY="${SUMMARY} (runtime)"
+libOPNMIDI_devel_SUMMARY="${SUMMARY} (development)"

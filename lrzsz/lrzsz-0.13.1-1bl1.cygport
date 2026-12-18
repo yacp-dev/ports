@@ -1,0 +1,37 @@
+HOMEPAGE="https://www.ohse.de/uwe/software/${PN}.html"
+SRC_URI="https://www.ohse.de/uwe/releases/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/l/lrzsz/0.13.1-1/debian/patches/02-rz-terminate-received-strings.diff
+	https://sources.debian.org/data/main/l/lrzsz/0.13.1-1/debian/patches/03-rz-junk-path-double-free.diff
+	https://sources.debian.org/data/main/l/lrzsz/0.13.1-1/debian/patches/lsz_manpage_default_typo.diff
+"
+
+CATEGORY="Net"
+SUMMARY="Tools for zmodem/xmodem/ymodem file transfer"
+DESCRIPTION="lrzsz is a unix communication package providing the XMODEM, YMODEM
+ZMODEM file transfer protocols."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext-devel
+"
+
+CYGCONF_ARGS="
+	--disable-Werror
+"
+
+src_test()
+{
+	cd ${B}
+	# check.lrzsz reads the man page from the build tree
+	verbose mkdir -p man
+	verbose cp ${S}/man/lsz.1 man/
+	cygmake vcheck
+}
+
+DIFF_EXCLUDES="
+	*.pot
+"

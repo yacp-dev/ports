@@ -1,0 +1,43 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${PN}-sdl-${PV}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/794061a3298b5716db015defa7b3e2c583b73980/games-emulation/dgen-sdl/files/dgen-sdl-1.33-AM_PROG_AR.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/794061a3298b5716db015defa7b3e2c583b73980/games-emulation/dgen-sdl/files/dgen-sdl-1.33-clang-c++11.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/794061a3298b5716db015defa7b3e2c583b73980/games-emulation/dgen-sdl/files/dgen-sdl-1.33-joystick.patch
+"
+SRC_DIR="${PN}-sdl-${PV}"
+
+CATEGORY="Games"
+SUMMARY="Sega Genesis / Mega Drive emulator"
+DESCRIPTION="DGen/SDL is a free, open source emulator for Sega Genesis/Mega
+Drive systems."
+
+LICENSE="BSD-3-Clause AND LGPL-2.1-or-later AND GPL-2.0-or-later AND LicenseRef-dgen"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND LGPL-2.1-or-later AND GPL-2.0-or-later AND LicenseRef-dgen"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libarchive-devel
+	libGL-devel
+	libSDL-devel
+	libGLU-devel
+"
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe -v
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cd ${S}
+	newdoc hqx/COPYING COPYING.hqx
+	newdoc scale2x/COPYING COPYING.scale2x
+	newdoc musa/readme.txt readme.musa
+	newdoc cz80/readme.txt readme.cz80
+	newdoc mz80/mz80.txt mz80.txt
+}

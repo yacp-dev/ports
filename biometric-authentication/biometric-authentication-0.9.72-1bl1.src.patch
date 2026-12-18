@@ -1,0 +1,106 @@
+--- origsrc/biometric-authentication-upstream-0.9.72/src/Makefile.am	2026-06-01 07:43:58.000000000 +0000
++++ src/biometric-authentication-upstream-0.9.72/src/Makefile.am	2026-12-18 06:19:47.975586400 +0000
+@@ -9,7 +9,7 @@ libexec_PROGRAMS = biometric-authenticat
+ 
+ COMM_CFS = -Wall -g -I$(top_srcdir)/src/lib
+ COMM_LIBS = -Llib -lbiometric
+-COMM_LDFS = -Wl,-z,now
++COMM_LDFS =
+ 
+ DOMAIN_NAME = -DDOMAIN_NAME=\""$(PACKAGE)"\"
+ LOCALEDIR_CFS = -DLOCALEDIR=\""$(localedir)"\"
+--- origsrc/biometric-authentication-upstream-0.9.72/src/drivers/community-multidevice/drivers/Makefile.am	2026-06-01 07:43:58.000000000 +0000
++++ src/biometric-authentication-upstream-0.9.72/src/drivers/community-multidevice/drivers/Makefile.am	2026-12-18 06:19:47.975586400 +0000
+@@ -36,7 +36,7 @@ COMM_INCLUDE = $(top_srcdir)/src/drivers
+ 	$(top_srcdir)/src/drivers/comunity_multidevice/driver_type.h \
+ 	$(NULL)
+ 
+-COMM_CFS = -Wall -g -o0 -shared -fpic \
++COMM_CFS = -Wall -g -shared -fpic \
+ 	-I$(top_srcdir)/src/lib/ -I$(top_srcdir)/src/drivers/community-multidevice/ \
+ 	$(LOCALEDIR_CFS) $(DOMAIN_NAME) \
+ 	$(LIBBIOMETRIC_CFLAGS) $(LIBFPRINT_CFLAGS) \
+@@ -44,7 +44,7 @@ COMM_CFS = -Wall -g -o0 -shared -fpic \
+ 	$(NULL)
+ 
+ COMM_LDFS = $(LIBFPRINT_LIBS) $(GLIB_2_LIBS) $(LIBUSB_1_LIBS) $(SQLITE3_LIBS) \
+-	../../../lib/libbiometric.la -module -avoid-version -Wl,-z,now \
++	../../../lib/libbiometric.la -module -avoid-version -no-undefined \
+ 	$(NULL)
+ 
+ upekts_la_SOURCES = $(COMM_SOURCES) upekts.c
+--- origsrc/biometric-authentication-upstream-0.9.72/src/lib/Makefile.am	2026-06-01 07:43:58.000000000 +0000
++++ src/biometric-authentication-upstream-0.9.72/src/lib/Makefile.am	2026-12-18 06:19:47.976821900 +0000
+@@ -18,7 +18,7 @@ DOMAIN_NAME = -DLIBBIOMETRIC_DOMAIN_NAME
+ LOCALEDIR_CFS = -DLOCALEDIR=\""$(localedir)"\"
+ 
+ COMM_CFS = -Wall -g $(LOCALEDIR_CFS) $(DOMAIN_NAME)
+-COMM_LDFS = -Wl,-z,now
++COMM_LDFS =
+ 
+ if HAS_BIO_DB_DIR
+ COMM_CFS += -DBIO_DB_DIR=$(BIO_DB_DIR)
+@@ -43,7 +43,7 @@ libbiometric_la_CFLAGS = $(COMM_CFS) $(U
+ 	$(GLIB_2_CFLAGS) $(GTK_3_CFLAGS) $(LIBUSB_1_CFLAGS) $(SQLITE3_CFLAGS) \
+ 	$(NULL)
+ 
+-libbiometric_la_LDFLAGS = $(COMM_LDFS) $(UUID_LDFLAGS) \
++libbiometric_la_LDFLAGS = -no-undefined $(COMM_LDFS) $(UUID_LDFLAGS) \
+ 	$(GLIB_2_LIBS) $(GTK_3_LIBS) $(LIBUSB_1_LIBS) $(SQLITE3_LIBS) \
+ 	$(NULL)
+ 
+--- origsrc/biometric-authentication-upstream-0.9.72/src/utils/biometric-auth-client/Makefile.am	2026-06-01 07:43:58.000000000 +0000
++++ src/biometric-authentication-upstream-0.9.72/src/utils/biometric-auth-client/Makefile.am	2026-12-18 06:19:47.977607700 +0000
+@@ -7,7 +7,7 @@ DOMAIN_NAME = $(PACKAGE)
+ LOCALEDIR = $(localedir)
+ 
+ biometric-auth-client:
+-	cp biometric-auth-client.in biometric-auth-client
++	cp $(srcdir)/biometric-auth-client.in biometric-auth-client
+ 	sed -i 's#BIO_DOMAIN_NAME#$(DOMAIN_NAME)#g' biometric-auth-client
+ 	sed -i 's#BIO_LOCALEDIR#$(LOCALEDIR)#g' biometric-auth-client
+ 	chmod a+x biometric-auth-client
+--- origsrc/biometric-authentication-upstream-0.9.72/src/utils/biometric-config-tool/Makefile.am	2026-06-01 07:43:58.000000000 +0000
++++ src/biometric-authentication-upstream-0.9.72/src/utils/biometric-config-tool/Makefile.am	2026-12-18 06:19:47.978831500 +0000
+@@ -6,7 +6,7 @@ DOMAIN_NAME_CFS = -DLIBBIOMETRIC_DOMAIN_
+ LOCALEDIR_CFS = -DLOCALEDIR=\""$(localedir)"\"
+ 
+ COMM_CFS = -Wall -g $(LOCALEDIR_CFS) $(DOMAIN_NAME_CFS) -I$(top_srcdir)/src/lib
+-COMM_LDFS = -Wl,-z,now
++COMM_LDFS =
+ 
+ biometric_config_tool_SOURCES = biometric-config-tool-main.c biometric-config-tool-main.h \
+ 	biometric-config-tool-add-driver.c biometric-config-tool-add-driver.h \
+--- origsrc/biometric-authentication-upstream-0.9.72/src/utils/biometric-device-discover/Makefile.am	2026-06-01 07:43:58.000000000 +0000
++++ src/biometric-authentication-upstream-0.9.72/src/utils/biometric-device-discover/Makefile.am	2026-12-18 06:19:47.979627900 +0000
+@@ -22,7 +22,7 @@ endif
+ 
+ biometric-device-discover:
+ 	sed 's|^discover_tools_dir.*$$|discover_tools_dir=$(discover_tools_dir)|g' \
+-		biometric-device-discover.in > biometric-device-discover
++		$(srcdir)/biometric-device-discover.in > biometric-device-discover
+ 	chmod a+x biometric-device-discover
+ 
+ clean-local:
+--- origsrc/biometric-authentication-upstream-0.9.72/src/utils/biometric-device-discover/biometric-device-discover.in	2026-06-01 07:43:58.000000000 +0000
++++ src/biometric-authentication-upstream-0.9.72/src/utils/biometric-device-discover/biometric-device-discover.in	2026-12-18 06:19:47.979627900 +0000
+@@ -100,7 +100,7 @@ for device_type in ${device_type_list};
+ 
+ 		if [ "${dev_node_list}X" != "X" ]; then
+ 			if [ ${write_flag} = "true" ]; then
+-				biometric-config-tool add-driver -f -d ${driver} /usr/lib/biometric-authentication/drivers/${driver}.so
++				biometric-config-tool add-driver -f -d ${driver} /usr/lib/biometric-authentication/drivers/${driver}.dll
+ 			fi
+ 
+ 			for dev_node in ${dev_node_list}; do
+--- origsrc/biometric-authentication-upstream-0.9.72/src/utils/biometric-device-discover/community-multidevice/Makefile.am	2026-06-01 07:43:58.000000000 +0000
++++ src/biometric-authentication-upstream-0.9.72/src/utils/biometric-device-discover/community-multidevice/Makefile.am	2026-12-18 06:19:47.980584300 +0000
+@@ -22,7 +22,7 @@ COMM_CFS = -Wall -g -fpic \
+ 	$(NULL)
+ 
+ COMM_LIBS = -L$(top_srcdir)/src/
+-COMM_LDFS = -Wl,-z,now
++COMM_LDFS =
+ 
+ community_multidevice_discover_tool_SOURCES = \
+ 	community_multidevice_discover_tool.c \

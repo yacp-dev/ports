@@ -1,0 +1,111 @@
+HOMEPAGE="https://gitee.com/openkylin/biometric-authentication"
+SRC_URI="https://gitee.com/openkylin/biometric-authentication/repository/archive/upstream/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/b/biometric-authentication/0.9.72-2/debian/patches/Fix-segfault-null-getenv.patch
+"
+SRC_DIR="${PN}-upstream-${PV}"
+
+CATEGORY="Security"
+SUMMARY="Biometric authentication framework"
+DESCRIPTION="A biometric identification framework. It provides a unified D-Bus
+interface for applications, used for various kinds of biometric identification
+and authentication."
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext-devel
+	intltool
+	libfprint2-devel
+	libglib2.0-devel
+	libgtk3-devel
+	libintl-devel
+	libpolkit-gobject1-devel
+	libsqlite3-devel
+	libusb1.0-devel
+	libuuid-devel
+"
+
+# windows.h, included by libusb.h, would redefine libuuid's uuid_t
+export CPPFLAGS="${CPPFLAGS} -DWIN32_LEAN_AND_MEAN"
+# the Makefiles don't link $(LIBINTL)
+export LIBS="-lintl"
+
+CYGCONF_ARGS="
+	--libexecdir=/usr/lib/${PN}
+	--with-bio-config-dir=/etc/biometric-auth
+	--with-bio-db-dir=/var/lib/biometric-auth/
+	--with-bio-db-name=biometric.db
+	--with-bio-driver-dir=/usr/lib/${PN}/drivers
+	--with-bio-extra-dir=/usr/lib/${PN}/drivers/extra
+"
+
+# upstream left AC_INIT at 0.9.62, which ends up in libbiometric.pc
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "/^AC_INIT/s/\[0\.9\.62\]/[${PV}]/" configure.ac
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	# systemd unit and SysV init script are Linux-only
+	verbose rm -rf ${D}/lib ${D}/etc/init.d
+	# needs the dbus and prettytable modules, not available for python 3.12
+	verbose rm -f ${D}/usr/bin/biometric-auth-client
+
+	# register the drivers, which the shipped configuration leaves out
+	local key=/etc/biometric-auth/key/community-multidevice-aes.key
+	local conf=${D}/etc/biometric-auth/biometric-drivers.conf
+	local dll name
+	for dll in ${D}/usr/lib/${PN}/drivers/*.dll
+	do
+		name=${dll##*/}
+		name=${name%.dll}
+		printf '\n[%s]\nEnable=true\nDriver=/usr/lib/%s/drivers/%s.dll\nAESKey=%s\n' \
+			${name} ${PN} ${name} ${key} >> ${conf}
+	done
+	make_etc_defaults /etc/biometric-auth/biometric-drivers.conf
+
+	# create a random key for the drivers on each system
+	dodir /etc/postinstall
+	cat > ${D}/etc/postinstall/${PN}-key.sh <<-EOF
+		#!/bin/sh
+		if [ ! -f ${key} ]
+		then
+			umask 077
+			install -d ${key%/*}
+			head -c 64 /dev/urandom | base64 -w 0 | head -c 32 > ${key}
+		fi
+	EOF
+	chmod 0755 ${D}/etc/postinstall/${PN}-key.sh
+}
+
+PKG_NAMES="
+	${PN}
+	libbiometric0
+	libbiometric-devel
+"
+biometric_authentication_CONTENTS="
+	etc
+	usr/bin/biometric-config-tool.exe
+	usr/bin/biometric-device-discover
+	usr/lib/${PN}
+	usr/share
+"
+libbiometric0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libbiometric_devel_CONTENTS="
+	usr/include
+	usr/lib/lib*.dll.a
+	usr/lib/pkgconfig
+"
+biometric_authentication_SUMMARY="${SUMMARY} (daemon and utilities)"
+libbiometric0_SUMMARY="${SUMMARY} (runtime)"
+libbiometric_devel_SUMMARY="${SUMMARY} (development)"

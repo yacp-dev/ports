@@ -1,31 +1,26 @@
---- origsrc/grive2-0.5.3/CMakeLists.txt	2022-11-09 18:45:14.000000000 +0900
-+++ src/grive2-0.5.3/CMakeLists.txt	2023-01-20 10:07:49.709374000 +0900
-@@ -25,3 +25,10 @@ endif( HAVE_SYSTEMD )
+--- origsrc/grive2-0.5.3/CMakeLists.txt	2022-11-09 09:45:14.000000000 +0000
++++ src/grive2-0.5.3/CMakeLists.txt	2026-12-18 08:37:03.567720500 +0000
+@@ -25,3 +25,18 @@ endif( HAVE_SYSTEMD )
  
  add_subdirectory( libgrive )
  add_subdirectory( grive )
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/grive.pc.in ${CMAKE_BINARY_DIR}/grive.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/grive.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/grive2-0.5.3/grive.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/grive2-0.5.3/grive.pc.in	2023-01-20 10:08:19.145138700 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/grive.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: grive
 +Description: Open source Linux client for Google Drive
-+Version: @GRIVE_VERSION@
-+Libs: -L${libdir} -lgrive
-+Cflags: -I${includedir}
---- origsrc/grive2-0.5.3/libgrive/CMakeLists.txt	2022-11-09 18:45:14.000000000 +0900
-+++ src/grive2-0.5.3/libgrive/CMakeLists.txt	2023-01-20 10:12:25.217728300 +0900
++Version: ${GRIVE_VERSION}
++Libs: -L\${libdir} -lgrive
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/grive.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/grive2-0.5.3/libgrive/CMakeLists.txt	2022-11-09 09:45:14.000000000 +0000
++++ src/grive2-0.5.3/libgrive/CMakeLists.txt	2026-12-18 08:37:03.569747400 +0000
 @@ -12,6 +12,7 @@ find_package(Iberty)
  
  find_package(PkgConfig)
@@ -100,8 +95,8 @@
  
  IF ( CPPUNIT_FOUND )
  	message("-- Building unitary tests along with the library and the binary")
---- origsrc/grive2-0.5.3/libgrive/src/xml/TreeBuilder.cc	2022-11-09 18:45:14.000000000 +0900
-+++ src/grive2-0.5.3/libgrive/src/xml/TreeBuilder.cc	2023-01-20 09:27:19.709736300 +0900
+--- origsrc/grive2-0.5.3/libgrive/src/xml/TreeBuilder.cc	2022-11-09 09:45:14.000000000 +0000
++++ src/grive2-0.5.3/libgrive/src/xml/TreeBuilder.cc	2026-12-18 08:37:03.569747400 +0000
 @@ -23,6 +23,7 @@
  #include "Node.hh"
  #include "util/log/Log.hh"

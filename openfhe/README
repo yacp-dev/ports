@@ -6,24 +6,24 @@ the secret key. OpenFHE is an open-source FHE library that includes efficient
 implementations of all common FHE schemes.
 
 Runtime requirements:
-  cygwin-3.4.6-1
-  libgcc1-11.3.0-1
-  libgomp1-11.3.0-1
-  libntl44-11.5.1-1
-  libopenfhe1-1.0.3-1bl1
-  libstdc++6-11.3.0-1
-  libtcmalloc4-2.10-1bl1
+  cygwin-3.6.12-1
+  libgcc1-14.4.0-1
+  libgomp1-14.4.0-1
+  libntl45-11.6.0-1
+  libopenfhe1-1.6.1-1bl1
+  libstdc++6-14.4.0-1
+  libtcmalloc4-2.19.3-1bl1
 
 Build requirements:
 (besides corresponding -devel packages)
-  binutils-2.40-1
-  cmake-3.23.2-1
-  cygport-0.36.1-1
-  gcc-core-11.3.0-1
-  gcc-g++-11.3.0-1
-  libntl-devel-11.5.1-1
-  libtcmalloc-devel-2.10-1bl1
-  ninja-1.11.1-1
+  binutils-2.47-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
+  gcc-core-14.4.0-1
+  gcc-g++-14.4.0-1
+  libntl-devel-11.6.0-1
+  libtcmalloc-devel-2.19.3-1bl1
+  ninja-1.13.2-1
 
 Canonical website:
   https://github.com/openfheorg/openfhe-development
@@ -34,17 +34,17 @@ Canonical download:
 -------------------------------------------
 
 Build instructions:
-  1. unpack openfhe-1.0.3-X-src.tar.xz
+  1. unpack openfhe-1.6.1-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./openfhe-1.0.3-X.cygport all
+        % cygport ./openfhe-1.6.1-X.cygport all
 
 This will create:
-  /usr/src/openfhe-1.0.3-X-src.tar.xz
-  /usr/src/openfhe-1.0.3-X.tar.xz
-  /usr/src/libopenfhe1-1.0.3-X.tar.xz
-  /usr/src/libopenfhe-devel-1.0.3-X.tar.xz
+  /usr/src/openfhe-1.6.1-X-src.tar.xz
+  /usr/src/openfhe-1.6.1-X.tar.xz
+  /usr/src/libopenfhe1-1.6.1-X.tar.xz
+  /usr/src/libopenfhe-devel-1.6.1-X.tar.xz
 
 -------------------------------------------
 
@@ -70,15 +70,23 @@ Files included in the binary package:
   /usr/include/openfhe/binfhe/lwe-ciphertext-fwd.h
   /usr/include/openfhe/binfhe/lwe-ciphertext.h
   /usr/include/openfhe/binfhe/lwe-cryptoparameters.h
+  /usr/include/openfhe/binfhe/lwe-keypair-fwd.h
+  /usr/include/openfhe/binfhe/lwe-keypair.h
   /usr/include/openfhe/binfhe/lwe-keyswitchkey-fwd.h
   /usr/include/openfhe/binfhe/lwe-keyswitchkey.h
+  /usr/include/openfhe/binfhe/lwe-keyswitchkey32.h
   /usr/include/openfhe/binfhe/lwe-pke.h
   /usr/include/openfhe/binfhe/lwe-privatekey-fwd.h
   /usr/include/openfhe/binfhe/lwe-privatekey.h
+  /usr/include/openfhe/binfhe/lwe-publickey-fwd.h
+  /usr/include/openfhe/binfhe/lwe-publickey.h
   /usr/include/openfhe/binfhe/rgsw-acc-cggi.h
+  /usr/include/openfhe/binfhe/rgsw-acc-common.h
   /usr/include/openfhe/binfhe/rgsw-acc-dm.h
+  /usr/include/openfhe/binfhe/rgsw-acc-lmkcdey.h
   /usr/include/openfhe/binfhe/rgsw-acc.h
   /usr/include/openfhe/binfhe/rgsw-acckey.h
+  /usr/include/openfhe/binfhe/rgsw-acckey32.h
   /usr/include/openfhe/binfhe/rgsw-cryptoparameters.h
   /usr/include/openfhe/binfhe/rgsw-evalkey.h
   /usr/include/openfhe/binfhe/rlwe-ciphertext.h
@@ -175,33 +183,42 @@ Files included in the binary package:
   /usr/include/openfhe/core/README.md
   /usr/include/openfhe/core/config_core.h
   /usr/include/openfhe/core/lattice/README.md
+  /usr/include/openfhe/core/lattice/constants-lattice.h
+  /usr/include/openfhe/core/lattice/dgsampling-impl.h
   /usr/include/openfhe/core/lattice/dgsampling.h
-  /usr/include/openfhe/core/lattice/elemparamfactory.h
-  /usr/include/openfhe/core/lattice/elemparams.h
+  /usr/include/openfhe/core/lattice/field2n-impl.h
   /usr/include/openfhe/core/lattice/field2n.h
   /usr/include/openfhe/core/lattice/hal/README.md
   /usr/include/openfhe/core/lattice/hal/dcrtpoly-interface.h
+  /usr/include/openfhe/core/lattice/hal/default/dcrtpoly-impl.h
   /usr/include/openfhe/core/lattice/hal/default/dcrtpoly.h
-  /usr/include/openfhe/core/lattice/hal/default/lat-backend-default.h
-  /usr/include/openfhe/core/lattice/ildcrtparams.h
+  /usr/include/openfhe/core/lattice/hal/default/ildcrtparams.h
+  /usr/include/openfhe/core/lattice/hal/default/ilparams.h
+  /usr/include/openfhe/core/lattice/hal/default/poly-impl.h
+  /usr/include/openfhe/core/lattice/hal/default/poly.h
+  /usr/include/openfhe/core/lattice/hal/elemparams.h
+  /usr/include/openfhe/core/lattice/hal/lat-backend.h
+  /usr/include/openfhe/core/lattice/hal/poly-interface.h
   /usr/include/openfhe/core/lattice/ilelement.h
-  /usr/include/openfhe/core/lattice/ilparams.h
   /usr/include/openfhe/core/lattice/lat-hal.h
-  /usr/include/openfhe/core/lattice/poly.h
+  /usr/include/openfhe/core/lattice/matrix-lattice-impl.h
   /usr/include/openfhe/core/lattice/stdlatticeparms.h
+  /usr/include/openfhe/core/lattice/trapdoor-impl.h
   /usr/include/openfhe/core/lattice/trapdoor.h
   /usr/include/openfhe/core/lattice/trapdoorparameters.h
   /usr/include/openfhe/core/math/README.md
   /usr/include/openfhe/core/math/SAMPLING_README.md
+  /usr/include/openfhe/core/math/binaryuniformgenerator-impl.h
   /usr/include/openfhe/core/math/binaryuniformgenerator.h
   /usr/include/openfhe/core/math/chebyshev.h
   /usr/include/openfhe/core/math/dftransform.h
+  /usr/include/openfhe/core/math/discretegaussiangenerator-impl.h
   /usr/include/openfhe/core/math/discretegaussiangenerator.h
   /usr/include/openfhe/core/math/discretegaussiangeneratorgeneric.h
+  /usr/include/openfhe/core/math/discreteuniformgenerator-impl.h
   /usr/include/openfhe/core/math/discreteuniformgenerator.h
   /usr/include/openfhe/core/math/distrgen.h
   /usr/include/openfhe/core/math/distributiongenerator.h
-  /usr/include/openfhe/core/math/hal.h
   /usr/include/openfhe/core/math/hal/basicint.h
   /usr/include/openfhe/core/math/hal/bigintbackend.h
   /usr/include/openfhe/core/math/hal/bigintdyn/backenddyn.h
@@ -220,7 +237,6 @@ Files included in the binary package:
   /usr/include/openfhe/core/math/hal/bigintntl/transformntl.h
   /usr/include/openfhe/core/math/hal/bigintntl/ubintntl.h
   /usr/include/openfhe/core/math/hal/integer.h
-  /usr/include/openfhe/core/math/hal/intnat/backendnat.h
   /usr/include/openfhe/core/math/hal/intnat/mubintvecnat.h
   /usr/include/openfhe/core/math/hal/intnat/transformnat-impl.h
   /usr/include/openfhe/core/math/hal/intnat/transformnat.h
@@ -228,40 +244,38 @@ Files included in the binary package:
   /usr/include/openfhe/core/math/hal/nativeintbackend.h
   /usr/include/openfhe/core/math/hal/transform.h
   /usr/include/openfhe/core/math/hal/vector.h
+  /usr/include/openfhe/core/math/hermite.h
+  /usr/include/openfhe/core/math/math-hal.h
   /usr/include/openfhe/core/math/math_backends.md
+  /usr/include/openfhe/core/math/matrix-impl.h
+  /usr/include/openfhe/core/math/matrix-utils.h
   /usr/include/openfhe/core/math/matrix.h
+  /usr/include/openfhe/core/math/matrixstrassen-impl.h
   /usr/include/openfhe/core/math/matrixstrassen.h
+  /usr/include/openfhe/core/math/nbtheory-impl.h
   /usr/include/openfhe/core/math/nbtheory.h
+  /usr/include/openfhe/core/math/ternaryuniformgenerator-impl.h
   /usr/include/openfhe/core/math/ternaryuniformgenerator.h
   /usr/include/openfhe/core/openfhecore.h
   /usr/include/openfhe/core/testdefs.h
   /usr/include/openfhe/core/utils/README.md
-  /usr/include/openfhe/core/utils/blockAllocator/README.md
-  /usr/include/openfhe/core/utils/blockAllocator/blockAllocator.h
-  /usr/include/openfhe/core/utils/blockAllocator/stl_allocator.h
-  /usr/include/openfhe/core/utils/blockAllocator/xallocator.h
-  /usr/include/openfhe/core/utils/blockAllocator/xlist.h
-  /usr/include/openfhe/core/utils/blockAllocator/xmap.h
-  /usr/include/openfhe/core/utils/blockAllocator/xqueue.h
-  /usr/include/openfhe/core/utils/blockAllocator/xset.h
-  /usr/include/openfhe/core/utils/blockAllocator/xsstream.h
-  /usr/include/openfhe/core/utils/blockAllocator/xstring.h
-  /usr/include/openfhe/core/utils/blockAllocator/xvector.h
   /usr/include/openfhe/core/utils/caller_info.h
   /usr/include/openfhe/core/utils/debug.h
   /usr/include/openfhe/core/utils/demangle.h
+  /usr/include/openfhe/core/utils/diagnostic_output.h
   /usr/include/openfhe/core/utils/exception.h
+  /usr/include/openfhe/core/utils/get-call-stack.h
   /usr/include/openfhe/core/utils/hashutil.h
   /usr/include/openfhe/core/utils/inttypes.h
   /usr/include/openfhe/core/utils/memory.h
   /usr/include/openfhe/core/utils/openfhebase64.h
   /usr/include/openfhe/core/utils/parallel.h
-  /usr/include/openfhe/core/utils/parmfactory.h
   /usr/include/openfhe/core/utils/prng/CPPLINT.cfg
   /usr/include/openfhe/core/utils/prng/README.md
   /usr/include/openfhe/core/utils/prng/blake2-impl.h
   /usr/include/openfhe/core/utils/prng/blake2.h
   /usr/include/openfhe/core/utils/prng/blake2engine.h
+  /usr/include/openfhe/core/utils/prng/prng.h
   /usr/include/openfhe/core/utils/serial.h
   /usr/include/openfhe/core/utils/serializable.h
   /usr/include/openfhe/core/utils/sertype.h
@@ -273,6 +287,7 @@ Files included in the binary package:
   /usr/include/openfhe/pke/ciphertext-fwd.h
   /usr/include/openfhe/pke/ciphertext-ser.h
   /usr/include/openfhe/pke/ciphertext.h
+  /usr/include/openfhe/pke/constants-defs.h
   /usr/include/openfhe/pke/constants.h
   /usr/include/openfhe/pke/cryptocontext-fwd.h
   /usr/include/openfhe/pke/cryptocontext-ser.h
@@ -322,9 +337,9 @@ Files included in the binary package:
   /usr/include/openfhe/pke/scheme/bfvrns/bfvrns-pre.h
   /usr/include/openfhe/pke/scheme/bfvrns/bfvrns-scheme.h
   /usr/include/openfhe/pke/scheme/bfvrns/bfvrns-ser.h
-  /usr/include/openfhe/pke/scheme/bfvrns/cryptocontext-bfvrns.h
-  /usr/include/openfhe/pke/scheme/bfvrns/cryptocontextparams-bfvrns.h
   /usr/include/openfhe/pke/scheme/bfvrns/gen-cryptocontext-bfvrns-internal.h
+  /usr/include/openfhe/pke/scheme/bfvrns/gen-cryptocontext-bfvrns-params.h
+  /usr/include/openfhe/pke/scheme/bfvrns/gen-cryptocontext-bfvrns.h
   /usr/include/openfhe/pke/scheme/bgvrns/bgvrns-advancedshe.h
   /usr/include/openfhe/pke/scheme/bgvrns/bgvrns-cryptoparameters.h
   /usr/include/openfhe/pke/scheme/bgvrns/bgvrns-fhe.h
@@ -335,9 +350,9 @@ Files included in the binary package:
   /usr/include/openfhe/pke/scheme/bgvrns/bgvrns-pre.h
   /usr/include/openfhe/pke/scheme/bgvrns/bgvrns-scheme.h
   /usr/include/openfhe/pke/scheme/bgvrns/bgvrns-ser.h
-  /usr/include/openfhe/pke/scheme/bgvrns/cryptocontext-bgvrns.h
-  /usr/include/openfhe/pke/scheme/bgvrns/cryptocontextparams-bgvrns.h
   /usr/include/openfhe/pke/scheme/bgvrns/gen-cryptocontext-bgvrns-internal.h
+  /usr/include/openfhe/pke/scheme/bgvrns/gen-cryptocontext-bgvrns-params.h
+  /usr/include/openfhe/pke/scheme/bgvrns/gen-cryptocontext-bgvrns.h
   /usr/include/openfhe/pke/scheme/ckksrns/README.md
   /usr/include/openfhe/pke/scheme/ckksrns/ckksrns-advancedshe.h
   /usr/include/openfhe/pke/scheme/ckksrns/ckksrns-cryptoparameters.h
@@ -348,14 +363,17 @@ Files included in the binary package:
   /usr/include/openfhe/pke/scheme/ckksrns/ckksrns-pke.h
   /usr/include/openfhe/pke/scheme/ckksrns/ckksrns-pre.h
   /usr/include/openfhe/pke/scheme/ckksrns/ckksrns-scheme.h
+  /usr/include/openfhe/pke/scheme/ckksrns/ckksrns-schemeswitching.h
   /usr/include/openfhe/pke/scheme/ckksrns/ckksrns-ser.h
   /usr/include/openfhe/pke/scheme/ckksrns/ckksrns-utils.h
-  /usr/include/openfhe/pke/scheme/ckksrns/cryptocontext-ckksrns.h
-  /usr/include/openfhe/pke/scheme/ckksrns/cryptocontextparams-ckksrns.h
   /usr/include/openfhe/pke/scheme/ckksrns/gen-cryptocontext-ckksrns-internal.h
-  /usr/include/openfhe/pke/scheme/cryptocontextparams-base.h
-  /usr/include/openfhe/pke/scheme/cryptocontextparams-defaults.h
+  /usr/include/openfhe/pke/scheme/ckksrns/gen-cryptocontext-ckksrns-params.h
+  /usr/include/openfhe/pke/scheme/ckksrns/gen-cryptocontext-ckksrns.h
+  /usr/include/openfhe/pke/scheme/gen-cryptocontext-params-defaults.h
+  /usr/include/openfhe/pke/scheme/gen-cryptocontext-params-validation.h
+  /usr/include/openfhe/pke/scheme/gen-cryptocontext-params.h
   /usr/include/openfhe/pke/scheme/scheme-id.h
+  /usr/include/openfhe/pke/scheme/scheme-swch-params.h
   /usr/include/openfhe/pke/scheme/scheme-utils.h
   /usr/include/openfhe/pke/schemebase/base-advancedshe.h
   /usr/include/openfhe/pke/schemebase/base-cryptoparameters.h
@@ -369,19 +387,31 @@ Files included in the binary package:
   /usr/include/openfhe/pke/schemebase/base-ser.h
   /usr/include/openfhe/pke/schemebase/decrypt-result.h
   /usr/include/openfhe/pke/schemebase/rlwe-cryptoparameters.h
+  /usr/include/openfhe/pke/schemelet/rlwe-mp.h
   /usr/include/openfhe/pke/schemerns/rns-advancedshe.h
   /usr/include/openfhe/pke/schemerns/rns-cryptoparameters.h
   /usr/include/openfhe/pke/schemerns/rns-fhe.h
   /usr/include/openfhe/pke/schemerns/rns-leveledshe.h
+  /usr/include/openfhe/pke/schemerns/rns-modulus-limits.h
   /usr/include/openfhe/pke/schemerns/rns-multiparty.h
   /usr/include/openfhe/pke/schemerns/rns-parametergeneration.h
   /usr/include/openfhe/pke/schemerns/rns-pke.h
   /usr/include/openfhe/pke/schemerns/rns-pre.h
   /usr/include/openfhe/pke/schemerns/rns-scheme.h
   /usr/include/openfhe/pke/schemerns/rns-ser.h
+  /usr/include/openfhe/pke/unittest/utils/BaseTestCase.h
+  /usr/include/openfhe/pke/unittest/utils/UnitTestCCParams.h
+  /usr/include/openfhe/pke/unittest/utils/UnitTestCryptoContext.h
+  /usr/include/openfhe/pke/unittest/utils/UnitTestException.h
+  /usr/include/openfhe/pke/unittest/utils/UnitTestMetadataTest.h
+  /usr/include/openfhe/pke/unittest/utils/UnitTestMetadataTestSer.h
+  /usr/include/openfhe/pke/unittest/utils/UnitTestReadCSVData.h
+  /usr/include/openfhe/pke/unittest/utils/UnitTestSer.h
+  /usr/include/openfhe/pke/unittest/utils/UnitTestUtils.h
+  /usr/include/openfhe/pke/unittest/utils/schemeswitching-data-serializer.h
   /usr/lib/cmake/OpenFHE/OpenFHEConfig.cmake
   /usr/lib/cmake/OpenFHE/OpenFHEConfigVersion.cmake
-  /usr/lib/cmake/OpenFHE/OpenFHETargets-release.cmake
+  /usr/lib/cmake/OpenFHE/OpenFHETargets-relwithdebinfo.cmake
   /usr/lib/cmake/OpenFHE/OpenFHETargets.cmake
   /usr/lib/libOPENFHEbinfhe.dll.a
   /usr/lib/libOPENFHEcore.dll.a
@@ -390,6 +420,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 1.6.1-1bl1 -----
+Version bump.
 
 ----- version 1.0.3-1bl1 -----
 Initial release by fd0 <https://github.com/fd00/>

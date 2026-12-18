@@ -1,5 +1,6 @@
 HOMEPAGE="https://github.com/Wyatt915/${PN}"
 GIT_URI="https://github.com/Wyatt915/${PN}.git"
+GIT_REV="0b1b92be657f45bd3418e1c0f02b7215699c0586"
 
 CATEGORY="Utils"
 SUMMARY="Cozy fireplace in your terminal"
@@ -9,7 +10,9 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libncurses-devel"
+BUILD_REQUIRES="
+	libncurses-devel
+"
 
 inherit git
 
@@ -17,7 +20,13 @@ src_compile()
 {
 	cd ${B}
 	lndirs
-	cygmake
+	cygmake CFLAGS="${CFLAGS}"
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe -h
 }
 
 src_install()

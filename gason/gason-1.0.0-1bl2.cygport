@@ -3,13 +3,17 @@ SRC_URI="https://github.com/vivkin/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Lightweight and fast JSON parser for C++"
-DESCRIPTION="gason is new version of vjson parser. It's still very fast and have very
-simple interface. Completly new api, different internal representation and
-using new C++ standard features explains why parser get a new name."
+DESCRIPTION="gason is new version of vjson parser. It's still very fast and have
+very simple interface. Completly new api, different internal representation
+and using new C++ standard features explains why parser get a new name."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	rapidjson-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
@@ -18,12 +22,15 @@ inherit cmake
 CYGCMAKE_ARGS="
 	-DSOVERSION:STRING=0
 	-DVERSION:STRING=${PV}
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 src_test()
 {
 	cd ${B}
-	./test-suite.exe
+	# test-suite.exe exits 0 even when tests fail
+	./test-suite.exe 2>&1 | tee test-suite.log
+	grep -q "^ALL TESTS PASSED" test-suite.log
 }
 
 PKG_NAMES="
@@ -35,7 +42,7 @@ gason_CONTENTS="
 	usr/share
 "
 libgason0_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-0.dll
 "
 libgason_devel_CONTENTS="
 	usr/include

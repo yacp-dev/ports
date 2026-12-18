@@ -12,13 +12,20 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="License.md"
 
-BUILD_REQUIRES="Catch2"
+BUILD_REQUIRES="
+	libCatch2-devel
+"
 
 inherit meson
 
 CYGMESON_ARGS="
-	-Dwith-benchmarks=true
+	-Dwith-benchmarks=false
 	-Dwith-tests=true
+"
+
+DOCS="
+	License.md
+	Readme.md
 "
 
 PKG_NAMES="
@@ -30,7 +37,7 @@ libdna_CONTENTS="
 	usr/share/doc
 "
 libdna0_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-0.dll
 "
 libdna_devel_CONTENTS="
 	usr/include

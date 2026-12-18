@@ -3,14 +3,20 @@ SRC_URI="https://github.com/kstrauser/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Database"
 SUMMARY="Converter of XBase/FoxPro tables to PostgreSQL"
-DESCRIPTION="PgDBF is a program for converting XBase databases - particularly FoxPro tables
-with memo files - into a format that PostgreSQL can directly import."
+DESCRIPTION="PgDBF is a program for converting XBase databases - particularly
+FoxPro tables with memo files - into a format that PostgreSQL can directly
+import."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libiconv-devel"
+BUILD_REQUIRES="
+	gettext-devel
+	libiconv-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 src_test()
 {

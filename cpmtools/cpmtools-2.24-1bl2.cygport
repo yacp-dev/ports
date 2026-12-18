@@ -1,0 +1,50 @@
+HOMEPAGE="https://www.moria.de/~michael/${PN}/"
+SRC_URI="https://www.moria.de/~michael/${PN}/files/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/c/cpmtools/2.23-7/debian/patches/man-page-typos.diff
+"
+
+CATEGORY="Utils"
+SUMMARY="Tools to access CP/M file systems"
+DESCRIPTION="This package allows to access CP/M file systems similar to the
+well-known mtools package, which accesses MSDOS file systems. I use it for file
+exchange with a Z80-PC simulator, but it works on floppy devices as well."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libdsk-devel
+	libncurses-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -I."
+
+CYGCONF_ARGS="
+	--with-libdsk=/usr
+"
+
+src_install()
+{
+	cd ${B}
+	dobin *.exe
+	doman *.[15]
+	insinto /usr/share
+	doins ${S}/diskdefs
+}
+
+src_test()
+{
+	cd ${B}
+	ln -fs ${S}/badfs ${S}/diskdefs .
+	# fsck.test ignores every exit status, so check that fsck.cpm really ran
+	cygmake fsck.test 2>&1 | tee fsck.log
+	! grep -q "could be opened" fsck.log
+}
+
+DIFF_EXCLUDES="
+	*.1
+	*.5
+	install-sh
+"

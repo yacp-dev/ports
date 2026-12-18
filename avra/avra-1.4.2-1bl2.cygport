@@ -1,0 +1,31 @@
+HOMEPAGE="https://github.com/Ro5bert/${PN}"
+SRC_URI="https://github.com/Ro5bert/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/avra/raw/2557cd7cf0a2399ab42cc434a360bd45ce891a52/f/avra-1.4.2-fixes.patch
+"
+
+CATEGORY="Devel"
+SUMMARY="Assembler for the Atmel AVR microcontroller family"
+DESCRIPTION="AVRA is an assembler for Atmel AVR microcontrollers, and it is
+almost compatible with Atmel's own assembler, AVRASM32. AVRA is written in C99."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake PREFIX=/usr
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall PREFIX=/usr
+}
+
+DOCS="
+	*.md
+"

@@ -1,0 +1,68 @@
+HOMEPAGE="https://github.com/libwbxml/libwbxml"
+SRC_URI="https://github.com/libwbxml/libwbxml/archive/refs/tags/libwbxml-${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/libwbxml/raw/bf3db8ef1aa39a014abc82003524b737c41a88f7/f/libwbxml-0.11.10-Fix-installing-CMake-configuration-files.patch
+	https://src.fedoraproject.org/rpms/libwbxml/raw/bf3db8ef1aa39a014abc82003524b737c41a88f7/f/libwbxml-0.11.10-Use-GNUInstallDirs-for-defining-installation-directo.patch
+"
+SRC_DIR="libwbxml-libwbxml-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="WBXML parsing and encoding library"
+DESCRIPTION="The WBXML Library (libwbxml) contains a library and its associated
+tools to parse, encode and handle WBXML documents. The WBXML format is a binary
+representation of XML, defined by the Wap Forum, and used to reduce bandwidth
+in mobile communications."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="GNU-LGPL"
+
+BUILD_REQUIRES="
+	check
+	libexpat-devel
+	libiconv-devel
+	pkg-config
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DENABLE_INSTALL_DOC:BOOL=OFF
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
+
+DOCS="
+	BUGS
+	COPYING
+	ChangeLog
+	GNU-LGPL
+	README
+	References
+	THANKS
+	TODO
+"
+
+PKG_NAMES="
+	wbxml2
+	libwbxml2_1
+	libwbxml2-devel
+"
+wbxml2_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libwbxml2_1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libwbxml2_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+wbxml2_SUMMARY="${SUMMARY} (licensing & readmes)"
+libwbxml2_1_SUMMARY="${SUMMARY} (runtime)"
+libwbxml2_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,31 @@
+Enable large file support on Cygwin, where off_t is 64 bit and
+off64_t/open64/lseek64 (used by the configure test) do not exist.
+
+--- a/port.h.in
++++ b/port.h.in
+@@ -9,6 +9,16 @@
+ #ifndef _LARGEFILE64_SOURCE
+ @large_file@
+ #endif
++#ifdef __CYGWIN__
++/* off_t is always 64 bit and there are no *64 functions. */
++#include <fcntl.h>
++#ifndef _LARGEFILE64_SOURCE
++#define _LARGEFILE64_SOURCE
++#endif
++#ifndef O_LARGEFILE
++#define O_LARGEFILE 0
++#endif
++#endif
+ #ifdef _LARGEFILE64_SOURCE
+ #define OFF_T_PRINTF "%lld"
+ #else
+@@ -23,7 +33,7 @@
+ // UNIX here
+ typedef struct timeval TIMEVAL_TYPE;
+ 
+-#ifdef _LARGEFILE64_SOURCE
++#if defined(_LARGEFILE64_SOURCE) && !defined(__CYGWIN__)
+ #define OFF_TYPE off64_t
+ #define file_lseek lseek64
+ #define file_creat creat64

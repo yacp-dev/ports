@@ -1,0 +1,24 @@
+--- origsrc/treecc-0.3.10/Makefile.am	2007-01-22 06:58:42.000000000 +0000
++++ src/treecc-0.3.10/Makefile.am	2026-12-18 07:09:05.172673400 +0000
+@@ -47,7 +47,7 @@ SKELETON_FILES = $(top_srcdir)/etc/c_ske
+ 				 $(top_srcdir)/etc/cpp_gc_skel.cc
+ 
+ skels.c: $(SKELETON_FILES) mkskel-sh
+-	$(SHELL) mkskel-sh $(SKELETON_FILES) >skels.c
++	$(SHELL) $(srcdir)/mkskel-sh $(SKELETON_FILES) >skels.c
+ 
+ CLEANFILES = skels.c
+ 
+--- origsrc/treecc-0.3.10/configure.in	2007-03-02 19:09:09.000000000 +0000
++++ src/treecc-0.3.10/configure.in	2026-12-18 07:09:05.172673400 +0000
+@@ -8,10 +8,6 @@ AM_MAINTAINER_MODE
+ dnl Turn off the cygwin library if building for Win32.
+ AC_MSG_CHECKING([if building for some Win32 platform])
+ case "$host" in
+-	*-*-mingw*|*-*-cygwin*)
+-		platform_win32=yes
+-		CC="gcc -mno-cygwin"
+-		;;
+ 	*-*-mingw*)
+ 		platform_win32=yes
+ 		;;

@@ -4,22 +4,25 @@ GIT_TAG="v${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Open-Source Fully Homomorphic Encryption Library"
-DESCRIPTION="Fully Homomorphic Encryption (FHE) is a powerful cryptographic primitive that
-enables performing computations over encrypted data without having access to
-the secret key. OpenFHE is an open-source FHE library that includes efficient
-implementations of all common FHE schemes."
+DESCRIPTION="Fully Homomorphic Encryption (FHE) is a powerful cryptographic
+primitive that enables performing computations over encrypted data without
+having access to the secret key. OpenFHE is an open-source FHE library that
+includes efficient implementations of all common FHE schemes."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND BSD-3-Clause AND MIT AND (BSL-1.0 OR MIT) AND Zlib AND (CC0-1.0 OR OpenSSL OR Apache-2.0)"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause AND MIT AND (BSL-1.0 OR MIT) AND Zlib AND (CC0-1.0 OR OpenSSL OR Apache-2.0)"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libntl-devel libtcmalloc-devel"
+BUILD_REQUIRES="
+	libntl-devel
+	libtcmalloc-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
 	cd ${origsrcdir}/${SRC_DIR}
-	rm -f Preload.cmake
+	rm -f PreLoad.cmake
 }
 
 inherit cmake
@@ -28,7 +31,8 @@ inherit git
 CYGCMAKE_ARGS="
 	-DBUILD_BENCHMARKS:BOOL=OFF
 	-DBUILD_EXTRAS:BOOL=ON
-	-DWITH_NATIVEOPT:BOOL=ON
+	-DINSTALL_CMAKE_DIR:STRING=lib/cmake/OpenFHE
+	-DWITH_NATIVEOPT:BOOL=OFF
 	-DWITH_NTL:BOOL=ON
 	-DWITH_TCM:BOOL=ON
 "
@@ -48,7 +52,7 @@ openfhe_CONTENTS="
 	usr/share
 "
 libopenfhe1_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-1.dll
 "
 libopenfhe_devel_CONTENTS="
 	usr/include

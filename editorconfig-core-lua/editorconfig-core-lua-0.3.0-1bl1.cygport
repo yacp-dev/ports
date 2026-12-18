@@ -1,0 +1,59 @@
+HOMEPAGE="https://github.com/editorconfig/${PN}"
+# editorconfig-core-test, the git submodule tests the tag's tarball leaves
+# empty. Keep it at the commit the tag points to
+CORE_TEST_REV="0001aa28f3816bb72cdbea09598252b50e4695c2"
+# Penlight, which the test driver editorconfig.lua needs; not in Cygwin,
+# used by the tests only
+PENLIGHT_VERSION="1.15.0"
+SRC_URI="
+	https://github.com/editorconfig/${PN}/archive/refs/tags/v${PV}.tar.gz
+	https://github.com/editorconfig/editorconfig-core-test/archive/${CORE_TEST_REV}.tar.gz#/editorconfig-core-test-${CORE_TEST_REV}.tar.gz
+	https://github.com/lunarmodules/Penlight/archive/refs/tags/${PENLIGHT_VERSION}.tar.gz#/Penlight-${PENLIGHT_VERSION}.tar.gz
+"
+PATCH_URI="
+	https://github.com/editorconfig/editorconfig-core-lua/commit/4d93df050f695773f78d2f9d9f21264004760644.patch
+"
+
+CATEGORY="Lua"
+SUMMARY="EditorConfig Core bindings for Lua"
+DESCRIPTION="EditorConfig Lua Core provides the same functionality as the
+EditorConfig C Core library. EditorConfig makes it easy to maintain the correct
+coding style when switching between different text editors and between different
+projects."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libeditorconfig-devel
+	liblua-devel
+	lua
+	lua-lfs
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose rmdir tests
+	verbose mv ${origsrcdir}/editorconfig-core-test-${CORE_TEST_REV} tests
+	verbose mv ${origsrcdir}/Penlight-${PENLIGHT_VERSION} penlight
+}
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test()
+{
+	cd ${B}
+	# test_ec.sh only looks for ${B}/?.so, and lua-lfs installs lfs.so
+	LUA_CPATH="${B}/?.dll;/usr/lib/lua/5.3/?.so;;" LUA_PATH="${S}/penlight/lua/?.lua;${S}/penlight/lua/?/init.lua;;" ninja_test
+}
+
+DOCS="
+	README.md
+"

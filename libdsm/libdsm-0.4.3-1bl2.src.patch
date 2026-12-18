@@ -1,0 +1,36 @@
+--- origsrc/libdsm-0.4.3/meson.build	2022-06-02 04:59:44.000000000 +0000
++++ src/libdsm-0.4.3/meson.build	2026-12-18 06:16:53.290425400 +0000
+@@ -259,7 +259,7 @@ pkg_mod.generate(
+ 
+ # We only add the doc target if doxygen is found
+ doxygen = find_program('doxygen', required: false)
+-if doxygen.found()
++if doxygen.found() and get_option('doc')
+   subdir('doc')
+ else
+   warning('Doxygen not found - continuing without Doxygen support')
+--- origsrc/libdsm-0.4.3/meson_options.txt	2022-06-02 04:59:44.000000000 +0000
++++ src/libdsm-0.4.3/meson_options.txt	2026-12-18 06:16:53.292449300 +0000
+@@ -1 +1,2 @@
+ option('binaries', type: 'boolean', value: 'true')
++option('doc', type: 'boolean', value: 'false')
+--- origsrc/libdsm-0.4.3/src/smb_ntlm.c	2022-06-02 04:59:44.000000000 +0000
++++ src/libdsm-0.4.3/src/smb_ntlm.c	2026-12-18 06:16:53.292449300 +0000
+@@ -36,6 +36,7 @@
+ # define _CRT_RAND_S
+ #endif
+ 
++#include <alloca.h>
+ #include <assert.h>
+ #include <ctype.h>
+ #include <wctype.h>
+--- origsrc/libdsm-0.4.3/src/smb_share.c	2022-06-02 04:59:44.000000000 +0000
++++ src/libdsm-0.4.3/src/smb_share.c	2026-12-18 06:16:53.292449300 +0000
+@@ -32,6 +32,7 @@
+ # include "config.h"
+ #endif
+ 
++#include <alloca.h>
+ #include <assert.h>
+ #include <stdlib.h>
+ #include <unistd.h>

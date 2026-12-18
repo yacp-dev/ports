@@ -1,0 +1,47 @@
+HOMEPAGE="https://github.com/videolabs/${PN}"
+SRC_URI="https://github.com/videolabs/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/libdsm/f854b0f08ea226f6a5a30fa32e7cf168a1e73d6c/libdsm-meson.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="lib Defective SMb"
+DESCRIPTION="lib Defective SMb (libDSM) is a SMB protocol client implementation
+in pure old C, with a lot less features than Samba but with a much simpler, and
+a more permissive license (currently LGPL + proprietary)."
+
+LICENSE="LGPL-2.1-or-later AND ISC AND bcrypt-Solar-Designer AND LicenseRef-Whistle"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND ISC AND bcrypt-Solar-Designer AND LicenseRef-Whistle"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libiconv-devel
+	libtasn1-devel
+"
+
+inherit meson
+
+src_test() {
+	cd ${S}/_build.${CHOST}
+	PATH=${S}/_build.${CHOST}:${PATH} verbose ./bin/dsm.exe --version
+}
+
+PKG_NAMES="
+	libdsm
+	libdsm3
+	libdsm-devel
+"
+libdsm_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libdsm3_CONTENTS="
+	usr/bin/cyg*-3.dll
+"
+libdsm_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libdsm_SUMMARY="${SUMMARY} (utilities)"
+libdsm3_SUMMARY="${SUMMARY} (runtime)"
+libdsm_devel_SUMMARY="${SUMMARY} (development)"

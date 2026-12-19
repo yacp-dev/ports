@@ -1,0 +1,64 @@
+HOMEPAGE="https://gitlab.xiph.org/xiph/sgi2y4m"
+GIT_URI="https://gitlab.xiph.org/xiph/sgi2y4m.git"
+GIT_REV="ed7d6ef4ad464abbe4844efb8d806829a9fd179d"
+
+CATEGORY="Video"
+SUMMARY="Utility to convert sgi and rgb raw video files"
+DESCRIPTION="sgi2yuv converts a sequence of 16-bit RGB SGI image files to 8-bit
+or 10-bit YUV video, either as one planar YUV file or as Abekas files, with
+4:4:4, 4:2:2 or 4:2:0 color subsampling.  It reads its settings from sgi2yuv.cfg
+in the current directory."
+
+LICENSE="LicenseRef-sgi2y4m"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-sgi2y4m"
+LICENSE_URI="LICENSE"
+
+inherit git
+
+SRC_URI+="
+	LICENSE
+"
+
+DOCS="
+	sgi2yuv.cfg
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake CFLAGS="${CFLAGS} -D_FILE_OFFSET_BITS=64"
+}
+
+src_test()
+{
+	cd ${B}
+	local y c i
+	# Convert one black 16x16 frame: every luma sample is 64 (bytes 10 00)
+	# and every chroma sample is 512 (bytes 80 00).
+	head -c 1536 /dev/zero > black00000.sgi
+	sed -e 's/^\(SourceWidth  *=\).*/\1 16/' \
+		-e 's/^\(SourceHeight  *=\).*/\1 16/' \
+		-e 's/^\(InputFilePrefix  *=\).*/\1 "black"/' \
+		-e 's/^\(InputFileFirstFrame  *=\).*/\1 0/' \
+		-e 's/^\(OutputFile  *=\).*/\1 "out"/' \
+		sgi2yuv.cfg > test.cfg
+
+	# Abekas (U Y V Y), 4:2:2
+	verbose ./sgi2yuv.exe -f test.cfg
+	for (( i = 0; i < 256; i++ )); do printf '\x80\0\x10\0'; done > abekas.expected
+	verbose cmp abekas.expected out00000.qnt
+
+	# planar, 4:2:2
+	verbose ./sgi2yuv.exe -f test.cfg -p YUV_Format=0
+	y= c=
+	for (( i = 0; i < 256; i++ )); do y+='\x10\0' c+='\x80\0'; done
+	printf "${y}${c}" > planar.expected
+	verbose cmp planar.expected out.yuv
+}
+
+src_install()
+{
+	cd ${B}
+	dobin sgi2yuv.exe
+}

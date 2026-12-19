@@ -1,0 +1,46 @@
+HOMEPAGE="https://${PN}.sourceforge.net/"
+SRC_URI="mirror://sourceforge/${PN}/SDIF-${PV}-src.zip"
+SRC_DIR="SDIF-${PV}-src"
+
+CATEGORY="Libs"
+SUMMARY="Sound Description Interchange Format Library for audio and wave processing"
+DESCRIPTION="The Sound Description Interchange Format (SDIF) is an established
+standard for the interchange of sound descriptions and analysis data. This
+project provides libraries, SDIF (in C) and Easdif (in C++), tools, and wrappers
+to read and write SDIF files."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+CYGCONF_ARGS="
+	--enable-cpp
+"
+
+src_test()
+{
+	# test/Makefile.am ends TESTS_ENVIRONMENT with $(SHELL), which makes
+	# automake's test harness run "/bin/sh /bin/sh".
+	cd ${B}
+	cygmake check TESTS_ENVIRONMENT="SDIFTYPES=${S}/data/SdifTypes.STYP"
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}${PV}
+	lib${PN}-devel
+"
+sdif_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libsdif3_11_7_CONTENTS="
+	usr/bin/cyg*-3-11-7.dll
+"
+libsdif_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+sdif_SUMMARY="${SUMMARY} (utilities)"
+libsdif3_11_7_SUMMARY="${SUMMARY} (runtime)"
+libsdif_devel_SUMMARY="${SUMMARY} (development)"

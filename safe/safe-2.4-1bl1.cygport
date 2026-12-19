@@ -1,0 +1,39 @@
+HOMEPAGE="https://z3bra.org/${PN}/"
+SRC_URI="https://dl.z3bra.org/releases/${P}.tar.bz2"
+
+CATEGORY="Security"
+SUMMARY="Password protected secret keeper"
+DESCRIPTION="Secrets are encrypted and stored on disk using a key derivated from
+your master password. An agent can retain the key in memory so you don't have to
+type the password over and over."
+
+LICENSE="ISC"
+LICENSE_SPDX="SPDX-License-Identifier: ISC"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libsodium-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake CFLAGS="${CFLAGS}" LDFLAGS="${LDFLAGS}"
+}
+
+src_test()
+{
+	cd ${B}
+	local out status=0
+	out=$(./${PN}.exe -h 2>&1) || status=$?
+	echo "${out}"
+	[[ ${status} -eq 1 && ${out} == *"usage: "* ]]
+}
+
+src_install()
+{
+	cd ${B}
+	dobin *.exe
+	doman *.1 *.5
+}

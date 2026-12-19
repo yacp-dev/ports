@@ -1,0 +1,77 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.xz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/d45444c71d5bd9d7ed9629ff98c21bcb20531b13/dev-lang/gnucobol/files/gnucobol-3.2-libxml.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/d45444c71d5bd9d7ed9629ff98c21bcb20531b13/dev-lang/gnucobol/files/gnucobol-3.2-c23.patch
+"
+
+CATEGORY="Devel"
+SUMMARY="Free and open-source COBOL compiler"
+DESCRIPTION="GnuCOBOL (formerly OpenCOBOL) is a free COBOL compiler. cobc
+translates COBOL source to executable using intermediate C, designated C
+compiler and linker."
+
+LICENSE="GPL-3.0-or-later AND LGPL-3.0-or-later AND LGPL-2.1-or-later AND GFDL-1.3-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND LGPL-3.0-or-later AND LGPL-2.1-or-later AND GFDL-1.3-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext-devel
+	help2man
+	libcjson-devel
+	libdb-devel
+	libgmp-devel
+	libintl-devel
+	libncurses-devel
+	libxml2-devel
+"
+
+# C23 rejects arguments to the "()" declarations cobc generates, and configure
+# records CC in cobc
+CYGCONF_ARGS="
+	ac_cv_prog_cc_c23=no
+"
+
+# cygport check takes 8 to 10 minutes on CI
+YACP_CHECK_TIMEOUT_MINUTES=20
+
+DOCS="
+	COPYING.DOC
+	COPYING.LESSER
+	README.md
+	doc/*.pdf
+"
+
+DIFF_EXCLUDES="
+	pkg.m4
+	tests
+"
+
+PKG_NAMES="
+	${PN}
+	libcob4
+	libcob-devel
+"
+gnucobol_CONTENTS="
+	usr/bin/*.exe
+	usr/lib/${PN}
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}/[ACHNRTr]*
+	usr/share/${PN}
+	usr/share/man
+"
+libcob4_CONTENTS="
+	usr/bin/cyg*-4.dll
+	usr/share/locale
+"
+libcob_devel_CONTENTS="
+	usr/bin/cob-config
+	usr/include
+	usr/lib/libcob*
+	usr/lib/pkgconfig
+	usr/share/doc/${PN}/*.pdf
+	usr/share/info
+"
+gnucobol_SUMMARY="${SUMMARY} (utilities)"
+libcob4_SUMMARY="${SUMMARY} (runtime)"
+libcob_devel_SUMMARY="${SUMMARY} (development)"

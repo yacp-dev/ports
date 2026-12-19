@@ -1,12 +1,32 @@
 HOMEPAGE="https://github.com/Norbert87/Libsibow"
 GIT_URI="https://github.com/Norbert87/Libsibow"
+GIT_REV="d8e5a6028ae024f7dcfda0c8f73174219d2048d1"
 
 CATEGORY="Libs"
 SUMMARY="Simple C++ library for Bag of Words"
 DESCRIPTION="${SUMMARY}"
 
+BUILD_REQUIRES="
+	libopencv-devel
+"
+
+# LICENSE is not set: upstream ships no license text and no license
+# statement in its sources or README.
+
 inherit cmake
 inherit git
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test()
+{
+	cd ${B}/tests
+	PATH=${B}/src:${PATH} verbose ./testcollection.exe > testcollection.log
+	cat testcollection.log
+	grep -q "Please, insert testcollection.exe" testcollection.log
+}
 
 PKG_NAMES="
 	${PN}
@@ -18,7 +38,7 @@ libsibow_CONTENTS="
 	usr/share
 "
 libsibow0_0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-0.0.dll
 "
 libsibow_devel_CONTENTS="
 	usr/include

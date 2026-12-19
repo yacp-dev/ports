@@ -1,0 +1,119 @@
+--- origsrc/Libsibow/CMakeLists.txt	2026-12-19 22:44:52.000000000 +0000
++++ src/Libsibow/CMakeLists.txt	2026-12-19 22:44:53.796268100 +0000
+@@ -86,7 +86,7 @@ ADD_CUSTOM_TARGET(uninstall "${CMAKE_COM
+ # ----------------------------------------------------------------------------
+ 
+ CONFIGURE_FILE("${PROJECT_SOURCE_DIR}/config.cmake.in" "${PROJECT_BINARY_DIR}/Find${PROJECT_NAME}.cmake")
+-INSTALL(FILES "${PROJECT_BINARY_DIR}/Find${PROJECT_NAME}.cmake" DESTINATION lib/cmake/ )
++INSTALL(FILES "${PROJECT_BINARY_DIR}/Find${PROJECT_NAME}.cmake" DESTINATION lib/cmake/${PROJECT_NAME} )
+ 
+ # ----------------------------------------------------------------------------
+ #   Program Optimization and debug (Extracted from OpenCV)
+@@ -267,3 +267,20 @@ MESSAGE( STATUS )
+ MESSAGE( STATUS )
+ MESSAGE( STATUS "Change a value with: cmake -D<Variable>=<Value>" )
+ MESSAGE( STATUS )
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libsibow
++Description: Simple C++ library for Bag of Words
++Version: ${PROJECT_VERSION}
++Requires: opencv
++Libs: -L\${libdir} -lsibow
++Cflags: -I\${includedir}/sibow
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/Libsibow/src/CMakeLists.txt	2026-12-19 22:44:52.000000000 +0000
++++ src/Libsibow/src/CMakeLists.txt	2026-12-19 22:44:53.796268100 +0000
+@@ -3,7 +3,7 @@ INCLUDE (CheckIncludeFiles)
+ # Make sure it finds the headers
+ include_directories (${PROJECT_SOURCE_DIR}/include)
+ 
+-FILE(GLOB hdrs "*.h*")
++FILE(GLOB hdrs "${PROJECT_SOURCE_DIR}/include/*.h*")
+ FILE(GLOB srcs "*.c*")
+ 
+ 
+@@ -39,4 +39,3 @@ INSTALL(TARGETS ${PROJECT_NAME}
+ INSTALL(FILES ${hdrs}
+ 	DESTINATION include/${PROJECT_NAME}
+ 	COMPONENT main)
+-
+--- origsrc/Libsibow/src/collection.cpp	2026-12-19 22:44:52.000000000 +0000
++++ src/Libsibow/src/collection.cpp	2026-12-19 22:44:53.798277200 +0000
+@@ -7,6 +7,18 @@
+ 
+ using namespace collections;
+ 
++// OpenCV 3 removed FeatureDetector::create() and DescriptorExtractor::create().
++static Ptr<Feature2D> createFeature2D(const string & name)
++{
++    if(name=="ORB")
++        return ORB::create();
++    if(name=="BRISK")
++        return BRISK::create();
++    if(name=="KAZE")
++        return KAZE::create();
++    return Ptr<Feature2D>();
++}
++
+ Collection::Collection()
+ {
+     setName("");
+@@ -68,7 +80,7 @@ bool Collection::createVocabulary(const
+     Mat imgData;
+ 
+     Ptr<FeatureDetector> detector;
+-    detector =  FeatureDetector::create(getDetectorDescriptor().c_str());
++    detector =  createFeature2D(getDetectorDescriptor());
+     if(detector==NULL)
+         return false;
+ 
+@@ -77,7 +89,7 @@ bool Collection::createVocabulary(const
+     BOWKMeansTrainer bowtrainer(getCluster());
+ 
+     Ptr<DescriptorExtractor> extractor;
+-    extractor=DescriptorExtractor::create(getDetectorDescriptor().c_str());
++    extractor=createFeature2D(getDetectorDescriptor());
+     if(extractor==NULL)
+         return false;
+ 
+@@ -122,14 +134,14 @@ bool  Collection::createHistogramItem( s
+     }
+     //Declaraciones
+     Ptr<FeatureDetector> detector;
+-    detector=FeatureDetector::create(getDetectorDescriptor().c_str());
++    detector=createFeature2D(getDetectorDescriptor());
+     if(detector==NULL)
+         return false;
+ 
+     std::vector<KeyPoint> keypoints_object;
+ 
+     Ptr<DescriptorExtractor> extractor;
+-    extractor=DescriptorExtractor::create(getDetectorDescriptor().c_str());
++    extractor=createFeature2D(getDetectorDescriptor());
+     if(extractor==NULL)
+         return false;
+ 
+@@ -286,12 +298,12 @@ int Collection::getMachesAdvanced(string
+     }
+     //Declaraciones
+     Ptr<FeatureDetector> detector;
+-    detector= FeatureDetector::create(getDetectorDescriptor().c_str());;
++    detector= createFeature2D(getDetectorDescriptor());;
+     if(detector==NULL)
+         return false;
+     std::vector<KeyPoint> keypoints_object, keypoints_scene;//Variables con los puntos clave
+     Ptr<DescriptorExtractor> extractor;
+-    extractor=DescriptorExtractor::create(getDetectorDescriptor().c_str());
++    extractor=createFeature2D(getDetectorDescriptor());
+     if(extractor==NULL)
+         return false;
+     Mat descriptors_object, descriptors_scene;//Matrices con la descripción de los puntos clave

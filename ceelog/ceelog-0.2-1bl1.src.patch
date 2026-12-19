@@ -1,0 +1,193 @@
+--- origsrc/ceelog-0.2/Makefile.am	2013-05-27 15:52:31.000000000 +0000
++++ src/ceelog-0.2/Makefile.am	2026-12-19 11:31:02.460901800 +0000
+@@ -33,6 +33,8 @@ bin_PROGRAMS = src/ceelog
+ lib_LTLIBRARIES = lib/libceelog.la
+ pkginclude_HEADERS = include/ceelog/ceelog.h include/ceelog/event.h \
+ 	include/ceelog/expression.h include/ceelog/source.h
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = ceelog.pc
+ dist_man_MANS = doc/ceelog.1 doc/ceelog.conf.5 doc/ceelog-expression.5
+ 
+ check_PROGRAMS = tests/expression_eval_test \
+@@ -83,7 +85,7 @@ lib_libceelog_la_SOURCES = lib/event.c l
+ 	lib/libceelog.c \
+ 	lib/source.c lib/source_private.h lib/source_static_file.c lib/source_log_file.c
+ lib_libceelog_la_CPPFLAGS = $(AM_CPPFLAGS) $(LOCALEDIR_CPPFLAGS)
+-lib_libceelog_la_LDFLAGS = -version-info 0:0:0
++lib_libceelog_la_LDFLAGS = -version-info 0:0:0 -no-undefined
+ lib_libceelog_la_LIBADD = $(glib_LIBS) $(json_LIBS) $(pcre_LIBS)
+ 
+ src_ceelog_SOURCES = src/ceelog.c
+--- origsrc/ceelog-0.2/ceelog.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/ceelog-0.2/ceelog.pc.in	2026-12-19 11:31:02.461207500 +0000
+@@ -0,0 +1,12 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: ceelog
++Description: Library for receiving, filtering and searching CEE/Lumberjack logs
++Version: @PACKAGE_VERSION@
++Requires: glib-2.0
++Requires.private: json-c libpcre
++Libs: -L${libdir} -lceelog
++Cflags: -I${includedir}
+--- origsrc/ceelog-0.2/configure.ac	2013-06-04 17:45:47.000000000 +0000
++++ src/ceelog-0.2/configure.ac	2026-12-19 11:31:02.461207500 +0000
+@@ -39,7 +39,7 @@ AM_MISSING_PROG([AUTOM4TE], [autom4te])
+ PKG_CHECK_MODULES(glib, [glib-2.0])
+ AC_DEFINE(G_DISABLE_DEPRECATED, 1,
+ 	  [Stay away from deprecated glib functionality.])
+-PKG_CHECK_MODULES(json, [json])
++PKG_CHECK_MODULES(json, [json-c])
+ PKG_CHECK_MODULES(pcre, [libpcre])
+ AM_GNU_GETTEXT([external])
+ AM_GNU_GETTEXT_VERSION([0.18.1])
+@@ -86,5 +86,5 @@ if test "$GCC" = yes ; then
+      AC_MSG_RESULT([$enable_Werror])
+ fi
+ 
+-AC_CONFIG_FILES([Makefile po/Makefile.in])
++AC_CONFIG_FILES([Makefile po/Makefile.in ceelog.pc])
+ AC_OUTPUT
+--- origsrc/ceelog-0.2/lib/source_log_file.c	2013-05-20 15:04:41.000000000 +0000
++++ src/ceelog-0.2/lib/source_log_file.c	2026-12-19 11:31:02.463215400 +0000
+@@ -30,7 +30,12 @@ Authors: Miloslav Trmač <mitr@redhat.co
+ 
+ #include <sys/types.h>
+ #include <sys/stat.h>
++#ifdef __CYGWIN__
++/* No inotify: poll the file for new data and rotation. */
++#define POLL_INTERVAL_USEC 20000
++#else
+ #include <sys/inotify.h>
++#endif
+ 
+ #include <glib.h>
+ #include <glib/gi18n-lib.h>
+@@ -49,9 +54,11 @@ static void
+ file_close (struct ceelog_source *source)
+ {
+   g_free (source->v.logfile.prevline);
++#ifndef __CYGWIN__
+   inotify_rm_watch (source->v.logfile.inotify_desc,
+ 		    source->v.logfile.watch_desc);
+   close (source->v.logfile.inotify_desc); /* close (-1) is harmless. */
++#endif
+   g_free (source->v.logfile.path);
+   if (source->v.logfile.file)
+     {
+@@ -64,21 +71,27 @@ file_close (struct ceelog_source *source
+    Return the event (for ceelog_event_free ()) if it is available, or blocks
+    until next event is available. Or return NULL on error.
+   */
++#ifndef __CYGWIN__
+ #define BUFF_SIZE ((sizeof (struct inotify_event) + NAME_MAX + 1) * 10)
++#endif
+ static struct ceelog_event *
+ file_read_event (struct ceelog_source *source, GError ** error)
+ {
+   ssize_t readlen;
+-  ssize_t len;
+   size_t length = 0;
++#ifndef __CYGWIN__
++  ssize_t len;
+   unsigned int i;
+ 
+   char buff[BUFF_SIZE];
++#endif
+   char *helpline = NULL;
+   char *tmpline = NULL;
+   char *end = NULL;
+ 
++#ifndef __CYGWIN__
+   struct inotify_event pevent;
++#endif
+   struct ceelog_event *ret = NULL;
+ 
+   while (1)
+@@ -138,6 +151,28 @@ file_read_event (struct ceelog_source *s
+ 	  /* That's all for now, wait for an inotify event. */
+ 	}
+ 
++#ifdef __CYGWIN__
++      {
++	struct stat path_st, file_st;
++	FILE *f;
++
++	/* Reopen only once the old file is drained and another one has
++	   taken its path (~rotated). */
++	if (readlen == -1
++	    && stat (source->v.logfile.path, &path_st) == 0
++	    && fstat (fileno (source->v.logfile.file), &file_st) == 0
++	    && (path_st.st_ino != file_st.st_ino
++		|| path_st.st_dev != file_st.st_dev)
++	    && (f = fopen (source->v.logfile.path, "r")) != NULL)
++	  {
++	    fclose (source->v.logfile.file);
++	    source->v.logfile.file = f;
++	    continue;
++	  }
++	clearerr (source->v.logfile.file);
++	usleep (POLL_INTERVAL_USEC);
++      }
++#else
+       len = read (source->v.logfile.inotify_desc, buff, BUFF_SIZE);
+       if (len < 0)
+ 	{
+@@ -186,6 +221,7 @@ file_read_event (struct ceelog_source *s
+ 		}
+ 	    }
+ 	}
++#endif
+     }
+ 
+ err_helpline:
+@@ -278,6 +314,7 @@ ceelog_source_new_log_file (const char *
+   src->v.logfile.file = f;
+   src->v.logfile.prevline = NULL;
+ 
++#ifndef __CYGWIN__
+   src->v.logfile.inotify_desc = inotify_init ();
+   if (src->v.logfile.inotify_desc < 0)
+     {
+@@ -298,6 +335,7 @@ ceelog_source_new_log_file (const char *
+       ceelog_source_free (src);
+       return NULL;
+     }
++#endif
+ 
+   return src;
+ }
+--- origsrc/ceelog-0.2/tests/ceelog.at	2013-05-27 16:36:28.000000000 +0000
++++ src/ceelog-0.2/tests/ceelog.at	2026-12-19 11:31:02.463215400 +0000
+@@ -107,7 +107,7 @@ AT_DATA([log],
+ [First event
+ ])
+ AT_DATA([helper],
+-[CEELOG_CONFIG=config unbuffer "$@" &
++[CEELOG_CONFIG=config stdbuf -oL "$@" &
+ reader_pid=$!
+ disown
+ 
+--- origsrc/ceelog-0.2/tests/source.at	2026-12-19 11:31:02.125367300 +0000
++++ src/ceelog-0.2/tests/source.at	2026-12-19 11:31:02.464919400 +0000
+@@ -28,7 +28,7 @@ AT_DATA([config],
+ ]])
+ export CEELOG_CONFIG=config
+ CEE_CHECK([CEELOG_PATH /./], 1, ,
+-[ceelog: Error opening event source: Key file does not have group 'config'
++[ceelog: Error opening event source: Key file does not have group “config”
+ ])
+ unset CEELOG_CONFIG
+ 
+@@ -39,7 +39,7 @@ AT_DATA([config],
+ ]])
+ export CEELOG_CONFIG=config
+ CEE_CHECK([CEELOG_PATH /./], 1, ,
+-[ceelog: Error opening event source: Key file does not have key 'filename' in group 'config'
++[ceelog: Error opening event source: Key file does not have key “filename” in group “config”
+ ])
+ unset CEELOG_CONFIG
+ 

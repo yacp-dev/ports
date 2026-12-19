@@ -1,0 +1,47 @@
+HOMEPAGE="https://web.archive.org/web/20161110043212/https://fedorahosted.org/${PN}/"
+SRC_URI="https://src.fedoraproject.org/repo/pkgs/rpms/${PN}/${P}.tar.xz/d9f787ba1fdcc1dd95f83993803ccdcb/${P}.tar.xz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/ceelog/raw/069a913d9ae5d56343dbc0d1277bfc4b4aa159b2/f/ceelog-0.2-rhbz1307372-json.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Tool for receiving, filtering and searching CEE/Lumberjack logs"
+DESCRIPTION="The ceelog project provides libceelog, a library for receiving,
+filtering and searching a stream or log of CEE/Lumberjack syslog records, and
+an associated command-line tool, named ceelog."
+
+LICENSE="GPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext-devel
+	libglib2.0-devel
+	libjson-c-devel
+	libpcre-devel
+"
+
+DIFF_EXCLUDES="
+	testsuite
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+ceelog_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libceelog0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libceelog_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+
+ceelog_SUMMARY="${SUMMARY} (utilities)"
+libceelog0_SUMMARY="${SUMMARY} (runtime)"
+libceelog_devel_SUMMARY="${SUMMARY} (development)"

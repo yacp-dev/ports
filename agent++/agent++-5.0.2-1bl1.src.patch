@@ -1,0 +1,31 @@
+--- origsrc/agent++-5.0.2/agent++-4.pc.in	2025-01-16 00:03:49.000000000 +0000
++++ src/agent++-5.0.2/agent++-4.pc.in	2026-12-19 22:10:40.094648000 +0000
+@@ -7,7 +7,7 @@ modules=@WITH_MODULES@
+ Name: agent++
+ Version: @VERSION@
+ Description: Multithreaded SNMP v1/2c/3 Agent API for SNMP++ written in C++
+-Requires:
++Requires: snmp++-3
+ Libs: -L${libdir} -lsnmp++ -lagent++
+ Libs.private: @LIBS@ @LINKFLAGS@
+ Cflags: -I${includedir} @INC_SNMP@
+--- origsrc/agent++-5.0.2/configure.ac	2026-10-20 00:30:05.000000000 +0000
++++ src/agent++-5.0.2/configure.ac	2026-12-19 22:10:40.096163900 +0000
+@@ -204,7 +204,8 @@ ACX_WIN32(
+             AC_MSG_RESULT(int)
+             AGENTPP_OPAQUE_PTHREAD_T=int],[
+               AC_MSG_WARN(could not determine pthread_t data type)
+-              AGENTPP_OPAQUE_PTHREAD_T="int"])])
++              dnl pthread_t is a pointer on Cygwin
++              AGENTPP_OPAQUE_PTHREAD_T="long"])])
+         AC_DEFINE_UNQUOTED(AGENTPP_OPAQUE_PTHREAD_T, $AGENTPP_OPAQUE_PTHREAD_T, [Determine what pthread_t data type is])
+     ],
+     [])
+--- origsrc/agent++-5.0.2/src/Makefile.am	2026-08-08 09:07:39.000000000 +0000
++++ src/agent++-5.0.2/src/Makefile.am	2026-12-19 22:10:40.096163900 +0000
+@@ -60,4 +60,4 @@ libagent___la_SOURCES+=	mib_proxy.cpp
+ endif
+ endif
+ 
+-libagent___la_LDFLAGS =	-version-info @AGENT_PP_MAJOR_VERSION@@AGENT_PP_MINOR_VERSION@:@AGENT_PP_MICRO_VERSION@:0 @LINKFLAGS@
++libagent___la_LDFLAGS =	-no-undefined -version-info @AGENT_PP_MAJOR_VERSION@@AGENT_PP_MINOR_VERSION@:@AGENT_PP_MICRO_VERSION@:0 @LINKFLAGS@

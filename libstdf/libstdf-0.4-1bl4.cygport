@@ -1,17 +1,33 @@
-HOMEPAGE="http://freestdf.sf.net/"
+HOMEPAGE="https://freestdf.sourceforge.io/"
 SRC_URI="mirror://sourceforge/freestdf/${P}.tar.bz2"
 
 CATEGORY="Libs"
 SUMMARY="Library to manipulate the Standard Test Data Format"
-DESCRIPTION="The FreeSTDF project is about providing open source (free) resources for
-people out there who wish to manipulate the Standard Test Data Format (STDF)."
+DESCRIPTION="The FreeSTDF project is about providing open source (free)
+resources for people out there who wish to manipulate the Standard Test Data
+Format (STDF)."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libbz2-devel
+	libglib2.0-devel
+	libzzip-devel
+	pkg-config
+	zlib-devel
+"
+
+CYGCONF_ARGS="
+	--disable-static
+"
 
 src_test()
 {
 	cd ${B}
-	cp -R ${S}/tests .
-	cygtest
-	rm -rf tests
+	# the expected output in tests/ was recorded at UTC-5
+	TZ=EST5 cygtest
 }
 
 DIFF_EXCLUDES="
@@ -29,7 +45,7 @@ libstdf_CONTENTS="
 	usr/share/doc
 "
 libstdf0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg*-0.dll
 "
 libstdf_devel_CONTENTS="
 	usr/bin/${PN}-config

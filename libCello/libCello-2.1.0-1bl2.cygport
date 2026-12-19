@@ -1,12 +1,21 @@
-HOMEPAGE="http://libcello.org/"
-SRC_URI="http://libcello.org/static/${P}.tar.gz"
+HOMEPAGE="https://libcello.org/"
+SRC_URI="
+	https://libcello.org/static/${P}.tar.gz
+	CMakeLists.txt
+"
 
 CATEGORY="Libs"
 SUMMARY="High Level C"
 DESCRIPTION="Cello is a library that brings higher level programming to C."
 
-DIFF_EXCLUDES="
-	Makefile
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE.md"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
 "
 
 PKG_NAMES="
@@ -18,7 +27,7 @@ libCello_CONTENTS="
 	usr/share
 "
 libCello0_CONTENTS="
-	usr/bin
+	usr/bin/cygCello-0.dll
 "
 libCello_devel_CONTENTS="
 	usr/include

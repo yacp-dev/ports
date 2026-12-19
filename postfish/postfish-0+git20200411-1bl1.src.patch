@@ -1,0 +1,137 @@
+--- origsrc/postfish/main.c	2026-12-19 15:01:01.000000000 +0000
++++ src/postfish/main.c	2026-12-19 15:01:02.289247500 +0000
+@@ -44,6 +44,8 @@
+ #include "mute.h"
+ #include "mix.h"
+ #include "freeverb.h"
++#include "feedback.h"
++#include "window.h"
+ #include "version.h"
+ #include "config.h"
+ #include "mainpanel.h"
+--- origsrc/postfish/outpanel.c	2026-12-19 15:01:01.000000000 +0000
++++ src/postfish/outpanel.c	2026-12-19 15:01:02.289247500 +0000
+@@ -45,7 +45,7 @@ typedef struct {
+   GtkWidget *stdout_active;
+ 
+   outsub_state monitor;
+-  outsub_state stdout;
++  outsub_state to_stdout;
+ } outpanel_state;
+ 
+ outpanel_state state;
+@@ -59,11 +59,11 @@ void outpanel_state_to_config(int bank){
+   config_set_integer("output_monitor_set",bank,0,0,0,2,outset.monitor.ch);
+   config_set_integer("output_monitor_set",bank,0,0,0,3,outset.monitor.format);
+ 
+-  config_set_vector("output_stdout_source",bank,0,0,0,OUTPUT_CHANNELS,outset.stdout.source);
+-  config_set_integer("output_stdout_set",bank,0,0,0,0,outset.stdout.device);
+-  config_set_integer("output_stdout_set",bank,0,0,0,1,outset.stdout.bytes);
+-  config_set_integer("output_stdout_set",bank,0,0,0,2,outset.stdout.ch);
+-  config_set_integer("output_stdout_set",bank,0,0,0,3,outset.stdout.format);
++  config_set_vector("output_stdout_source",bank,0,0,0,OUTPUT_CHANNELS,outset.to_stdout.source);
++  config_set_integer("output_stdout_set",bank,0,0,0,0,outset.to_stdout.device);
++  config_set_integer("output_stdout_set",bank,0,0,0,1,outset.to_stdout.bytes);
++  config_set_integer("output_stdout_set",bank,0,0,0,2,outset.to_stdout.ch);
++  config_set_integer("output_stdout_set",bank,0,0,0,3,outset.to_stdout.format);
+ }
+ 
+ void outpanel_state_from_config(int bank){
+@@ -97,24 +97,24 @@ void outpanel_state_from_config(int bank
+     gtk_combo_box_set_active(GTK_COMBO_BOX(state.monitor.format),outset.monitor.format);
+ 
+ 
+-  config_get_vector("output_stdout_source",bank,0,0,0,OUTPUT_CHANNELS,outset.stdout.source);
++  config_get_vector("output_stdout_source",bank,0,0,0,OUTPUT_CHANNELS,outset.to_stdout.source);
+   for(i=0;i<OUTPUT_CHANNELS;i++)
+-    if(state.stdout.source[i])
+-      gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(state.stdout.source[i]),
+-                                   outset.stdout.source[i]);
+-
+-  config_get_sigat("output_stdout_set",bank,0,0,0,0,&outset.stdout.device);
+-  if(state.stdout.device)
+-    gtk_combo_box_set_active(GTK_COMBO_BOX(state.stdout.device),outset.stdout.device);
+-  config_get_sigat("output_stdout_set",bank,0,0,0,1,&outset.stdout.bytes);
+-  if(state.stdout.depth)
+-    gtk_combo_box_set_active(GTK_COMBO_BOX(state.stdout.depth),outset.stdout.bytes);
+-  config_get_sigat("output_stdout_set",bank,0,0,0,2,&outset.stdout.ch);
+-  if(state.stdout.ch)
+-    gtk_combo_box_set_active(GTK_COMBO_BOX(state.stdout.ch),outset.stdout.ch);
+-  config_get_sigat("output_stdout_set",bank,0,0,0,3,&outset.stdout.format);
+-  if(state.stdout.format)
+-    gtk_combo_box_set_active(GTK_COMBO_BOX(state.stdout.format),outset.stdout.format);
++    if(state.to_stdout.source[i])
++      gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(state.to_stdout.source[i]),
++                                   outset.to_stdout.source[i]);
++
++  config_get_sigat("output_stdout_set",bank,0,0,0,0,&outset.to_stdout.device);
++  if(state.to_stdout.device)
++    gtk_combo_box_set_active(GTK_COMBO_BOX(state.to_stdout.device),outset.to_stdout.device);
++  config_get_sigat("output_stdout_set",bank,0,0,0,1,&outset.to_stdout.bytes);
++  if(state.to_stdout.depth)
++    gtk_combo_box_set_active(GTK_COMBO_BOX(state.to_stdout.depth),outset.to_stdout.bytes);
++  config_get_sigat("output_stdout_set",bank,0,0,0,2,&outset.to_stdout.ch);
++  if(state.to_stdout.ch)
++    gtk_combo_box_set_active(GTK_COMBO_BOX(state.to_stdout.ch),outset.to_stdout.ch);
++  config_get_sigat("output_stdout_set",bank,0,0,0,3,&outset.to_stdout.format);
++  if(state.to_stdout.format)
++    gtk_combo_box_set_active(GTK_COMBO_BOX(state.to_stdout.format),outset.to_stdout.format);
+ 
+ }
+ 
+@@ -295,11 +295,11 @@ void outpanel_create(postfish_mainpanel
+ 					     " audio monitor output ",
+ 					     1,output_monitor_available,
+ 					     &state.monitor);
+-  GtkWidget *stdout_panel=outpanel_subpanel(mp,panel,&outset.stdout,
++  GtkWidget *stdout_panel=outpanel_subpanel(mp,panel,&outset.to_stdout,
+ 					    " standard output ",
+ 					    output_stdout_ao,
+ 					    output_stdout_available,
+-					    &state.stdout);
++					    &state.to_stdout);
+   
+   gtk_box_pack_start(GTK_BOX(box),monitor_panel,0,0,0);
+   gtk_box_pack_start(GTK_BOX(box),stdout_panel,0,0,2);
+--- origsrc/postfish/output.c	2026-12-19 15:01:01.000000000 +0000
++++ src/postfish/output.c	2026-12-19 15:01:02.290483700 +0000
+@@ -821,7 +821,7 @@ void *playback_thread(void *dummy){
+   int stdout_endian;
+   int stdout_signp=1;
+   int stdout_started=0;
+-  int stdout_format=outset.stdout.format;
++  int stdout_format=outset.to_stdout.format;
+ 
+   /* inspect mixdown; how many channels are in use? */
+   {
+@@ -873,8 +873,8 @@ void *playback_thread(void *dummy){
+   }
+ 
+   if(output_stdout_available){
+-    int ch=outset.stdout.ch;
+-    int bits=outset.stdout.bytes;
++    int ch=outset.to_stdout.ch;
++    int bits=outset.to_stdout.bytes;
+ 
+     /* channels */
+     switch(ch){
+@@ -1072,7 +1072,7 @@ void *playback_thread(void *dummy){
+ 	  if(stdout_started){
+ 	    int outbytes=outpack(link,audiobuf,stdout_ch,
+ 				 stdout_bits,stdout_endian,stdout_signp,
+-				 outset.stdout.source);
++				 outset.to_stdout.source);
+             if(output_stdout_ao) // AO device
+               ao_play(stdout_device,(char *)audiobuf,outbytes);
+             else
+--- origsrc/postfish/output.h	2026-12-19 15:01:01.000000000 +0000
++++ src/postfish/output.h	2026-12-19 15:01:02.291262300 +0000
+@@ -33,7 +33,7 @@ typedef struct {
+   sig_atomic_t panel_active[2];
+   sig_atomic_t panel_visible;
+ 
+-  output_subsetting stdout;
++  output_subsetting to_stdout;
+   output_subsetting monitor;
+ } output_settings;
+ 

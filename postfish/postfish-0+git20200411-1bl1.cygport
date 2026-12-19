@@ -1,0 +1,57 @@
+HOMEPAGE="https://gitlab.xiph.org/xiph/postfish"
+GIT_URI="https://gitlab.xiph.org/xiph/postfish.git"
+GIT_REV="b98898b1425a92a50bc353d77ac8713b96fa1828"
+
+CATEGORY="Audio"
+SUMMARY="Digital audio post-processing, restoration, filtering and mixdown tool"
+DESCRIPTION="The Postfish is a digital audio post-processing, restoration,
+filtering and mixdown tool.  It works as a linear audio filter, much like a
+rack of analog effects."
+
+LICENSE="GPL-2.0-or-later AND TU-Berlin-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND TU-Berlin-2.0"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	fftw3
+	libao-devel
+	libfftw3-devel
+	libgtk2.0-devel
+"
+
+inherit git
+
+src_compile()
+{
+	cd ${S}
+	lndirs
+
+	cd ${B}
+	cygmake target \
+		CFLAGS="${CFLAGS} -ffast-math -fomit-frame-pointer -DUGLY_IEEE754_FLOAT32_HACK=1 -DETCDIR=\\\"/etc/postfish\\\" $(pkg-config --cflags gtk+-2.0 ao)" \
+		LD="gcc ${LDFLAGS}"
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./postfish.exe -h
+}
+
+src_install()
+{
+	cd ${B}
+	dobin postfish.exe
+	doman postfish.1
+	insinto /etc/postfish
+	doins postfish-gtkrc postfish-wisdomrc
+}
+
+DOCS="
+	COPYING
+	README.md
+"
+
+DIFF_EXCLUDES="
+	version.h
+"

@@ -1,0 +1,137 @@
+--- origsrc/libcsptr-2.0.4/CMakeLists.txt	2015-10-05 07:39:35.000000000 +0000
++++ src/libcsptr-2.0.4/CMakeLists.txt	2026-12-19 23:36:15.711138200 +0000
+@@ -66,12 +66,13 @@ set(INTERFACE_FILES
+ 
+ set(MAN_FILES doc/csptr.3)
+ 
+-if (NOT WIN32)
++if (NOT WIN32 AND NOT CYGWIN)
+   add_definitions("-fPIC")
+ endif ()
+ 
+ include_directories(include/csptr src)
+-add_library(csptr STATIC ${SOURCE_FILES} ${INTERFACE_FILES})
++add_library(csptr SHARED ${SOURCE_FILES} ${INTERFACE_FILES})
++set_target_properties(csptr PROPERTIES SOVERSION 0)
+ 
+ if (COVERALLS AND NOT LIBCSPTR_DISABLE_COVERALLS)
+   coveralls_setup("${SOURCE_FILES}" ${COVERALLS_UPLOAD})
+@@ -88,3 +89,19 @@ install(TARGETS csptr
+ add_custom_target(uninstall
+     "${CMAKE_COMMAND}" -P "${CMAKE_MODULE_PATH}/uninstall.cmake"
+ )
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libcsptr.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libcsptr
++Description: Smart pointers for the (GNU) C programming language
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lcsptr
++Cflags: -I\${includedir}/csptr
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libcsptr.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libcsptr-2.0.4/check/test/array.c	2015-10-05 07:39:35.000000000 +0000
++++ src/libcsptr-2.0.4/check/test/array.c	2026-12-19 23:36:15.713157000 +0000
+@@ -51,10 +51,10 @@ START_TEST (test_array_dtor_run_with_met
+     ck_assert_msg(dtor_run, "Expected destructor to run");
+ } END_TEST
+ 
+-TFun array_tests[] = {
+-    test_array,
+-    test_array_meta,
+-    test_array_dtor_run,
+-    test_array_dtor_run_with_meta,
++const TTest **array_tests[] = {
++    &test_array,
++    &test_array_meta,
++    &test_array_dtor_run,
++    &test_array_dtor_run_with_meta,
+     NULL
+ };
+--- origsrc/libcsptr-2.0.4/check/test/misc.c	2015-10-05 07:39:35.000000000 +0000
++++ src/libcsptr-2.0.4/check/test/misc.c	2026-12-19 23:36:15.713157000 +0000
+@@ -20,10 +20,10 @@ START_TEST (test_alloc_failure) {
+ } END_TEST
+ #endif
+ 
+-TFun misc_tests[] = {
++const TTest **misc_tests[] = {
+ #ifndef SMALLOC_FIXED_ALLOCATOR
+-    test_alloc_failure,
++    &test_alloc_failure,
+ #endif
+-    test_zero_size,
++    &test_zero_size,
+     NULL
+ };
+--- origsrc/libcsptr-2.0.4/check/test/scalar.c	2015-10-05 07:39:35.000000000 +0000
++++ src/libcsptr-2.0.4/check/test/scalar.c	2026-12-19 23:36:15.713157000 +0000
+@@ -36,11 +36,11 @@ START_TEST (test_dtor_run_with_meta) {
+     ck_assert_msg(dtor_run, "Expected destructor to run");
+ } END_TEST
+ 
+-TFun scalar_tests[] = {
+-    test_pointer_valid,
+-    test_meta,
+-    test_dtor_run,
+-    test_dtor_run_with_meta,
++const TTest **scalar_tests[] = {
++    &test_pointer_valid,
++    &test_meta,
++    &test_dtor_run,
++    &test_dtor_run_with_meta,
+     NULL
+ };
+ 
+--- origsrc/libcsptr-2.0.4/check/test/shared.c	2015-10-05 07:39:35.000000000 +0000
++++ src/libcsptr-2.0.4/check/test/shared.c	2026-12-19 23:36:15.715176800 +0000
+@@ -21,8 +21,8 @@ START_TEST (test_shared_sref) {
+     ck_assert_msg(dtor_run == 0, "Expected destructor NOT to have run.");
+ } END_TEST
+ 
+-TFun shared_tests[] = {
+-    test_shared_init,
+-    test_shared_sref,
++const TTest **shared_tests[] = {
++    &test_shared_init,
++    &test_shared_sref,
+     NULL
+ };
+--- origsrc/libcsptr-2.0.4/check/test/test.h	2015-10-05 07:39:35.000000000 +0000
++++ src/libcsptr-2.0.4/check/test/test.h	2026-12-19 23:36:15.715176800 +0000
+@@ -5,9 +5,9 @@
+ 
+ Suite *unique_ptr_suite(void);
+ 
+-extern TFun scalar_tests[];
+-extern TFun array_tests[];
+-extern TFun misc_tests[];
+-extern TFun shared_tests[];
++extern const TTest **scalar_tests[];
++extern const TTest **array_tests[];
++extern const TTest **misc_tests[];
++extern const TTest **shared_tests[];
+ 
+ #endif /* !TEST_H_ */
+--- origsrc/libcsptr-2.0.4/check/test/utils.h	2015-10-05 07:39:35.000000000 +0000
++++ src/libcsptr-2.0.4/check/test/utils.h	2026-12-19 23:36:15.715176800 +0000
+@@ -20,10 +20,10 @@ inline void assert_valid_ptr(void *ptr)
+ }
+ 
+ __attribute__((always_inline))
+-inline TCase *make_test_case(const char *name, TFun func[]) {
++inline TCase *make_test_case(const char *name, const TTest **func[]) {
+     TCase *tc = tcase_create(name);
+-    for (TFun *f = func; *f != NULL; ++f)
+-        tcase_add_test(tc, *f);
++    for (const TTest ***f = func; *f != NULL; ++f)
++        tcase_add_test(tc, **f);
+     return tc;
+ }
+ 

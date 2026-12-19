@@ -1,0 +1,56 @@
+HOMEPAGE="https://gitlab.xiph.org/xiph/rnnoise"
+SRC_URI="https://github.com/xiph/rnnoise/releases/download/v${PV}/rnnoise-${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Recurrent neural network for audio noise reduction"
+DESCRIPTION="RNNoise is a noise suppression library based on a recurrent neural
+network."
+
+LICENSE="BSD-3-Clause AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+# AVX2 code crashes on unaligned stack variables (GCC PR 54412).
+export CFLAGS="${CFLAGS} -Wa,-muse-unaligned-vector-move"
+
+CYGCONF_ARGS="
+	--disable-static
+	--enable-x86-rtcd
+"
+
+src_test()
+{
+	cd ${B}
+	# No test suite upstream: check that the demo, linked to the DLL, starts.
+	local out status=0
+	out=$(verbose ./examples/rnnoise_demo.exe 2>&1) || status=$?
+	echo "${out}"
+	[ ${status} -eq 1 ] || return 1
+	echo "${out}" | grep -q 'usage: .* <noisy speech> <output denoised>' || return 1
+
+	# Denoise 100 frames of 480 16-bit samples; the demo drops the first one.
+	# Not silence: that skips the neural network.
+	seq 100000 | head -c 96000 > noisy.pcm
+	verbose ./examples/rnnoise_demo.exe noisy.pcm denoised.pcm || return 1
+	[ $(wc -c < denoised.pcm) -eq 95040 ]
+}
+
+PKG_NAMES="
+	rnnoise
+	librnnoise0
+	librnnoise-devel
+"
+rnnoise_CONTENTS="
+	usr/share/doc
+"
+librnnoise0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+librnnoise_devel_CONTENTS="
+	usr/include
+	usr/lib/lib*.dll.a
+	usr/lib/pkgconfig
+"
+rnnoise_SUMMARY="${SUMMARY} (licensing & readmes)"
+librnnoise0_SUMMARY="${SUMMARY} (runtime)"
+librnnoise_devel_SUMMARY="${SUMMARY} (development)"

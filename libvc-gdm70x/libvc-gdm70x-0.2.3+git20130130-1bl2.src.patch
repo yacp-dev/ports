@@ -1,0 +1,21 @@
+--- origsrc/libvc-gdm70x/src/Makefile.am	2026-12-19 10:54:31.000000000 +0000
++++ src/libvc-gdm70x/src/Makefile.am	2026-12-19 10:54:32.251473000 +0000
+@@ -3,7 +3,7 @@ lib_LTLIBRARIES = libvc-gdm70x.la
+ libvc_gdm70x_la_SOURCES = libvc-gdm70x.c
+ include_HEADERS = vc-gdm70x.h
+ 
+-libvc_gdm70x_la_LDFLAGS = -version-info 2:0:2
++libvc_gdm70x_la_LDFLAGS = -no-undefined -version-info 2:0:2
+ 
+ bin_PROGRAMS = vc-gdm70x
+ vc_gdm70x_SOURCES = vc-gdm70x.c
+--- origsrc/libvc-gdm70x/src/libvc-gdm70x.c	2026-12-19 10:54:31.000000000 +0000
++++ src/libvc-gdm70x/src/libvc-gdm70x.c	2026-12-19 10:54:32.251473000 +0000
+@@ -25,6 +25,7 @@ along with this program.  If not, see <h
+ #include <stdlib.h>
+ #include <string.h>
+ #include <errno.h>
++#include <unistd.h>
+ #include <fcntl.h>
+ #include <assert.h>
+ #include <langinfo.h>

@@ -1,0 +1,40 @@
+HOMEPAGE="https://gitlab.xiph.org/xiph/libsydneyaudio"
+GIT_URI="https://gitlab.xiph.org/xiph/libsydneyaudio.git"
+GIT_REV="7352549c8831f261de0c999aa0c9a173b22be6e9"
+
+CATEGORY="Audio"
+SUMMARY="Sydneyaudio abstraction library"
+DESCRIPTION="The idea is to have a powerful, but easy to use cross-platform API
+for PCM audio capture and playback. So it would sit right on top of ALSA,
+pulseaudio, OSS, ... and abstract away all hardware-related complexity (e.g.
+having to check whether a card supports XYZ on ALSA before using it)."
+
+LICENSE="MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later"
+LICENSE_URI="https://spdx.org/licenses/MPL-1.1.txt"
+
+inherit git
+
+DOCS="
+	doc/*.txt
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libsydneyaudio_CONTENTS="
+	usr/share
+"
+libsydneyaudio0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsydneyaudio_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+
+libsydneyaudio_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsydneyaudio0_SUMMARY="${SUMMARY} (runtime)"
+libsydneyaudio_devel_SUMMARY="${SUMMARY} (development)"

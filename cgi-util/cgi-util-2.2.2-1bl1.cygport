@@ -1,0 +1,72 @@
+HOMEPAGE="https://newbreedsoftware.com/${PN}/"
+SRC_URI="
+	https://newbreedsoftware.com/ftp/unix/www/${PN}/${P}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Net"
+SUMMARY="C library for creating CGI programs"
+DESCRIPTION="cgi-util is a library which provides a set of C functions you can
+use to create CGI programs. Simply call cgi-util's initialization function and
+send HTML (or any other kind of data) out from your program and to the user's
+web browser."
+
+LICENSE="LGPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-only"
+LICENSE_URI="COPYING.txt"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+DOCS="
+	COPYING.txt
+	INSTALL.txt
+	README.txt
+	filetest.c
+	test.c
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ${CC} ${CFLAGS} -I${S} ${S}/test.c -o test.exe -L${B} -lcgi-util ${LDFLAGS} || error "cannot link test.c"
+
+	# GET
+	local out
+	out=$(PATH=${B}:${PATH} REQUEST_METHOD=GET QUERY_STRING='name=a&age=3' ./test.exe) || error "GET failed"
+	echo "${out}"
+	grep -qx 'name=a<p>' <<< "${out}" || error "GET: wrong name"
+	grep -qx 'age=3<p>' <<< "${out}" || error "GET: wrong age"
+
+	# multipart/form-data POST
+	out=$(printf -- '--XX\r\nContent-Disposition: form-data; name="name"\r\n\r\nbob\r\n--XX\r\nContent-Disposition: form-data; name="age"\r\n\r\n3\r\n--XX--\r\n' |
+		PATH=${B}:${PATH} REQUEST_METHOD=POST CONTENT_TYPE='multipart/form-data; boundary=XX' ./test.exe) || error "POST failed"
+	echo "${out}"
+	grep -q '^name=bob' <<< "${out}" || error "POST: wrong name"
+	grep -qx 'age=3<p>' <<< "${out}" || error "POST: wrong age"
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}2
+	lib${PN}-devel
+"
+cgi_util_CONTENTS="
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}/*.txt
+"
+libcgi_util2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+libcgi_util_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/doc/${PN}/*.c
+"
+
+cgi_util_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcgi_util2_SUMMARY="${SUMMARY} (runtime)"
+libcgi_util_devel_SUMMARY="${SUMMARY} (development)"

@@ -3,10 +3,14 @@ SRC_URI="https://github.com/ZornsLemma/${PN}/releases/download/v${PV}/${P}.tar.b
 
 CATEGORY="Libs"
 SUMMARY="JIT compiler for 6502 machine code, built on lib6502 and LLVM"
-DESCRIPTION="lib6502-jit is a (mostly) compatible implementation of Ian Piumarta's lib6502
-which uses LLVM to perform JIT compilation of 6502 machine code to host code.
-This will doubtless be useful to the large community of people stuck doing
-number-crunching tasks with legacy 6502 code. :-)"
+DESCRIPTION="lib6502-jit is a (mostly) compatible implementation of Ian
+Piumarta's lib6502 which uses LLVM to perform JIT compilation of 6502 machine
+code to host code. This will doubtless be useful to the large community of
+people stuck doing number-crunching tasks with legacy 6502 code. :-)"
+
+LICENSE="ICU"
+LICENSE_SPDX="SPDX-License-Identifier: ICU"
+LICENSE_URI="COPYING"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -16,7 +20,6 @@ src_patch_hook()
 }
 
 CYGCONF_ARGS="
-	--enable-maintainer-mode
 	--with-llvm-config=llvm-config-3.5
 "
 
@@ -51,7 +54,7 @@ lib6502_jit_CONTENTS="
 	usr/share/man/man1
 "
 lib6502_jit0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyg6502-jit-0.dll
 "
 lib6502_jit_devel_CONTENTS="
 	usr/include

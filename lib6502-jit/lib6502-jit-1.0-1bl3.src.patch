@@ -1,0 +1,55 @@
+--- origsrc/lib6502-jit-1.0/configure.ac	2014-06-25 17:24:51.000000000 +0000
++++ src/lib6502-jit-1.0/configure.ac	2026-12-19 23:41:32.578624283 +0000
+@@ -3,9 +3,10 @@ AC_CONFIG_AUX_DIR([build-aux])
+ AC_CONFIG_MACRO_DIR([m4])
+ AM_INIT_AUTOMAKE([-Wall -Werror foreign subdir-objects no-dist-gzip dist-bzip2])
+ AM_MAINTAINER_MODE([enable])
++AM_PROG_AR
+ LT_INIT([disable-shared])
+ AC_CONFIG_HEADERS([config.h])
+-AC_CONFIG_FILES([Makefile])
++AC_CONFIG_FILES([lib6502-jit.pc Makefile])
+ AC_REQUIRE_AUX_FILE([tap-driver.sh])
+ 
+ # Copyright for configure.ac *only*
+--- origsrc/lib6502-jit-1.0/lib6502-jit.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/lib6502-jit-1.0/lib6502-jit.pc.in	2026-12-19 23:41:27.584412608 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: lib6502-jit
++Description: JIT compiler for 6502 machine code, built on lib6502 and LLVM
++Version: @VERSION@
++Libs: -L${libdir} -l6502-jit
++Cflags: -I${includedir}
+--- origsrc/lib6502-jit-1.0/Makefile.am	2014-06-25 17:24:51.000000000 +0000
++++ src/lib6502-jit-1.0/Makefile.am	2026-12-19 23:41:27.583562323 +0000
+@@ -25,8 +25,8 @@ EXTRA_DIST = \
+ 	test/run-c-tests.py \
+ 	test/run-run6502-tests.py
+ 
+-man1_MANS = man/*.1
+-man3_MANS = man/*.3
++man1_MANS = $(top_srcdir)/man/*.1
++man3_MANS = $(top_srcdir)/man/*.3
+ lib_LTLIBRARIES = lib6502-jit.la
+ include_HEADERS = lib6502.h
+ bin_PROGRAMS = run6502
+@@ -65,6 +65,7 @@ lib6502_jit_la_SOURCES = \
+ 	util.cpp \
+ 	util.h \
+ 	valgrind.h
++lib6502_jit_la_LDFLAGS = -no-undefined
+ 
+ run6502_SOURCES = \
+ 	run6502.c
+@@ -128,3 +129,6 @@ test_write_callback_modify_code_LDADD =
+ TESTS = \
+ 	test/run-c-tests.sh \
+ 	test/run-run6502-tests.sh
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc

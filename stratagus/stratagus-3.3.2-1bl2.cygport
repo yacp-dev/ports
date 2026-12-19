@@ -1,0 +1,44 @@
+HOMEPAGE="https://github.com/Wargus/${PN}/"
+SRC_URI="https://github.com/Wargus/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Games"
+SUMMARY="Free cross-platform real-time strategy gaming engine"
+DESCRIPTION="Stratagus is a free cross-platform real-time strategy gaming
+engine. It includes support for playing over the internet/LAN, or playing a
+computer opponent. The engine is configurable and can be used to create games
+with a wide-range of features specific to your needs."
+
+LICENSE="GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND BSD-3-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND BSD-3-Clause AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libbz2-devel
+	libmng-devel
+	libogg-devel
+	libpng-devel
+	libSDL2-devel
+	libSDL2_image-devel
+	libSDL2_mixer-devel
+	libtheora-devel
+	libtoluapp-devel
+	libvorbis-devel
+	lua5.1-devel
+	zlib-devel
+	toluapp
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DGAMEDIR:STRING=bin
+"
+
+DOCS="
+	COPYING
+	README.md
+	doc/guichan-copyright.txt
+"

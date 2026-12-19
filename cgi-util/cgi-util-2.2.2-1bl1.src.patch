@@ -1,0 +1,35 @@
+--- origsrc/cgi-util-2.2.2/cgi-util.c	2026-12-13 13:20:13.000000000 +0000
++++ src/cgi-util-2.2.2/cgi-util.c	2026-12-19 11:55:56.510732800 +0000
+@@ -334,9 +334,8 @@ int cgi_init(void)
+ 						   "name=")) -
+ 						   strlen("name=") + 1);
+ 					  strcpy(cgi_entries[which_entry].name,
+-						 strstr(cgi_query, "name=") +
+-						 strlen("name=") +
+-						 strlen("name="));
++						 strstr(cgi_query, "name=\"") +
++						 strlen("name=\""));
+ 					  
+ 					  /* strdup(strstr(cgi_query,
+ 					     "name=\"") +
+@@ -410,8 +409,8 @@ int cgi_init(void)
+ 				  
+ 				  cgi_entries[which_entry].val =
+ 				    realloc(cgi_entries[which_entry].val,
+-					    strlen(cgi_entries[which_entry].
+-						   val) + length_gotten + 1);
++					    cgi_entries[which_entry].content_length +
++					    length_gotten + 1);
+ 				 
+ /*
+   FIXME as of 2.2.1 (2005) & 2.2.2 (2026-12-03), reported by
+@@ -439,6 +438,9 @@ int cgi_init(void)
+ 				  cgi_entries[which_entry].content_length =
+ 				    (cgi_entries[which_entry].content_length +
+ 				     length_gotten);
++
++				  cgi_entries[which_entry].val
++				    [cgi_entries[which_entry].content_length] = '\0';
+ 				}
+ 			    }
+ 			}

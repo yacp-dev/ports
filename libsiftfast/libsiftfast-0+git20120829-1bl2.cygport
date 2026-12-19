@@ -1,0 +1,56 @@
+HOMEPAGE="https://github.com/fish2000/${PN}"
+GIT_URI="https://github.com/fish2000/${PN}.git"
+GIT_REV="bbce4712d81361a328addfabe695296928a90920"
+
+CATEGORY="Libs"
+SUMMARY="Fork of zerofrog's fast C++ reimplementation of Lowe's SIFT algorithm"
+DESCRIPTION="Fork of zerofrog's fast SIFT C++ reimplementation of Bill Lowe's
+original smash-hit image-analysis algorithm"
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+inherit git
+
+CXXFLAGS+=" -Wno-narrowing"
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test() {
+	cd ${B}
+	(printf 'P5\n64 64\n255\n'; head -c 4096 /dev/zero) > zero.pgm
+	verbose ./siftfast.exe < zero.pgm > siftfast.key
+	cat siftfast.key
+	grep -q '^0 128' siftfast.key
+}
+
+src_install() {
+	cd ${B}
+	ninja_install
+	verbose rm -f ${D}/usr/share/siftfast/examples/testsiftfast.py
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libsiftfast_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libsiftfast0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsiftfast_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+
+libsiftfast_SUMMARY="${SUMMARY} (utilities)"
+libsiftfast0_SUMMARY="${SUMMARY} (runtime)"
+libsiftfast_devel_SUMMARY="${SUMMARY} (developments)"

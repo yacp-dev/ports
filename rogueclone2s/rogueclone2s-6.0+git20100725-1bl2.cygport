@@ -1,0 +1,35 @@
+HOMEPAGE="https://github.com/naota/${PN}-utf8"
+GIT_URI="https://github.com/naota/${PN}-utf8.git"
+GIT_REV="32bad3190da22eba07778d6e39960c5e3ea4b76b"
+
+CATEGORY="Games"
+SUMMARY="RogueClone UTF-8"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LicenseRef-rogueclone2s"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-rogueclone2s"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libiconv-devel
+	libncurses-devel
+"
+
+inherit git
+
+CFLAGS+=" -std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=format-security"
+
+src_test()
+{
+	cd ${B}
+	local output status=0
+	output=$(verbose ./src/rogue.exe 2>&1) || status=$?
+	echo "${output}"
+	test ${status} -eq 1
+	echo "${output}" | grep -F 'message_file [options...] [save_file]'
+}
+
+DOCS="
+	doc/options.doc
+	doc/rogue.doc
+"

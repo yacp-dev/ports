@@ -1,0 +1,23 @@
+--- origsrc/liboggplay-0.3.0/src/liboggplay/Makefile.am	2025-02-23 01:23:41.000000000 +0000
++++ src/liboggplay-0.3.0/src/liboggplay/Makefile.am	2026-12-19 15:11:58.019972100 +0000
+@@ -39,5 +39,5 @@ liboggplay_la_SOURCES =     \
+ 	oggplay_tools.c
+ 
+ liboggplay_la_CFLAGS = $(AM_CFLAGS) $(OGGZ_CFLAGS) $(FISHSOUND_CFLAGS) $(ALTIVEC_CFLAGS) @TIGER_CFLAGS@ @KATE_CFLAGS@ @SKELETON_CFLAGS@
+-liboggplay_la_LDFLAGS = -version-info @SHARED_VERSION_INFO@ @SHLIB_VERSION_ARG@ 
++liboggplay_la_LDFLAGS = -no-undefined -version-info @SHARED_VERSION_INFO@ @SHLIB_VERSION_ARG@ 
+ liboggplay_la_LIBADD = @SEMAPHORE_LIBS@ @OGGZ_LIBS@ @FISHSOUND_LIBS@ @THEORA_LIBS@ @TIGER_LIBS@ @KATE_LIBS@ @SKELETON_LIBS@
+--- origsrc/liboggplay-0.3.0/src/liboggplay/std_semaphore.h	2025-02-23 01:27:54.000000000 +0000
++++ src/liboggplay-0.3.0/src/liboggplay/std_semaphore.h	2026-12-19 15:11:58.021996500 +0000
+@@ -74,9 +74,9 @@
+  * @retval non-zero on error 
+  */
+ 
+-#if defined(linux) || defined(SOLARIS) || defined(AIX) || defined(__FreeBSD__) || defined(__GLIBC__)
++#if defined(__CYGWIN__) || defined(linux) || defined(SOLARIS) || defined(AIX) || defined(__FreeBSD__) || defined(__GLIBC__)
+ #include <semaphore.h>
+-#if defined(__FreeBSD__) 
++#if defined(__FreeBSD__) || defined(__CYGWIN__)
+ #define SEM_CREATE(p,s) sem_init(&(p), 0, s)  
+ #else
+ #define SEM_CREATE(p,s) sem_init(&(p), 1, s)

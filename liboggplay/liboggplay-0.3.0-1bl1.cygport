@@ -1,0 +1,49 @@
+HOMEPAGE="https://gitlab.xiph.org/xiph/liboggplay"
+SRC_URI="https://downloads.xiph.org/releases/liboggplay/liboggplay-0.3.0.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for drop-in playback of Xiph.Org media"
+DESCRIPTION="liboggplay is designed to allow drop-in playback of Xiph.Org media
+in an application. It handles demuxing and decoding, generates timestamps for
+raw data, maintains synchronisation across multiple streams, and provides a
+lock-free buffer implementation for easy multithreading."
+
+LICENSE="BSD-3-Clause AND (MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later)"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND (MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later)"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libfishsound-devel
+	libkate-devel
+	liboggz-devel
+	libskeleton-devel
+	libtheora-devel
+	libtiger-devel
+"
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	verbose rm -f ${D}/usr/lib/pkgconfig/oggplay-uninstalled.pc
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}2
+	${PN}-devel
+"
+liboggplay_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+liboggplay2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+liboggplay_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+liboggplay_SUMMARY="${SUMMARY} (utilities)"
+liboggplay2_SUMMARY="${SUMMARY} (runtime)"
+liboggplay_devel_SUMMARY="${SUMMARY} (development)"

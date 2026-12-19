@@ -4,14 +4,25 @@ GIT_REV="7e9f9a9a09120e8a0ffa0be408af1a5b942d50ea"
 
 CATEGORY="Audio"
 SUMMARY="Small library for manipulating Ogg streams in memory"
-DESCRIPTION="Rogg is a small library I wrote for manipulating Ogg streams in memory."
+DESCRIPTION="Rogg is a small library I wrote for manipulating Ogg
+streams in memory."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="https://spdx.org/licenses/BSD-2-Clause.txt"
 
 inherit cmake
 inherit git
+
+SRC_URI+="
+	CMakeLists.txt
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./rogg_crcfix.exe --version
+}
 
 PKG_NAMES="
 	${PN}

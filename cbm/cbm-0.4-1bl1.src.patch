@@ -1,0 +1,208 @@
+--- origsrc/cbm-0.4/src/Makefile.am	2025-03-27 01:49:53.000000000 +0000
++++ src/cbm-0.4/src/Makefile.am	2026-12-19 05:30:35.390825600 +0000
+@@ -23,8 +23,9 @@ SUBDIRS = widgets
+ bin_PROGRAMS = cbm
+ cbm_SOURCES = cbm.cpp \
+ 	      ErrnoError.hpp \
+-	      statistics.cpp statistics.hpp
+-cbm_LDADD = -lncurses widgets/libwidgets.la
++	      statistics.cpp statistics.hpp \
++	      winif.cpp winif.hpp
++cbm_LDADD = -lncursesw widgets/libwidgets.la
+ 
+ distclean-local:
+ 	-rm -f *~ \
+--- origsrc/cbm-0.4/src/cbm.cpp	2025-03-27 01:49:53.000000000 +0000
++++ src/cbm-0.4/src/cbm.cpp	2026-12-19 05:30:35.390825600 +0000
+@@ -29,6 +29,9 @@
+ #include "widgets/Bar.hpp"
+ #include "widgets/VerticalTable.hpp"
+ #include <algorithm>
++#ifdef __CYGWIN__
++#include <clocale>
++#endif
+ #include <cstdlib>
+ #include <cstring>
+ #include <iomanip>
+@@ -150,6 +153,11 @@ int main(int argc, char **argv) {
+             }
+         }
+ 
++#ifdef __CYGWIN__
++        // Interface names are localized; curses needs the locale to show them
++        setlocale(LC_ALL, "");
++#endif
++
+         // Catch SIGINT
+         signal(SIGINT, endHandler);
+ 
+@@ -322,7 +330,11 @@ int main(int argc, char **argv) {
+                     if (index == interfaceTable.getActiveRow()) {
+                         // Get the details for the active interface
+                         struct ifreq req;
++#ifdef __CYGWIN__
++                        strcpy(req.ifr_name, interface->getDevice().c_str());
++#else
+                         strcpy(req.ifr_name, interface->getName().c_str());
++#endif
+                         if (ioctl(sock, SIOCGIFADDR, &req)) {
+                             detailTable.setText(1, 1, "N/A");
+                         }
+--- origsrc/cbm-0.4/src/statistics.cpp	2025-03-27 01:49:53.000000000 +0000
++++ src/cbm-0.4/src/statistics.cpp	2026-12-19 05:30:35.392834500 +0000
+@@ -30,6 +30,10 @@
+ #include <string.h>
+ #include <time.h>
+ #include <sys/time.h>
++#ifdef __CYGWIN__
++#include <net/if.h>
++#include "winif.hpp"
++#endif
+ 
+ #define PROC_NET_DEV "/proc/net/dev"
+ 
+@@ -86,6 +90,57 @@ void Interface::update(const Statistics&
+     updated_ = true;
+ }
+ 
++#ifdef __CYGWIN__
++Interface::Interface(const std::string& name, const std::string& device)
++    : name_(name), updated_(false), device_(device), receiveMax_(0.0), transmitMax_(0.0) {}
++
++const std::string& Interface::getDevice() const {
++    return device_;
++}
++
++// Cygwin has no /proc/net/dev: take the counters from the IP Helper API.
++void Reader::update() {
++    struct if_nameindex *list = if_nameindex();
++    if (!list)
++        throw ErrnoError("cannot list network interfaces");
++
++    // Clear the 'updated' flag for all interfaces
++    for (Interfaces::iterator interface = interfaces_.begin();
++            interface != interfaces_.end(); ++interface)
++        interface->setUpdated(false);
++
++    for (struct if_nameindex *i = list; i->if_index != 0; ++i) {
++        Statistics stats = Statistics();
++        std::string alias;
++        struct timezone unused_timezone;
++
++        if (!winif::read(i->if_index, alias, stats.rx_bytes, stats.tx_bytes))
++            continue;
++        gettimeofday(&stats.timestamp, &unused_timezone);
++
++        // Find the interface of the same device
++        Interfaces::iterator interface = interfaces_.begin();
++        while (interface != interfaces_.end()
++                && interface->getDevice() != i->if_name)
++            ++interface;
++
++        if (interface == interfaces_.end()) {
++            // This is a new interface; add it to the list
++            interfaces_.push_back(Interface(alias, i->if_name));
++            interface = interfaces_.end();
++            --interface;
++        }
++
++        // Update the interface
++        interface->update(stats);
++    }
++
++    if_freenameindex(list);
++
++    // Remove all interfaces for which the updated flag was not set
++    interfaces_.remove_if(InterfaceNotUpdatedPredicate());
++}
++#else
+ void Reader::update() {
+     // Open /proc/net/dev
+     FILE *dev = fopen(PROC_NET_DEV, "r");
+@@ -163,6 +218,8 @@ void Reader::update() {
+     }
+ }
+ 
++#endif
++
+ void Interface::setUpdated(bool updated) {
+     updated_ = updated;
+ }
+--- origsrc/cbm-0.4/src/statistics.hpp	2025-03-27 01:49:53.000000000 +0000
++++ src/cbm-0.4/src/statistics.hpp	2026-12-19 05:30:35.392834500 +0000
+@@ -40,6 +40,11 @@ struct Statistics {
+ class Interface {
+ public:
+     Interface(const std::string& name);
++#ifdef __CYGWIN__
++    Interface(const std::string& name, const std::string& device);
++
++    const std::string& getDevice() const;
++#endif
+ 
+     const std::string& getName() const;
+ 
+@@ -55,6 +60,9 @@ public:
+ 
+ private:
+     std::string name_;
++#ifdef __CYGWIN__
++    std::string device_;
++#endif
+     bool updated_;
+     Statistics statistics_[2];
+     double receiveSpeed_, transmitSpeed_;
+--- origsrc/cbm-0.4/src/widgets/Makefile.am	2025-03-27 01:49:53.000000000 +0000
++++ src/cbm-0.4/src/widgets/Makefile.am	2026-12-19 05:30:35.392834500 +0000
+@@ -25,4 +25,4 @@ libwidgets_la_SOURCES = Bar.cpp Bar.hpp
+ 			VerticalTable.cpp VerticalTable.hpp \
+ 			Window.cpp Window.hpp
+ 
+-libwidgets_la_LIBADD = -lncurses
++libwidgets_la_LIBADD = -lncursesw
+--- origsrc/cbm-0.4/src/winif.cpp	1970-01-01 00:00:00.000000000 +0000
++++ src/cbm-0.4/src/winif.cpp	2026-12-19 05:30:35.394850600 +0000
+@@ -0,0 +1,26 @@
++#include <winsock2.h>
++#include <ws2ipdef.h>
++#include <iphlpapi.h>
++#include "winif.hpp"
++
++namespace winif {
++
++bool read(unsigned index, std::string& alias,
++          unsigned long long& rx_bytes, unsigned long long& tx_bytes) {
++    MIB_IF_ROW2 row = MIB_IF_ROW2();
++    row.InterfaceIndex = index;
++    if (GetIfEntry2(&row) != NO_ERROR)
++        return false;
++
++    char name[(IF_MAX_STRING_SIZE + 1) * 3];
++    if (!WideCharToMultiByte(CP_UTF8, 0, row.Alias, -1, name, sizeof(name),
++                             NULL, NULL))
++        return false;
++
++    alias = name;
++    rx_bytes = row.InOctets;
++    tx_bytes = row.OutOctets;
++    return true;
++}
++
++} // namespace winif
+--- origsrc/cbm-0.4/src/winif.hpp	1970-01-01 00:00:00.000000000 +0000
++++ src/cbm-0.4/src/winif.hpp	2026-12-19 05:30:35.394850600 +0000
+@@ -0,0 +1,14 @@
++#ifndef CBM_WINIF_H
++#define CBM_WINIF_H
++
++#include <string>
++
++namespace winif {
++
++// The alias (UTF-8) and byte counters of the interface with this index.
++bool read(unsigned index, std::string& alias,
++          unsigned long long& rx_bytes, unsigned long long& tx_bytes);
++
++} // namespace winif
++
++#endif

@@ -1,0 +1,30 @@
+HOMEPAGE="https://github.com/resurrecting-open-source-projects/cbm"
+SRC_URI="https://github.com/resurrecting-open-source-projects/cbm/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Net"
+SUMMARY="Color Bandwidth Meter - display in real time the network traffic speed"
+DESCRIPTION="CBM (Color Bandwidth Meter) is a small curses-based program that
+displays the traffic currently flowing through the network devices, with
+receive, transmit and total speeds and their peaks. It is useful for measuring
+the speed of a link or monitoring your connections."
+
+LICENSE="GPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libncurses-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -I/usr/include/ncursesw"
+export LIBS="-liphlpapi"
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./src/${PN}.exe --version
+}

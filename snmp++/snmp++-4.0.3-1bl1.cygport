@@ -5,32 +5,40 @@ CATEGORY="Libs"
 SUMMARY="SNMP++ API"
 DESCRIPTION="${SUMMARY}"
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="LicenseRef-SNMPpp"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-SNMPpp"
+LICENSE_URI="https://www.agentpp.com/licenses/SNMP_PP_LICENSE.txt"
 
-BUILD_REQUIRES="libssl-devel"
-
-CYGCONF_ARGS="
-	--enable-maintainer-mode
+BUILD_REQUIRES="
+	libssl-devel
 "
+
+DIFF_EXCLUDES="
+	libsnmp.h
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./consoleExamples/receive_trap.exe --version
+}
 
 PKG_NAMES="
 	snmp++
-	libsnmp++35
+	libsnmp++40
 	libsnmp++-devel
 "
 snmp___CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
-libsnmp__35_CONTENTS="
-	usr/bin/cyg*-35.dll
+libsnmp__40_CONTENTS="
+	usr/bin/cyg*-40.dll
 "
 libsnmp___devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 snmp___SUMMARY="${SUMMARY} (utilities)"
-libsnmp__35_SUMMARY="${SUMMARY} (runtime)"
+libsnmp__40_SUMMARY="${SUMMARY} (runtime)"
 libsnmp___devel_SUMMARY="${SUMMARY} (development)"

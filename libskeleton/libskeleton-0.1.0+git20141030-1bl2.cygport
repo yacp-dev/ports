@@ -1,0 +1,54 @@
+HOMEPAGE="https://gitlab.xiph.org/xiph/${PN}"
+GIT_URI="https://gitlab.xiph.org/xiph/${PN}.git"
+GIT_REV="3c56c1b76a9b805bb1e2d2141a43b50f8e2dd232"
+
+CATEGORY="Audio"
+SUMMARY="Library for reading and writing Ogg skeleton data"
+DESCRIPTION="Ogg Skeleton provides structuring information for multitrack Ogg
+files. It is compatible with Ogg Theora and provides extra clues for
+synchronization and content negotiation such as language selection. Skeleton
+bitstream version 3.2 or above specifies an indexing method for Ogg segments.
+The index headers of the skeleton bitstream provide an index of periodic
+keyframes for every content stream in an Ogg segment."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libogg-devel
+	pkg-config
+"
+
+inherit git
+
+src_test()
+{
+	cd ${B}
+	local out status=0
+	out=$(verbose ./examples/skeleton-info.exe) || status=$?
+	echo "${out}"
+	test ${status} -eq 255
+	echo "${out}" | grep "File name not given!"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libskeleton_CONTENTS="
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}/[A-Z]*
+"
+libskeleton0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libskeleton_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+
+libskeleton_SUMMARY="${SUMMARY} (licensing & readmes)"
+libskeleton0_SUMMARY="${SUMMARY} (runtime)"
+libskeleton_devel_SUMMARY="${SUMMARY} (development)"

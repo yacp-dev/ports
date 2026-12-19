@@ -1,0 +1,156 @@
+--- origsrc/stratagus-3.3.2/CMakeLists.txt	2022-08-10 18:13:08.000000000 +0000
++++ src/stratagus-3.3.2/CMakeLists.txt	2026-12-19 05:27:15.367767700 +0000
+@@ -1062,6 +1062,8 @@ elseif(HAIKU)
+ 	message("Platform: Haiku")
+ elseif(LINUX)
+ 	message("Platform: Linux")
++elseif(CYGWIN)
++	message("Platform: Cygwin")
+ else()
+ 	message("Platform: Other/No platform code")
+ endif()
+@@ -1124,7 +1126,7 @@ message("===============================
+ 
+ # Compile Stratagus
+ 
+-if(NOT CMAKE_CROSSCOMPILING)
++if(NOT CMAKE_CROSSCOMPILING AND EXISTS "${CMAKE_SOURCE_DIR}/.git")
+ 	# Generate header file version-generated.h with git revision
+ 	# Run tool genversion at compile time which (re)generate file version-generated.h when needed
+ 	set(genversion_SRCS tools/genversion.cpp)
+--- origsrc/stratagus-3.3.2/src/guichan/widget.cpp	2022-08-10 18:13:08.000000000 +0000
++++ src/stratagus-3.3.2/src/guichan/widget.cpp	2026-12-19 05:27:15.367767700 +0000
+@@ -63,6 +63,7 @@
+ 
+ #include <iostream>
+ #include <assert.h>
++#include <cstring>
+ 
+ #include "guichan/sdl/sdlinput.h"
+ #include "SDL.h"
+--- origsrc/stratagus-3.3.2/src/network/net_lowlevel.cpp	2022-08-10 18:13:08.000000000 +0000
++++ src/stratagus-3.3.2/src/network/net_lowlevel.cpp	2026-12-19 05:27:15.369782100 +0000
+@@ -360,7 +360,7 @@ Socket NetOpenTCP(const char *addr, int
+ 
+ 		int opt = 1;
+ 		setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, (setsockopttype)&opt, sizeof(opt));
+-#ifdef WIN32
++#ifdef USE_WIN32
+ 		opt = 0;
+ 		setsockopt(sockfd, SOL_SOCKET, SO_DONTLINGER, (setsockopttype)&opt, sizeof(opt));
+ #endif
+--- origsrc/stratagus-3.3.2/src/network/online_service.cpp	2022-08-10 18:13:08.000000000 +0000
++++ src/stratagus-3.3.2/src/network/online_service.cpp	2026-12-19 05:27:15.369782100 +0000
+@@ -2059,10 +2059,14 @@ class S2C_SID_AUTH_INFO : public OnlineS
+             std::string exeInfo("");
+             exeInfo += gameName();
+             exeInfo += " ";
++#if defined(StratagusLastModifiedDate)
+             exeInfo += StratagusLastModifiedDate;
+             exeInfo += " ";
++#endif
++#if defined(StratagusLastModifiedTime)
+             exeInfo += StratagusLastModifiedTime;
+             exeInfo += " ";
++#endif
+             exeInfo += std::to_string(StratagusVersion);
+             check.serialize(exeInfo.c_str());
+             // Key owner name
+--- origsrc/stratagus-3.3.2/src/stratagus/iolib.cpp	2022-08-10 18:13:08.000000000 +0000
++++ src/stratagus-3.3.2/src/stratagus/iolib.cpp	2026-12-19 05:27:15.371795700 +0000
+@@ -855,7 +855,7 @@ std::vector<std::string> QuoteArguments(
+ {
+ 	std::vector<std::string> outArgs;
+ 	for (auto arg : args) {
+-#ifdef WIN32
++#ifdef USE_WIN32
+ 		if (!arg.empty() && arg.find_first_of(" \t\n\v\"") == std::string::npos) {
+ 			outArgs.push_back(arg);
+ 		} else {
+--- origsrc/stratagus-3.3.2/src/stratagus/script.cpp	2022-08-10 18:13:08.000000000 +0000
++++ src/stratagus-3.3.2/src/stratagus/script.cpp	2026-12-19 05:27:15.373807500 +0000
+@@ -2144,7 +2144,7 @@ static int CclDebugPrint(lua_State *l)
+ static int CclRestartStratagus(lua_State *l)
+ {
+ 	LuaCheckArgs(l, 0);
+-#ifdef WIN32
++#ifdef USE_WIN32
+ 	char executable_path[MAX_PATH];
+ 	memset(executable_path, 0, sizeof(executable_path));
+ 	GetModuleFileName(NULL, executable_path, sizeof(executable_path)-1);
+@@ -2169,7 +2169,7 @@ static int CclRestartStratagus(lua_State
+ 		argv[newArgc - 2] = (char*)"-r";
+ 	}
+ 	argv[newArgc - 1] = (char *)0;
+-#ifdef WIN32
++#ifdef USE_WIN32
+ 	_execv(executable_path, argv);
+ #else
+ 	execvp(executable_path, argv);
+@@ -2238,7 +2238,7 @@ void InitLua()
+ 		lua_call(Lua, 1, 0);
+ #endif
+ 	}
+-#if defined(DEBUG) && !defined(WIN32)
++#if defined(DEBUG) && !defined(USE_WIN32)
+ 	static const char* mobdebug =
+ #include "./lua/mobdebug.luaheader"
+ ;
+@@ -2543,7 +2543,7 @@ void LoadCcl(const std::string &filename
+ 	LuaGarbageCollect();
+ }
+ 
+-#ifdef WIN32
++#ifdef USE_WIN32
+ // copied from msdn
+ fs::path GetAVolumePath(__in PWCHAR VolumeName)
+ {
+@@ -2668,7 +2668,7 @@ static int CclListFilesystem(lua_State *
+ 	LuaCheckArgs(l, 1);
+ 	const char *dir = LuaToString(l, 1);
+ 
+-#ifdef WIN32
++#ifdef USE_WIN32
+ 	if (strcmp(dir, "/") == 0) {
+ 		std::vector<fs::path> vols = getVolumes();
+ 		lua_newtable(l);	
+--- origsrc/stratagus-3.3.2/src/stratagus/util.cpp	2022-08-10 18:13:08.000000000 +0000
++++ src/stratagus-3.3.2/src/stratagus/util.cpp	2026-12-19 05:27:15.373807500 +0000
+@@ -42,7 +42,7 @@
+ #include <stdarg.h>
+ 
+ #include <malloc.h>
+-#ifdef WIN32
++#ifdef USE_WIN32
+ #include <windows.h>
+ #include <intrin.h>
+ #endif
+@@ -630,7 +630,7 @@ bool supportsAVX()
+ 
+ void *aligned_malloc(size_t alignment, size_t size)
+ {
+-#ifdef WIN32
++#ifdef USE_WIN32
+ 	return _aligned_malloc(size, alignment);
+ #elif _ISOC11_SOURCE
+ 	return aligned_alloc(alignment, size);
+@@ -641,7 +641,7 @@ void *aligned_malloc(size_t alignment, s
+ 
+ void aligned_free(void *block)
+ {
+-#ifdef WIN32
++#ifdef USE_WIN32
+ 	_aligned_free(block);
+ #else
+ 	free(block);
+--- origsrc/stratagus-3.3.2/src/video/shaders.cpp	2022-08-10 18:13:08.000000000 +0000
++++ src/stratagus-3.3.2/src/video/shaders.cpp	2026-12-19 05:27:15.375818900 +0000
+@@ -67,7 +67,7 @@ PFNGLUNIFORMMATRIX4FVPROC glUniformMatri
+ PFNGLGETATTRIBLOCATIONPROC glGetAttribLocation;
+ PFNGLVERTEXATTRIB4FPROC glVertexAttrib4f;
+ 
+-#ifdef WIN32
++#ifdef USE_WIN32
+ #define CCONV __stdcall
+ #else
+ #define CCONV

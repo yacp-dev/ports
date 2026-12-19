@@ -1,0 +1,27 @@
+HOMEPAGE="https://github.com/resurrecting-open-source-projects/dcfldd"
+SRC_URI="https://github.com/resurrecting-open-source-projects/dcfldd/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Enhanced version of dd for forensics and security"
+DESCRIPTION="dcfldd is a modified version of GNU dd for forensics and security.
+It can hash the input data on the fly, report progress, wipe disks with a known
+pattern, verify an image or wipe bit for bit, write to multiple outputs at
+once, split the output and pipe output and logs to commands."
+
+LICENSE="GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND RSA-MD"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND RSA-MD"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	pkg-config
+"
+
+CYGCONF_ARGS="
+	--with-bash-completion=/usr/share/bash-completion/completions
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./src/${PN}.exe --version
+}

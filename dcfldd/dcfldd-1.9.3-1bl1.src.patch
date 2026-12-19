@@ -1,0 +1,11 @@
+--- origsrc/dcfldd-1.9.3/src/system.h	2025-06-01 23:13:19.000000000 +0000
++++ src/dcfldd-1.9.3/src/system.h	2026-12-19 05:30:03.326970800 +0000
+@@ -157,7 +157,7 @@ extern int errno;
+ #endif
+ 
+ #if O_BINARY
+-# ifndef __DJGPP__
++# if !defined __DJGPP__ && !defined __CYGWIN__
+ #  define setmode _setmode
+ #  define fileno(_fp) _fileno (_fp)
+ # endif /* not DJGPP */

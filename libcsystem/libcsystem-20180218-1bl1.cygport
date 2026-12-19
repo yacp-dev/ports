@@ -1,0 +1,52 @@
+HOMEPAGE="https://github.com/libyal/${PN}"
+SRC_URI="https://github.com/libyal/${PN}/archive/d0766a8bb4a869773c924f79aef3e01abb6bf752.tar.gz"
+SRC_DIR="${PN}-d0766a8bb4a869773c924f79aef3e01abb6bf752"
+
+CATEGORY="Libs"
+SUMMARY="Library for cross-platform C system functions"
+DESCRIPTION="libcsystem is a library for cross-platform C system functions."
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext-devel
+	libcerror-devel
+	libclocale-devel
+	libcnotify-devel
+	libuna-devel
+"
+
+src_test()
+{
+	cd ${B}
+	pushd tests
+		for f in ${S}/tests/*.sh
+		do
+			verbose ln -fs ${f} .
+		done
+	popd
+	cygtest
+	verbose rm tests/*.sh
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+"
+libcsystem_CONTENTS="
+	usr/share/doc
+"
+libcsystem1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libcsystem_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man
+"
+libcsystem_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcsystem1_SUMMARY="${SUMMARY} (runtime)"
+libcsystem_devel_SUMMARY="${SUMMARY} (development)"

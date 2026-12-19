@@ -1,0 +1,41 @@
+HOMEPAGE="https://www.freedroid.org/"
+SRC_URI="https://ftp.osuosl.org/pub/freedroid/${P}/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/dd4f097dbc0408fc0abcb4e18b4ad4169c833de9/games-rpg/freedroidrpg/files/freedroidrpg-1.0-AC_INCLUDES_DEFAULT.patch
+"
+SRC_DIR="freedroidrpg-${PV}"
+
+CATEGORY="Games"
+SUMMARY="Open source sci-fi isometric role playing game"
+DESCRIPTION="The game tells the story of a world destroyed by a conflict between
+robots and their human masters. Play as Tux in a quest to save the world from
+the murderous rebel bots who know no mercy. You get to choose which path you
+wish to follow, and freedom of choice is everywhere in the game."
+
+LICENSE="GPL-2.0-or-later AND Bitstream-Vera AND OFL-1.1 AND LicenseRef-ChintzyCPU"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND Bitstream-Vera AND OFL-1.1 AND LicenseRef-ChintzyCPU"
+LICENSE_URI="COPYING"
+
+# the source and binary tarballs are over the 100 MiB file limit of GitHub,
+# so publish cannot push them to dist
+YACP_NO_REDISTRIBUTE=1
+
+BUILD_REQUIRES="
+	libGLEW-devel
+	libiconv-devel
+	libintl-devel
+	liblua-devel
+	libpng-devel
+	libSDL-devel
+	libSDL_gfx-devel
+	libSDL_image-devel
+	libSDL_mixer-devel
+	zlib-devel
+	gettext-devel
+	libjpeg-devel
+	libogg-devel
+	libvorbis-devel
+"
+
+# the bundled getopt.c has K&R declarations
+CFLAGS+=" -std=gnu17"

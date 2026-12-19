@@ -1,0 +1,29 @@
+--- origsrc/MemeAssembly-1.6/compiler/compiler.c	2023-05-07 12:30:00.000000000 +0000
++++ src/MemeAssembly-1.6/compiler/compiler.c	2026-12-19 00:31:16.936537300 +0000
+@@ -431,13 +431,13 @@ void compile(struct compileState compile
+     } else {
+         char* commandPrefix;
+         if(compileState.outputMode == objectFile) {
+-            #ifndef LINUX
++            #if !defined(LINUX) || defined(__CYGWIN__)
+             commandPrefix = "gcc -w -O -c -x assembler - -o";
+             #else
+             commandPrefix = "gcc -z execstack -w -O -c -x assembler - -o";
+             #endif
+         } else {
+-            #ifndef LINUX
++            #if !defined(LINUX) || defined(__CYGWIN__)
+             commandPrefix = "gcc -w -O -x assembler - -o";
+             #else
+             commandPrefix = "gcc -z execstack -w -O -no-pie -x assembler - -o"; //-no-pie is only defined because for some reason, the generated stabs info does not work when a PIE object is generated
+--- origsrc/MemeAssembly-1.6/compiler/memeasm.c	2023-05-07 12:30:00.000000000 +0000
++++ src/MemeAssembly-1.6/compiler/memeasm.c	2026-12-19 00:31:16.936537300 +0000
+@@ -126,7 +126,7 @@ int main(int argc, char* argv[]) {
+                 outputFileString = optarg;
+                 break;
+             case 'g':
+-                #ifdef WINDOWS
++                #if defined(WINDOWS) || defined(__CYGWIN__)
+                 //If we use Windows, STABS does not work - output a warning, but don't do anything
+                 printNote("-g cannot be used on Windows-systems, this option will be ignored.", false, 0);
+                 #elif defined(MACOS)

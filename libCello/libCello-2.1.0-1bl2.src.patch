@@ -1,0 +1,31 @@
+--- origsrc/libCello-2.1.0/include/Cello.h	2017-01-27 09:37:38.000000000 +0000
++++ src/libCello-2.1.0/include/Cello.h	2026-12-19 23:47:52.779237000 +0000
+@@ -123,7 +123,7 @@
+ 
+ #ifdef CELLO_UNIX
+ #include <pthread.h>
+-#ifndef CELLO_NSTRACE
++#if !defined(CELLO_NSTRACE) && !defined(__CYGWIN__)
+ #include <execinfo.h>
+ #endif
+ #endif
+--- origsrc/libCello-2.1.0/src/Exception.c	2017-01-27 09:37:38.000000000 +0000
++++ src/libCello-2.1.0/src/Exception.c	2026-12-19 23:47:52.779678100 +0000
+@@ -181,7 +181,7 @@ static bool Exception_Running(var self)
+ #if defined(CELLO_UNIX)
+ 
+ static void Exception_Backtrace(void) {
+-  
++#if !defined(__CYGWIN__)
+   var trace[EXCEPTION_MAX_STRACE];
+   size_t trace_count = backtrace(trace, EXCEPTION_MAX_STRACE);
+   char** symbols = backtrace_symbols(trace, trace_count);  
+@@ -196,7 +196,7 @@ static void Exception_Backtrace(void) {
+   print_to($(File, stderr), 0, "!!\t\n");
+   
+   free(symbols);
+-  
++#endif
+ }
+ 
+ #elif defined(CELLO_WINDOWS)

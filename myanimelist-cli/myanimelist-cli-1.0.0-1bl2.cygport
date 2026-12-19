@@ -2,16 +2,27 @@ HOMEPAGE="https://github.com/jmakhack/${PN}"
 SRC_URI="https://github.com/jmakhack/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Net"
-SUMMARY="Minimalistic command line interface for fetching user anime data from MyAnimeList"
+SUMMARY="Minimalistic CLI for fetching user anime data from MyAnimeList"
 DESCRIPTION="${SUMMARY}"
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libargp-devel libbsd-devel libcurl-devel libjson-c-devel"
+BUILD_REQUIRES="
+	libargp-devel
+	libbsd-devel
+	libcurl-devel
+	libjson-c-devel
+"
 
 inherit cmake
+
+src_test()
+{
+	cd ${B}
+	MYANIMELIST_CLIENT_ID=dummy verbose ./bin/mya.exe --version
+}
 
 src_install()
 {

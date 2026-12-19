@@ -1,10 +1,13 @@
 HOMEPAGE="https://getdnsapi.net/"
 SRC_URI="https://getdnsapi.net/releases/${P//./-}/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/getdns/raw/fc7192ab811c29a2330603fcc175fe1d3822d1f6/f/0001-fix-for-openssl4-compat.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Modern asynchronous DNS API"
-DESCRIPTION="getdns is a modern asynchronous DNS API. It implements DNS entry points from a
-design developed and vetted by application developers, in an API
+DESCRIPTION="getdns is a modern asynchronous DNS API. It implements DNS entry
+points from a design developed and vetted by application developers, in an API
 specification. The open source C implementation of getdns is developed and
 maintained in collaboration by NLnet Labs, Sinodun and No Mountain Software.
 This implementation is licensed under the New BSD License."
@@ -14,6 +17,7 @@ LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
 BUILD_REQUIRES="
+	check
 	libev-devel
 	libevent-devel
 	libidn2-devel
@@ -30,6 +34,7 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_TESTING:BOOL=ON
+	-DENABLE_TCP_FAST_OPEN:BOOL=OFF
 	-DENABLE_STATIC:BOOL=OFF
 "
 

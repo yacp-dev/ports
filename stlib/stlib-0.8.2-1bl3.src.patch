@@ -1,0 +1,328 @@
+--- origsrc/stlib-0.8.2/configure.in	2026-12-19 13:50:42.097525800 +0000
++++ src/stlib-0.8.2/configure.in	2026-12-19 13:50:43.077181100 +0000
+@@ -48,6 +48,7 @@ dnl Checks for programs.
+ 
+ AC_PROG_MAKE_SET
+ AC_PROG_INSTALL
++AC_CONFIG_MACRO_DIR([m4])
+ 
+ # The libtool macro AC_PROG_LIBTOOL checks for the C preprocessor.
+ # Configure gets confused if we try to check for a C preprocessor
+@@ -78,6 +79,7 @@ AC_CHECK_HEADERS(errno.h)
+ AC_CHECK_HEADERS(sys/time.h)
+ AC_CHECK_HEADERS(gc/gc.h)
+ AC_CHECK_HEADERS(gc/gc_cpp.h)
++AC_CHECK_HEADERS(execinfo.h)
+ 
+ #
+ # Check for boehm garbage collector
+@@ -91,7 +93,7 @@ old_cflags=$CFLAGS
+ CFLAGS="$CFLAGS $link_dl_lib $with_gc_dir"
+ 
+ AC_CHECK_LIB(gc, main, [have_gc="1" ], [have_gc="0"], [-ldl])
+-link_gc_lib="$with_gc_dir -lgc"
++link_gc_lib="$with_gc_dir -lgccpp -lgc"
+ CFLAGS=$old_cflags
+ 
+ if test "$have_gc" != "1"; then
+--- origsrc/stlib-0.8.2/include/stlib/os/MessageQueue.h	2004-05-17 07:07:09.000000000 +0000
++++ src/stlib-0.8.2/include/stlib/os/MessageQueue.h	2026-12-19 13:50:43.079198000 +0000
+@@ -26,10 +26,12 @@
+ 
+ #include <stlib/IOAccessor.h>
+ 
+-namespace OS {
++namespace Core {
++class ByteArray;
++class String;
++}
+ 
+-class Core::ByteArray;
+-class Core::String;
++namespace OS {
+ 
+ /** Class that represents a UNIX system message queue.
+  * A message queue is part of the UNIX interprocess communication.
+--- origsrc/stlib-0.8.2/src/Dictionary.cc	2006-07-10 09:38:16.000000000 +0000
++++ src/stlib-0.8.2/src/Dictionary.cc	2026-12-19 13:50:43.079198000 +0000
+@@ -104,6 +104,7 @@ Object *Dictionary::keyAtValue(Object *v
+ 	    return i.key();
+     }
+     (new ValueNotFoundError(__PRETTY_FUNCTION__, value))->raiseFrom(this);
++    return nil;
+ }
+ 
+ Object *Dictionary::keyAtValue(Object *value, Object *ifAbsentKey)
+--- origsrc/stlib-0.8.2/src/ExternalReadAppendStream.cc	2006-04-19 14:36:14.000000000 +0000
++++ src/stlib-0.8.2/src/ExternalReadAppendStream.cc	2026-12-19 13:50:43.081211400 +0000
+@@ -84,7 +84,7 @@ void ExternalReadAppendStream::position(
+ 
+ long ExternalReadAppendStream::writePosition(void)
+ {
+-    writeStream->writePosition();
++    return writeStream->writePosition();
+ }
+ 
+ /* Status protocol */
+--- origsrc/stlib-0.8.2/src/GenericException.cc	2006-03-21 17:09:16.000000000 +0000
++++ src/stlib-0.8.2/src/GenericException.cc	2026-12-19 13:50:43.081211400 +0000
+@@ -23,7 +23,9 @@
+  */
+ #include <stdio.h>
+ #include <stdlib.h>
++#if defined(HAVE_EXECINFO_H)
+ #include <execinfo.h>
++#endif
+ 
+ #include <stlib/GenericException.h>
+ #include <stlib/Array.h>
+@@ -111,6 +113,7 @@ void GenericException::printStackOn(Stre
+     String *line, *module, *mangledName;
+     int startMark, endMark;
+ 
++#if defined(HAVE_EXECINFO_H)
+     names = backtrace_symbols(method_stack, stack_size);
+     for (int i = 1; i < stack_size; i++) {
+         line = new String(names[i]);
+@@ -132,6 +135,7 @@ void GenericException::printStackOn(Stre
+         stream->lf();
+     }
+     free((void *) names);
++#endif
+ }
+ 
+ /* Raising protocol */
+@@ -164,5 +168,7 @@ void GenericException::getExecutionStack
+ //    if (last_exception == nil)
+ //	GC_exclude_static_roots(method_stack, method_stack + MAXSTACKSIZE);
+     last_exception = this;
++#if defined(HAVE_EXECINFO_H)
+     stack_size = backtrace(method_stack, MAXSTACKSIZE);
++#endif
+ }
+--- origsrc/stlib-0.8.2/src/Locale.cc	2006-04-07 08:08:19.000000000 +0000
++++ src/stlib-0.8.2/src/Locale.cc	2026-12-19 13:50:43.081211400 +0000
+@@ -59,7 +59,7 @@ String *Locale::className(void) const
+ Character *Locale::decimalPoint(void)
+ {
+     if (locale_def == NULL) return Character::value('.');
+-    return Character::value(nl_langinfo_l(DECIMAL_POINT, locale_def)[0]);
++    return Character::value(nl_langinfo_l(RADIXCHAR, locale_def)[0]);
+ }
+ 
+ String *Locale::encoding(void)
+--- origsrc/stlib-0.8.2/src/OrderedCollection.cc	2005-05-09 09:21:08.000000000 +0000
++++ src/stlib-0.8.2/src/OrderedCollection.cc	2026-12-19 13:50:43.083225500 +0000
+@@ -195,6 +195,7 @@ Object *OrderedCollection::remove(Object
+ 	}
+     }
+     (new NotFoundError(__PRETTY_FUNCTION__, object))->raiseFrom(this);
++    return nil;
+ }
+ 
+ Object *OrderedCollection::removeFirst(void)
+--- origsrc/stlib-0.8.2/src/Time.cc	2005-12-07 11:12:46.000000000 +0000
++++ src/stlib-0.8.2/src/Time.cc	2026-12-19 13:50:43.083225500 +0000
+@@ -160,7 +160,7 @@ Time *Time::subtractMilliseconds(int mil
+ 
+ Time *Time::differenceFrom(Time *time)
+ {
+-    unsigned long millis = abs(asMilliseconds() - time->asMilliseconds());
++    unsigned long millis = labs((long) (asMilliseconds() - time->asMilliseconds()));
+     return Time::zero()->addMilliseconds(millis);
+ }
+ 
+@@ -171,6 +171,7 @@ long Time::hash(void) const
+     hashVal += _minutes << 10;
+     hashVal += _seconds << 16;
+     hashVal += _milliseconds << 22;
++    return hashVal;
+ }
+ 
+ bool Time::isEqual(const Object *object) const
+--- origsrc/stlib-0.8.2/src/external/makefile.am	2005-04-12 15:27:28.000000000 +0000
++++ src/stlib-0.8.2/src/external/makefile.am	2026-12-19 13:50:43.085240100 +0000
+@@ -7,7 +7,8 @@ libstexternal_la_SOURCES = \
+ 	Plugin.cc \
+ 	PluginFactory.cc
+ 
+-libstexternal_la_LDFLAGS= \
++libstexternal_la_LDFLAGS= -no-undefined \
+  -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE) \
+  -release $(LT_RELEASE) @link_gc_lib@
+ 
++libstexternal_la_LIBADD = $(top_builddir)/src/libstcore.la
+--- origsrc/stlib-0.8.2/src/makefile.am	2006-04-19 14:36:13.000000000 +0000
++++ src/stlib-0.8.2/src/makefile.am	2026-12-19 13:50:43.087000600 +0000
+@@ -1,4 +1,4 @@
+-SUBDIRS = external net os searchTree tools
++SUBDIRS = . external net os searchTree tools
+ 
+ INCLUDES = -I$(top_builddir)/include -I$(top_srcdir)/include
+ 
+@@ -57,6 +57,6 @@ libstcore_la_SOURCES = \
+ 	WriteStream.cc
+ 
+ libstcore_la_CPPFLAGS=-DDATADIR=\"$(pkgdatadir)\"
+-libstcore_la_LDFLAGS= \
++libstcore_la_LDFLAGS= -no-undefined \
+  -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE) \
+  -release $(LT_RELEASE) @link_gc_lib@
+--- origsrc/stlib-0.8.2/src/net/IPSocketAddress.cc	2006-10-11 13:46:33.000000000 +0000
++++ src/stlib-0.8.2/src/net/IPSocketAddress.cc	2026-12-19 13:50:43.087000600 +0000
+@@ -76,13 +76,14 @@ ByteArray *IPSocketAddress::hostAddressB
+     ByteArray *address = stringToBytes(name);
+     if (address != nil) return address;
+     (new UnknownHostError(name, __PRETTY_FUNCTION__))->raise();
++    return nil;
+ }
+ 
+ String *IPSocketAddress::hostNameByAddress(ByteArray *address)
+ {
+     struct hostent *ph = NULL;
+ 
+-    ph = gethostbyaddr(address->rawBytesReadOnly(), address->size(), AF_INET);
++    ph = gethostbyaddr(reinterpret_cast<const char *>(address->rawBytesReadOnly()), address->size(), AF_INET);
+     if (ph != NULL) return new String(ph->h_name);
+     return bytesToName(address);
+ }
+--- origsrc/stlib-0.8.2/src/net/makefile.am	2005-04-12 15:27:28.000000000 +0000
++++ src/stlib-0.8.2/src/net/makefile.am	2026-12-19 13:50:43.089019700 +0000
+@@ -7,6 +7,8 @@ libstnet_la_SOURCES = \
+ 	SocketAccessor.cc \
+ 	URL.cc
+ 
+-libstnet_la_LDFLAGS= \
++libstnet_la_LDFLAGS= -no-undefined \
+  -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE) \
+  -release $(LT_RELEASE) @link_gc_lib@
++
++libstnet_la_LIBADD = $(top_builddir)/src/libstcore.la
+--- origsrc/stlib-0.8.2/src/os/Thread.cc	2006-04-07 07:53:13.000000000 +0000
++++ src/stlib-0.8.2/src/os/Thread.cc	2026-12-19 13:50:43.089019700 +0000
+@@ -24,6 +24,10 @@
+ #include <stdio.h>
+ #include <unistd.h>
+ 
++#if defined(__CYGWIN__)
++#define GC_NO_PTHREAD_CANCEL
++#endif
++
+ #include <stlib/os/Thread.h>
+ #include <stlib/Array.h>
+ #include <stlib/Iterator.h>
+--- origsrc/stlib-0.8.2/src/os/UnixPipe.cc	2006-03-22 12:55:15.000000000 +0000
++++ src/stlib-0.8.2/src/os/UnixPipe.cc	2026-12-19 13:50:43.091032600 +0000
+@@ -92,12 +92,12 @@ Core::FileAccessor *UnixPipe::outputAcce
+ /* Data transfer protocol */
+ int UnixPipe::readInto(ByteArray *buffer, long startIndex, long count)
+ {
+-    output->readInto(buffer, startIndex, count);
++    return output->readInto(buffer, startIndex, count);
+ }
+ 
+ int UnixPipe::writeFrom(ByteArray *buffer, long startIndex, long count)
+ {
+-    input->writeFrom(buffer, startIndex, count);
++    return input->writeFrom(buffer, startIndex, count);
+ }
+ 
+ /* Positioning protocol */
+--- origsrc/stlib-0.8.2/src/os/makefile.am	2006-03-22 12:55:15.000000000 +0000
++++ src/stlib-0.8.2/src/os/makefile.am	2026-12-19 13:50:43.091032600 +0000
+@@ -14,7 +14,8 @@ libstos_la_SOURCES = \
+ 	ipckey.c \
+ 	ipckey.h
+ 
+-libstos_la_LDFLAGS= \
++libstos_la_LDFLAGS= -no-undefined \
+  -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE) \
+  -release $(LT_RELEASE) @link_gc_lib@
+ 
++libstos_la_LIBADD = $(top_builddir)/src/libstcore.la
+--- origsrc/stlib-0.8.2/src/searchTree/makefile.am	2005-04-12 15:27:28.000000000 +0000
++++ src/stlib-0.8.2/src/searchTree/makefile.am	2026-12-19 13:50:43.093046700 +0000
+@@ -5,7 +5,8 @@ lib_LTLIBRARIES = libsttree.la
+ libsttree_la_SOURCES = \
+ 	SearchTreeNode.cc
+ 
+-libsttree_la_LDFLAGS= \
++libsttree_la_LDFLAGS= -no-undefined \
+  -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE) \
+  -release $(LT_RELEASE) @link_gc_lib@
+ 
++libsttree_la_LIBADD = $(top_builddir)/src/libstcore.la
+--- origsrc/stlib-0.8.2/src/tools/makefile.am	2006-04-07 08:08:19.000000000 +0000
++++ src/stlib-0.8.2/src/tools/makefile.am	2026-12-19 13:50:43.093046700 +0000
+@@ -13,7 +13,10 @@ libsttools_la_SOURCES = \
+ 	HierarchyConfigReader.cc \
+ 	LogWriter.cc
+ 
+-libsttools_la_LDFLAGS= \
++libsttools_la_LDFLAGS= -no-undefined \
+  -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE) \
+  -release $(LT_RELEASE) @link_gc_lib@
+ 
++libsttools_la_LIBADD = \
++	$(top_builddir)/src/libstcore.la \
++	$(top_builddir)/src/os/libstos.la
+--- origsrc/stlib-0.8.2/tests/TestsOfEncodedStream.cc	2006-04-19 14:36:14.000000000 +0000
++++ src/stlib-0.8.2/tests/TestsOfEncodedStream.cc	2026-12-19 13:50:43.093046700 +0000
+@@ -8,6 +8,8 @@
+ #include <stlib/String.h>
+ #include <stlib/WriteStream.h>
+ 
++#include <cstring>
++
+ //Registers the fixture into the 'registry'
+ CPPUNIT_TEST_SUITE_REGISTRATION(TestsOfEncodedStream);
+ 
+--- origsrc/stlib-0.8.2/tests/TestsOfExternalStream.cc	2006-06-26 10:05:49.000000000 +0000
++++ src/stlib-0.8.2/tests/TestsOfExternalStream.cc	2026-12-19 13:50:43.095057900 +0000
+@@ -2,6 +2,7 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <unistd.h>
+ 
+ #include <stlib/ExternalStream.h>
+ #include <stlib/ExternalReadStream.h>
+--- origsrc/stlib-0.8.2/tests/TestsOfIPSocketAddress.cc	2006-02-13 09:58:17.000000000 +0000
++++ src/stlib-0.8.2/tests/TestsOfIPSocketAddress.cc	2026-12-19 13:50:43.095057900 +0000
+@@ -4,6 +4,10 @@
+ #include <stlib/String.h>
+ #include <stlib/net/IPSocketAddress.h>
+ 
++#if defined(__CYGWIN__)
++#include <unistd.h>
++#endif
++
+ //Registers the fixture into the 'registry'
+ CPPUNIT_TEST_SUITE_REGISTRATION(TestsOfIPSocketAddress);
+ 
+@@ -18,7 +22,14 @@ void TestsOfIPSocketAddress::testOf_host
+ 
+ void TestsOfIPSocketAddress::testOf_hostNameByAddress(void)
+ {
++#if defined(__CYGWIN__)
++    /* Windows resolves 127.0.0.1 to the computer name */
++    char host[256];
++    CPPUNIT_ASSERT(gethostname(host, sizeof(host)) == 0);
++    String *name = new String(host);
++#else
+     String *name = new String("localhost");
++#endif
+     ByteArray *address = new ByteArray("\x7f\x00\x00\x01", 4);
+     CPPUNIT_ASSERT(IPSocketAddress::hostNameByAddress(address)->isEqual(name));
+ }
+--- origsrc/stlib-0.8.2/tests/makefile.am	2006-05-19 08:53:40.000000000 +0000
++++ src/stlib-0.8.2/tests/makefile.am	2026-12-19 13:50:43.097072100 +0000
+@@ -35,6 +35,5 @@ autoTests_SOURCES = testRunner.cc \
+ 	TestsOfUTF8StreamEncoder.cc TestsOfUTF8StreamEncoder.h \
+ 	TestsOfUnixPipe.cc TestsOfUnixPipe.h
+ 
+-autoTests_CXXFLAGS = $(CPPUNIT_CFLAGS) -rdynamic -DROOTDIR=\"$(srcdir)\"
+-autoTests_LDFLAGS = $(CPPUNIT_LIBS) -rdynamic $(LIBADD_DL) -L../src -L../src/tools -L../src/os -L../src/net -L../src/searchTree
+-LIBS = -lsttools -lstos -lstnet -lsttree -lstcore -lgc
++autoTests_CXXFLAGS = $(CPPUNIT_CFLAGS) -DROOTDIR=\"$(srcdir)\"
++autoTests_LDFLAGS = $(CPPUNIT_LIBS) $(LIBADD_DL) ../src/libstcore.la ../src/tools/libsttools.la ../src/os/libstos.la ../src/net/libstnet.la ../src/searchTree/libsttree.la

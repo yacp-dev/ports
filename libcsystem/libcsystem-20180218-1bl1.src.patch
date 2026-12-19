@@ -1,0 +1,44 @@
+--- origsrc/libcsystem-d0766a8bb4a869773c924f79aef3e01abb6bf752/Makefile.am	2018-02-18 06:25:44.000000000 +0000
++++ src/libcsystem-d0766a8bb4a869773c924f79aef3e01abb6bf752/Makefile.am	2026-12-19 22:49:28.952559200 +0000
+@@ -3,12 +3,7 @@ ACLOCAL_AMFLAGS = -I m4
+ SUBDIRS = \
+ 	include \
+ 	common \
+-	libcerror \
+-	libclocale \
+-	libcnotify \
+-	libuna \
+ 	libcsystem \
+-	po \
+ 	manuals \
+ 	tests \
+ 	msvscpp
+--- origsrc/libcsystem-d0766a8bb4a869773c924f79aef3e01abb6bf752/configure.ac	2018-02-18 06:25:44.000000000 +0000
++++ src/libcsystem-d0766a8bb4a869773c924f79aef3e01abb6bf752/configure.ac	2026-12-19 22:49:28.950530800 +0000
+@@ -127,10 +127,6 @@ dnl Generate Makefiles
+ AC_CONFIG_FILES([Makefile])
+ AC_CONFIG_FILES([include/Makefile])
+ AC_CONFIG_FILES([common/Makefile])
+-AC_CONFIG_FILES([libcerror/Makefile])
+-AC_CONFIG_FILES([libclocale/Makefile])
+-AC_CONFIG_FILES([libcnotify/Makefile])
+-AC_CONFIG_FILES([libuna/Makefile])
+ AC_CONFIG_FILES([libcsystem/Makefile])
+ AC_CONFIG_FILES([po/Makefile.in])
+ AC_CONFIG_FILES([po/Makevars])
+--- origsrc/libcsystem-d0766a8bb4a869773c924f79aef3e01abb6bf752/libcsystem/Makefile.am	2018-02-18 06:25:44.000000000 +0000
++++ src/libcsystem-d0766a8bb4a869773c924f79aef3e01abb6bf752/libcsystem/Makefile.am	2026-12-19 22:49:28.952559200 +0000
+@@ -1,4 +1,5 @@
+ AM_CPPFLAGS = \
++	-I$(top_builddir)/include \
+ 	-I$(top_srcdir)/include \
+ 	-I$(top_srcdir)/common \
+ 	@LIBCERROR_CPPFLAGS@ \
+--- origsrc/libcsystem-d0766a8bb4a869773c924f79aef3e01abb6bf752/tests/Makefile.am	2018-02-18 06:25:44.000000000 +0000
++++ src/libcsystem-d0766a8bb4a869773c924f79aef3e01abb6bf752/tests/Makefile.am	2026-12-19 22:49:28.954578400 +0000
+@@ -1,4 +1,5 @@
+ AM_CPPFLAGS = \
++	-I$(top_builddir)/include \
+ 	-I$(top_srcdir)/include \
+ 	-I$(top_srcdir)/common \
+ 	@LIBCERROR_CPPFLAGS@ \

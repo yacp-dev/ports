@@ -1,13 +1,24 @@
---- origsrc/libstdf-0.4/Makefile.am	2006-01-08 14:50:55.000000000 +0900
-+++ src/libstdf-0.4/Makefile.am	2015-03-07 17:56:26.978033900 +0900
-@@ -1,4 +1,4 @@
--SUBDIRS = doc include src examples tests
-+SUBDIRS = doc include src examples
+--- origsrc/libstdf-0.4/configure.ac	2006-01-08 05:40:53.000000000 +0000
++++ src/libstdf-0.4/configure.ac	2026-12-19 11:35:00.369245700 +0000
+@@ -192,6 +192,16 @@ fi
  
- bin_SCRIPTS = libstdf-config
  
---- origsrc/libstdf-0.4/examples/Makefile.am	2005-11-12 04:54:52.000000000 +0900
-+++ src/libstdf-0.4/examples/Makefile.am	2015-03-07 17:56:26.978033900 +0900
+ 
++dnl tests/ has a hand-written Makefile: link it and its data into the build tree
++AC_CONFIG_LINKS([
++tests/Makefile:tests/Makefile
++tests/stdf.bz2:tests/stdf.bz2
++tests/ascii.good.bz2:tests/ascii.good.bz2
++tests/create.good.bz2:tests/create.good.bz2
++tests/html.good.bz2:tests/html.good.bz2
++tests/stats.good.bz2:tests/stats.good.bz2
++])
++
+ AC_OUTPUT([
+ Makefile
+ include/Makefile
+--- origsrc/libstdf-0.4/examples/Makefile.am	2005-11-11 19:54:52.000000000 +0000
++++ src/libstdf-0.4/examples/Makefile.am	2026-12-19 11:35:00.369245700 +0000
 @@ -18,7 +18,7 @@ noinst_PROGRAMS =
  endif
  
@@ -17,8 +28,8 @@
  	@HASH_CFLAGS@ @ECORE_CFLAGS@ @GLIB_CFLAGS@ \
  	@GDLIB_CFLAGS@
  
---- origsrc/libstdf-0.4/examples/record_stats.c	2006-01-08 14:39:18.000000000 +0900
-+++ src/libstdf-0.4/examples/record_stats.c	2015-03-07 17:56:26.978033900 +0900
+--- origsrc/libstdf-0.4/examples/record_stats.c	2006-01-08 05:39:18.000000000 +0000
++++ src/libstdf-0.4/examples/record_stats.c	2026-12-19 11:35:00.371253700 +0000
 @@ -41,56 +41,56 @@
  	hash_deinitialise(&hash_table);
  
@@ -99,8 +110,29 @@
  }
  
  #else
---- origsrc/libstdf-0.4/src/Makefile.am	2005-12-10 14:34:14.000000000 +0900
-+++ src/libstdf-0.4/src/Makefile.am	2015-03-07 17:56:26.978033900 +0900
+--- origsrc/libstdf-0.4/include/libstdf_internal.h	2006-01-08 05:39:38.000000000 +0000
++++ src/libstdf-0.4/include/libstdf_internal.h	2026-12-19 11:35:00.371253700 +0000
+@@ -36,7 +36,7 @@ typedef struct {
+ #  define fd_zip __fd.zip
+ # endif
+ # if HAVE_GZIP
+-	gzFile		*gzip;
++	gzFile		gzip;
+ #  define fd_gzip __fd.gzip
+ # endif
+ # if HAVE_BZIP2
+--- origsrc/libstdf-0.4/libstdf.pc.in	2004-08-26 20:04:56.000000000 +0000
++++ src/libstdf-0.4/libstdf.pc.in	2026-12-19 11:35:00.371253700 +0000
+@@ -5,7 +5,6 @@ includedir=@includedir@
+ 
+ Name: libstdf
+ Description: STDF parsing library
+-Requires: @requirements@
+ Version: @VERSION@
+ Libs: -L${libdir} -lstdf
+ Cflags: -I${includedir}
+--- origsrc/libstdf-0.4/src/Makefile.am	2005-12-10 05:34:14.000000000 +0000
++++ src/libstdf-0.4/src/Makefile.am	2026-12-19 11:35:00.373005100 +0000
 @@ -3,7 +3,7 @@ noinst_HEADERS = dtc.h rec.h
  # Internal macro to define internal libstdf stuff
  AM_CFLAGS = -D__IN_LIBSTDF @DEBUG_CFLAGS@

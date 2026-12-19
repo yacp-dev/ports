@@ -3,18 +3,30 @@ SRC_URI="mirror://gnu/${PN}/${P}.tar.gz"
 
 CATEGORY="Security"
 SUMMARY="Free implementation of the Kerberos 5 network security system"
-DESCRIPTION="Shishi is an implementation of the Kerberos 5 network authentication system, as
-specified in RFC 4120. Shishi can be used to authenticate users in distributed
-systems. Shishi is part of a GNU system."
+DESCRIPTION="Shishi is an implementation of the Kerberos 5 network
+authentication system, as specified in RFC 4120. Shishi can be used to
+authenticate users in distributed systems. Shishi is part of a GNU system."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libgcrypt-devel libgpg-error-devel libgnutls-devel libidn-devel libintl-devel libtasn1-devel"
+BUILD_REQUIRES="
+	libgcrypt-devel
+	libgpg-error-devel
+	libgnutls-devel
+	libidn-devel
+	libintl-devel
+	libtasn1-devel
+	gettext-devel
+"
 
-PKG_IGNORE="
-	usr/bin/libshishi-0.def
+# Cygwin's libgcrypt-devel has no libgcrypt-config
+export LIBGCRYPT_CONFIG="/usr/bin/gpgrt-config libgcrypt"
+
+# the .def is not shipped, and parallel make can need it before libtool makes it
+CYGCONF_ARGS="
+	gl_cv_ld_output_def=no
 "
 
 PKG_NAMES="

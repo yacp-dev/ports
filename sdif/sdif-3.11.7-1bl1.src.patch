@@ -1,0 +1,116 @@
+--- origsrc/SDIF-3.11.7-src/data/Makefile.am	2019-05-23 13:37:44.000000000 +0000
++++ src/SDIF-3.11.7-src/data/Makefile.am	2026-12-19 22:41:04.198728100 +0000
+@@ -40,8 +40,5 @@
+ #
+ 
+ EXTRA_DIST = SdifTypes.STYP
+-sdifdir = $(datadir)
++sdifdir = $(datadir)/sdif
+ sdif_DATA = SdifTypes.STYP
+-
+-
+-
+--- origsrc/SDIF-3.11.7-src/examples/Makefile.am	2019-05-23 13:37:46.000000000 +0000
++++ src/SDIF-3.11.7-src/examples/Makefile.am	2026-12-19 22:41:04.200742100 +0000
+@@ -16,17 +16,15 @@
+ #
+ 
+ INCLUDES  = -I../include -I$(top_srcdir)/include -I$(top_srcdir)/sdif
+-CFLAGS   = @CFLAGS@ '-DVERSION="$(VERSION)"'
++AM_CFLAGS   = @CFLAGS@ '-DVERSION="$(VERSION)"'
+ 
+-libsdif = $(top_srcdir)/sdif/.libs/libsdif.a
++libsdif = $(top_builddir)/sdif/libsdif.la
+ 
+ # this is for automake
+ EXTRA_DIST = list-types.c list-nvt.c
+ 
+-all:		list-types list-nvt
+-
+-list-types: 	list-types.c $(libsdif)
+-		gcc -I../include -g  -o $@ $^
+-
+-list-nvt: 	list-nvt.c  $(libsdif)
+-		gcc $(LDFLAGS) -I../include -g  -o $@ $^
++bin_PROGRAMS = list-types list-nvt
++list_types_SOURCES = list-types.c
++list_types_LDADD = $(libsdif)
++list_nvt_SOURCES = list-nvt.c
++list_nvt_LDADD = $(libsdif)
+--- origsrc/SDIF-3.11.7-src/sdif/Makefile.am	2019-05-23 13:37:46.000000000 +0000
++++ src/SDIF-3.11.7-src/sdif/Makefile.am	2026-12-19 22:41:04.200742100 +0000
+@@ -222,7 +222,3 @@ EXTRA_DIST = sdif.dsp CMakeLists.txt
+ 
+ 
+ INCLUDES   = -I../include -I$(top_srcdir)/include -D_SdifTypesFileName=\"$(sdiftype)\" -DUSE_CONFIGURE
+-
+-
+-$(libsdif_a_SOURCES) :  $(FORMES_H:%=$(top_srcdir)/sdif/%)
+-$(libsdif_la_SOURCES) : $(FORMES_H:%=$(top_srcdir)/sdif/%)
+--- origsrc/SDIF-3.11.7-src/sdif/SdifErrMess.c	2019-05-23 13:37:46.000000000 +0000
++++ src/SDIF-3.11.7-src/sdif/SdifErrMess.c	2026-12-19 22:41:04.202755000 +0000
+@@ -524,7 +524,7 @@ SdifDefaultErrorFunc (SdifErrorTagET err
+ {
+     if (gSdifErrorOutputEnabled)
+     {
+-	fprintf(SdifStdErr, msg);
++	fputs(msg, SdifStdErr);
+ 	fflush(SdifStdErr);
+     }
+ }
+@@ -536,7 +536,7 @@ SdifDefaultWarningFunc (SdifErrorTagET e
+ {
+     if (gSdifErrorOutputEnabled)
+     {
+-	fprintf(SdifStdErr, msg);
++	fputs(msg, SdifStdErr);
+ 	fflush(SdifStdErr);
+     } 
+ }
+--- origsrc/SDIF-3.11.7-src/sdifcpp/Makefile.am	2019-05-23 13:37:47.000000000 +0000
++++ src/SDIF-3.11.7-src/sdifcpp/Makefile.am	2026-12-19 22:41:04.202755000 +0000
+@@ -57,7 +57,7 @@
+ 
+ 
+ EXTRA_LTLIBRARIES = libsdif-cpp.la 
+-noinst_LTLIBRARIES = @SELLIBCPP@
++lib_LTLIBRARIES = @SELLIBCPP@
+ 
+ SDIF_H = ../include/sdif_version.h $(top_srcdir)/include/sdif.h \
+ 	$(addprefix $(top_srcdir)/sdif/, SdifErrMess.h		\
+@@ -91,13 +91,12 @@ sdiftype = $(datadir)/SdifTypes.STYP
+ 
+ INCLUDES = -I../include -I$(top_srcdir)/include -I../sdif -I$(top_srcdir)/sdif -D_SdifTypesFileName=\"$(sdiftype)\" -DUSE_CONFIGURE
+ 
++libsdif_cpp_la_LDFLAGS = -no-undefined -release @VERSION@ -rpath $(libdir)
+ 
+-
+-$(libsdif_cpp_la_SOURCES) : %.cpp : ../sdif/%.c 
++$(libsdif_cpp_la_SOURCES) : %.cpp : $(top_srcdir)/sdif/%.c
+ 	cp  $< $@
+ 
+ BUILT_SOURCES = $(libsdif_cpp_la_SOURCES) 
+ 
+ # dont use c compiler implicite rule which would override use of c++ 
+ %.o : %.c
+-
+--- origsrc/SDIF-3.11.7-src/sdifcpp/SdifErrMess.cpp	2020-10-06 12:05:54.000000000 +0000
++++ src/SDIF-3.11.7-src/sdifcpp/SdifErrMess.cpp	2026-12-19 22:41:04.204770100 +0000
+@@ -524,7 +524,7 @@ SdifDefaultErrorFunc (SdifErrorTagET err
+ {
+     if (gSdifErrorOutputEnabled)
+     {
+-	fprintf(SdifStdErr, msg);
++	fputs(msg, SdifStdErr);
+ 	fflush(SdifStdErr);
+     }
+ }
+@@ -536,7 +536,7 @@ SdifDefaultWarningFunc (SdifErrorTagET e
+ {
+     if (gSdifErrorOutputEnabled)
+     {
+-	fprintf(SdifStdErr, msg);
++	fputs(msg, SdifStdErr);
+ 	fflush(SdifStdErr);
+     } 
+ }

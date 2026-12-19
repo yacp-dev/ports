@@ -1,0 +1,51 @@
+HOMEPAGE="https://github.com/MichaelStollBayreuth/ratpoints"
+SRC_URI="
+	https://github.com/MichaelStollBayreuth/ratpoints/archive/refs/tags/v${PV}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="Optimized quadratic sieve algorithm"
+DESCRIPTION="This is a program that uses an optimized quadratic sieve algorithm
+in order to find rational points on hyperelliptic curves."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libgmp-devel
+"
+
+inherit cmake
+
+src_test() {
+	cd ${B}
+	PATH=${B}:${PATH} ninja_test
+}
+
+DOCS="
+	LICENSE
+	README.md
+	ratpoints-doc-${PV[1]}.${PV[2]}.pdf
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+ratpoints_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libratpoints0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libratpoints_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+ratpoints_SUMMARY="${SUMMARY} (utilities)"
+libratpoints0_SUMMARY="${SUMMARY} (runtime)"
+libratpoints_devel_SUMMARY="${SUMMARY} (development)"

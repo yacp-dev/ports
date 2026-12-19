@@ -1,0 +1,38 @@
+HOMEPAGE="https://gitlab.xiph.org/xiph/squishyball"
+GIT_URI="https://gitlab.xiph.org/xiph/squishyball.git"
+GIT_REV="d3525c015abf123d55a7a209a40976538be9d402"
+
+CATEGORY="Audio"
+SUMMARY="Perform sample comparison testing on the command line"
+DESCRIPTION="squishyball is a simple command-line utility for performing
+double-blind A/B, A/B/X or X/X/Y testing on the command line.  The user
+specifies two input files to be compared and uses the keyboard during playback
+to flip between the randomized samples to perform on-the-fly comparisons.  It
+can also be used to perform casual, non-randomized comparisons of groups of up
+to ten samples."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	flac-devel
+	libao-devel
+	libncurses-devel
+	libopusfile-devel
+	libvorbis-devel
+"
+
+inherit git
+
+# Upstream has no tests: check that squishyball starts.
+src_test() {
+	cd ${B}
+	verbose ./squishyball.exe --version
+}
+
+# Makefile.am sets mandir to @MANDIR@, which configure.ac never substitutes.
+src_install() {
+	cd ${B}
+	cyginstall mandir=/usr/share/man
+}

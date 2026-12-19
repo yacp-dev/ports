@@ -3,19 +3,26 @@ SRC_URI="https://github.com/Snaipe/${PN}/archive/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Smart pointers for the (GNU) C programming language"
-DESCRIPTION="This project is a tentative attempt to bring smart pointer constructs to the
-(GNU) C programming language.
+DESCRIPTION="This project is a tentative attempt to bring smart pointer
+constructs to the (GNU) C programming language."
 
- * unique_ptr, shared_ptr macros, and smart type attribute
- * Destructor support for cleanup
- * Custom variable metadata on allocation"
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	check
+"
 
 inherit cmake
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 src_test()
 {
     cd ${B}
-    ./check/check_unit.exe
+    PATH=${B}:${PATH} ./check/check_unit.exe
 }
 
 DOCS="
@@ -35,7 +42,7 @@ libcsptr_CONTENTS="
 	usr/share/doc
 "
 libcsptr0_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-0.dll
 "
 libcsptr_devel_CONTENTS="
 	usr/include

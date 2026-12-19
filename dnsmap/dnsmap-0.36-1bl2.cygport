@@ -5,6 +5,14 @@ CATEGORY="Net"
 SUMMARY="Scan for subdomains using bruteforcing techniques"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
+
+src_test()
+{
+	local status=0
+	verbose ${B}/src/${PN}.exe > ${T}/smoke.log || status=$?
+	cat ${T}/smoke.log
+	test ${status} -eq 1 && grep -q "usage: ${PN}" ${T}/smoke.log
+}

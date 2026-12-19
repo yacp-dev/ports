@@ -1,0 +1,29 @@
+--- origsrc/squishyball/mincurses.c	2026-12-19 15:27:19.000000000 +0000
++++ src/squishyball/mincurses.c	2026-12-19 15:27:20.529613500 +0000
+@@ -125,7 +125,7 @@ extern int _nc_add_to_try(TRIES ** tree,
+ 
+ static void minc_init_keytry(){
+   size_t n;
+-  TERMTYPE *tp=&(cur_term->type);
++  TERMTYPE *tp=(TERMTYPE *)cur_term; /* first member of struct term */
+ 
+   for (n = 0; _nc_tinfo_fkeys[n].code; n++) {
+     if (_nc_tinfo_fkeys[n].offset < STRCOUNT) {
+@@ -347,7 +347,7 @@ void min_mvcur(int x, int y){
+ 
+ static void setup_term_customize(void){
+   if (cur_term != 0) {
+-    term = cur_term->Nttyb;
++    term = orig;
+ #ifdef TERMIOS
+     term.c_lflag &= ~ICANON;
+     term.c_iflag &= ~ICRNL;
+@@ -362,7 +362,7 @@ static void setup_term_customize(void){
+     term.sg_flags &= ~(ECHO | CRMOD);
+ #endif
+     SET_TTY(outfd,&term);
+-    cur_term->Nttyb = term;
++    def_prog_mode();
+   }
+ }
+ 

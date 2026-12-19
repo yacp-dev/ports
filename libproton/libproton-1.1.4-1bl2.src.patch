@@ -1,5 +1,5 @@
---- origsrc/libproton-1.1.4/Makefile.am	2013-05-13 18:19:43.000000000 +0900
-+++ src/libproton-1.1.4/Makefile.am	2015-02-27 01:59:43.129507000 +0900
+--- origsrc/libproton-1.1.4/Makefile.am	2013-05-13 09:19:43.000000000 +0000
++++ src/libproton-1.1.4/Makefile.am	2026-12-19 10:55:50.505938700 +0000
 @@ -2,3 +2,6 @@ ACLOCAL_AMFLAGS = -I m4
  
  SUBDIRS = src test examples
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = libproton.pc
---- origsrc/libproton-1.1.4/configure.ac	2013-05-13 18:19:43.000000000 +0900
-+++ src/libproton-1.1.4/configure.ac	2015-02-27 01:59:28.460561700 +0900
+--- origsrc/libproton-1.1.4/configure.ac	2026-12-19 10:55:50.246821700 +0000
++++ src/libproton-1.1.4/configure.ac	2026-12-19 10:55:50.507948800 +0000
 @@ -37,5 +37,6 @@ AC_CHECK_HEADERS([ctime cstring cstdio c
  AC_CONFIG_FILES([Makefile
                   src/Makefile
@@ -17,8 +17,8 @@
 +                 test/Makefile
 +                 libproton.pc])
  AC_OUTPUT
---- origsrc/libproton-1.1.4/examples/Makefile.am	2013-05-13 18:19:43.000000000 +0900
-+++ src/libproton-1.1.4/examples/Makefile.am	2015-02-27 01:56:23.608022700 +0900
+--- origsrc/libproton-1.1.4/examples/Makefile.am	2013-05-13 09:19:43.000000000 +0000
++++ src/libproton-1.1.4/examples/Makefile.am	2026-12-19 10:55:50.507948800 +0000
 @@ -1,48 +1,48 @@
 -TESTS = eg_func eg_vector eg_deque eg_string eg_getopt eg_tuple eg_set eg_unordered_set eg_map eg_unordered_map wc
 -check_PROGRAMS = eg_func eg_vector eg_deque eg_string eg_getopt eg_tuple eg_set eg_unordered_set eg_map eg_unordered_map wc
@@ -81,8 +81,8 @@
 +wc_LDADD = $(top_builddir)/src/libproton.la
  
  INCLUDES = -I$(top_srcdir)/include
---- origsrc/libproton-1.1.4/libproton.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libproton-1.1.4/libproton.pc.in	2015-02-27 01:59:16.116811700 +0900
+--- origsrc/libproton-1.1.4/libproton.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libproton-1.1.4/libproton.pc.in	2026-12-19 10:55:50.507948800 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -91,11 +91,11 @@
 +
 +Name: libproton
 +Description: Library to provide Python-like interfaces for C++11
-+Version: 1.1.4
++Version: @PACKAGE_VERSION@
 +Libs: -L${libdir} -lproton
 +Cflags: -I${includedir}
---- origsrc/libproton-1.1.4/test/Makefile.am	2013-05-13 18:19:43.000000000 +0900
-+++ src/libproton-1.1.4/test/Makefile.am	2015-02-27 01:53:54.128738200 +0900
+--- origsrc/libproton-1.1.4/test/Makefile.am	2013-05-13 09:19:43.000000000 +0000
++++ src/libproton-1.1.4/test/Makefile.am	2026-12-19 10:55:50.509957800 +0000
 @@ -1,24 +1,24 @@
 -TESTS = base_test pool_ut ref_ut stl_test own_test
 -check_PROGRAMS = base_test pool_ut ref_ut stl_test own_test

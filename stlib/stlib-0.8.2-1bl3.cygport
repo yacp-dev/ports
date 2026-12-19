@@ -1,0 +1,75 @@
+HOMEPAGE="https://${PN}.sourceforge.net/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Smalltalk-like C++ class library"
+DESCRIPTION="StLib is library of basic classes for C++. It takes it's name
+from words SmallTalk LIBrary where the main inspiration for inheritance
+hierarchy and class interfaces was taken. The goal is to provide feature-rich
+but easy to use class library. It should also be possible to use it as
+replacement of STL library. Well, someday."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	cppunit
+	libgc-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	rm -f aclocal.m4 configure ltmain.sh config.status
+	find . -name Makefile.in | xargs rm -f
+	sed -i -e "s/^AC_INIT(makefile.am)/AC_INIT([${PN}], [${PV}])/" \
+		-e 's/^AM_INIT_AUTOMAKE(.*)/AM_INIT_AUTOMAKE/' configure.in
+}
+
+CYGCONF_ARGS="
+	--disable-doxygen
+"
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cat > ${T}/${PN}.pc <<EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: ${PN}
+Description: ${SUMMARY}
+Version: ${PV}
+Requires: bdw-gc
+Libs: -L\${libdir} -lsttools -lstos -lstnet -lsttree -lstexternal -lstcore -lgccpp
+Cflags: -I\${includedir}
+EOF
+	insinto /usr/lib/pkgconfig
+	doins ${T}/${PN}.pc
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}${PV}
+	lib${PN}-devel
+"
+stlib_CONTENTS="
+	usr/share
+"
+libstlib0_8_2_CONTENTS="
+	usr/bin/cyg*-0-8-2.dll
+"
+libstlib_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+
+stlib_SUMMARY="${SUMMARY} (licensing & readmes)"
+libstlib0_8_2_SUMMARY="${SUMMARY} (runtime)"
+libstlib_devel_SUMMARY="${SUMMARY} (development)"

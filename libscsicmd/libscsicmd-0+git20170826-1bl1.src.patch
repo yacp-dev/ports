@@ -1,0 +1,52 @@
+--- origsrc/libscsicmd/CMakeLists.txt	2026-12-20 14:37:44.000000000 +0000
++++ src/libscsicmd/CMakeLists.txt	2026-12-20 14:37:45.598889100 +0000
+@@ -1,6 +1,8 @@
+ cmake_minimum_required(VERSION 2.8)
+ project(libscsicmd)
+ 
++include(GNUInstallDirs)
++
+ export(PACKAGE libscsicmd)
+ 
+ include_directories("include")
+@@ -12,9 +14,29 @@ set(CMAKE_C_FLAGS_RELEASE "-Wall -O3 ${C
+ 
+ add_subdirectory(src)
+ 
+-if (${CMAKE_PROJECT_NAME} STREQUAL "libscsicmd")
++option(BUILD_TESTING "Build tests" OFF)
++if (${CMAKE_PROJECT_NAME} STREQUAL "libscsicmd" AND BUILD_TESTING)
+     add_subdirectory(test)
+     MESSAGE(STATUS "top level project, compiling tests")
+ else()
+     MESSAGE(STATUS "tests will not be compiled")
+ endif()
++
++install(DIRECTORY include/
++        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/scsicmd
++        FILES_MATCHING PATTERN "*.h")
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libscsicmd.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libscsicmd
++Description: Library to create SCSI commands (CDBs) and parse SCSI/ATA results
++Version: ${VERSION}
++Libs: -L\${libdir} -lscsicmd
++Cflags: -I\${includedir}/scsicmd
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libscsicmd.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libscsicmd/src/CMakeLists.txt	2026-12-20 14:37:44.000000000 +0000
++++ src/libscsicmd/src/CMakeLists.txt	2026-12-20 14:37:45.600910100 +0000
+@@ -1 +1,6 @@
+-add_library(scsicmd STATIC ata.c ata_smart.c cdb.c parse_inquiry.c parse_read_cap.c parse_sense.c log_sense.c parse.c str_map.c smartdb/smartdb.c smartdb/smartdb_gen.c)
++add_library(scsicmd SHARED ata.c ata_smart.c cdb.c parse_inquiry.c parse_read_cap.c parse_sense.c log_sense.c parse.c str_map.c smartdb/smartdb.c smartdb/smartdb_gen.c)
++set_target_properties(scsicmd PROPERTIES SOVERSION 0)
++install(TARGETS scsicmd
++        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
++        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})

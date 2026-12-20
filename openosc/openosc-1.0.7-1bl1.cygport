@@ -1,0 +1,44 @@
+HOMEPAGE="https://github.com/cisco/OpenOSC"
+SRC_URI="https://github.com/cisco/OpenOSC/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="OpenOSC-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Library to detect buffer overflows in C/C++ code"
+DESCRIPTION="OpenOSC is an open-source object size check library written in C.
+It has been developed in order to promote the use of compiler builtin object
+size check capability for enhanced security. It provides robust support for
+detecting buffer overflows in various functions that perform operations on
+memory and strings. Not all types of buffer overflows can be detected with this
+library, but it does provide an extra level of validation for some functions
+that are potentially a source of buffer overflow flaws. It protects both C and
+C++ code."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	openosc
+	libopenosc0
+	libopenosc-devel
+"
+openosc_CONTENTS="
+	usr/bin/*.py
+	usr/share
+"
+libopenosc0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libopenosc_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+openosc_SUMMARY="${SUMMARY} (utilities)"
+libopenosc0_SUMMARY="${SUMMARY} (runtime)"
+libopenosc_devel_SUMMARY="${SUMMARY} (development)"

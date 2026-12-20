@@ -1,0 +1,23 @@
+--- origsrc/stumpless-2.2.0/CMakeLists.txt	2026-12-20 09:23:33.179515500 +0000
++++ src/stumpless-2.2.0/CMakeLists.txt	2026-12-20 09:23:33.859666600 +0000
+@@ -601,6 +601,9 @@ endif()
+ # library definition
+ add_library(stumpless ${STUMPLESS_SOURCES})
+ set_target_properties(stumpless PROPERTIES VERSION ${PROJECT_VERSION})
++if(DEFINED SOVERSION)
++  set_target_properties(stumpless PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ 
+ target_link_libraries(stumpless PRIVATE ${STUMPLESS_LINK_LIBRARIES})
+ 
+--- origsrc/stumpless-2.2.0/tools/cmake/test.cmake	2024-05-26 17:23:29.000000000 +0000
++++ src/stumpless-2.2.0/tools/cmake/test.cmake	2026-12-20 09:23:33.861677300 +0000
+@@ -5,7 +5,7 @@ if(MSVC)
+   # platform-dependent code, such as the _s functions, just for tests
+   set(function_test_compile_flags "-D_CRT_SECURE_NO_WARNINGS -DGTEST_LINKED_AS_SHARED_LIBRARY=1")
+ else()
+-  set(function_test_compile_flags "-std=gnu++14 -DGTEST_LINKED_AS_SHARED_LIBRARY=1")
++  set(function_test_compile_flags "-std=gnu++17 -DGTEST_LINKED_AS_SHARED_LIBRARY=1")
+   set(performance_test_compile_flags "-std=gnu++14")
+ endif(MSVC)
+ set(fuzz_test_compile_flags "-g -O1 -fsanitize=fuzzer,address")

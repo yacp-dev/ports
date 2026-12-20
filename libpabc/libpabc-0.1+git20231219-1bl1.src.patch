@@ -1,5 +1,5 @@
---- origsrc/libpabc/CMakeLists.txt	2023-11-04 11:34:43.000000000 +0900
-+++ src/libpabc/CMakeLists.txt	2023-11-04 13:10:37.234261300 +0900
+--- origsrc/libpabc/CMakeLists.txt	2026-12-20 11:07:59.000000000 +0000
++++ src/libpabc/CMakeLists.txt	2026-12-20 11:08:01.172504200 +0000
 @@ -14,6 +14,9 @@ add_custom_target(check COMMAND ${CMAKE_
  
  include(CheckCCompilerFlag OPTIONAL)
@@ -7,18 +7,20 @@
 +find_package(pkgconfig)
 +pkg_check_modules(RELIC relic-toolkit)
 +if (NOT RELIC_FOUND)
- set(RELIC_CFLAGS "-O3 -fomit-frame-pointer -fPIC -march=native -mtune=native" CACHE INTERNAL "")
+ set(RELIC_CFLAGS "-O3 -fomit-frame-pointer -fPIC" CACHE INTERNAL "")
  
  check_c_compiler_flag("-finline-small-functions" INLINE_SMALL_FUNCS_SUPPORTED)
-@@ -37,6 +40,7 @@ ExternalProject_Add(relic
+@@ -37,7 +40,9 @@ ExternalProject_Add(relic
  
  ExternalProject_Get_Property(relic BINARY_DIR)
  ExternalProject_Get_Property(relic SOURCE_DIR)
 +endif()
  
- install(DIRECTORY "${CMAKE_SOURCE_DIR}/include" DESTINATION ${CMAKE_INSTALL_PREFIX})
++include(GNUInstallDirs)
+ install(DIRECTORY "${CMAKE_SOURCE_DIR}/${CMAKE_INSTALL_INCLUDEDIR}" DESTINATION ${CMAKE_INSTALL_PREFIX})
  
-@@ -49,8 +53,15 @@ endif()
+ set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_FULL_LIBDIR}")
+@@ -52,8 +57,23 @@ endif()
  add_subdirectory(src)
  
  find_package(Doxygen)
@@ -29,27 +31,22 @@
    message(STATUS "Doxygen not found, not building docs")
  endif()
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libpabc.pc.in ${CMAKE_BINARY_DIR}/libpabc.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libpabc.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libpabc/libpabc.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libpabc/libpabc.pc.in	2023-11-04 13:10:54.178868000 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libpabc.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libpabc
 +Description: C implementation of BBS+ blind signatures using BLS12-381
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -lpabc
-+Cflags: -I${includedir}
---- origsrc/libpabc/src/CMakeLists.txt	2023-11-04 11:34:43.000000000 +0900
-+++ src/libpabc/src/CMakeLists.txt	2023-11-04 11:41:08.622208100 +0900
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lpabc
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libpabc.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libpabc/src/CMakeLists.txt	2026-12-20 11:07:59.000000000 +0000
++++ src/libpabc/src/CMakeLists.txt	2026-12-20 11:08:01.172504200 +0000
 @@ -12,6 +12,9 @@ add_library(pabc
    verifier.c
  )
@@ -89,3 +86,37 @@
 +        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
  install(TARGETS pabc-user pabc-issuer pabc-verifier
          RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+--- origsrc/libpabc/src/context.c	2026-12-20 11:07:59.000000000 +0000
++++ src/libpabc/src/context.c	2026-12-20 11:08:01.174524200 +0000
+@@ -26,11 +26,11 @@ pabc_new_ctx (struct pabc_context **ctx)
+     print_and_return (pabc_status);
+   }
+ 
++  if (core_init () != RLC_OK)
++    print_and_return (PABC_RELIC_FAIL);
++
+   RLC_TRY {
+     int r;
+-    r = core_init ();
+-    if (r != RLC_OK)
+-      print_and_return (PABC_RELIC_FAIL);
+     r = pc_param_set_any ();
+     if (r != RLC_OK)
+       print_and_return (PABC_RELIC_FAIL);
+@@ -85,13 +85,12 @@ pabc_free_ctx (struct pabc_context **ctx
+     bn_free (ctx->group_order);
+     g1_free (ctx->g1_gen);
+     g2_free (ctx->g2_gen);
+-
+-    // only clean the RELIC context if this was the last reference
+-    if (pabc_global_context_cntr == 0)
+-      core_clean ();
+   }
+   RLC_CATCH_ANY {}
+   RLC_FINALLY {}
++  // only clean the RELIC context if this was the last reference
++  if (pabc_global_context_cntr == 0)
++    core_clean ();
+   free_hash_container (&(*ctx)->hash);
+   PABC_FREE_NULL (*ctx);
+ }

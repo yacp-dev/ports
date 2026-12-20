@@ -4,16 +4,20 @@ GIT_TAG="v${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Modern C++ Apache Kafka client library"
-DESCRIPTION="cppkafka allows C++ applications to consume and produce messages using the
-Apache Kafka protocol. The library is built on top of librdkafka, and provides
-a high level API that uses modern C++ features to make it easier to write code
-while keeping the wrapper's performance overhead to a minimum."
+DESCRIPTION="cppkafka allows C++ applications to consume and produce messages
+using the Apache Kafka protocol. The library is built on top of librdkafka, and
+provides a high level API that uses modern C++ features to make it easier to
+write code while keeping the wrapper's performance overhead to a minimum."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="librdkafka-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	librdkafka++-devel
+	librdkafka-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
@@ -25,6 +29,12 @@ CYGCMAKE_ARGS="
 	-DCPPKAFKA_PKGCONFIG_DIR:STRING=/usr/lib/pkgconfig
 	-DCMAKE_MODULE_PATH:STRING=/usr/lib/cmake/RdKafka
 "
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
 
 PKG_NAMES="
 	cppkafka

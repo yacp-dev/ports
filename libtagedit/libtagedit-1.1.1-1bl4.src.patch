@@ -1,5 +1,5 @@
---- origsrc/libtagedit-1.1.1/Makefile.am	2004-08-09 06:51:08.000000000 +0900
-+++ src/libtagedit-1.1.1/Makefile.am	2024-04-28 09:01:04.542380300 +0900
+--- origsrc/libtagedit-1.1.1/Makefile.am	2004-08-08 21:51:08.000000000 +0000
++++ src/libtagedit-1.1.1/Makefile.am	2026-12-20 14:16:42.757057300 +0000
 @@ -13,3 +13,6 @@ EXTRA_DIST = python-bindings/configure.p
               python-bindings/_tageditor.sip README.Python \
               python-bindings/scripts/createm3u.py python-bindings/scripts/printtag.py \
@@ -7,14 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libtagedit-1.1.1/configure.ac	2005-01-08 19:55:11.000000000 +0900
-+++ src/libtagedit-1.1.1/configure.ac	2024-04-28 12:54:58.958014400 +0900
-@@ -1,4 +1,4 @@
--AC_INIT(libtagedit, 1.1.1)
-+AC_INIT([libtagedit], [1.1.1])
- AC_CONFIG_SRCDIR(src/libtagedit.cpp)
- AM_INIT_AUTOMAKE
- AM_CONFIG_HEADER(config.h)
+--- origsrc/libtagedit-1.1.1/configure.ac	2026-12-20 14:16:42.374955400 +0000
++++ src/libtagedit-1.1.1/configure.ac	2026-12-20 14:16:42.757057300 +0000
 @@ -9,21 +9,22 @@ AC_LANG(C++)
  AM_PROG_LIBTOOL
  AC_LIB_LTDL
@@ -41,8 +35,8 @@
              src/Makefile
              include/Makefile
              id3Tag/Makefile
---- origsrc/libtagedit-1.1.1/flacTag/Makefile.am	2004-04-23 06:33:59.000000000 +0900
-+++ src/libtagedit-1.1.1/flacTag/Makefile.am	2024-04-28 09:01:04.542380300 +0900
+--- origsrc/libtagedit-1.1.1/flacTag/Makefile.am	2004-04-22 21:33:59.000000000 +0000
++++ src/libtagedit-1.1.1/flacTag/Makefile.am	2026-12-20 14:16:42.759071100 +0000
 @@ -4,5 +4,5 @@ lib_LTLIBRARIES = flacTag.la
  flacTag_la_SOURCES = flactag.cpp flac_if.cpp flactag.hpp
  flacTag_la_CPPFLAGS = -I$(top_srcdir)/include
@@ -50,8 +44,8 @@
 -flacTag_la_LDFLAGS = -avoid-version -module -L$(top_builddir)/src/.libs -L$(top_builddir)/vorbisComment 
 +flacTag_la_LDFLAGS = -avoid-version -module -L$(top_builddir)/src/.libs -L$(top_builddir)/vorbisComment -no-undefined
  
---- origsrc/libtagedit-1.1.1/id3Tag/Makefile.am	2004-04-23 06:33:59.000000000 +0900
-+++ src/libtagedit-1.1.1/id3Tag/Makefile.am	2024-04-28 09:01:04.542380300 +0900
+--- origsrc/libtagedit-1.1.1/id3Tag/Makefile.am	2004-04-22 21:33:59.000000000 +0000
++++ src/libtagedit-1.1.1/id3Tag/Makefile.am	2026-12-20 14:16:42.759071100 +0000
 @@ -4,6 +4,6 @@ lib_LTLIBRARIES = id3Tag.la
  id3Tag_la_SOURCES = id3tag.cpp framedesc.cpp id3_if.cpp id3frames.cpp id3base.hpp id3tag.hpp framedesc.hpp id3frames.hpp
  id3Tag_la_CPPFLAGS = -I$(top_srcdir)/include
@@ -60,8 +54,8 @@
 +id3Tag_la_LDFLAGS = -avoid-version -module -L$(top_builddir)/src/.libs -no-undefined
  
  
---- origsrc/libtagedit-1.1.1/id3Tag/framedesc.cpp	2004-04-23 06:33:59.000000000 +0900
-+++ src/libtagedit-1.1.1/id3Tag/framedesc.cpp	2024-04-28 09:01:04.558007300 +0900
+--- origsrc/libtagedit-1.1.1/id3Tag/framedesc.cpp	2004-04-22 21:33:59.000000000 +0000
++++ src/libtagedit-1.1.1/id3Tag/framedesc.cpp	2026-12-20 14:16:42.761087400 +0000
 @@ -26,6 +26,8 @@
  #include "libtagedit/tageditor.hpp"
  #include "framedesc.hpp"
@@ -71,8 +65,8 @@
  frameDesc frdesc;
  
  char* frameDesc::id3Genres[] =	{
---- origsrc/libtagedit-1.1.1/libtagedit.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libtagedit-1.1.1/libtagedit.pc.in	2024-04-28 09:01:04.558007300 +0900
+--- origsrc/libtagedit-1.1.1/libtagedit.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libtagedit-1.1.1/libtagedit.pc.in	2026-12-20 14:16:42.761087400 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -84,8 +78,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -ltagedit
 +Cflags: -I${includedir}/libtagedit
---- origsrc/libtagedit-1.1.1/oggTag/Makefile.am	2004-04-23 06:33:59.000000000 +0900
-+++ src/libtagedit-1.1.1/oggTag/Makefile.am	2024-04-28 12:56:34.859521300 +0900
+--- origsrc/libtagedit-1.1.1/oggTag/Makefile.am	2004-04-22 21:33:59.000000000 +0000
++++ src/libtagedit-1.1.1/oggTag/Makefile.am	2026-12-20 14:16:42.761087400 +0000
 @@ -3,5 +3,5 @@ libdir = @PLUGINDIR@
  lib_LTLIBRARIES = oggTag.la
  oggTag_la_SOURCES = oggtag.cpp ogg_if.cpp oggtag.hpp
@@ -94,8 +88,8 @@
 -oggTag_la_LDFLAGS = -avoid-version -module -L$(top_builddir)/src/.libs -L$(top_builddir)/vorbisComment/
 +oggTag_la_LIBADD = $(OGG_LIBS) @VORBISFILE_LIBS@ @TAGEDIT_LIBS@ -lvcomment
 +oggTag_la_LDFLAGS = -avoid-version -module -L$(top_builddir)/src/.libs -L$(top_builddir)/vorbisComment/ -no-undefined
---- origsrc/libtagedit-1.1.1/src/Makefile.am	2004-04-23 06:33:59.000000000 +0900
-+++ src/libtagedit-1.1.1/src/Makefile.am	2024-04-28 09:01:04.558007300 +0900
+--- origsrc/libtagedit-1.1.1/src/Makefile.am	2004-04-22 21:33:59.000000000 +0000
++++ src/libtagedit-1.1.1/src/Makefile.am	2026-12-20 14:16:42.763112900 +0000
 @@ -2,5 +2,5 @@ lib_LTLIBRARIES = libtagedit.la
  libtagedit_la_SOURCES = libtagedit.cpp utf8converter.cpp tageditor.cpp
  libtagedit_la_CPPFLAGS = -I$(top_srcdir)/include
@@ -104,8 +98,8 @@
 -libtagedit_la_LDFLAGS = -version-info 5:0:0
 +libtagedit_la_LIBADD = -ldl -lstdc++ -liconv
 +libtagedit_la_LDFLAGS = -version-info 5:0:0 -no-undefined
---- origsrc/libtagedit-1.1.1/src/libtagedit.cpp	2004-11-01 03:30:33.000000000 +0900
-+++ src/libtagedit-1.1.1/src/libtagedit.cpp	2024-04-28 09:01:04.558007300 +0900
+--- origsrc/libtagedit-1.1.1/src/libtagedit.cpp	2004-10-31 18:30:33.000000000 +0000
++++ src/libtagedit-1.1.1/src/libtagedit.cpp	2026-12-20 14:16:42.763112900 +0000
 @@ -41,7 +41,11 @@ static int getSO(const dirent *test)
  	string e = test->d_name;
  	int dot = e.find_last_of('.');
@@ -118,8 +112,8 @@
  		return 1;
  	else
  		return 0;
---- origsrc/libtagedit-1.1.1/vorbisComment/Makefile.am	2004-04-23 06:33:59.000000000 +0900
-+++ src/libtagedit-1.1.1/vorbisComment/Makefile.am	2024-04-28 09:01:04.558007300 +0900
+--- origsrc/libtagedit-1.1.1/vorbisComment/Makefile.am	2004-04-22 21:33:59.000000000 +0000
++++ src/libtagedit-1.1.1/vorbisComment/Makefile.am	2026-12-20 14:16:42.765130200 +0000
 @@ -1,5 +1,5 @@
 -noinst_LIBRARIES = libvcomment.a
 +noinst_LTLIBRARIES = libvcomment.la

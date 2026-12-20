@@ -1,0 +1,21 @@
+--- origsrc/openaptx-2.0.0/src/CMakeLists.txt	2024-11-23 19:18:07.000000000 +0000
++++ src/openaptx-2.0.0/src/CMakeLists.txt	2026-12-20 08:40:24.769913000 +0000
+@@ -5,6 +5,10 @@ add_library(aptx SHARED)
+ set_target_properties(aptx PROPERTIES
+ 	PUBLIC_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/../include/openaptx.h)
+ 
++if(DEFINED SOVERSION)
++	set_target_properties(aptx PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ if(ENABLE_APTX422)
+ 	add_library(aptx-4.2.2 SHARED
+ 		${CMAKE_CURRENT_SOURCE_DIR}/aptx422/encode.c
+@@ -79,5 +83,6 @@ else()
+ endif()
+ 
+ install(TARGETS aptx
+-	LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++	RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++	ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+ 	PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

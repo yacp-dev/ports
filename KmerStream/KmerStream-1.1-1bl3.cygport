@@ -5,11 +5,12 @@ CATEGORY="Science"
 SUMMARY="Streaming algorithm for computing kmer statistics for massive genomics datasets"
 DESCRIPTION="${SUMMARY}"
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+# Upstream specifies no license for KmerStream itself (bundled kseq.h is MIT;
+# mersennetwister.h and seqan are BSD-3-Clause), so LICENSE cannot be set in SPDX.
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	zlib-devel
+"
 
 src_compile()
 {
@@ -20,8 +21,12 @@ src_compile()
 
 src_test()
 {
+	local out rc=0
 	cd ${B}
-	./${PN}.exe
+	out=$(verbose ./${PN}.exe 2>&1) || rc=$?
+	echo "${out}"
+	test ${rc} -eq 1
+	echo "${out}" | grep -q "Usage: ${PN}"
 }
 
 src_install()

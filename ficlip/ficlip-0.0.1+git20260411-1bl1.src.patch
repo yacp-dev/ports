@@ -1,0 +1,30 @@
+--- origsrc/ficlip/CMakeLists.txt	2026-12-20 11:51:11.000000000 +0000
++++ src/ficlip/CMakeLists.txt	2026-12-20 11:51:12.260983400 +0000
+@@ -105,6 +105,7 @@ if(BUILD_TESTS)
+   target_link_libraries(ficlip-test
+     ficlip
+     ${CUNIT_LIBRARY}
++    argp
+   )
+ endif(BUILD_TESTS)
+ 
+@@ -160,3 +161,19 @@ endif(BUILD_DOC)
+ 
+ # install header file
+ INSTALL(FILES inc/ficlip.h DESTINATION ${INCLUDE_INSTALL_DIR})
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ficlip.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ficlip
++Description: C form clipping library
++Version: ${ficlip_VERSION}
++Libs: -L\${libdir} -lficlip
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ficlip.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

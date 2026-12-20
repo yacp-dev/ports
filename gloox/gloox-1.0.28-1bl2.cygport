@@ -1,0 +1,52 @@
+HOMEPAGE="https://camaya.net/${PN}/"
+SRC_URI="https://camaya.net/download/${P}.tar.bz2"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/7760a71f277f6e16b4a1d920279913b7b1582c11/net-libs/gloox/files/gloox-1.0.28-clang.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/7760a71f277f6e16b4a1d920279913b7b1582c11/net-libs/gloox/files/gloox-1.0.28-openssl-4.patch
+"
+
+CATEGORY="Net"
+SUMMARY="Portable high-level Jabber/XMPP library for C++"
+DESCRIPTION="gloox is a rock-solid, full-featured Jabber/XMPP client library,
+written in clean ANSI C++. It makes writing spec-compliant clients easy and
+allows for hassle-free integration of Jabber/XMPP functionality into existing
+applications."
+
+LICENSE="GPL-3.0-or-later AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND Zlib"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libdns_sd-devel
+	libgnutls-devel
+	libidn-devel
+	zlib-devel
+"
+
+CYGCONF_ARGS="
+	--enable-mdns
+"
+
+DIFF_EXCLUDES="
+	config.h.unix.in
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}18
+	lib${PN}-devel
+"
+gloox_CONTENTS="
+	usr/share
+"
+libgloox18_CONTENTS="
+	usr/bin/cyg*-18.dll
+"
+libgloox_devel_CONTENTS="
+	usr/bin/${PN}-config
+	usr/include
+	usr/lib
+"
+gloox_SUMMARY="${SUMMARY} (licensing & readmes)"
+libgloox18_SUMMARY="${SUMMARY} (runtime)"
+libgloox_devel_SUMMARY="${SUMMARY} (development)"

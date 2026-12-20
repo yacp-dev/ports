@@ -3,15 +3,19 @@ SRC_URI="https://launchpad.net/${PN}/trunk/${PV}/+download/${P}.tar.bz2"
 
 CATEGORY="Libs"
 SUMMARY="Generic hash library implemented in C"
-DESCRIPTION="hashit is a generic hash library implemented in C which supports multiple
-collision handling methods. I did it for fun, but some users are using it in
-Real World (tm) applications, so it works ;-)."
+DESCRIPTION="hashit is a generic hash library implemented in C which supports
+multiple collision handling methods. I did it for fun, but some users are
+using it in Real World (tm) applications, so it works ;-)."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="GPL"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 DOCS="
 	Changelog.old

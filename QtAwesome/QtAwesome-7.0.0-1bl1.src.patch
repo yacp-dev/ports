@@ -1,0 +1,47 @@
+--- origsrc/QtAwesome-font-awesome-7.0.0/QtAwesome/QtAwesome.pro	2025-08-28 14:00:35.000000000 +0000
++++ src/QtAwesome-font-awesome-7.0.0/QtAwesome/QtAwesome.pro	2026-12-20 00:12:37.763418100 +0000
+@@ -6,7 +6,7 @@
+ 
+ TARGET = QtAwesome
+ TEMPLATE = lib
+-CONFIG += staticlib c++11
++CONFIG += c++11
+ QT += widgets
+ 
+ # only one option must be enabled
+@@ -23,7 +23,7 @@ isEmpty(PREFIX) {
+     }
+ }
+ 
+-install_headers.files = QtAwesome.h QtAwesomeAnim.h
++install_headers.files = QtAwesome.h QtAwesomeAnim.h QtAwesomeEnumGenerated.h
+ install_headers.path = $$PREFIX/include
+ target.path = $$PREFIX/lib
+ INSTALLS += install_headers target
+--- origsrc/QtAwesome-font-awesome-7.0.0/QtAwesomeSample/QtAwesomeSample.pro	2025-08-28 14:00:35.000000000 +0000
++++ src/QtAwesome-font-awesome-7.0.0/QtAwesomeSample/QtAwesomeSample.pro	2026-12-20 00:12:37.763418100 +0000
+@@ -23,7 +23,11 @@ HEADERS  += \
+ # CONFIG += fontAwesomePro
+ CONFIG += fontAwesomeFree
+ 
+-include(../QtAwesome/QtAwesome.pri)
++INCLUDEPATH += $$PWD/../QtAwesome
++LIBS += -L../QtAwesome -lQtAwesome
++
++target.path = /usr/bin
++INSTALLS += target
+ 
+ FORMS += \
+     mainwindow.ui
+--- origsrc/QtAwesome-font-awesome-7.0.0/QtAwesomeSample/mainwindow.cpp	2025-08-28 14:00:35.000000000 +0000
++++ src/QtAwesome-font-awesome-7.0.0/QtAwesomeSample/mainwindow.cpp	2026-12-20 00:12:37.765439400 +0000
+@@ -4,7 +4,9 @@
+ #include <QStandardItemModel>
+ #include <QMap>
+ #include <QDebug>
++#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+ #include <QtCore/qtypes.h>
++#endif
+ 
+ MainWindow::MainWindow(QWidget *parent) :
+     QMainWindow(parent),

@@ -1,0 +1,25 @@
+HOMEPAGE="https://gitlab.com/osm-c-tools/${PN}"
+SRC_URI="https://gitlab.com/osm-c-tools/${PN}/-/archive/${PV}/${P}.tar.bz2"
+PATCH_URI="
+	https://sources.debian.org/data/main/o/osmctools/0.9-5/debian/patches/gcc-15.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Few really fast tools to convert, filter and update OpenStreetMap data files"
+DESCRIPTION="A few really fast tools to convert, filter and update OpenStreetMap
+data files."
+
+LICENSE="AGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: AGPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	zlib-devel
+"
+
+src_test() {
+	cd ${B}/src
+	verbose ./osmconvert.exe --help
+	verbose ./osmfilter.exe --help
+	verbose ./osmupdate.exe --help
+}

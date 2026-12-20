@@ -1,21 +1,28 @@
-HOMEPAGE="https://jugit.fz-juelich.de/mlz/${PN}"
-SRC_URI="https://jugit.fz-juelich.de/mlz/${PN}/-/archive/v${PV}/${PN}-v${PV}.tar.bz2"
+HOMEPAGE="https://jugit.fz-juelich.de/mlz/lib/${PN}"
+SRC_URI="https://jugit.fz-juelich.de/mlz/lib/${PN}/-/archive/v${PV}/${PN}-v${PV}.tar.bz2"
 SRC_DIR="${PN}-v${PV}"
 
 CATEGORY="Libs"
-SUMMARY="C library providing an efficient implementation of the Kohlrausch-Williams-Watts function"
+SUMMARY="C library implementing the Kohlrausch-Williams-Watts function"
 DESCRIPTION="${SUMMARY}"
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -E "s/^(project\(kww VERSION )[0-9.]+/\1${PV}/" CMakeLists.txt
+}
+
 inherit cmake
 
 src_test()
 {
 	cd ${B}
-	PATH=${B}/lib:${PATH} ninja_test
+	PATH=${B}/bin:${B}/lib:${PATH} ninja_test
 }
 
 DOCS="

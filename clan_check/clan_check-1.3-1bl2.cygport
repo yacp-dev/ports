@@ -1,5 +1,8 @@
 HOMEPAGE="https://github.com/ChrisCreevey/${PN}"
 SRC_URI="https://github.com/ChrisCreevey/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	${P}-constraint-alloc.patch
+"
 
 CATEGORY="Science"
 SUMMARY="Check trees for compatibility with defined Clans"
@@ -13,7 +16,8 @@ src_compile()
 {
 	cd ${B}
 	lndirs
-	${CC} ${CFLAGS} ${PN}.c -o ${PN}.exe
+	# main() + unroottree() allocate >2.4 MB on the stack, exceeding Cygwin's 2 MB default
+	${CC} ${CFLAGS} ${PN}.c -o ${PN}.exe -Wl,--stack,8388608
 }
 
 src_test()

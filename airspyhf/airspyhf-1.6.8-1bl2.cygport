@@ -1,0 +1,52 @@
+HOMEPAGE="https://github.com/airspy/${PN}"
+SRC_URI="https://github.com/airspy/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/a/airspyhf/1.6.8-5/debian/patches/0002-fix-change-freeing-sequence-in-airspyhf_close.patch
+	https://sources.debian.org/data/main/a/airspyhf/1.6.8-5/debian/patches/0003-fix-hang-issue-when-device-is-disconnected.patch
+	https://sources.debian.org/data/main/a/airspyhf/1.6.8-5/debian/patches/0005-When-building-against-airspyhf-link-against-libm.patch
+	https://sources.debian.org/data/main/a/airspyhf/1.6.8-5/debian/patches/0021-Link-against-libm-if-needed.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="High performance software defined radio for the HF and VHF bands"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libusb1.0-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+PKG_NAMES="
+	airspyhf
+	libairspyhf0
+	libairspyhf-devel
+"
+airspyhf_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libairspyhf0_CONTENTS="
+	usr/bin/cygairspyhf-0.dll
+"
+libairspyhf_devel_CONTENTS="
+	usr/include
+	usr/lib/lib*.dll.a
+	usr/lib/pkgconfig
+"
+airspyhf_SUMMARY="${SUMMARY} (utilities)"
+libairspyhf0_SUMMARY="${SUMMARY} (runtime)"
+libairspyhf_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	PATH="${B}/libairspyhf/src:${PATH}" verbose ./tools/src/airspyhf_lib_version.exe
+}

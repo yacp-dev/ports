@@ -1,0 +1,22 @@
+HOMEPAGE="https://github.com/trasz/${PN}/"
+SRC_URI="https://github.com/trasz/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Utility to access C-like configuration files from shell scripts"
+DESCRIPTION="Confctl is a tool designed for easy access to configuration files
+in C-like syntax from shell scripts."
+
+LICENSE="BSD-2-Clause AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+src_test() {
+	rm -rf ${B}/tests
+	cp -a ${S}/tests ${B}/
+	cd ${B}/tests
+	for t in *.test; do
+		VALGRIND="" ./run "$t" || return 1
+	done
+}

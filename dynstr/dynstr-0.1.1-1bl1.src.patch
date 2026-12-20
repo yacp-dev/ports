@@ -1,0 +1,12 @@
+--- origsrc/dynstr-0.1.1/CMakeLists.txt	2026-04-05 11:00:20.000000000 +0000
++++ src/dynstr-0.1.1/CMakeLists.txt	2026-12-20 14:41:29.580412300 +0000
+@@ -22,6 +22,9 @@ endif()
+ 
+ project(dynstr LANGUAGES C VERSION 0.1.1)
+ add_library(${PROJECT_NAME} "dynstr.c")
++if (DEFINED SOVERSION)
++    set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ target_include_directories(${PROJECT_NAME} PUBLIC "include")
+ install(TARGETS ${PROJECT_NAME})
+ install(DIRECTORY include/ TYPE INCLUDE)

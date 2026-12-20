@@ -4,8 +4,19 @@ SRC_DIR="${PN}-font-awesome-${PV}/"
 
 CATEGORY="Libs"
 SUMMARY="Font Awesome support for Qt applications"
-DESCRIPTION="QtAwesome is a simple library that can be used to add Font Awesome icons to
-your Qt application."
+DESCRIPTION="QtAwesome is a simple library that can be used to add Font
+Awesome icons to your Qt application."
+
+LICENSE="MIT AND OFL-1.1"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND OFL-1.1"
+LICENSE_URI="LICENSE.md"
+
+BUILD_REQUIRES="
+	gcc-g++
+	libGL-devel
+	libQt5Core-devel
+	libQt5Gui-devel
+"
 
 inherit qt5-qmake
 
@@ -31,6 +42,21 @@ src_install()
 			qt5_qmake_install
 		popd
 	done
+
+	dodir /usr/lib/pkgconfig
+	cat > ${D}/usr/lib/pkgconfig/QtAwesome.pc << EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: QtAwesome
+Description: ${SUMMARY}
+Version: ${PV}
+Requires: Qt5Core Qt5Gui Qt5Widgets
+Libs: -L\${libdir} -lQtAwesome
+Cflags: -I\${includedir}
+EOF
 }
 
 PKG_NAMES="
@@ -43,7 +69,7 @@ QtAwesome_CONTENTS="
 	usr/share
 "
 libQtAwesome1_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygQtAwesome-1.dll
 "
 libQtAwesome_devel_CONTENTS="
 	usr/include

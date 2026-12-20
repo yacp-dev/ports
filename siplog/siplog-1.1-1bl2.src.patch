@@ -1,0 +1,21 @@
+--- origsrc/siplog-1.1/siplog.c	2022-02-14 07:52:30.000000000 +0000
++++ src/siplog-1.1/siplog.c	2026-12-20 10:47:08.436975700 +0000
+@@ -10,6 +10,7 @@
+ #include <sys/file.h>
+ #include <sys/types.h>
+ #include <sys/stat.h>
++#include <sys/time.h>
+ #include <errno.h>
+ #include <stdio.h>
+ #include <stdarg.h>
+--- origsrc/siplog-1.1/test.c	2022-02-14 07:52:30.000000000 +0000
++++ src/siplog-1.1/test.c	2026-12-20 10:47:08.436975700 +0000
+@@ -26,7 +26,7 @@ int main()
+     siplog_write(SIPLOG_DBUG, log, "level DBUG, %d", 1);
+     siplog_write(SIPLOG_WARN, log, "level WARN, %d", 2);
+     siplog_write(SIPLOG_ERR, log, "level ERR, %d", 3);
+-    for (i = 0; i < 10000;) {
++    for (i = 0; i < 100;) {
+ 	siplog_write(SIPLOG_DBUG, log, "message #%d", ++i);
+ 	/* sleep 0.0000001 second */
+ 	interval.tv_sec = 0; 

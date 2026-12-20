@@ -1,16 +1,21 @@
 HOMEPAGE="https://github.com/sippy/${PN}"
-SRC_URI="https://github.com/sippy/${PN}/archive/refs/tags/v${PV}.tar.gz"
+SRC_URI="
+	https://github.com/sippy/${PN}/archive/refs/tags/v${PV}.tar.gz
+	CMakeLists.txt
+"
 
 CATEGORY="Libs"
 SUMMARY="Multi-threaded library for low-latency/high-volume SIP logging"
 DESCRIPTION="${SUMMARY}"
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+# Upstream ships no LICENSE file; source files (siplog.c, siplog.h,
+# siplog_logfile_async.c) carry only a copyright notice with "All rights
+# reserved" and no license grant (only siplog_mem_debug.{c,h} have BSD-2-Clause).
 
-DIFF_EXCLUDES="
-	Makefile
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
 "
 
 PKG_NAMES="

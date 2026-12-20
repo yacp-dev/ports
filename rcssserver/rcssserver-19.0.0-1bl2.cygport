@@ -12,7 +12,12 @@ LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="COPYING.LESSER"
 
-BUILD_REQUIRES="libboost-devel zlib-devel"
+BUILD_REQUIRES="
+	bison
+	flex
+	libboost-devel
+	zlib-devel
+"
 
 inherit cmake
 
@@ -78,3 +83,14 @@ libRCSSGZ1_SUMMARY="${SUMMARY} (runtime / gzip)"
 libRCSSGZ_devel_SUMMARY="${SUMMARY} (development / gzip)"
 libRCSSNet1_SUMMARY="${SUMMARY} (runtime / net)"
 libRCSSNet_devel_SUMMARY="${SUMMARY} (development / net)"
+
+src_test() {
+	local out=${T}/smoke.out
+	local rc=0
+	cd ${B}
+	PATH="${B}/rcss/clang:${B}/rcss/conf:${B}/rcss/gzip:${B}/rcss/net:${PATH}" \
+		HOME="${T}" verbose ./rcssserver.exe --help > ${out} 2>&1 || rc=$?
+	cat ${out}
+	[ ${rc} -eq 1 ] || error "rcssserver --help exited with ${rc} (expected 1)"
+	grep -q "^${P}$" ${out} || error "rcssserver --help output missing ${P}"
+}

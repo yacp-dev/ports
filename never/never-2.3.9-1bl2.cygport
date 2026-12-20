@@ -3,17 +3,25 @@ SRC_URI="https://github.com/${PN}-lang/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Interpreters"
 SUMMARY="Statically typed, embeddable functional programming language"
-DESCRIPTION="Never is a simple functional programming language. Technically it may be
-classified as syntactically scoped, strongly typed, call by value, functional
-programming language."
+DESCRIPTION="Never is a simple functional programming language. Technically it
+may be classified as syntactically scoped, strongly typed, call by value,
+functional programming language."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libffi-devel"
+BUILD_REQUIRES="
+	bison
+	flex
+	libffi-devel
+"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 src_test()
 {

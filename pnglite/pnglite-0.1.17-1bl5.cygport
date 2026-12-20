@@ -1,0 +1,86 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="
+	mirror://sourceforge/${PN}/${P}.zip
+	CMakeLists.txt
+"
+PATCH_URI="
+	https://aur.archlinux.org/cgit/aur.git/plain/system-zlib.patch?h=${PN}&id=4b4a51e890f597ec17cafdb185ece5ceb31a6abd
+	https://raw.githubusercontent.com/gentoo/gentoo/3f9689daa18058fa4adc944100fa1f95bfbaa5b4/media-libs/${PN}/files/${P}-include-stdio.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Lightweight PNG C library"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: Zlib"
+LICENSE_URI="pnglite.h"
+
+BUILD_REQUIRES="
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+unzip()
+{
+	/usr/bin/unzip $* -d ${SRC_DIR}
+}
+
+src_test()
+{
+	cd ${B}
+	cat > smoke.c <<-'EOF'
+		#include <pnglite.h>
+		#include <string.h>
+
+		int main(void)
+		{
+			png_t png = {0};
+			unsigned char src[2 * 2 * 4] = {
+				255, 0, 0, 255,   0, 255, 0, 255,
+				0, 0, 255, 255,   255, 255, 255, 255
+			};
+			unsigned char dst[2 * 2 * 4] = {0};
+
+			if (png_init(0, 0) != PNG_NO_ERROR) return 1;
+			if (png_open_file_write(&png, "smoke.png") != PNG_NO_ERROR) return 2;
+			if (png_set_data(&png, 2, 2, 8, PNG_TRUECOLOR_ALPHA, src) != PNG_NO_ERROR) return 3;
+			if (png_close_file(&png) != PNG_NO_ERROR) return 4;
+
+			memset(&png, 0, sizeof(png));
+			if (png_open_file_read(&png, "smoke.png") != PNG_NO_ERROR) return 5;
+			if (png.width != 2 || png.height != 2 || png.color_type != PNG_TRUECOLOR_ALPHA) return 6;
+			if (png_get_data(&png, dst) != PNG_NO_ERROR) return 7;
+			if (png_close_file(&png) != PNG_NO_ERROR) return 8;
+
+			if (memcmp(src, dst, sizeof(src)) != 0) return 9;
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S} smoke.c -o smoke.exe -L${B} -lpnglite ${LDFLAGS} || error "cannot link smoke.c"
+	PATH=${B}:${PATH} verbose ./smoke.exe || error "smoke.exe failed"
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+pnglite_CONTENTS="
+	usr/share
+"
+libpnglite0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libpnglite_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+pnglite_SUMMARY="${SUMMARY} (licensing & readmes)"
+libpnglite0_SUMMARY="${SUMMARY} (runtime)"
+libpnglite_devel_SUMMARY="${SUMMARY} (development)"

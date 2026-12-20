@@ -1,0 +1,34 @@
+--- origsrc/arbiter/CMakeLists.txt	2026-12-20 11:56:18.000000000 +0000
++++ src/arbiter/CMakeLists.txt	2026-12-20 11:56:19.229698200 +0000
+@@ -47,6 +47,10 @@ set(OBJS
+ 
+ add_library(arbiter SHARED ${OBJS})
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(arbiter PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ if (${ARBITER_ZLIB})
+     target_link_libraries(arbiter PUBLIC ${ZLIB_LIBRARIES})
+     target_include_directories(arbiter PRIVATE "${ZLIB_INCLUDE_DIR}")
+@@ -71,5 +75,19 @@ target_include_directories(arb PRIVATE a
+ 
+ add_subdirectory(test)
+ 
+-install(TARGETS arbiter DESTINATION lib)
++install(TARGETS arbiter RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+ 
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/arbiter.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
++
++Name: arbiter
++Description: Uniform access to the filesystem
++Version: ${VERSION}
++Libs: -L\${libdir} -larbiter
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/arbiter.pc"
++        DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)

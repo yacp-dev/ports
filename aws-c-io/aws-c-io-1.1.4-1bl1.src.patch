@@ -1,0 +1,1330 @@
+--- origsrc/aws-c-io-1.1.4/CMakeLists.txt	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/CMakeLists.txt	2026-12-20 06:57:10.849462800 +0000
+@@ -154,6 +154,17 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Free
+     list(APPEND EVENT_LOOP_DEFINES "KQUEUE")
+     set(USE_S2N ON)
+ 
++elseif (CYGWIN)
++    file(GLOB AWS_IO_OS_HEADERS
++            )
++
++    file(GLOB AWS_IO_OS_SRC
++            "source/posix/*.c"
++            )
++
++    list(APPEND EVENT_LOOP_DEFINES "POLL")
++    set(USE_S2N ON)
++
+ endif()
+ 
+ if (BYO_CRYPTO)
+@@ -285,7 +296,7 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "OpenBS
+ endif()
+ 
+ install(EXPORT "${PROJECT_NAME}-targets"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/${TARGET_DIR}"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         NAMESPACE AWS::
+         COMPONENT Development)
+ 
+@@ -297,6 +308,23 @@ install(FILES "${CMAKE_CURRENT_BINARY_DI
+         DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/"
+         COMPONENT Development)
+ 
++file(WRITE "${CMAKE_BINARY_DIR}/${PROJECT_NAME}.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=${CMAKE_INSTALL_PREFIX}
++libdir=${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}
++includedir=${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ${PROJECT_NAME}
++Description: AWS SDK for C module for IO and TLS
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -laws-c-io
++Cflags: -I\${includedir}
++")
++
++install(FILES "${CMAKE_BINARY_DIR}/${PROJECT_NAME}.pc"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
++        COMPONENT Development)
++
+ if (NOT CMAKE_CROSSCOMPILING)
+     if (BUILD_TESTING)
+        add_subdirectory(tests)
+--- origsrc/aws-c-io-1.1.4/cmake/aws-c-io-config.cmake	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/cmake/aws-c-io-config.cmake	2026-12-20 06:57:10.849462800 +0000
+@@ -9,21 +9,4 @@ endif()
+ find_dependency(aws-c-common)
+ find_dependency(aws-c-cal)
+ 
+-macro(aws_load_targets type)
+-    include(${CMAKE_CURRENT_LIST_DIR}/${type}/@PROJECT_NAME@-targets.cmake)
+-endmacro()
+-
+-# try to load the lib follow BUILD_SHARED_LIBS. Fall back if not exist.
+-if (BUILD_SHARED_LIBS)
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/shared")
+-        aws_load_targets(shared)
+-    else()
+-        aws_load_targets(static)
+-    endif()
+-else()
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/static")
+-        aws_load_targets(static)
+-    else()
+-        aws_load_targets(shared)
+-    endif()
+-endif()
++include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake)
+--- origsrc/aws-c-io-1.1.4/include/aws/io/event_loop.h	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/include/aws/io/event_loop.h	2026-12-20 06:57:10.851480600 +0000
+@@ -67,6 +67,7 @@ enum aws_event_loop_type {
+     AWS_EVENT_LOOP_IOCP,
+     AWS_EVENT_LOOP_KQUEUE,
+     AWS_EVENT_LOOP_DISPATCH_QUEUE,
++    AWS_EVENT_LOOP_POLL,
+ };
+ 
+ /**
+--- origsrc/aws-c-io-1.1.4/include/aws/io/private/event_loop_impl.h	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/include/aws/io/private/event_loop_impl.h	2026-12-20 06:57:10.851480600 +0000
+@@ -124,6 +124,14 @@ struct aws_event_loop *aws_event_loop_ne
+     struct aws_allocator *alloc,
+     const struct aws_event_loop_options *options);
+ 
++struct aws_event_loop *aws_event_loop_new_with_poll(
++    struct aws_allocator *alloc,
++    const struct aws_event_loop_options *options);
++
++void aws_event_loop_poll_rearm_io_events(struct aws_event_loop *event_loop, struct aws_io_handle *handle, int events);
++
++void aws_event_loop_poll_disarm_io_events(struct aws_event_loop *event_loop, struct aws_io_handle *handle, int events);
++
+ typedef struct aws_event_loop *(aws_new_event_loop_fn)(struct aws_allocator *alloc,
+                                                        const struct aws_event_loop_options *options,
+                                                        void *new_loop_user_data);
+--- origsrc/aws-c-io-1.1.4/source/event_loop.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/source/event_loop.c	2026-12-20 06:57:10.853493400 +0000
+@@ -84,6 +84,19 @@ struct aws_event_loop *aws_event_loop_ne
+ }
+ #endif // AWS_ENABLE_EPOLL
+ 
++#ifndef AWS_ENABLE_POLL
++struct aws_event_loop *aws_event_loop_new_with_poll(
++    struct aws_allocator *alloc,
++    const struct aws_event_loop_options *options) {
++    (void)alloc;
++    (void)options;
++
++    AWS_LOGF_DEBUG(AWS_LS_IO_EVENT_LOOP, "Poll is not supported on the platform");
++    aws_raise_error(AWS_ERROR_PLATFORM_NOT_SUPPORTED);
++    return NULL;
++}
++#endif // AWS_ENABLE_POLL
++
+ /**
+  * Return the default event loop type. If the return value is `AWS_EVENT_LOOP_PLATFORM_DEFAULT`, the function failed to
+  * retrieve the default type value.
+@@ -103,6 +116,8 @@ enum aws_event_loop_type aws_event_loop_
+     return AWS_EVENT_LOOP_DISPATCH_QUEUE;
+ #elif defined(AWS_ENABLE_EPOLL)
+     return AWS_EVENT_LOOP_EPOLL;
++#elif defined(AWS_ENABLE_POLL)
++    return AWS_EVENT_LOOP_POLL;
+ #elif defined(AWS_OS_WINDOWS)
+     return AWS_EVENT_LOOP_IOCP;
+ #else
+@@ -137,6 +152,12 @@ static int aws_event_loop_type_validate_
+             return aws_raise_error(AWS_ERROR_PLATFORM_NOT_SUPPORTED);
+ #endif // AWS_ENABLE_DISPATCH_QUEUE
+             break;
++        case AWS_EVENT_LOOP_POLL:
++#ifndef AWS_ENABLE_POLL
++            AWS_LOGF_ERROR(AWS_LS_IO_EVENT_LOOP, "Event loop type POLL is not supported on the platform.");
++            return aws_raise_error(AWS_ERROR_PLATFORM_NOT_SUPPORTED);
++#endif // AWS_ENABLE_POLL
++            break;
+         default:
+             AWS_LOGF_ERROR(AWS_LS_IO_EVENT_LOOP, "Invalid event loop type.");
+             return aws_raise_error(AWS_ERROR_UNSUPPORTED_OPERATION);
+@@ -166,6 +187,8 @@ struct aws_event_loop *aws_event_loop_ne
+             return aws_event_loop_new_with_kqueue(alloc, options);
+         case AWS_EVENT_LOOP_DISPATCH_QUEUE:
+             return aws_event_loop_new_with_dispatch_queue(alloc, options);
++        case AWS_EVENT_LOOP_POLL:
++            return aws_event_loop_new_with_poll(alloc, options);
+         default:
+             AWS_LOGF_DEBUG(AWS_LS_IO_EVENT_LOOP, "Invalid event loop type on the platform.");
+             aws_raise_error(AWS_ERROR_PLATFORM_NOT_SUPPORTED);
+--- origsrc/aws-c-io-1.1.4/source/posix/pipe.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/source/posix/pipe.c	2026-12-20 06:57:10.853493400 +0000
+@@ -279,6 +279,12 @@ int aws_pipe_read(struct aws_pipe_read_e
+     if (read_val < 0) {
+         int errno_value = errno; /* Always cache errno before potential side-effect */
+         if (errno_value == EAGAIN || errno_value == EWOULDBLOCK) {
++#ifdef AWS_ENABLE_POLL
++            if (read_impl->is_subscribed) {
++                aws_event_loop_poll_rearm_io_events(
++                    read_impl->event_loop, &read_impl->handle, AWS_IO_EVENT_TYPE_READABLE);
++            }
++#endif
+             return aws_raise_error(AWS_IO_READ_WOULD_BLOCK);
+         }
+         return s_raise_posix_error(errno_value);
+@@ -455,6 +461,10 @@ static void s_write_end_process_requests
+                 if (errno_value == EAGAIN || errno_value == EWOULDBLOCK) {
+                     /* The pipe is no longer writable. Bail out */
+                     write_impl->is_writable = false;
++#ifdef AWS_ENABLE_POLL
++                    aws_event_loop_poll_rearm_io_events(
++                        write_impl->event_loop, &write_impl->handle, AWS_IO_EVENT_TYPE_WRITABLE);
++#endif
+                     return;
+                 }
+ 
+--- origsrc/aws-c-io-1.1.4/source/posix/poll_event_loop.c	1970-01-01 00:00:00.000000000 +0000
++++ src/aws-c-io-1.1.4/source/posix/poll_event_loop.c	2026-12-20 06:57:10.855504100 +0000
+@@ -0,0 +1,793 @@
++/**
++ * Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
++ * SPDX-License-Identifier: Apache-2.0.
++ */
++
++#ifdef AWS_ENABLE_POLL
++
++#include <aws/io/event_loop.h>
++
++#include <aws/cal/cal.h>
++#include <aws/common/atomics.h>
++#include <aws/common/clock.h>
++#include <aws/common/mutex.h>
++#include <aws/common/task_scheduler.h>
++#include <aws/common/thread.h>
++#include <aws/io/logging.h>
++#include <aws/io/private/event_loop_impl.h>
++#include <aws/io/private/tracing.h>
++
++#include <errno.h>
++#include <limits.h>
++#include <poll.h>
++#include <sys/ioctl.h>
++#include <sys/socket.h>
++#include <sys/stat.h>
++#include <sys/termios.h>
++#include <unistd.h>
++
++static void s_start_destroy(struct aws_event_loop *event_loop);
++static void s_complete_destroy(struct aws_event_loop *event_loop);
++static int s_run(struct aws_event_loop *event_loop);
++static int s_stop(struct aws_event_loop *event_loop);
++static int s_wait_for_stop_completion(struct aws_event_loop *event_loop);
++static void s_schedule_task_now(struct aws_event_loop *event_loop, struct aws_task *task);
++static void s_schedule_task_now_serialized(struct aws_event_loop *event_loop, struct aws_task *task);
++static void s_schedule_task_future(struct aws_event_loop *event_loop, struct aws_task *task, uint64_t run_at_nanos);
++static void s_cancel_task(struct aws_event_loop *event_loop, struct aws_task *task);
++static int s_connect_to_io_completion_port(struct aws_event_loop *event_loop, struct aws_io_handle *handle) {
++    (void)handle;
++    AWS_LOGF_ERROR(
++        AWS_LS_IO_EVENT_LOOP,
++        "id=%p: connect_to_io_completion_port() is not supported using Poll Event Loops",
++        (void *)event_loop);
++    return aws_raise_error(AWS_ERROR_PLATFORM_NOT_SUPPORTED);
++}
++static int s_subscribe_to_io_events(
++    struct aws_event_loop *event_loop,
++    struct aws_io_handle *handle,
++    int events,
++    aws_event_loop_on_event_fn *on_event,
++    void *user_data);
++static int s_unsubscribe_from_io_events(struct aws_event_loop *event_loop, struct aws_io_handle *handle);
++static void s_free_io_event_resources(void *user_data);
++static bool s_is_event_thread(struct aws_event_loop *event_loop);
++static void aws_event_loop_thread(void *user_data);
++
++int aws_open_nonblocking_posix_pipe(int pipe_fds[2]);
++
++enum event_thread_state {
++    EVENT_THREAD_STATE_READY_TO_RUN,
++    EVENT_THREAD_STATE_RUNNING,
++    EVENT_THREAD_STATE_STOPPING,
++};
++
++enum pipe_fd_index {
++    READ_FD,
++    WRITE_FD,
++};
++
++struct poll_loop {
++    struct aws_thread thread_created_on;
++    aws_thread_id_t thread_joined_to;
++    struct aws_atomic_var running_thread_id;
++
++    int cross_thread_signal_pipe[2];
++
++    struct {
++        struct aws_mutex mutex;
++        bool thread_signaled;
++        struct aws_linked_list tasks_to_schedule;
++        enum event_thread_state state;
++    } cross_thread_data;
++
++    struct {
++        struct aws_task_scheduler scheduler;
++        struct aws_linked_list handle_list;
++        struct pollfd *pollfds;
++        struct handle_data **poll_handles;
++        size_t poll_capacity;
++        int connected_handle_count;
++        enum event_thread_state state;
++    } thread_data;
++
++    struct aws_thread_options thread_options;
++};
++
++struct handle_data {
++    struct aws_linked_list_node node;
++    struct aws_io_handle *owner;
++    struct aws_event_loop *event_loop;
++    aws_event_loop_on_event_fn *on_event;
++    void *on_event_user_data;
++
++    int events_subscribed;
++    int events_armed;
++    bool is_pipe;
++    bool terminal_event_reported;
++
++    enum { HANDLE_STATE_SUBSCRIBING, HANDLE_STATE_SUBSCRIBED, HANDLE_STATE_UNSUBSCRIBED } state;
++
++    struct aws_task subscribe_task;
++    struct aws_task cleanup_task;
++};
++
++enum {
++    DEFAULT_TIMEOUT_MS = 100 * 1000,
++};
++
++static struct aws_event_loop_vtable s_poll_vtable = {
++    .start_destroy = s_start_destroy,
++    .complete_destroy = s_complete_destroy,
++    .run = s_run,
++    .stop = s_stop,
++    .wait_for_stop_completion = s_wait_for_stop_completion,
++    .schedule_task_now = s_schedule_task_now,
++    .schedule_task_now_serialized = s_schedule_task_now_serialized,
++    .schedule_task_future = s_schedule_task_future,
++    .cancel_task = s_cancel_task,
++    .connect_to_io_completion_port = s_connect_to_io_completion_port,
++    .subscribe_to_io_events = s_subscribe_to_io_events,
++    .unsubscribe_from_io_events = s_unsubscribe_from_io_events,
++    .free_io_event_resources = s_free_io_event_resources,
++    .is_on_callers_thread = s_is_event_thread,
++};
++
++struct aws_event_loop *aws_event_loop_new_with_poll(
++    struct aws_allocator *alloc,
++    const struct aws_event_loop_options *options) {
++    AWS_ASSERT(alloc);
++    AWS_ASSERT(options);
++    AWS_ASSERT(options->clock);
++
++    bool clean_up_event_loop_mem = false;
++    bool clean_up_event_loop_base = false;
++    bool clean_up_impl_mem = false;
++    bool clean_up_thread = false;
++    bool clean_up_signal_pipe = false;
++    bool clean_up_mutex = false;
++
++    struct aws_event_loop *event_loop = aws_mem_acquire(alloc, sizeof(struct aws_event_loop));
++    if (!event_loop) {
++        return NULL;
++    }
++
++    AWS_LOGF_INFO(AWS_LS_IO_EVENT_LOOP, "id=%p: Initializing poll event loop", (void *)event_loop);
++    clean_up_event_loop_mem = true;
++
++    int err = aws_event_loop_init_base(event_loop, alloc, options->clock);
++    if (err) {
++        goto clean_up;
++    }
++    clean_up_event_loop_base = true;
++
++    struct poll_loop *impl = aws_mem_calloc(alloc, 1, sizeof(struct poll_loop));
++    if (!impl) {
++        goto clean_up;
++    }
++    clean_up_impl_mem = true;
++
++    if (options->thread_options) {
++        impl->thread_options = *options->thread_options;
++    } else {
++        impl->thread_options = *aws_default_thread_options();
++    }
++
++    aws_atomic_init_ptr(&impl->running_thread_id, NULL);
++
++    err = aws_thread_init(&impl->thread_created_on, alloc);
++    if (err) {
++        goto clean_up;
++    }
++    clean_up_thread = true;
++
++    err = aws_open_nonblocking_posix_pipe(impl->cross_thread_signal_pipe);
++    if (err) {
++        AWS_LOGF_FATAL(AWS_LS_IO_EVENT_LOOP, "id=%p: failed to open pipe handle.", (void *)event_loop);
++        goto clean_up;
++    }
++    clean_up_signal_pipe = true;
++
++    err = aws_mutex_init(&impl->cross_thread_data.mutex);
++    if (err) {
++        goto clean_up;
++    }
++    clean_up_mutex = true;
++
++    impl->cross_thread_data.thread_signaled = false;
++    aws_linked_list_init(&impl->cross_thread_data.tasks_to_schedule);
++    impl->cross_thread_data.state = EVENT_THREAD_STATE_READY_TO_RUN;
++
++    err = aws_task_scheduler_init(&impl->thread_data.scheduler, alloc);
++    if (err) {
++        goto clean_up;
++    }
++
++    aws_linked_list_init(&impl->thread_data.handle_list);
++    impl->thread_data.state = EVENT_THREAD_STATE_READY_TO_RUN;
++
++    event_loop->impl_data = impl;
++    event_loop->vtable = &s_poll_vtable;
++    event_loop->base_elg = options->parent_elg;
++
++    return event_loop;
++
++clean_up:
++    if (clean_up_mutex) {
++        aws_mutex_clean_up(&impl->cross_thread_data.mutex);
++    }
++    if (clean_up_signal_pipe) {
++        close(impl->cross_thread_signal_pipe[READ_FD]);
++        close(impl->cross_thread_signal_pipe[WRITE_FD]);
++    }
++    if (clean_up_thread) {
++        aws_thread_clean_up(&impl->thread_created_on);
++    }
++    if (clean_up_impl_mem) {
++        aws_mem_release(alloc, impl);
++    }
++    if (clean_up_event_loop_base) {
++        aws_event_loop_clean_up_base(event_loop);
++    }
++    if (clean_up_event_loop_mem) {
++        aws_mem_release(alloc, event_loop);
++    }
++    return NULL;
++}
++
++static void s_start_destroy(struct aws_event_loop *event_loop) {
++    (void)event_loop;
++}
++
++static void s_complete_destroy(struct aws_event_loop *event_loop) {
++    AWS_LOGF_INFO(AWS_LS_IO_EVENT_LOOP, "id=%p: destroying event_loop", (void *)event_loop);
++    struct poll_loop *impl = event_loop->impl_data;
++
++    s_stop(event_loop);
++    int err = s_wait_for_stop_completion(event_loop);
++    if (err) {
++        AWS_LOGF_WARN(
++            AWS_LS_IO_EVENT_LOOP,
++            "id=%p: failed to destroy event-thread, resources have been leaked",
++            (void *)event_loop);
++        AWS_ASSERT("Failed to destroy event-thread, resources have been leaked." == NULL);
++        return;
++    }
++
++    impl->thread_joined_to = aws_thread_current_thread_id();
++    aws_atomic_store_ptr(&impl->running_thread_id, &impl->thread_joined_to);
++
++    aws_task_scheduler_clean_up(&impl->thread_data.scheduler);
++
++    while (!aws_linked_list_empty(&impl->cross_thread_data.tasks_to_schedule)) {
++        struct aws_linked_list_node *node = aws_linked_list_pop_front(&impl->cross_thread_data.tasks_to_schedule);
++        struct aws_task *task = AWS_CONTAINER_OF(node, struct aws_task, node);
++        task->fn(task, task->arg, AWS_TASK_STATUS_CANCELED);
++    }
++
++    AWS_ASSERT(impl->thread_data.connected_handle_count == 0);
++
++    aws_mutex_clean_up(&impl->cross_thread_data.mutex);
++
++    close(impl->cross_thread_signal_pipe[READ_FD]);
++    close(impl->cross_thread_signal_pipe[WRITE_FD]);
++
++    if (impl->thread_data.pollfds) {
++        aws_mem_release(event_loop->alloc, impl->thread_data.pollfds);
++    }
++    if (impl->thread_data.poll_handles) {
++        aws_mem_release(event_loop->alloc, impl->thread_data.poll_handles);
++    }
++
++    aws_thread_clean_up(&impl->thread_created_on);
++    aws_mem_release(event_loop->alloc, impl);
++    aws_event_loop_clean_up_base(event_loop);
++    aws_mem_release(event_loop->alloc, event_loop);
++}
++
++static int s_run(struct aws_event_loop *event_loop) {
++    struct poll_loop *impl = event_loop->impl_data;
++
++    AWS_LOGF_INFO(AWS_LS_IO_EVENT_LOOP, "id=%p: starting event-loop thread.", (void *)event_loop);
++    AWS_ASSERT(impl->cross_thread_data.state == EVENT_THREAD_STATE_READY_TO_RUN);
++    AWS_ASSERT(impl->thread_data.state == EVENT_THREAD_STATE_READY_TO_RUN);
++
++    impl->cross_thread_data.state = EVENT_THREAD_STATE_RUNNING;
++
++    aws_thread_increment_unjoined_count();
++    int err =
++        aws_thread_launch(&impl->thread_created_on, aws_event_loop_thread, (void *)event_loop, &impl->thread_options);
++
++    if (err) {
++        aws_thread_decrement_unjoined_count();
++        AWS_LOGF_FATAL(AWS_LS_IO_EVENT_LOOP, "id=%p: thread creation failed.", (void *)event_loop);
++        impl->cross_thread_data.state = EVENT_THREAD_STATE_READY_TO_RUN;
++        return AWS_OP_ERR;
++    }
++
++    return AWS_OP_SUCCESS;
++}
++
++static void s_signal_cross_thread_data_changed(struct aws_event_loop *event_loop) {
++    struct poll_loop *impl = event_loop->impl_data;
++    uint32_t write_whatever = 0xC0FFEE;
++    write(impl->cross_thread_signal_pipe[WRITE_FD], &write_whatever, sizeof(write_whatever));
++}
++
++static int s_stop(struct aws_event_loop *event_loop) {
++    struct poll_loop *impl = event_loop->impl_data;
++    bool signal_thread = false;
++
++    aws_mutex_lock(&impl->cross_thread_data.mutex);
++    if (impl->cross_thread_data.state == EVENT_THREAD_STATE_RUNNING) {
++        impl->cross_thread_data.state = EVENT_THREAD_STATE_STOPPING;
++        signal_thread = !impl->cross_thread_data.thread_signaled;
++        impl->cross_thread_data.thread_signaled = true;
++    }
++    aws_mutex_unlock(&impl->cross_thread_data.mutex);
++
++    if (signal_thread) {
++        s_signal_cross_thread_data_changed(event_loop);
++    }
++
++    return AWS_OP_SUCCESS;
++}
++
++static int s_wait_for_stop_completion(struct aws_event_loop *event_loop) {
++    struct poll_loop *impl = event_loop->impl_data;
++
++#ifdef DEBUG_BUILD
++    aws_mutex_lock(&impl->cross_thread_data.mutex);
++    AWS_ASSERT(impl->cross_thread_data.state != EVENT_THREAD_STATE_RUNNING);
++    aws_mutex_unlock(&impl->cross_thread_data.mutex);
++#endif
++
++    if (aws_thread_get_detach_state(&impl->thread_created_on) == AWS_THREAD_NOT_CREATED) {
++        return AWS_OP_SUCCESS;
++    }
++
++    int err = aws_thread_join(&impl->thread_created_on);
++    aws_thread_decrement_unjoined_count();
++
++    if (err) {
++        return AWS_OP_ERR;
++    }
++
++    impl->cross_thread_data.state = EVENT_THREAD_STATE_READY_TO_RUN;
++    impl->thread_data.state = EVENT_THREAD_STATE_READY_TO_RUN;
++
++    return AWS_OP_SUCCESS;
++}
++
++static void s_schedule_task_cross_thread(
++    struct aws_event_loop *event_loop,
++    struct aws_task *task,
++    uint64_t run_at_nanos) {
++    struct poll_loop *impl = event_loop->impl_data;
++
++    task->timestamp = run_at_nanos;
++    bool should_signal_thread = false;
++
++    aws_mutex_lock(&impl->cross_thread_data.mutex);
++    aws_linked_list_push_back(&impl->cross_thread_data.tasks_to_schedule, &task->node);
++    if (!impl->cross_thread_data.thread_signaled) {
++        should_signal_thread = true;
++        impl->cross_thread_data.thread_signaled = true;
++    }
++    aws_mutex_unlock(&impl->cross_thread_data.mutex);
++
++    if (should_signal_thread) {
++        s_signal_cross_thread_data_changed(event_loop);
++    }
++}
++
++static void s_schedule_task_common(struct aws_event_loop *event_loop, struct aws_task *task, uint64_t run_at_nanos) {
++    AWS_ASSERT(task);
++    struct poll_loop *impl = event_loop->impl_data;
++
++    if (s_is_event_thread(event_loop)) {
++        if (run_at_nanos == 0) {
++            aws_task_scheduler_schedule_now(&impl->thread_data.scheduler, task);
++        } else {
++            aws_task_scheduler_schedule_future(&impl->thread_data.scheduler, task, run_at_nanos);
++        }
++        return;
++    }
++
++    s_schedule_task_cross_thread(event_loop, task, run_at_nanos);
++}
++
++static void s_schedule_task_now(struct aws_event_loop *event_loop, struct aws_task *task) {
++    s_schedule_task_common(event_loop, task, 0);
++}
++
++static void s_schedule_task_now_serialized(struct aws_event_loop *event_loop, struct aws_task *task) {
++    s_schedule_task_cross_thread(event_loop, task, 0);
++}
++
++static void s_schedule_task_future(struct aws_event_loop *event_loop, struct aws_task *task, uint64_t run_at_nanos) {
++    s_schedule_task_common(event_loop, task, run_at_nanos);
++}
++
++static void s_cancel_task(struct aws_event_loop *event_loop, struct aws_task *task) {
++    struct poll_loop *impl = event_loop->impl_data;
++    aws_task_scheduler_cancel_task(&impl->thread_data.scheduler, task);
++}
++
++static void s_subscribe_task(struct aws_task *task, void *user_data, enum aws_task_status status) {
++    (void)task;
++    struct handle_data *handle_data = user_data;
++    struct poll_loop *impl = handle_data->event_loop->impl_data;
++
++    impl->thread_data.connected_handle_count++;
++
++    if (status == AWS_TASK_STATUS_CANCELED) {
++        return;
++    }
++
++    if (handle_data->state == HANDLE_STATE_UNSUBSCRIBED) {
++        return;
++    }
++
++    AWS_ASSERT(handle_data->state == HANDLE_STATE_SUBSCRIBING);
++
++    handle_data->events_armed = handle_data->events_subscribed;
++    handle_data->terminal_event_reported = false;
++    struct stat st;
++    if (fstat(handle_data->owner->data.fd, &st) == 0) {
++        handle_data->is_pipe = S_ISFIFO(st.st_mode);
++    }
++    handle_data->state = HANDLE_STATE_SUBSCRIBED;
++    aws_linked_list_push_back(&impl->thread_data.handle_list, &handle_data->node);
++}
++
++static int s_subscribe_to_io_events(
++    struct aws_event_loop *event_loop,
++    struct aws_io_handle *handle,
++    int events,
++    aws_event_loop_on_event_fn *on_event,
++    void *user_data) {
++
++    AWS_ASSERT(event_loop);
++    AWS_ASSERT(handle->data.fd != -1);
++    AWS_ASSERT(handle->additional_data == NULL);
++    AWS_ASSERT(on_event);
++    AWS_ASSERT(events & (AWS_IO_EVENT_TYPE_READABLE | AWS_IO_EVENT_TYPE_WRITABLE));
++
++    struct handle_data *handle_data = aws_mem_calloc(event_loop->alloc, 1, sizeof(struct handle_data));
++    if (!handle_data) {
++        return AWS_OP_ERR;
++    }
++
++    handle_data->owner = handle;
++    handle_data->event_loop = event_loop;
++    handle_data->on_event = on_event;
++    handle_data->on_event_user_data = user_data;
++    handle_data->events_subscribed = events;
++    handle_data->state = HANDLE_STATE_SUBSCRIBING;
++
++    handle->additional_data = handle_data;
++
++    aws_task_init(&handle_data->subscribe_task, s_subscribe_task, handle_data, "poll_event_loop_subscribe");
++    s_schedule_task_now(event_loop, &handle_data->subscribe_task);
++
++    return AWS_OP_SUCCESS;
++}
++
++void aws_event_loop_poll_rearm_io_events(struct aws_event_loop *event_loop, struct aws_io_handle *handle, int events) {
++    if (!event_loop || !handle || !handle->additional_data) {
++        return;
++    }
++
++    struct handle_data *handle_data = handle->additional_data;
++    if (handle_data->event_loop != event_loop || handle_data->state != HANDLE_STATE_SUBSCRIBED) {
++        return;
++    }
++
++    handle_data->events_armed |= (events & handle_data->events_subscribed);
++}
++
++void aws_event_loop_poll_disarm_io_events(struct aws_event_loop *event_loop, struct aws_io_handle *handle, int events) {
++    if (!event_loop || !handle || !handle->additional_data) {
++        return;
++    }
++
++    struct handle_data *handle_data = handle->additional_data;
++    if (handle_data->event_loop != event_loop || handle_data->state != HANDLE_STATE_SUBSCRIBED) {
++        return;
++    }
++
++    handle_data->events_armed &= ~events;
++}
++
++static void s_free_io_event_resources(void *user_data) {
++    struct handle_data *handle_data = user_data;
++    struct poll_loop *impl = handle_data->event_loop->impl_data;
++
++    impl->thread_data.connected_handle_count--;
++
++    aws_mem_release(handle_data->event_loop->alloc, handle_data);
++}
++
++static void s_clean_up_handle_data_task(struct aws_task *task, void *user_data, enum aws_task_status status) {
++    (void)task;
++    (void)status;
++
++    struct handle_data *handle_data = user_data;
++    s_free_io_event_resources(handle_data);
++}
++
++static int s_unsubscribe_from_io_events(struct aws_event_loop *event_loop, struct aws_io_handle *handle) {
++    AWS_LOGF_TRACE(
++        AWS_LS_IO_EVENT_LOOP, "id=%p: un-subscribing from events on fd %d", (void *)event_loop, handle->data.fd);
++    AWS_ASSERT(handle->additional_data);
++    struct handle_data *handle_data = handle->additional_data;
++
++    AWS_ASSERT(event_loop == handle_data->event_loop);
++
++    if (handle_data->state == HANDLE_STATE_SUBSCRIBED) {
++        aws_linked_list_remove(&handle_data->node);
++    }
++
++    aws_task_init(
++        &handle_data->cleanup_task, s_clean_up_handle_data_task, handle_data, "poll_event_loop_clean_up_handle_data");
++    aws_event_loop_schedule_task_now(event_loop, &handle_data->cleanup_task);
++
++    handle_data->state = HANDLE_STATE_UNSUBSCRIBED;
++    handle->additional_data = NULL;
++
++    return AWS_OP_SUCCESS;
++}
++
++static bool s_is_event_thread(struct aws_event_loop *event_loop) {
++    struct poll_loop *impl = event_loop->impl_data;
++
++    aws_thread_id_t *thread_id = aws_atomic_load_ptr(&impl->running_thread_id);
++    return thread_id && aws_thread_thread_id_equal(*thread_id, aws_thread_current_thread_id());
++}
++
++static void s_process_tasks_to_schedule(struct aws_event_loop *event_loop, struct aws_linked_list *tasks_to_schedule) {
++    struct poll_loop *impl = event_loop->impl_data;
++
++    while (!aws_linked_list_empty(tasks_to_schedule)) {
++        struct aws_linked_list_node *node = aws_linked_list_pop_front(tasks_to_schedule);
++        struct aws_task *task = AWS_CONTAINER_OF(node, struct aws_task, node);
++
++        if (task->timestamp == 0) {
++            aws_task_scheduler_schedule_now(&impl->thread_data.scheduler, task);
++        } else {
++            aws_task_scheduler_schedule_future(&impl->thread_data.scheduler, task, task->timestamp);
++        }
++    }
++}
++
++static void s_process_cross_thread_data(struct aws_event_loop *event_loop) {
++    struct poll_loop *impl = event_loop->impl_data;
++
++    struct aws_linked_list tasks_to_schedule;
++    aws_linked_list_init(&tasks_to_schedule);
++
++    aws_mutex_lock(&impl->cross_thread_data.mutex);
++    impl->cross_thread_data.thread_signaled = false;
++
++    bool initiate_stop = (impl->cross_thread_data.state == EVENT_THREAD_STATE_STOPPING) &&
++                         (impl->thread_data.state == EVENT_THREAD_STATE_RUNNING);
++    if (AWS_UNLIKELY(initiate_stop)) {
++        impl->thread_data.state = EVENT_THREAD_STATE_STOPPING;
++    }
++
++    aws_linked_list_swap_contents(&impl->cross_thread_data.tasks_to_schedule, &tasks_to_schedule);
++    aws_mutex_unlock(&impl->cross_thread_data.mutex);
++
++    s_process_tasks_to_schedule(event_loop, &tasks_to_schedule);
++}
++
++static int s_ensure_poll_capacity(struct aws_event_loop *event_loop, struct poll_loop *impl, size_t needed) {
++    if (needed <= impl->thread_data.poll_capacity) {
++        return AWS_OP_SUCCESS;
++    }
++
++    size_t new_cap = impl->thread_data.poll_capacity ? impl->thread_data.poll_capacity : 16;
++    while (new_cap < needed) {
++        new_cap *= 2;
++    }
++
++    struct pollfd *new_pollfds = aws_mem_acquire(event_loop->alloc, new_cap * sizeof(struct pollfd));
++    struct handle_data **new_handles = aws_mem_acquire(event_loop->alloc, new_cap * sizeof(struct handle_data *));
++    if (!new_pollfds || !new_handles) {
++        if (new_pollfds) {
++            aws_mem_release(event_loop->alloc, new_pollfds);
++        }
++        if (new_handles) {
++            aws_mem_release(event_loop->alloc, new_handles);
++        }
++        return AWS_OP_ERR;
++    }
++
++    if (impl->thread_data.pollfds) {
++        aws_mem_release(event_loop->alloc, impl->thread_data.pollfds);
++    }
++    if (impl->thread_data.poll_handles) {
++        aws_mem_release(event_loop->alloc, impl->thread_data.poll_handles);
++    }
++
++    impl->thread_data.pollfds = new_pollfds;
++    impl->thread_data.poll_handles = new_handles;
++    impl->thread_data.poll_capacity = new_cap;
++    return AWS_OP_SUCCESS;
++}
++
++AWS_NO_INLINE
++static int s_poll_for_io_events(struct pollfd *fds, nfds_t nfds, int timeout_ms) {
++    return poll(fds, nfds, timeout_ms);
++}
++
++static void s_aws_poll_cleanup_aws_lc_thread_local_state(void *user_data) {
++    (void)user_data;
++    aws_cal_thread_clean_up();
++}
++
++static void aws_event_loop_thread(void *user_data) {
++    struct aws_event_loop *event_loop = user_data;
++    AWS_LOGF_INFO(AWS_LS_IO_EVENT_LOOP, "id=%p: main loop started", (void *)event_loop);
++    struct poll_loop *impl = event_loop->impl_data;
++
++    aws_atomic_store_ptr(&impl->running_thread_id, &impl->thread_created_on.thread_id);
++
++    AWS_ASSERT(impl->thread_data.state == EVENT_THREAD_STATE_READY_TO_RUN);
++    impl->thread_data.state = EVENT_THREAD_STATE_RUNNING;
++
++    int timeout_ms = DEFAULT_TIMEOUT_MS;
++
++    aws_thread_current_at_exit(s_aws_poll_cleanup_aws_lc_thread_local_state, NULL);
++
++    while (impl->thread_data.state == EVENT_THREAD_STATE_RUNNING) {
++        size_t handle_count = 1;
++        for (struct aws_linked_list_node *node = aws_linked_list_begin(&impl->thread_data.handle_list);
++             node != aws_linked_list_end(&impl->thread_data.handle_list);
++             node = aws_linked_list_next(node)) {
++            handle_count++;
++        }
++
++        if (s_ensure_poll_capacity(event_loop, impl, handle_count)) {
++            aws_raise_error(AWS_ERROR_OOM);
++            break;
++        }
++
++        nfds_t nfds = 0;
++        impl->thread_data.pollfds[nfds].fd = impl->cross_thread_signal_pipe[READ_FD];
++        impl->thread_data.pollfds[nfds].events = POLLIN;
++        impl->thread_data.pollfds[nfds].revents = 0;
++        impl->thread_data.poll_handles[nfds] = NULL;
++        nfds++;
++
++        for (struct aws_linked_list_node *node = aws_linked_list_begin(&impl->thread_data.handle_list);
++             node != aws_linked_list_end(&impl->thread_data.handle_list);
++             node = aws_linked_list_next(node)) {
++            struct handle_data *handle_data = AWS_CONTAINER_OF(node, struct handle_data, node);
++            if (handle_data->state != HANDLE_STATE_SUBSCRIBED || handle_data->terminal_event_reported) {
++                continue;
++            }
++
++            short p_events = 0;
++            if (handle_data->events_armed & AWS_IO_EVENT_TYPE_READABLE) {
++                p_events |= POLLIN;
++            }
++            if (handle_data->events_armed & AWS_IO_EVENT_TYPE_WRITABLE) {
++                p_events |= POLLOUT;
++            }
++
++            impl->thread_data.pollfds[nfds].fd = handle_data->owner->data.fd;
++            impl->thread_data.pollfds[nfds].events = p_events;
++            impl->thread_data.pollfds[nfds].revents = 0;
++            impl->thread_data.poll_handles[nfds] = handle_data;
++            nfds++;
++        }
++
++        int num_ready = s_poll_for_io_events(impl->thread_data.pollfds, nfds, timeout_ms);
++        bool should_process_cross_thread_data = false;
++
++        aws_event_loop_register_tick_start(event_loop);
++
++        if (num_ready == -1) {
++            if (errno != EINTR) {
++                aws_raise_error(AWS_ERROR_SYS_CALL_FAILURE);
++            }
++            should_process_cross_thread_data = true;
++        } else if (num_ready > 0) {
++            if (impl->thread_data.pollfds[0].revents != 0) {
++                should_process_cross_thread_data = true;
++                uint32_t read_whatever;
++                while (read(impl->cross_thread_signal_pipe[READ_FD], &read_whatever, sizeof(read_whatever)) > 0) {
++                }
++            }
++
++            for (nfds_t i = 1; i < nfds; ++i) {
++                short revents = impl->thread_data.pollfds[i].revents;
++                if (revents == 0) {
++                    continue;
++                }
++
++                struct handle_data *handle_data = impl->thread_data.poll_handles[i];
++                if (handle_data->state != HANDLE_STATE_SUBSCRIBED) {
++                    continue;
++                }
++
++                int event_flags = 0;
++                if (revents & POLLIN) {
++                    event_flags |= AWS_IO_EVENT_TYPE_READABLE;
++                }
++                if (revents & POLLOUT) {
++                    event_flags |= AWS_IO_EVENT_TYPE_WRITABLE;
++                }
++                if (revents & POLLHUP) {
++                    event_flags |= AWS_IO_EVENT_TYPE_CLOSED;
++                }
++                if (revents & (POLLERR | POLLNVAL)) {
++                    event_flags |= AWS_IO_EVENT_TYPE_ERROR;
++                }
++
++                if (handle_data->is_pipe && (revents & POLLIN) && !(revents & POLLHUP)) {
++                    int bytes_avail = 0;
++                    if (ioctl(handle_data->owner->data.fd, FIONREAD, &bytes_avail) < 0) {
++                        event_flags &= ~AWS_IO_EVENT_TYPE_READABLE;
++                        event_flags |= AWS_IO_EVENT_TYPE_CLOSED;
++                    }
++                }
++
++                if (event_flags == 0) {
++                    continue;
++                }
++
++                /* One-shot masking: emulate edge-triggered behavior by disarming delivered R/W events
++                 * until socket/pipe re-arms them on EAGAIN/subscribe. */
++                handle_data->events_armed &= ~(event_flags & (AWS_IO_EVENT_TYPE_READABLE | AWS_IO_EVENT_TYPE_WRITABLE));
++                if (event_flags & (AWS_IO_EVENT_TYPE_CLOSED | AWS_IO_EVENT_TYPE_ERROR)) {
++                    handle_data->terminal_event_reported = true;
++                }
++
++                handle_data->on_event(
++                    event_loop, handle_data->owner, event_flags, handle_data->on_event_user_data);
++            }
++        }
++
++        if (should_process_cross_thread_data) {
++            s_process_cross_thread_data(event_loop);
++        }
++
++        uint64_t now_ns = 0;
++        event_loop->clock(&now_ns);
++        aws_task_scheduler_run_all(&impl->thread_data.scheduler, now_ns);
++
++        bool use_default_timeout = false;
++        if (event_loop->clock(&now_ns)) {
++            use_default_timeout = true;
++        }
++
++        uint64_t next_run_time_ns = 0;
++        if (!aws_task_scheduler_has_tasks(&impl->thread_data.scheduler, &next_run_time_ns)) {
++            use_default_timeout = true;
++        }
++
++        if (use_default_timeout) {
++            timeout_ms = DEFAULT_TIMEOUT_MS;
++        } else if (next_run_time_ns <= now_ns) {
++            timeout_ms = 0;
++        } else {
++            uint64_t diff_ns = next_run_time_ns - now_ns;
++            uint64_t diff_ms = (diff_ns + 999999ULL) / 1000000ULL;
++            if (diff_ms > DEFAULT_TIMEOUT_MS) {
++                timeout_ms = DEFAULT_TIMEOUT_MS;
++            } else {
++                timeout_ms = (int)diff_ms;
++            }
++        }
++
++        aws_event_loop_register_tick_end(event_loop);
++    }
++
++    AWS_LOGF_INFO(AWS_LS_IO_EVENT_LOOP, "id=%p: exiting main loop", (void *)event_loop);
++    aws_atomic_store_ptr(&impl->running_thread_id, NULL);
++}
++
++#endif /* AWS_ENABLE_POLL */
+--- origsrc/aws-c-io-1.1.4/source/posix/socket.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/source/posix/socket.c	2026-12-20 06:57:10.857260300 +0000
+@@ -314,7 +314,7 @@ static int s_socket_init(
+ 
+     return AWS_OP_SUCCESS;
+ }
+-#if defined(AWS_ENABLE_KQUEUE) || defined(AWS_ENABLE_EPOLL)
++#if defined(AWS_ENABLE_KQUEUE) || defined(AWS_ENABLE_EPOLL) || defined(AWS_ENABLE_POLL)
+ int aws_socket_init_posix(
+     struct aws_socket *socket,
+     struct aws_allocator *alloc,
+@@ -322,7 +322,7 @@ int aws_socket_init_posix(
+     AWS_ASSERT(options);
+     return s_socket_init(socket, alloc, options, -1);
+ }
+-#endif // AWS_ENABLE_KQUEUE || AWS_ENABLE_EPOLL
++#endif // AWS_ENABLE_KQUEUE || AWS_ENABLE_EPOLL || AWS_ENABLE_POLL
+ 
+ static void s_socket_clean_up(struct aws_socket *socket) {
+     if (!socket->impl) {
+@@ -1031,6 +1031,9 @@ static void s_socket_accept_event(
+                 int errno_value = errno; /* Always cache errno before potential side-effect */
+ 
+                 if (errno_value == EAGAIN || errno_value == EWOULDBLOCK) {
++#ifdef AWS_ENABLE_POLL
++                    aws_event_loop_poll_rearm_io_events(event_loop, handle, AWS_IO_EVENT_TYPE_READABLE);
++#endif
+                     break;
+                 }
+ 
+@@ -1784,9 +1787,15 @@ static int s_process_socket_write_reques
+             (int)written);
+ 
+         if (written < 0) {
+-            if (errno_value == EAGAIN) {
++            if (errno_value == EAGAIN || errno_value == EWOULDBLOCK) {
+                 AWS_LOGF_TRACE(
+                     AWS_LS_IO_SOCKET, "id=%p fd=%d: returned would block", (void *)socket, socket->io_handle.data.fd);
++#ifdef AWS_ENABLE_POLL
++                if (socket->event_loop && socket_impl->currently_subscribed) {
++                    aws_event_loop_poll_rearm_io_events(
++                        socket->event_loop, &socket->io_handle, AWS_IO_EVENT_TYPE_WRITABLE);
++                }
++#endif
+                 break;
+             }
+ 
+@@ -1892,6 +1901,10 @@ static void s_on_socket_io_event(
+         AWS_LOGF_TRACE(AWS_LS_IO_SOCKET, "id=%p fd=%d: is readable", (void *)socket, socket->io_handle.data.fd);
+         if (socket->readable_fn) {
+             socket->readable_fn(socket, AWS_OP_SUCCESS, socket->readable_user_data);
++        } else {
++#ifdef AWS_ENABLE_POLL
++            aws_event_loop_poll_disarm_io_events(event_loop, handle, AWS_IO_EVENT_TYPE_READABLE);
++#endif
+         }
+     }
+     /* if socket closed in between these branches, the currently_subscribed will be false and socket_impl will not
+@@ -1989,6 +2002,13 @@ static int s_socket_subscribe_to_readabl
+     socket->readable_user_data = user_data;
+     socket->readable_fn = on_readable;
+ 
++#ifdef AWS_ENABLE_POLL
++    struct posix_socket *socket_impl = socket->impl;
++    if (socket->event_loop && socket_impl->currently_subscribed) {
++        aws_event_loop_poll_rearm_io_events(socket->event_loop, &socket->io_handle, AWS_IO_EVENT_TYPE_READABLE);
++    }
++#endif
++
+     return AWS_OP_SUCCESS;
+ }
+ 
+@@ -2045,6 +2065,12 @@ static int s_socket_read(struct aws_sock
+     if (errno_value == EAGAIN) {
+ #endif
+         AWS_LOGF_TRACE(AWS_LS_IO_SOCKET, "id=%p fd=%d: read would block", (void *)socket, socket->io_handle.data.fd);
++#ifdef AWS_ENABLE_POLL
++        struct posix_socket *socket_impl = socket->impl;
++        if (socket->event_loop && socket_impl->currently_subscribed) {
++            aws_event_loop_poll_rearm_io_events(socket->event_loop, &socket->io_handle, AWS_IO_EVENT_TYPE_READABLE);
++        }
++#endif
+         return aws_raise_error(AWS_IO_READ_WOULD_BLOCK);
+     }
+ 
+--- origsrc/aws-c-io-1.1.4/source/socket.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/source/socket.c	2026-12-20 06:57:10.857260300 +0000
+@@ -128,7 +128,7 @@ enum aws_socket_impl_type aws_socket_get
+  * Ideally we should use the platform definition (e.x.: AWS_OS_APPLE) here, however the platform
+  * definition was declared in aws-c-common. We probably do not want to introduce extra dependency here.
+  */
+-#    if defined(AWS_ENABLE_KQUEUE) || defined(AWS_ENABLE_EPOLL)
++#    if defined(AWS_ENABLE_KQUEUE) || defined(AWS_ENABLE_EPOLL) || defined(AWS_ENABLE_POLL)
+     return AWS_SOCKET_IMPL_POSIX;
+ #    elif defined(AWS_ENABLE_DISPATCH_QUEUE)
+     return AWS_SOCKET_IMPL_APPLE_NETWORK_FRAMEWORK;
+@@ -204,7 +204,7 @@ void aws_socket_endpoint_init_local_addr
+ static int aws_socket_impl_type_validate_platform(enum aws_socket_impl_type type) {
+     switch (type) {
+         case AWS_SOCKET_IMPL_POSIX:
+-#if !defined(AWS_ENABLE_EPOLL) && !defined(AWS_ENABLE_KQUEUE)
++#if !defined(AWS_ENABLE_EPOLL) && !defined(AWS_ENABLE_KQUEUE) && !defined(AWS_ENABLE_POLL)
+             AWS_LOGF_DEBUG(AWS_LS_IO_SOCKET, "Posix socket is not supported on the platform.");
+             return aws_raise_error(AWS_ERROR_PLATFORM_NOT_SUPPORTED);
+ #endif // AWS_SOCKET_IMPL_POSIX
+@@ -229,7 +229,7 @@ static int aws_socket_impl_type_validate
+     return AWS_OP_SUCCESS;
+ }
+ 
+-#if !defined(AWS_ENABLE_EPOLL) && !defined(AWS_ENABLE_KQUEUE)
++#if !defined(AWS_ENABLE_EPOLL) && !defined(AWS_ENABLE_KQUEUE) && !defined(AWS_ENABLE_POLL)
+ int aws_socket_init_posix(
+     struct aws_socket *socket,
+     struct aws_allocator *alloc,
+--- origsrc/aws-c-io-1.1.4/tests/byo_crypto_test.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/tests/byo_crypto_test.c	2026-12-20 06:57:10.857260300 +0000
+@@ -270,9 +270,16 @@ static int s_local_server_tester_init(
+     AWS_ZERO_STRUCT(*tester);
+     tester->socket_options.connect_timeout_ms = 3000;
+     tester->socket_options.type = AWS_SOCKET_STREAM;
++#ifdef __CYGWIN__
++    static uint16_t s_next_byo_port = 8229;
++    tester->socket_options.domain = AWS_SOCKET_IPV4;
++    strncpy(tester->endpoint.address, "127.0.0.1", sizeof(tester->endpoint.address));
++    tester->endpoint.port = s_next_byo_port++;
++#else
+     tester->socket_options.domain = AWS_SOCKET_LOCAL;
+ 
+     aws_socket_endpoint_init_local_address_for_test(&tester->endpoint);
++#endif
+ 
+     tester->server_bootstrap = aws_server_bootstrap_new(allocator, s_c_tester->el_group);
+     ASSERT_NOT_NULL(tester->server_bootstrap);
+@@ -421,7 +428,7 @@ static int s_byo_tls_handler_test(struct
+     AWS_ZERO_STRUCT(channel_options);
+     channel_options.bootstrap = client_bootstrap;
+     channel_options.host_name = local_server_tester.endpoint.address;
+-    channel_options.port = 0;
++    channel_options.port = local_server_tester.endpoint.port;
+     channel_options.socket_options = &local_server_tester.socket_options;
+     channel_options.setup_callback = s_byo_crypto_test_client_setup_callback;
+     channel_options.shutdown_callback = s_byo_crypto_test_client_shutdown_callback;
+--- origsrc/aws-c-io-1.1.4/tests/event_loop_test.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/tests/event_loop_test.c	2026-12-20 06:57:10.859272700 +0000
+@@ -860,6 +860,9 @@ static int s_state_read_until_blocked(st
+     uint8_t buffer[512];
+     while (simple_pipe_read(&tester->read_handle, buffer, sizeof(buffer)) > 0) {
+     }
++#ifdef AWS_ENABLE_POLL
++    aws_event_loop_poll_rearm_io_events(tester->event_loop, &tester->read_handle, AWS_IO_EVENT_TYPE_READABLE);
++#endif
+ 
+     return AWS_OP_SUCCESS;
+ }
+--- origsrc/aws-c-io-1.1.4/tests/shared_library_test.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/tests/shared_library_test.c	2026-12-20 06:57:10.859272700 +0000
+@@ -12,6 +12,8 @@
+  * We may need to monkey with paths (or copy .dlls) a bit when we create shared library builds
+  */
+ static const char *s_self_path = ".\\aws-c-io.dll";
++#elif defined(__CYGWIN__)
++static const char *s_self_path = "../cygaws-c-io-1.1.dll";
+ #else
+ static const char *s_self_path = "../libaws-c-io.so";
+ #endif
+--- origsrc/aws-c-io-1.1.4/tests/socket_handler_test.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/tests/socket_handler_test.c	2026-12-20 06:57:10.861289800 +0000
+@@ -356,6 +356,11 @@ static int s_local_server_tester_init(
+     bool enable_back_pressure) {
+ 
+     AWS_ZERO_STRUCT(*tester);
++#ifdef __CYGWIN__
++    if (socket_domain == AWS_SOCKET_LOCAL) {
++        socket_domain = AWS_SOCKET_IPV4;
++    }
++#endif
+     tester->socket_options.connect_timeout_ms = 3000;
+     tester->socket_options.type = AWS_SOCKET_STREAM;
+     tester->socket_options.domain = socket_domain;
+@@ -1175,6 +1180,13 @@ static int s_socket_common_tester_statis
+         .clock_override = s_statistic_test_clock_fn,
+     };
+     tester->el_group = aws_event_loop_group_new_internal(allocator, &elg_options, s_default_new_event_loop, NULL);
++#ifdef __CYGWIN__
++    struct aws_host_resolver_default_options resolver_options = {
++        .el_group = tester->el_group,
++        .max_entries = 8,
++    };
++    tester->resolver = aws_host_resolver_new_default(allocator, &resolver_options);
++#endif
+ 
+     struct aws_mutex mutex = AWS_MUTEX_INIT;
+     struct aws_condition_variable condition_variable = AWS_CONDITION_VARIABLE_INIT;
+@@ -1491,10 +1503,15 @@ static int s_socket_read_before_shutdown
+     AWS_ZERO_STRUCT(socket_options);
+     socket_options.connect_timeout_ms = 3000;
+     socket_options.type = AWS_SOCKET_STREAM;
++#ifdef __CYGWIN__
++    socket_options.domain = AWS_SOCKET_IPV4;
++    struct aws_socket_endpoint endpoint = {.address = "127.0.0.1", .port = 0};
++#else
+     socket_options.domain = AWS_SOCKET_LOCAL;
+ 
+     struct aws_socket_endpoint endpoint;
+     aws_socket_endpoint_init_local_address_for_test(&endpoint);
++#endif
+ 
+     /* Server uses its own event loop group */
+     struct aws_server_bootstrap *server_bootstrap = aws_server_bootstrap_new(allocator, server_el_group);
+--- origsrc/aws-c-io-1.1.4/tests/socket_test.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/tests/socket_test.c	2026-12-20 06:57:10.861289800 +0000
+@@ -745,7 +745,7 @@ static int s_socket_test_winsock_expecte
+ static int s_test_socket_posix_creation(struct aws_allocator *allocator, void *ctx) {
+     (void)ctx;
+ 
+-#if defined(AWS_ENABLE_KQUEUE) || defined(AWS_ENABLE_EPOLL)
++#if defined(AWS_ENABLE_KQUEUE) || defined(AWS_ENABLE_EPOLL) || defined(AWS_ENABLE_POLL)
+     s_socket_test_posix_expected_result = AWS_OP_SUCCESS;
+ #endif
+     return s_test_socket_creation(allocator, AWS_SOCKET_IMPL_POSIX, s_socket_test_posix_expected_result);
+@@ -783,6 +783,10 @@ static int s_test_local_socket_communica
+     AWS_ZERO_STRUCT(options);
+     options.connect_timeout_ms = 3000;
+     options.type = AWS_SOCKET_STREAM;
++#ifdef __CYGWIN__
++    options.domain = AWS_SOCKET_IPV4;
++    struct aws_socket_endpoint endpoint = {.address = "127.0.0.1", .port = 8128};
++#else
+     options.domain = AWS_SOCKET_LOCAL;
+ 
+     uint64_t timestamp = 0;
+@@ -790,6 +794,7 @@ static int s_test_local_socket_communica
+     struct aws_socket_endpoint endpoint;
+     AWS_ZERO_STRUCT(endpoint);
+     aws_socket_endpoint_init_local_address_for_test(&endpoint);
++#endif
+ 
+     return s_test_socket(allocator, &options, &endpoint);
+ }
+@@ -934,7 +939,7 @@ static int s_test_is_network_interface_n
+     ASSERT_FALSE(aws_is_network_interface_name_valid("invalid_name"));
+ #if defined(AWS_OS_LINUX)
+     ASSERT_TRUE(aws_is_network_interface_name_valid("lo"));
+-#elif !defined(AWS_OS_WINDOWS)
++#elif !defined(AWS_OS_WINDOWS) && !defined(__CYGWIN__)
+     ASSERT_TRUE(aws_is_network_interface_name_valid("lo0"));
+ #endif
+     return AWS_OP_SUCCESS;
+@@ -2460,16 +2465,22 @@ static int s_sock_write_cb_is_async(stru
+     options.keep_alive_interval_sec = 1000;
+     options.keep_alive_timeout_sec = 60000;
+     options.type = AWS_SOCKET_STREAM;
++#ifdef __CYGWIN__
++    options.domain = AWS_SOCKET_IPV4;
++    struct aws_socket_endpoint endpoint = {.address = "127.0.0.1", .port = 0};
++#else
+     options.domain = AWS_SOCKET_LOCAL;
+     struct aws_socket_endpoint endpoint;
+     AWS_ZERO_STRUCT(endpoint);
+     aws_socket_endpoint_init_local_address_for_test(&endpoint);
++#endif
+ 
+     struct aws_socket listener;
+     ASSERT_SUCCESS(aws_socket_init(&listener, allocator, &options));
+ 
+     struct aws_socket_bind_options socket_bind_options = {.local_endpoint = &endpoint};
+     ASSERT_SUCCESS(aws_socket_bind(&listener, &socket_bind_options));
++    ASSERT_SUCCESS(aws_socket_get_bound_address(&listener, &endpoint));
+     ASSERT_SUCCESS(aws_socket_listen(&listener, 1024));
+     struct aws_socket_listener_options listener_options = {
+         .on_accept_result = s_local_listener_incoming, .on_accept_result_user_data = &listener_args};
+@@ -2568,17 +2579,23 @@ static int s_local_socket_pipe_connected
+     AWS_ZERO_STRUCT(options);
+     options.connect_timeout_ms = 3000;
+     options.type = AWS_SOCKET_STREAM;
++#ifdef __CYGWIN__
++    options.domain = AWS_SOCKET_IPV4;
++    struct aws_socket_endpoint endpoint = {.address = "127.0.0.1", .port = 0};
++#else
+     options.domain = AWS_SOCKET_LOCAL;
+ 
+     struct aws_socket_endpoint endpoint;
+     AWS_ZERO_STRUCT(endpoint);
+     aws_socket_endpoint_init_local_address_for_test(&endpoint);
++#endif
+ 
+     struct aws_socket listener;
+     ASSERT_SUCCESS(aws_socket_init(&listener, allocator, &options));
+ 
+     struct aws_socket_bind_options socket_bind_options = {.local_endpoint = &endpoint};
+     ASSERT_SUCCESS(aws_socket_bind(&listener, &socket_bind_options));
++    ASSERT_SUCCESS(aws_socket_get_bound_address(&listener, &endpoint));
+ 
+     ASSERT_SUCCESS(aws_socket_listen(&listener, 1024));
+ 
+--- origsrc/aws-c-io-1.1.4/tests/tls_handler_test.c	2026-12-03 18:48:26.000000000 +0000
++++ src/aws-c-io-1.1.4/tests/tls_handler_test.c	2026-12-20 06:57:10.863307600 +0000
+@@ -438,9 +438,16 @@ static int s_tls_local_server_tester_ini
+     aws_tls_connection_options_set_callbacks(&tester->server_tls_opt_tester.opt, s_tls_on_negotiated, NULL, NULL, args);
+     tester->socket_options.connect_timeout_ms = 3000;
+     tester->socket_options.type = AWS_SOCKET_STREAM;
++#ifdef __CYGWIN__
++    static uint16_t s_next_tls_port = 8129;
++    tester->socket_options.domain = AWS_SOCKET_IPV4;
++    strncpy(tester->endpoint.address, "127.0.0.1", sizeof(tester->endpoint.address));
++    tester->endpoint.port = s_next_tls_port++;
++#else
+     tester->socket_options.domain = AWS_SOCKET_LOCAL;
+ 
+     aws_socket_endpoint_init_local_address_for_test(&tester->endpoint);
++#endif
+ 
+     tester->server_bootstrap = aws_server_bootstrap_new(allocator, tls_c_tester->el_group);
+     ASSERT_NOT_NULL(tester->server_bootstrap);
+@@ -643,7 +650,7 @@ static int s_set_socket_channel(struct t
+     AWS_ZERO_STRUCT(channel_options);
+     channel_options.bootstrap = server_client_tester->client_bootstrap;
+     channel_options.host_name = server_client_tester->local_server_tester.endpoint.address;
+-    channel_options.port = 0;
++    channel_options.port = server_client_tester->local_server_tester.endpoint.port;
+     channel_options.socket_options = &server_client_tester->local_server_tester.socket_options;
+     channel_options.tls_options = &client_tls_opt_tester.opt;
+     channel_options.setup_callback = s_tls_handler_test_client_setup_callback;
+@@ -2015,7 +2022,7 @@ static int s_tls_server_multiple_connect
+     AWS_ZERO_STRUCT(channel_options);
+     channel_options.bootstrap = client_bootstrap;
+     channel_options.host_name = local_server_tester.endpoint.address;
+-    channel_options.port = 0;
++    channel_options.port = local_server_tester.endpoint.port;
+     channel_options.socket_options = &local_server_tester.socket_options;
+     channel_options.tls_options = &client_tls_opt_tester.opt;
+     channel_options.setup_callback = s_tls_handler_test_client_setup_callback;
+@@ -2334,7 +2341,7 @@ static int s_tls_channel_statistics_test
+     AWS_ZERO_STRUCT(channel_options);
+     channel_options.bootstrap = client_bootstrap;
+     channel_options.host_name = local_server_tester.endpoint.address;
+-    channel_options.port = 0;
++    channel_options.port = local_server_tester.endpoint.port;
+     channel_options.socket_options = &local_server_tester.socket_options;
+     channel_options.tls_options = &client_tls_opt_tester.opt;
+     channel_options.creation_callback = s_creation_callback_test_channel_creation_callback;
+@@ -2439,7 +2446,7 @@ static int s_tls_certificate_chain_test(
+     AWS_ZERO_STRUCT(channel_options);
+     channel_options.bootstrap = client_bootstrap;
+     channel_options.host_name = local_server_tester.endpoint.address;
+-    channel_options.port = 0;
++    channel_options.port = local_server_tester.endpoint.port;
+     channel_options.socket_options = &local_server_tester.socket_options;
+     channel_options.tls_options = &client_tls_opt_tester.opt;
+     channel_options.setup_callback = s_tls_handler_test_client_setup_callback;

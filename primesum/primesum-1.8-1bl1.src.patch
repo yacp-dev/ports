@@ -1,0 +1,34 @@
+--- origsrc/primesum-1.8/CMakeLists.txt	2026-09-24 15:25:04.000000000 +0000
++++ src/primesum-1.8/CMakeLists.txt	2026-12-20 13:33:37.552864600 +0000
+@@ -117,7 +117,7 @@ endif()
+ 
+ set(COPY_BUILD_TESTS "${BUILD_TESTS}")
+ set(BUILD_TESTS OFF CACHE BOOL "Build primesieve tests" FORCE)
+-add_subdirectory(lib/primesieve)
++find_package(primesieve REQUIRED)
+ set(BUILD_TESTS "${COPY_BUILD_TESTS}" CACHE BOOL "Build test programs" FORCE)
+ 
+ # Check if compiler supports C++11 or later ##########################
+@@ -259,6 +259,22 @@ endif()
+ install(FILES include/primesum.hpp
+         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+ 
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/primesum.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: primesum
++Description: Sum of the primes below x
++Version: ${PROJECT_VERSION}
++Requires.private: primesieve
++Libs: -L\${libdir} -lprimesum
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/primesum.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+ # Testing ############################################################
+ 
+ if(BUILD_TESTS)

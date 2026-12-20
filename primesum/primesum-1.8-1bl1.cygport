@@ -1,0 +1,51 @@
+HOMEPAGE="https://github.com/kimwalisch/${PN}"
+SRC_URI="https://github.com/kimwalisch/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Math"
+SUMMARY="Sum of the primes below x"
+DESCRIPTION="primesum is a command-line program that computes the sum of the
+primes below an integer x ≤ 10^31 as quickly as possible using a modified
+version of the combinatorial prime counting function algorithm. primesum has
+already been used to compute many new prime sum world records!"
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libprimesieve-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DBUILD_STATIC_LIBS:BOOL=OFF
+	-DBUILD_TESTS:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} ninja_test
+}
+
+PKG_NAMES="
+	primesum
+	libprimesum1
+	libprimesum-devel
+"
+primesum_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libprimesum1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libprimesum_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+primesum_SUMMARY="${SUMMARY} (utilities)"
+libprimesum1_SUMMARY="${SUMMARY} (runtime)"
+libprimesum_devel_SUMMARY="${SUMMARY} (development)"

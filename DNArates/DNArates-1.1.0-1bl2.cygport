@@ -1,0 +1,39 @@
+HOMEPAGE="https://www.life.illinois.edu/gary/programs/${PN}.html"
+SRC_URI="https://www.life.illinois.edu/gary/programs/${PN}/${PN}_${PV}.tar.gz"
+PATCH_URI="
+	https://aur.archlinux.org/cgit/aur.git/plain/${PV}.patch?h=dnarates
+"
+SRC_DIR="${PN}_${PV}"
+
+CATEGORY="Science"
+SUMMARY="Estimating site-specific nucleotide substitution rates by maximum likelihood"
+DESCRIPTION="${SUMMARY}"
+
+# Custom license: DNArates.c carries dnaml 3.3 notice ("provided no fee is
+# charged for it and provided that this copyright notice is not removed"),
+# which cannot be expressed in SPDX.
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cd source
+	CFLAGS+=" -include unistd.h -Wno-implicit-int"
+	${CC} ${CFLAGS} ${PN}.c -o ${PN}.exe
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./source/${PN}.exe < ${S}/testdata/test_5CM.phy > test_5CM.out
+	grep -q "DNArates, version ${PV}" test_5CM.out
+	grep -q "5 Species, 114 Sites" test_5CM.out
+	verbose rm -f test_5CM.out
+}
+
+src_install()
+{
+	cd ${B}
+	dobin source/${PN}.exe
+	dodoc docs/*.txt
+}

@@ -1,0 +1,35 @@
+--- origsrc/necrolog/CMakeLists.txt	2026-12-20 13:35:58.000000000 +0000
++++ src/necrolog/CMakeLists.txt	2026-12-20 13:35:59.172864000 +0000
+@@ -12,8 +12,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ include(CTest)
+ include(GenerateExportHeader)
+ 
+-set(CMAKE_SHARED_LIBRARY_PREFIX "") # we don't want CMake to prepend "lib" to our libraries, we prefer adding that ourselves
+-set(CMAKE_STATIC_LIBRARY_PREFIX "")
++if (NOT CYGWIN)
++	set(CMAKE_SHARED_LIBRARY_PREFIX "") # we don't want CMake to prepend "lib" to our libraries, we prefer adding that ourselves
++	set(CMAKE_STATIC_LIBRARY_PREFIX "")
++endif()
+ 
+ if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+ 	set(NECROLOG_WARNING_FLAGS "-Wall -Wextra -pedantic -Wshadow -Wcast-align -Wunused -Wpedantic -Wconversion -Wsign-conversion -Wmisleading-indentation -Wdouble-promotion -Wformat=2 -Wimplicit-fallthrough -Wnon-virtual-dtor -Wold-style-cast -Woverloaded-virtual")
+@@ -47,6 +49,11 @@ target_sources(
+ 
+ add_library(libnecrolog::libnecrolog ALIAS libnecrolog)
+ 
++set_target_properties(libnecrolog PROPERTIES OUTPUT_NAME necrolog)
++if (DEFINED SOVERSION)
++	set_target_properties(libnecrolog PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ if(WITH_EXAMPLES)
+ 	add_executable(log_example examples/log_example.cpp)
+ 	target_include_directories(log_example PRIVATE include)
+@@ -73,6 +80,6 @@ install(FILES "${CMAKE_CURRENT_BINARY_DI
+ 
+ install(TARGETS libnecrolog EXPORT necrologConfig FILE_SET HEADERS FILE_SET generated_headers)
+ export(TARGETS libnecrolog NAMESPACE libnecrolog:: FILE "${CMAKE_CURRENT_BINARY_DIR}/necrologConfig.cmake")
+-install(EXPORT necrologConfig DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/necrolog/cmake" NAMESPACE libnecrolog::)
++install(EXPORT necrologConfig DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/necrolog" NAMESPACE libnecrolog::)
+ 
+ install(DIRECTORY libnecrolog/ TYPE INCLUDE FILES_MATCHING PATTERN "*.h")

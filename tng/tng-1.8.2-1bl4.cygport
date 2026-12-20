@@ -1,0 +1,63 @@
+HOMEPAGE="https://github.com/gromacs/${PN}"
+SRC_URI="https://github.com/gromacs/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/07e36811fc7e642a0a7c18faa17abfb4544c8641/f/tng-gf12.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/743ecc25eebcea674beac403c53c31c024b020b5/f/49.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Trajectory Next Generation binary format manipulation library"
+DESCRIPTION="TRAJNG (Trajectory next generation) is a program library for
+handling molecular dynamics (MD) trajectories. It can store coordinates, and
+optionally velocities and the H-matrix. Coordinates and velocities are stored
+with user-specified precision. In addition, program specific information (text
+strings) can optionally be stored in the beginning of each file. Atomic labels
+can also optionally be stored once in the beginning of the file."
+
+LICENSE="BSD-3-Clause AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND Zlib"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DTNG_BUILD_COMPRESSION_TESTS:BOOL=ON
+"
+
+DOCS="
+	Trajectoryformatspecification.mk
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}_io1
+	lib${PN}_io-devel
+"
+tng_CONTENTS="
+	usr/share
+"
+libtng_io1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libtng_io_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+tng_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtng_io1_SUMMARY="${SUMMARY} (runtime)"
+libtng_io_devel_SUMMARY="${SUMMARY} (development)"
+
+# cygport check takes ~19 minutes (78 compression write/read tests)
+YACP_CHECK_TIMEOUT_MINUTES=30
+
+src_test() {
+	cd ${B}
+	PATH="${B}/bin:${PATH}" verbose ./bin/tests/tng_testing.exe
+	cd ${B}/bin/compression_tests
+	PATH="${B}/bin:${PATH}" verbose sh -e ./test_tng_compress_write.sh
+	PATH="${B}/bin:${PATH}" verbose sh -e ./test_tng_compress_read.sh
+}

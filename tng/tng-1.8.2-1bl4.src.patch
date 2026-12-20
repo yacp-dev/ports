@@ -1,5 +1,5 @@
---- origsrc/tng-1.8.2/CMakeLists.txt	2025-08-17 21:00:37.808430500 +0900
-+++ src/tng-1.8.2/CMakeLists.txt	2025-08-17 23:49:57.957935500 +0900
+--- origsrc/tng-1.8.2/CMakeLists.txt	2026-12-20 09:55:06.019919100 +0000
++++ src/tng-1.8.2/CMakeLists.txt	2026-12-20 09:55:06.348512300 +0000
 @@ -46,7 +46,7 @@ configure_file(              src/lib/tng
  
  install(TARGETS tng_io
@@ -9,19 +9,27 @@
          ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
  
  install(EXPORT tng_io FILE tng_io.cmake
-@@ -86,3 +86,10 @@ if(TNG_BUILD_DOCUMENTATION)
+@@ -86,3 +86,18 @@ if(TNG_BUILD_DOCUMENTATION)
  endif()
  
  add_subdirectory(src)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/tng.pc.in ${CMAKE_BINARY_DIR}/tng.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/tng.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/tng-1.8.2/src/tests/compression/CMakeLists.txt	2018-03-28 19:39:54.000000000 +0900
-+++ src/tng-1.8.2/src/tests/compression/CMakeLists.txt	2025-08-17 21:07:26.507282700 +0900
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/tng.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: tng
++Description: Trajectory Next Generation binary format manipulation library
++Version: ${TNG_IO_VERSION}
++Libs: -L\${libdir} -ltng_io
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/tng.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/tng-1.8.2/src/tests/compression/CMakeLists.txt	2018-03-28 10:39:54.000000000 +0000
++++ src/tng-1.8.2/src/tests/compression/CMakeLists.txt	2026-12-20 09:55:06.350271200 +0000
 @@ -19,7 +19,7 @@ endif()
  list(APPEND gen${number}_build_definitions GEN)
  list(APPEND gen${number}_build_definitions TESTPARAM="test${number}.h")
@@ -40,16 +48,3 @@
  set_property(TARGET test_tng_compress_read${number} PROPERTY RUNTIME_OUTPUT_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/compression_tests)
  
  endwhile()
---- origsrc/tng-1.8.2/tng.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/tng-1.8.2/tng.pc.in	2025-08-17 23:50:15.156014200 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
-+
-+Name: tng
-+Description: Trajectory Next Generation binary format manipulation library
-+Version: @TNG_IO_VERSION@
-+Libs: -L${libdir} -ltng_io
-+Cflags: -I${includedir}

@@ -1,0 +1,142 @@
+--- origsrc/groonga-16.2.0/benchmark/bench-geo-distance.c	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/benchmark/bench-geo-distance.c	2026-12-20 10:03:58.160440300 +0000
+@@ -57,8 +57,6 @@
+ 
+ #define GET(context, name) (grn_ctx_get(context, name, strlen(name)))
+ 
+-grn_obj *grn_expr_get_value(grn_ctx *ctx, grn_obj *expr, int offset);
+-
+ typedef struct _BenchmarkData
+ {
+   gchar *base_dir;
+--- origsrc/groonga-16.2.0/configure.ac	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/configure.ac	2026-12-20 10:03:58.162468600 +0000
+@@ -961,7 +961,7 @@ AC_ARG_WITH(xxhash,
+ if test "x$with_xxhash" != "xno"; then
+   m4_ifdef([PKG_CHECK_MODULES], [
+     PKG_CHECK_MODULES([LIBXXHASH],
+-                      [libxxhash >= 0.8.0],
++                      [libxxhash],
+                       [GRN_WITH_XXHASH=yes],
+                       [GRN_WITH_XXHASH=no])
+     if test "$GRN_WITH_XXHASH" = "no"; then
+@@ -1576,7 +1576,7 @@ if test "x$with_onigmo" != "xno"; then
+   if test "x$with_onigmo" = "xbundled" -o "$have_onigmo" = "no"; then
+     # vendor/onigmo/configure uses this
+     export CC
+-    AC_CONFIG_SUBDIRS([vendor/onigmo])
++    # AC_CONFIG_SUBDIRS([vendor/onigmo])
+     ONIGMO_CFLAGS="-I\$(top_srcdir)/vendor/onigmo-source"
+     ONIGMO_LIBS="\$(top_builddir)/vendor/onigmo-source/libonigmo.la"
+   fi
+--- origsrc/groonga-16.2.0/include/groonga/expr.h	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/include/groonga/expr.h	2026-12-20 10:03:58.163909700 +0000
+@@ -297,6 +297,8 @@ grn_expr_set_condition(grn_ctx *ctx, grn
+ GRN_API grn_obj *
+ grn_expr_get_condition(grn_ctx *ctx, grn_obj *expr);
+ 
++GRN_API grn_obj *grn_expr_get_value(grn_ctx *ctx, grn_obj *expr, int offset);
++
+ #ifdef __cplusplus
+ }
+ #endif
+--- origsrc/groonga-16.2.0/include/groonga/plugin.h	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/include/groonga/plugin.h	2026-12-20 10:03:58.164495400 +0000
+@@ -44,7 +44,7 @@ extern "C" {
+ #define GRN_PLUGIN_REGISTER GRN_PLUGIN_IMPL_NAME(register)
+ #define GRN_PLUGIN_FIN      GRN_PLUGIN_IMPL_NAME(fin)
+ 
+-#if defined(_WIN32) || defined(_WIN64)
++#if defined(_WIN32) || defined(_WIN64) || defined(__CYGWIN__)
+ #  define GRN_PLUGIN_EXPORT __declspec(dllexport)
+ #else /* defined(_WIN32) || defined(_WIN64) */
+ #  define GRN_PLUGIN_EXPORT
+--- origsrc/groonga-16.2.0/include/groonga/tokenizer.h	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/include/groonga/tokenizer.h	2026-12-20 10:03:58.165931400 +0000
+@@ -42,7 +42,7 @@ extern "C" {
+ 
+   Deprecated. Use grn_plugin_charlen() instead.
+  */
+-int
++GRN_PLUGIN_EXPORT int
+ grn_tokenizer_charlen(grn_ctx *ctx,
+                       const char *str_ptr,
+                       unsigned int str_length,
+@@ -55,7 +55,7 @@ grn_tokenizer_charlen(grn_ctx *ctx,
+ 
+   Deprecated. Use grn_plugin_isspace() instead.
+  */
+-int
++GRN_PLUGIN_EXPORT int
+ grn_tokenizer_isspace(grn_ctx *ctx,
+                       const char *str_ptr,
+                       unsigned int str_length,
+--- origsrc/groonga-16.2.0/lib/grn.h	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/lib/grn.h	2026-12-20 10:03:58.166522700 +0000
+@@ -78,7 +78,7 @@
+ #  define GRN_API
+ #  define GRN_VAR extern
+ #else
+-#  ifdef _WIN32
++#  if defined(_WIN32) || defined(__CYGWIN__)
+ #    define GRN_API __declspec(dllexport)
+ #    ifdef GROONGA_MAIN
+ #      define GRN_VAR __declspec(dllimport)
+@@ -147,8 +147,8 @@ typedef int grn_sock_size;
+ #    include <unistd.h>
+ #  endif /* HAVE_UNISTD_H */
+ 
+-#  ifdef BSD
+-/* BSD doesn't define off64_t. So we use off_t for off64_t. */
++#  if defined(BSD) || defined(__CYGWIN__)
++/* BSD and Cygwin don't define off64_t. So we use off_t for off64_t. */
+ typedef off_t off64_t;
+ #  endif
+ 
+--- origsrc/groonga-16.2.0/lib/grn_cache.h	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/lib/grn_cache.h	2026-12-20 10:03:58.167952500 +0000
+@@ -35,10 +35,10 @@ typedef struct {
+ } grn_cache_statistics;
+ 
+ void grn_cache_init(void);
+-grn_rc grn_cache_fetch(grn_ctx *ctx, grn_cache *cache,
++GRN_API grn_rc grn_cache_fetch(grn_ctx *ctx, grn_cache *cache,
+                        const char *str, uint32_t str_size,
+                        grn_obj *output);
+-void grn_cache_update(grn_ctx *ctx, grn_cache *cache,
++GRN_API void grn_cache_update(grn_ctx *ctx, grn_cache *cache,
+                       const char *str, uint32_t str_size, grn_obj *value);
+ void grn_cache_expire(grn_cache *cache, uint32_t size);
+ void grn_cache_fin(void);
+--- origsrc/groonga-16.2.0/lib/grn_ctx.h	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/lib/grn_ctx.h	2026-12-20 10:03:58.168550900 +0000
+@@ -89,7 +89,7 @@ extern grn_timeval grn_starttime;
+ 
+ void
+ grn_ctx_loader_clear(grn_ctx *ctx);
+-void
++GRN_API void
+ grn_log_reopen(grn_ctx *ctx);
+ 
+ GRN_API grn_rc
+--- origsrc/groonga-16.2.0/lib/grn_str.h	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/lib/grn_str.h	2026-12-20 10:03:58.169969400 +0000
+@@ -127,7 +127,7 @@ grn_str_open_(grn_ctx *ctx,
+               int flags,
+               grn_encoding encoding);
+ 
+-grn_rc
++GRN_API grn_rc
+ grn_text_ulltoa(grn_ctx *ctx, grn_obj *buf, unsigned long long int i);
+ 
+ GRN_API const char *
+--- origsrc/groonga-16.2.0/vendor/mruby/build_config.rb	2026-12-16 01:00:41.000000000 +0000
++++ src/groonga-16.2.0/vendor/mruby/build_config.rb	2026-12-20 10:03:58.170330300 +0000
+@@ -36,6 +36,7 @@ MRuby::Build.new do |conf|
+     end
+   else
+     conf.toolchain :gcc
++    conf.ports :posix if RUBY_PLATFORM.include?("cygwin")
+   end
+ 
+   oniguruma_include_path = ENV["MRUBY_ONIGURUMA_INCLUDE_PATH"]

@@ -1,0 +1,163 @@
+HOMEPAGE="https://${PN}.org/"
+MRUBY_REV="ae17b1130f8413052380bdb0fbde26bdd46b28e3"
+GROONGA_LOG_REV="7b7bc76b887df08a15a7c368560a572b5f230cab"
+MRUBY_PP_REV="a208b14886e664785b4722dc076e4d33f2fbd1e9"
+MRUBY_SLOP_REV="38f4795712c8f92e4c9412b5fc81646b3972b12a"
+MRUBY_TSORT_REV="29e87327387c9c878b05cb259c91b74ac73ea997"
+MRUBY_FILE_STAT_REV="7d0e63a95a38b34c635b708874ec624c7c860507"
+MRUBY_ONIG_REGEXP_REV="4962d7eb42de079f6b3faec4b40560eb2941eeec"
+PRISM_REV="c0e37816e97e23e92524a4070e1b99a4025bc63f"
+SRC_URI="
+	https://github.com/${PN}/${PN}/archive/refs/tags/v${PV}.tar.gz
+	https://github.com/mruby/mruby/archive/${MRUBY_REV}.tar.gz#/mruby-${MRUBY_REV}.tar.gz
+	https://github.com/${PN}/groonga-log/archive/${GROONGA_LOG_REV}.tar.gz#/groonga-log-${GROONGA_LOG_REV}.tar.gz
+	https://github.com/kou/mruby-pp/archive/${MRUBY_PP_REV}.tar.gz#/mruby-pp-${MRUBY_PP_REV}.tar.gz
+	https://github.com/kou/mruby-slop/archive/${MRUBY_SLOP_REV}.tar.gz#/mruby-slop-${MRUBY_SLOP_REV}.tar.gz
+	https://github.com/kou/mruby-tsort/archive/${MRUBY_TSORT_REV}.tar.gz#/mruby-tsort-${MRUBY_TSORT_REV}.tar.gz
+	https://github.com/ksss/mruby-file-stat/archive/${MRUBY_FILE_STAT_REV}.tar.gz#/mruby-file-stat-${MRUBY_FILE_STAT_REV}.tar.gz
+	https://github.com/mattn/mruby-onig-regexp/archive/${MRUBY_ONIG_REGEXP_REV}.tar.gz#/mruby-onig-regexp-${MRUBY_ONIG_REGEXP_REV}.tar.gz
+	https://github.com/ruby/prism/archive/${PRISM_REV}.tar.gz#/prism-${PRISM_REV}.tar.gz
+"
+
+CATEGORY="Text"
+SUMMARY="Open-source fulltext search engine and column store"
+DESCRIPTION="Groonga is a fast and accurate full text search engine based on
+inverted index. One of the characteristics of groonga is that a newly
+registered document instantly appears in search results. Also, groonga allows
+updates without read locks. These characteristics result in superior
+performance on real-time applications."
+
+LICENSE="LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Unicode-3.0"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Unicode-3.0"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	autoconf-archive
+	libedit-devel
+	libevent-devel
+	libkytea-devel
+	liblz4-devel
+	libmecab-devel
+	libmsgpack-c-devel
+	libonigmo-devel
+	libxxhash-devel
+	libzmq-devel
+	libzstd-devel
+	luajit-devel
+	rapidjson-devel
+	ruby
+	ruby-rake
+	zlib-devel
+"
+
+CYGCONF_ARGS="
+	--enable-mruby
+	--enable-shared-onigmo=yes
+	--with-munin-plugins=yes
+	--with-package-platform=cygwin
+	--with-onigmo=yes
+	--with-ruby=/usr/bin/ruby
+"
+
+PKG_IGNORE="
+	usr/share/groonga/COPYING
+"
+
+DIFF_EXCLUDES="
+	${PN}-httpd
+	${PN}-httpd.conf
+	${PN}-httpd.service
+	compile_commands.json
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose rmdir \
+		vendor/mruby-source \
+		vendor/groonga-log-source \
+		vendor/mruby/mrbgems/mruby-pp \
+		vendor/mruby/mrbgems/mruby-slop \
+		vendor/mruby/mrbgems/mruby-tsort \
+		vendor/mruby/mrbgems/mruby-file-stat \
+		vendor/mruby/mrbgems/mruby-onig-regexp
+	verbose mv ${origsrcdir}/mruby-${MRUBY_REV} vendor/mruby-source
+	verbose mv ${origsrcdir}/groonga-log-${GROONGA_LOG_REV} vendor/groonga-log-source
+	verbose mv ${origsrcdir}/mruby-pp-${MRUBY_PP_REV} vendor/mruby/mrbgems/mruby-pp
+	verbose mv ${origsrcdir}/mruby-slop-${MRUBY_SLOP_REV} vendor/mruby/mrbgems/mruby-slop
+	verbose mv ${origsrcdir}/mruby-tsort-${MRUBY_TSORT_REV} vendor/mruby/mrbgems/mruby-tsort
+	verbose mv ${origsrcdir}/mruby-file-stat-${MRUBY_FILE_STAT_REV} vendor/mruby/mrbgems/mruby-file-stat
+	verbose mv ${origsrcdir}/mruby-onig-regexp-${MRUBY_ONIG_REGEXP_REV} vendor/mruby/mrbgems/mruby-onig-regexp
+	verbose rmdir vendor/mruby-source/mrbgems/mruby-compiler/lib/prism
+	verbose mv ${origsrcdir}/prism-${PRISM_REV} vendor/mruby-source/mrbgems/mruby-compiler/lib/prism
+	sh ./version-gen.sh
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	verbose rm -f ${D}/usr/share/groonga/groonga-log/lgpl-2.1.txt
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+	${PN}-plugin-ruby
+	${PN}-plugin-suggest
+	${PN}-plugin-token-filters
+	${PN}-tokenizer-mecab
+	${PN}-tokenizer-kytea
+	${PN}-munin-plugins
+"
+groonga_CONTENTS="
+	etc
+	usr/bin/*.exe
+	usr/lib/${PN}/scripts
+	usr/share/doc
+	usr/share/${PN}/examples
+	usr/share/${PN}/${PN}-log
+	usr/share/${PN}/html
+	usr/share/${PN}/mruby
+	usr/share/${PN}/tools
+"
+libgroonga0_CONTENTS="
+	usr/bin/cyggroonga-0.dll
+	usr/lib/${PN}/plugins/functions
+	usr/lib/${PN}/plugins/query_expanders
+"
+libgroonga_devel_CONTENTS="
+	usr/include
+	usr/lib/lib${PN}*
+	usr/lib/pkgconfig
+"
+groonga_plugin_ruby_CONTENTS="
+	usr/lib/${PN}/plugins/ruby
+	usr/lib/${PN}/plugins/sharding*
+"
+groonga_plugin_suggest_CONTENTS="
+	usr/lib/${PN}/plugins/suggest
+"
+groonga_plugin_token_filters_CONTENTS="
+	usr/lib/${PN}/plugins/token_filters
+"
+groonga_tokenizer_mecab_CONTENTS="
+	usr/lib/${PN}/plugins/tokenizers/mecab*
+"
+groonga_tokenizer_kytea_CONTENTS="
+	usr/lib/${PN}/plugins/tokenizers/kytea*
+"
+groonga_munin_plugins_CONTENTS="
+	usr/share/${PN}/munin
+"
+groonga_SUMMARY="${SUMMARY} (utilities)"
+libgroonga0_SUMMARY="${SUMMARY} (runtime)"
+libgroonga_devel_SUMMARY="${SUMMARY} (development)"
+groonga_plugin_ruby_SUMMARY="${SUMMARY} (ruby plugin)"
+groonga_plugin_suggest_SUMMARY="${SUMMARY} (suggest plugin)"
+groonga_plugin_token_filters_SUMMARY="${SUMMARY} (token filters plugin)"
+groonga_tokenizer_mecab_SUMMARY="${SUMMARY} (mecab tokenizer)"
+groonga_tokenizer_kytea_SUMMARY="${SUMMARY} (kytea tokenizer)"
+groonga_munin_plugins_SUMMARY="${SUMMARY} (munin plugins)"

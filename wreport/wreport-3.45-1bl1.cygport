@@ -6,11 +6,14 @@ CATEGORY="Libs"
 SUMMARY="C++ library and applications to work with weather reports"
 DESCRIPTION="wreport is a C++ library for working with weather reports."
 
-LICENSE="GPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE="GPL-2.0-only AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-only AND BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="liblua-devel python39-devel"
+BUILD_REQUIRES="
+	liblua-devel
+	python3-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
@@ -20,6 +23,12 @@ CYGMESON_ARGS="
 
 inherit meson
 
+src_install() {
+	cd ${S}
+	meson_install
+	verbose rm -f ${D}/usr/lib/python*/site-packages/*.dll.a
+}
+
 PKG_IGNORE="
 	usr/lib/libwreport.a
 "
@@ -28,7 +37,7 @@ PKG_NAMES="
 	wreport
 	libwreport3
 	libwreport-devel
-	python39-wreport
+	python312-wreport
 "
 wreport_CONTENTS="
 	usr/bin/wrep*
@@ -42,10 +51,10 @@ libwreport_devel_CONTENTS="
 	usr/lib/lib*.dll.a
 	usr/lib/pkgconfig
 "
-python39_wreport_CONTENTS="
-	usr/lib/python3.9
+python312_wreport_CONTENTS="
+	usr/lib/python3.12
 "
 wreport_SUMMARY="${SUMMARY} (utilities)"
 libwreport3_SUMMARY="${SUMMARY} (runtime)"
 libwreport_devel_SUMMARY="${SUMMARY} (development)"
-python39_wreport_SUMMARY="${SUMMARY} (python39 bindings)"
+python312_wreport_SUMMARY="${SUMMARY} (python312 bindings)"

@@ -1,0 +1,157 @@
+--- origsrc/wreport-3.45-1/meson.build	2026-11-16 16:44:11.000000000 +0000
++++ src/wreport-3.45-1/meson.build	2026-12-20 12:26:22.245753500 +0000
+@@ -106,7 +106,9 @@ if python3.found()
+ 
+     doxygen = find_program('doxygen', required : false)
+ 
+-    build_docs = sphinx.found() and doxygen.found()
++    breathe = pymod.find_installation('python3', modules: ['breathe'], required: false)
++
++    build_docs = sphinx.found() and doxygen.found() and breathe.found()
+     docdir = get_option('datadir') / 'doc' / meson.project_name()
+ else
+     warning('Documentation disabled, requires doxygen, sphinx, and the breathe python module')
+@@ -147,4 +149,6 @@ run_local_cfg = configure_file(output: '
+ # documentation is only built when explicitly requested.
+ # `built_docs` now has build_by_default: false, and we use this to add a 'ninja
+ # doc' target that can will build the docs only
+-run_target('doc', command: ['/bin/true'], depends: [built_docs])
++if build_docs
++    run_target('doc', command: ['/bin/true'], depends: [built_docs])
++endif
+--- origsrc/wreport-3.45-1/runtest	2026-11-16 16:44:11.000000000 +0000
++++ src/wreport-3.45-1/runtest	2026-12-20 12:26:22.245753500 +0000
+@@ -36,7 +36,7 @@ export PYTHONPATH="$TOP_SRCDIR/python:$T
+ # See https://docs.python.org/3/library/devmode.html
+ export PYTHONDEVMODE=1
+ export PYTHONWARNINGS=default
+-export PATH="$TOP_BUILDDIR/src:$PATH"
++export PATH="$TOP_BUILDDIR/wreport:$TOP_BUILDDIR/src:$PATH"
+ 
+ ORIGDIR=`pwd`
+ TESTDIR="`mktemp -d`"
+--- origsrc/wreport-3.45-1/wreport/python/meson.build	2026-11-16 16:44:11.000000000 +0000
++++ src/wreport-3.45-1/wreport/python/meson.build	2026-12-20 12:26:22.247777600 +0000
+@@ -22,7 +22,4 @@ py_wreport = python3.extension_module('_
+     cpp_args: extra_warnings,
+     link_with: libwreport,
+     install: true,
+-    # Meson does not currently autodetect the right target for python modules:
+-    # https://github.com/mesonbuild/meson/issues/6331
+-    install_dir: python3.get_path('platlib'),
+ )
+--- origsrc/wreport-3.45-1/wreport/tests.cc	2026-11-16 16:44:11.000000000 +0000
++++ src/wreport-3.45-1/wreport/tests.cc	2026-12-20 12:26:22.249269000 +0000
+@@ -155,7 +155,7 @@ void track_bulletin(Bulletin& b, const c
+ Tempfile::Tempfile(const std::string& contents) : fd(tmpfile())
+ {
+     int res = fputs(contents.c_str(), fd);
+-    assert(res > 0);
++    assert(res >= 0);
+     res = fseek(fd, 0, SEEK_SET);
+     assert(res == 0);
+ }
+--- origsrc/wreport-3.45-1/wreport/utils/subprocess.cc	2026-11-16 16:44:11.000000000 +0000
++++ src/wreport-3.45-1/wreport/utils/subprocess.cc	2026-12-20 12:26:22.249803700 +0000
+@@ -341,12 +341,12 @@ void Child::fork()
+         }
+         catch (std::system_error& e)
+         {
+-            fprintf(::stderr, "Child process setup failed: %s\n", e.what());
++            fprintf(stderr, "Child process setup failed: %s\n", e.what());
+             _exit(EX_OSERR);
+         }
+         catch (std::exception& e)
+         {
+-            fprintf(::stderr, "Child process setup failed: %s\n", e.what());
++            fprintf(stderr, "Child process setup failed: %s\n", e.what());
+             _exit(EX_SOFTWARE);
+         }
+         _exit(main());
+@@ -605,12 +605,12 @@ int Popen::main() noexcept
+     }
+     catch (std::system_error& e)
+     {
+-        fprintf(::stderr, "Child process setup failed: %s\n", e.what());
++        fprintf(stderr, "Child process setup failed: %s\n", e.what());
+         return EX_OSERR;
+     }
+     catch (std::exception& e)
+     {
+-        fprintf(::stderr, "Child process setup failed: %s\n", e.what());
++        fprintf(stderr, "Child process setup failed: %s\n", e.what());
+         return EX_SOFTWARE;
+     }
+ }
+--- origsrc/wreport-3.45-1/wreport/utils/sys.cc	2026-11-16 16:44:11.000000000 +0000
++++ src/wreport-3.45-1/wreport/utils/sys.cc	2026-12-20 12:26:22.251356400 +0000
+@@ -430,7 +430,7 @@ MMap FileDescriptor::mmap(size_t length,
+     return MMap(res, length);
+ }
+ 
+-bool FileDescriptor::ofd_setlk(flock& lk)
++bool FileDescriptor::ofd_setlk(struct flock& lk)
+ {
+ #ifdef F_OFD_SETLK
+     if (fcntl(fd, F_OFD_SETLK, &lk) != -1)
+@@ -443,7 +443,7 @@ bool FileDescriptor::ofd_setlk(flock& lk
+     return false;
+ }
+ 
+-bool FileDescriptor::ofd_setlkw(flock& lk, bool retry_on_signal)
++bool FileDescriptor::ofd_setlkw(struct flock& lk, bool retry_on_signal)
+ {
+     while (true)
+     {
+@@ -460,7 +460,7 @@ bool FileDescriptor::ofd_setlkw(flock& l
+     }
+ }
+ 
+-bool FileDescriptor::ofd_getlk(flock& lk)
++bool FileDescriptor::ofd_getlk(struct flock& lk)
+ {
+ #ifdef F_OFD_SETLK
+     if (fcntl(fd, F_OFD_GETLK, &lk) == -1)
+--- origsrc/wreport-3.45-1/wreport/utils/sys.h	2026-11-16 16:44:11.000000000 +0000
++++ src/wreport-3.45-1/wreport/utils/sys.h	2026-12-20 12:26:22.251356400 +0000
+@@ -324,7 +324,7 @@ public:
+      * Returns true if the lock was obtained, false if acquiring the lock
+      * failed.
+      */
+-    bool ofd_setlk(::flock&);
++    bool ofd_setlk(struct flock&);
+ 
+     /**
+      * Open file description locks F_OFD_SETLKW operation.
+@@ -335,14 +335,14 @@ public:
+      * If retry_on_signal is true, acquiring the lock is automatically retried
+      * in case of signals, and the function always returns true.
+      */
+-    bool ofd_setlkw(::flock&, bool retry_on_signal = true);
++    bool ofd_setlkw(struct flock&, bool retry_on_signal = true);
+ 
+     /**
+      * Open file description locks F_OFD_GETLK operation.
+      *
+      * Returns true if the lock would have been obtainable, false if not.
+      */
+-    bool ofd_getlk(::flock&);
++    bool ofd_getlk(struct flock&);
+ 
+     /// Get open flags for the file
+     int getfl();
+--- origsrc/wreport-3.45-1/wreport/utils/term.cc	2026-11-16 16:44:11.000000000 +0000
++++ src/wreport-3.45-1/wreport/utils/term.cc	2026-12-20 12:26:22.253383200 +0000
+@@ -34,10 +34,11 @@ Terminal::Terminal(FILE* out_) : out(out
+     int fd = fileno(out);
+     if (fd != -1)
+     {
++        errno = 0;
+         int res = ::isatty(fd);
+         if (res == 1)
+             isatty = true;
+-        else if (errno == EINVAL || errno == ENOTTY)
++        else if (errno == 0 || errno == EINVAL || errno == ENOTTY)
+             isatty = false;
+         else
+             throw std::system_error(errno, std::system_category(),

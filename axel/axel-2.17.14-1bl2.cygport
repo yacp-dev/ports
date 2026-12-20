@@ -1,0 +1,44 @@
+HOMEPAGE="https://github.com/${PN}-download-accelerator/${PN}"
+SRC_URI="https://github.com/${PN}-download-accelerator/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/a/axel/2.17.14-4/debian/patches/0001-Fix-building-with-gettext-files-0.24.patch
+	https://raw.githubusercontent.com/pld-linux/axel/7534c4286375b28385a150e98721bdb427a848c1/axel-http-header-bound.patch
+	https://raw.githubusercontent.com/pld-linux/axel/7534c4286375b28385a150e98721bdb427a848c1/axel-CVE-2026-118485.patch
+"
+
+CATEGORY="Net"
+SUMMARY="Light command line download accelerator"
+DESCRIPTION="Axel tries to accelerate the downloading process by using multiple
+connections for one file, similar to DownThemAll and other famous programs.
+It can also use multiple mirrors for one download."
+
+LICENSE="GPL-2.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	autoconf-archive
+	gettext-devel
+	libintl-devel
+	libssl-devel
+	txt2man
+"
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe --version
+}
+
+DOCS="
+	CONTRIBUTING.md
+	doc/API
+	doc/ROADMAP
+	doc/axelrc.example
+"
+
+DIFF_EXCLUDES="
+	*.po
+	${PN}.pot
+	stamp-po
+"

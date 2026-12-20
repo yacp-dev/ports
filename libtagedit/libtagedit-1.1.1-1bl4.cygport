@@ -3,16 +3,21 @@ SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
 
 CATEGORY="Audio"
 SUMMARY="C++ interface to music file tag editing"
-DESCRIPTION="libtagedit provides a C++ and python interface to music file tag editing which
-should be as easy as possible. It has a plugin structure and is easily
-extendable. Currently, it includes plugins for MP3 (ID3v2 r/w and ID3v1
+DESCRIPTION="libtagedit provides a C++ and python interface to music file tag
+editing which should be as easy as possible. It has a plugin structure and is
+easily extendable. Currently, it includes plugins for MP3 (ID3v2 r/w and ID3v1
 reading), OGG and FLAC files."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="flac-devel libiconv-devel libogg-devel libvorbis-devel"
+BUILD_REQUIRES="
+	flac-devel
+	libiconv-devel
+	libogg-devel
+	libvorbis-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -20,6 +25,7 @@ src_patch_hook()
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -f aclocal.m4 configure
 	find . -name Makefile.in | xargs rm -f
+	sed -i "s/AC_INIT(libtagedit, ${PV})/AC_INIT([libtagedit], [${PV}])/" configure.ac
 }
 
 DIFF_EXCLUDES="

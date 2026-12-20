@@ -1,0 +1,50 @@
+--- origsrc/libccsds/CMakeLists.txt	2026-12-20 07:19:39.000000000 +0000
++++ src/libccsds/CMakeLists.txt	2026-12-20 07:19:40.562779000 +0000
+@@ -6,8 +6,27 @@ file(GLOB_RECURSE CCSDS_CPPS src/*.cpp)
+ 
+ add_library(ccsds SHARED ${CCSDS_CPPS})
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(ccsds PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ file(GLOB_RECURSE CCSDS_HS src/*.h)
+ 
+ include(GNUInstallDirs)
+-install(TARGETS ccsds LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+-install(FILES ${CCSDS_HS} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ccsds)
+\ No newline at end of file
++install(TARGETS ccsds RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(FILES ${CCSDS_HS} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ccsds)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libccsds.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libccsds
++Description: Library to handle several CCSDS routines
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lccsds
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libccsds.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libccsds/src/deframer.h	2026-12-20 07:19:39.000000000 +0000
++++ src/libccsds/src/deframer.h	2026-12-20 07:19:40.562779000 +0000
+@@ -6,6 +6,7 @@
+ 
+ #include <vector>
+ #include <array>
++#include <cstddef>
+ #include <cstdint>
+ #include "cadu.h"
+ 
+@@ -52,4 +53,4 @@ namespace libccsds
+         // Perform deframing
+         std::vector<CADU> work(uint8_t *input, size_t size);
+     };
+-} // namespace libccsds
+\ No newline at end of file
++} // namespace libccsds

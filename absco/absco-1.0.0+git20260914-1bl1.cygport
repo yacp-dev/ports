@@ -1,5 +1,6 @@
-HOMEPAGE="https://jugit.fz-juelich.de/mlz/${PN}"
-GIT_URI="https://jugit.fz-juelich.de/mlz/${PN}.git"
+HOMEPAGE="https://jugit.fz-juelich.de/mlz/lib/${PN}"
+GIT_URI="https://jugit.fz-juelich.de/mlz/lib/${PN}.git"
+GIT_REV="bb9eb5adb135bb892fb1d634074439ee62fdcd04"
 
 CATEGORY="Libs"
 SUMMARY="Compute self-absorption coefficients"
@@ -9,9 +10,13 @@ LICENSE="GPL-3.0-only"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libgsl-devel liblapack-devel perl"
+BUILD_REQUIRES="
+	libgsl-devel
+	liblapack-devel
+	perl
+"
 
-inherit git
+inherit cmake git
 
 PKG_NAMES="
 	absco
@@ -34,3 +39,15 @@ libabsco_devel_CONTENTS="
 absco_SUMMARY="${SUMMARY} (utilities)"
 libabsco1_SUMMARY="${SUMMARY} (runtime)"
 libabsco_devel_SUMMARY="${SUMMARY} (development)"
+libabsco_devel_REQUIRES="libgsl-devel"
+
+src_test() {
+	cd ${B}
+	PATH="${B}/lib:${PATH}" verbose ./src/print-absco.exe -h
+}
+
+src_install() {
+	cd ${B}
+	ninja_install
+	sed -i "s|^Version: .*|Version: ${PV%%+*}|" "${D}/usr/lib/pkgconfig/absco.pc"
+}

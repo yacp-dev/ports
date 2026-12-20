@@ -1,0 +1,36 @@
+HOMEPAGE="https://bhaak.net/${PN}/"
+SRC_URI="https://bhaak.net/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/v/vilistextum/2.6.9-1.4/debian/patches/01-add-format-arguments.patch
+	https://sources.debian.org/data/main/v/vilistextum/2.6.9-1.4/debian/patches/gcc-10.patch
+	https://sources.debian.org/data/main/v/vilistextum/2.6.9-1.4/debian/patches/0003-Define-_ISOC99_SOURCE.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/2d25fad95cbaa525c8945d8e582c749d49524f49/app-text/vilistextum/files/vilistextum-2.8.0-towlower.patch
+"
+
+CATEGORY="Text"
+SUMMARY="HTML to text converter"
+DESCRIPTION="Vilistextum is a html to text / ascii converter specifically
+programmed to get the best out of incorrect html."
+
+LICENSE="GPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-only"
+LICENSE_URI="COPYING"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+CYGCONF_ARGS="
+	--enable-multibyte
+"
+
+src_test()
+{
+	cd ${B}
+	pushd tests
+		for f in ${S}/tests/*.html ${S}/tests/*.output
+		do
+			ln -fs ${f} .
+		done
+	popd
+	cygtest
+	rm tests/*.html tests/*.output
+}

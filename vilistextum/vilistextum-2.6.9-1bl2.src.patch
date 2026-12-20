@@ -1,0 +1,44 @@
+--- origsrc/vilistextum-2.6.9/src/Makefile.am	2006-10-23 18:48:54.000000000 +0000
++++ src/vilistextum-2.6.9/src/Makefile.am	2026-12-20 04:29:56.117837800 +0000
+@@ -5,7 +5,7 @@ vilistextum_SOURCES = debug.h charset.c
+ 											text.c text.h fileio.c fileio.h \
+ 											main.c main.h util.c util.h \
+ 											multibyte.h unicode_entities.c unicode_entities.h
+-
++vilistextum_LDADD = -liconv
+ AM_CFLAGS = -Wall -O2 -ansi
+ AM_LDFLAGS = $(STATIC)
+ 
+--- origsrc/vilistextum-2.6.9/src/html.c	2026-12-20 04:29:55.761902600 +0000
++++ src/vilistextum-2.6.9/src/html.c	2026-12-20 04:29:56.116594700 +0000
+@@ -43,7 +43,7 @@ CHAR attr_name[DEF_STR_LEN], /* Attribut
+ 	link_inline[DEF_STR_LEN]; /* Link of a HTML-Tag */
+ 
+ /* ------------------------------------------------ */
+-#if defined(MULTIBYTE) && ! defined(__GNU_LIBRARY__)
++#if defined(MULTIBYTE) && ! defined(__GNU_LIBRARY__) && !defined(__CYGWIN__)
+ #include <wchar.h>
+ static int wcscasecmp(const wchar_t *s1, const wchar_t *s2)
+ {
+--- origsrc/vilistextum-2.6.9/src/main.c	2026-12-20 04:29:55.685213700 +0000
++++ src/vilistextum-2.6.9/src/main.c	2026-12-20 04:29:56.116594700 +0000
+@@ -98,7 +98,9 @@
+ #include <string.h>
+ 
+ #ifdef HAVE_GETOPT_H
+- #define _GNU_SOURCE
++ #if !defined(_GNU_SOURCE)
++  #define _GNU_SOURCE
++ #endif
+  #include <getopt.h>
+ #endif
+ 
+--- origsrc/vilistextum-2.6.9/tests/Makefile.am	2004-07-06 12:06:20.000000000 +0000
++++ src/vilistextum-2.6.9/tests/Makefile.am	2026-12-20 04:29:56.118603400 +0000
+@@ -16,5 +16,5 @@ DISTCLEANFILES = \
+ 
+ test: check
+ 
+-all: check
++# all: check
+ 

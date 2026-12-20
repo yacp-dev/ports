@@ -1,4 +1,4 @@
-HOMEPAGE="https://zenodo.org/record/5798035#.YvDBSOzP3zc"
+HOMEPAGE="https://zenodo.org/records/5798035"
 SRC_URI="https://zenodo.org/record/5798035/files/${P}.zip?download=1"
 
 CATEGORY="Libs"
@@ -9,13 +9,17 @@ LICENSE="GPL-3.0-only"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="liblapack-devel"
+BUILD_REQUIRES="
+	gcc-fortran
+	liblapack-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_DOC:BOOL=OFF
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 	-DVERSION:STRIN=${PV}
 	-DWITH_MPI:BOOL=OFF
@@ -24,7 +28,7 @@ CYGCMAKE_ARGS="
 src_test()
 {
 	cd ${B}
-	ninja_test
+	PATH=${B}/bin:${PATH} ninja_test
 }
 
 src_install()
@@ -36,7 +40,7 @@ src_install()
 	pushd usr/bin
 		for exe in *.exe
 		do
-			mv ${exe} GBTO_${exe}
+			verbose mv ${exe} GBTO_${exe}
 		done
 	popd
 }
@@ -51,7 +55,7 @@ GBTOLib_CONTENTS="
 	usr/share
 "
 libGBTO3_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygGBTO-3.dll
 "
 libGBTO_devel_CONTENTS="
 	usr/include

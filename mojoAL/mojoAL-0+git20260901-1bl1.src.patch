@@ -1,0 +1,36 @@
+--- origsrc/mojoAL/CMakeLists.txt	2026-12-20 08:13:53.000000000 +0000
++++ src/mojoAL/CMakeLists.txt	2026-12-20 08:13:54.366456600 +0000
+@@ -10,6 +10,13 @@ add_library(mojoal SHARED mojoal.c)
+ target_include_directories(mojoal PRIVATE AL)
+ target_link_libraries(mojoal SDL3::SDL3)
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(mojoal PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
++install(TARGETS mojoal RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++install(DIRECTORY AL DESTINATION include)
++
+ macro(add_test_executable _NAME)
+     add_executable(${_NAME} tests/${_NAME}.c)
+     target_link_libraries(${_NAME} mojoal)
+@@ -24,3 +31,19 @@ add_test_executable(testcapture)
+ add_test_executable(testcallbackbuffer)
+ add_test_executable(testposition)
+ 
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mojoAL.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: mojoAL
++Description: SDL3-based implementation of OpenAL
++Version: ${VERSION}
++Libs: -L\${libdir} -lmojoal
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mojoAL.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++

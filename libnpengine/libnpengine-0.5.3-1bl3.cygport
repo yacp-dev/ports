@@ -3,21 +3,35 @@ SRC_URI="https://github.com/FGRE/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Free implementation of Nitroplus/5pb"
-DESCRIPTION="libnpengine is a free implementation of Nitroplus visual novel game engine. It
-can currently run Steins;Gate and few other games."
+DESCRIPTION="libnpengine is a free implementation of Nitroplus visual novel game
+engine. It can currently run Steins;Gate and few other games."
 
 LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libcairo-devel libGL-devel libGLEW-devel libglib2.0-devel libgstinterfaces1.0-devel libgstreamer1.0-devel libjpeg-devel libnpa-devel libpango1.0-devel libpng-devel libSDL2-devel"
+BUILD_REQUIRES="
+	libcairo-devel
+	libGL-devel
+	libGLEW-devel
+	libglib2.0-devel
+	libgstinterfaces1.0-devel
+	libgstreamer1.0-devel
+	libjpeg-devel
+	libnpa-devel
+	libpango1.0-devel
+	libpng-devel
+	libSDL2-devel
+	bison
+	flex
+"
 
 export CXXFLAGS="${CXXFLAGS//-Werror=return-type/}"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
-	-DGLEW_VERBOSE:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 "
 
@@ -37,7 +51,7 @@ libnpengine_CONTENTS="
 	usr/share
 "
 libnpengine0_CONTENTS="
-	usr/bin
+	usr/bin/cygnpengine-0.dll
 "
 libnpengine_devel_CONTENTS="
 	usr/include

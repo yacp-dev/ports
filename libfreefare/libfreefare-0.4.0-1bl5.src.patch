@@ -1,0 +1,23 @@
+--- origsrc/libfreefare-libfreefare-0.4.0/libfreefare/Makefile.am	2013-12-04 10:03:40.000000000 +0000
++++ src/libfreefare-libfreefare-0.4.0/libfreefare/Makefile.am	2026-12-20 01:28:48.346881100 +0000
+@@ -16,7 +16,8 @@ libfreefare_la_SOURCES = freefare.c \
+ 			 mad.c \
+ 			 mifare_application.c \
+ 			 tlv.c
+-libfreefare_la_LIBADD =
++libfreefare_la_LIBADD = $(LIBNFC_LIBS)
++libfreefare_la_LDFLAGS = -no-undefined
+ 
+ if WITH_DEBUG
+   AM_CFLAGS += -DWITH_DEBUG
+--- origsrc/libfreefare-libfreefare-0.4.0/test/Makefile.am	2013-12-04 10:03:40.000000000 +0000
++++ src/libfreefare-libfreefare-0.4.0/test/Makefile.am	2026-12-20 01:28:48.346881100 +0000
+@@ -1,7 +1,7 @@
+ # $Id$
+ 
+ AM_CPPFLAGS = $(CUTTER_CFLAGS) -I$(top_srcdir)/libfreefare
+-LIBS = $(CUTTER_LIBS)
++LIBS = $(CUTTER_LIBS) $(LIBNFC_LIBS)
+ 
+ SUBDIRS = common .
+ 

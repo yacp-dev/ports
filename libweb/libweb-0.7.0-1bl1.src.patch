@@ -1,0 +1,29 @@
+--- origsrc/libweb/CMakeLists.txt	2026-12-20 23:16:21.000000000 +0000
++++ src/libweb/CMakeLists.txt	2026-12-20 23:16:27.520513400 +0000
+@@ -8,9 +8,15 @@ add_library(${PROJECT_NAME}
+     http.c
+     server.c
+     wildcard_cmp.c)
++if (DEFINED SOVERSION)
++    set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_LIST_DIR}/cmake)
+ find_package(dynstr 0.1.0)
+-
++if (NOT DYNSTR_FOUND)
++    find_package(pkgconfig)
++    pkg_check_modules(DYNSTR dynstr)
++endif()
+ if(NOT DYNSTR_FOUND)
+     message(STATUS "Using in-tree dynstr")
+     add_subdirectory(dynstr)
+@@ -22,6 +28,9 @@ install(TARGETS ${PROJECT_NAME})
+ install(DIRECTORY include/libweb TYPE INCLUDE)
+ file(READ ${CMAKE_CURRENT_LIST_DIR}/libweb.pc libweb_pc)
+ string(REPLACE /usr/local ${CMAKE_INSTALL_PREFIX} libweb_repl_pc ${libweb_pc})
++if (DEFINED LIBWEB_VERSION)
++    string(REGEX REPLACE "Version: [^\r\n]+" "Version: ${LIBWEB_VERSION}" libweb_repl_pc "${libweb_repl_pc}")
++endif()
+ file(WRITE ${CMAKE_BINARY_DIR}/libweb.pc ${libweb_repl_pc})
+ include(GNUInstallDirs)
+ install(FILES ${CMAKE_BINARY_DIR}/libweb.pc

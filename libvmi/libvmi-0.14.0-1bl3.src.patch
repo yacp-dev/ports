@@ -1,5 +1,5 @@
---- origsrc/libvmi-0.14.0/Makefile.am	2020-12-30 08:28:54.000000000 +0900
-+++ src/libvmi-0.14.0/Makefile.am	2024-02-11 07:46:19.566926700 +0900
+--- origsrc/libvmi-0.14.0/Makefile.am	2020-12-29 23:28:54.000000000 +0000
++++ src/libvmi-0.14.0/Makefile.am	2026-12-20 12:38:16.359538800 +0000
 @@ -146,8 +146,8 @@ AM_LDFLAGS = $(LDFLAGS)
  lib_LTLIBRARIES= libvmi/libvmi.la
  libvmi_libvmi_la_SOURCES= $(h_public) $(h_private) $(drivers) $(os) $(c_sources)
@@ -19,8 +19,8 @@
  
      libvmi_libvmi_la_LIBADD= libvmi/config/libconfig.la
  endif
---- origsrc/libvmi-0.14.0/configure.ac	2020-12-30 08:28:54.000000000 +0900
-+++ src/libvmi-0.14.0/configure.ac	2024-02-11 07:46:19.566926700 +0900
+--- origsrc/libvmi-0.14.0/configure.ac	2020-12-29 23:28:54.000000000 +0000
++++ src/libvmi-0.14.0/configure.ac	2026-12-20 12:38:16.359538800 +0000
 @@ -18,11 +18,11 @@ LIBRARY_NAME=libvmi
  MAJOR_VERSION=0
  MINOR_VERSION=14
@@ -43,3 +43,15 @@
  
  #####################################################
  # AUTOHARDEN START
+--- origsrc/libvmi-0.14.0/tools/vmifs/vmifs.c	2020-12-29 23:28:54.000000000 +0000
++++ src/libvmi-0.14.0/tools/vmifs/vmifs.c	2026-12-20 12:38:16.361560300 +0000
+@@ -155,5 +155,9 @@ int main(int argc, char *argv[])
+ 
+     char *fuse_argv[2] = { argv[0], argv[3] };
+ 
++#ifdef __CYGWIN__
++    return fuse_main(2, fuse_argv, &vmifs_oper, NULL);
++#else
+     return fuse_main(2, fuse_argv, &vmifs_oper);
++#endif
+ }

@@ -1,0 +1,41 @@
+HOMEPAGE="https://github.com/baruch/${PN}"
+GIT_URI="https://github.com/baruch/${PN}.git"
+GIT_REV="ee99762199f5a70b197fe165b2ed17a5df974b98"
+
+CATEGORY="Libs"
+SUMMARY="Library to create SCSI commands (CDBs) and parse SCSI/ATA results"
+DESCRIPTION="A library to create SCSI commands (CDBs) and parse the results,
+also for ATA commands and results. This library doesn't deal with actually
+submitting the CDBs or getting the results from the storage device, only with
+the commands themselves."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DVERSION:STRING=${PV%%+*}
+"
+
+PKG_NAMES="
+	libscsicmd
+	libscsicmd0
+	libscsicmd-devel
+"
+libscsicmd_CONTENTS="
+	usr/share
+"
+libscsicmd0_CONTENTS="
+	usr/bin/cygscsicmd-0.dll
+"
+libscsicmd_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libscsicmd_SUMMARY="${SUMMARY} (licensing & readmes)"
+libscsicmd0_SUMMARY="${SUMMARY} (runtime)"
+libscsicmd_devel_SUMMARY="${SUMMARY} (development)"

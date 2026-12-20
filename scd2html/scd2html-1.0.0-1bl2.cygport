@@ -1,5 +1,8 @@
 HOMEPAGE="https://git.sr.ht/~bitfehler/${PN}"
 SRC_URI="https://git.sr.ht/~bitfehler/${PN}/archive/v${PV}.tar.gz"
+PATCH_URI="
+	https://git.sr.ht/~bitfehler/scd2html/commit/7fd6434fe74dc08cb8cbd15b9bfc374a87ec0d11.patch#/fix-compiler-warnings.patch
+"
 SRC_DIR="${PN}-v${PV}"
 
 CATEGORY="Text"
@@ -10,13 +13,22 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="re2c scdoc"
+BUILD_REQUIRES="
+	re2c
+	scdoc
+"
 
 src_compile()
 {
 	cd ${B}
 	lndirs
 	cygmake PREFIX=/usr LDFLAGS=
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe -v
 }
 
 src_install()

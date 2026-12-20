@@ -1,0 +1,40 @@
+--- origsrc/GBTOLib-3.0.3/CMakeLists.txt	2021-12-21 17:32:50.000000000 +0000
++++ src/GBTOLib-3.0.3/CMakeLists.txt	2026-12-20 05:02:20.672787500 +0000
+@@ -302,6 +302,10 @@ set_target_properties(libGBTO PROPERTIES
+     LINK_FLAGS "${OpenMP_Fortran_FLAGS}"
+ )
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(libGBTO PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ add_executable(print_orbital_table "source/programs/print_orbital_table.f90")
+ add_executable(basis_read          "source/programs/basis_read.f90")
+ add_executable(scatci_integrals    "source/programs/scatci_integrals.f90")
+@@ -337,3 +341,18 @@ if (DOXYGEN_FOUND)
+     install(DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/doc/html/"
+             DESTINATION "${CMAKE_INSTALL_PREFIX}/doc/gbtolib-doxygen")
+ endif (DOXYGEN_FOUND)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/GBTOLib.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
++
++Name: GBTOLib
++Description: High-performance library for evaluation of molecular integrals
++Version: ${VERSION}
++Libs: -L\${libdir} -lGBTO
++Cflags: -I\${includedir}/gbtolib
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/GBTOLib.pc"
++        DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/pkgconfig")
+--- origsrc/GBTOLib-3.0.3/tests/TestDriver.cmake	2021-12-21 17:32:50.000000000 +0000
++++ src/GBTOLib-3.0.3/tests/TestDriver.cmake	2026-12-20 05:02:20.674797500 +0000
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 3.0)
++cmake_minimum_required(VERSION 3.0...3.5)
+ 
+ # Copy the test sources to the working directory
+ file(MAKE_DIRECTORY "${GBTOlib_TEST_TGT}")

@@ -1,0 +1,65 @@
+HOMEPAGE="https://github.com/nfc-tools/${PN}"
+GIT_URI="https://github.com/nfc-tools/${PN}.git"
+GIT_REV="8e2764129eb7bffd6f5435f69d927ea6b7fa0843"
+
+CATEGORY="Utils"
+SUMMARY="C++/Qt daemon that exposes NFC devices through D-Bus"
+DESCRIPTION="QNFCd is a C++/Qt daemon that exposes NFC devices through D-Bus."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	dbus
+	libQt5Core-devel
+	libfreefare-devel
+	libndef-devel
+	libnfc-devel
+"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
+
+src_test()
+{
+	local dbus_addr dbus_pid nfcd_pid i ok=0
+	dbus-daemon --session --fork --print-address=3 --print-pid=4 \
+		3>"${T}/dbus.addr" 4>"${T}/dbus.pid" || error "dbus-daemon failed"
+	dbus_addr=$(cat "${T}/dbus.addr")
+	dbus_pid=$(cat "${T}/dbus.pid")
+	nfcd_pid=""
+	trap '
+		[ -n "${nfcd_pid}" ] && kill "${nfcd_pid}" 2>/dev/null && wait "${nfcd_pid}" 2>/dev/null || true
+		[ -n "${dbus_pid}" ] && kill "${dbus_pid}" 2>/dev/null && wait "${dbus_pid}" 2>/dev/null || true
+	' RETURN
+
+	export DBUS_SYSTEM_BUS_ADDRESS="${dbus_addr}"
+	${B}/src/nfcd.exe &
+	nfcd_pid=$!
+
+	for i in 1 2 3 4 5 6 7 8 9 10; do
+		kill -0 "${nfcd_pid}" 2>/dev/null || error "nfcd.exe exited unexpectedly"
+		if dbus-send --system --dest=org.nfc_tools.nfcd --type=method_call \
+			--print-reply /nfcd org.freedesktop.DBus.Introspectable.Introspect \
+			2>/dev/null | grep -q "org.nfc_tools.nfcd.NfcDeviceManager"; then
+			ok=1
+			break
+		fi
+		sleep 0.5
+	done
+	[ "${ok}" -eq 1 ] || error "nfcd.exe did not register on D-Bus"
+	inform "Smoke test passed: org.nfc_tools.nfcd.NfcDeviceManager registered on D-Bus"
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	cd ${S}
+	insinto /etc/dbus-1/system.d/
+	doins org.nfc-tools.nfcd.conf
+}

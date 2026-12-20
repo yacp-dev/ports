@@ -9,6 +9,14 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
+BUILD_REQUIRES="
+	libblitz-devel
+"
+
+DOCS="
+	README.md
+"
+
 PKG_NAMES="
 	blitzwave
 	libblitzwave0
@@ -28,3 +36,11 @@ libblitzwave_devel_CONTENTS="
 blitzwave_SUMMARY="${SUMMARY} (licensing & readmes)"
 libblitzwave0_SUMMARY="${SUMMARY} (runtime)"
 libblitzwave_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}/src
+	cp ${S}/src/testimage.pnm .
+	verbose ./arrayTools-test
+	verbose ./Wavelet-test
+	verbose ./WaveletDecomp-test
+}

@@ -1,0 +1,99 @@
+--- origsrc/qnfcd/CMakeLists.txt	2026-12-20 02:36:39.000000000 +0000
++++ src/qnfcd/CMakeLists.txt	2026-12-20 02:36:40.552952900 +0000
+@@ -24,13 +24,9 @@ pkg_check_modules( LIBNDEF ndef )
+ link_directories( ${LIBNDEF_LIBRARY_DIRS} )
+ include_directories( ${LIBNDEF_INCLUDE_DIRS} )  
+ 
+-# Qt4
+-find_package( Qt4 REQUIRED )
+-set(QT_DONT_USE_QTGUI true)
+-set(QT_USE_QTDBUS true)
+-
+-# Qt Includes
+-include(${QT_USE_FILE})
++# Qt5
++find_package( Qt5Core REQUIRED )
++find_package( Qt5DBus REQUIRED )
+ 
+ if(CMAKE_COMPILER_IS_GNU_CC)
+   # Use C99 standard
+--- origsrc/qnfcd/src/CMakeLists.txt	2026-12-20 02:36:39.000000000 +0000
++++ src/qnfcd/src/CMakeLists.txt	2026-12-20 02:36:40.553952600 +0000
+@@ -11,9 +11,9 @@ set(nfcd_SOURCES
+ )
+ 
+ # Generate D-Bus adaptor
+-qt4_add_dbus_adaptor(nfcd_SOURCES NfcDeviceManager.xml NfcDeviceManager.h NfcDeviceManager )
+-qt4_add_dbus_adaptor(nfcd_SOURCES NfcDevice.xml NfcDevice.h NfcDevice )
+-qt4_add_dbus_adaptor(nfcd_SOURCES NfcTarget.xml NfcTarget.h NfcTarget )
++qt5_add_dbus_adaptor(nfcd_SOURCES NfcDeviceManager.xml NfcDeviceManager.h NfcDeviceManager )
++qt5_add_dbus_adaptor(nfcd_SOURCES NfcDevice.xml NfcDevice.h NfcDevice )
++qt5_add_dbus_adaptor(nfcd_SOURCES NfcTarget.xml NfcTarget.h NfcTarget )
+ #qt4_add_dbus_adaptor(nfcd_SOURCES NfcForumManager.xml NfcForumManager.h NfcForumManager )
+ #qt4_add_dbus_adaptor(nfcd_SOURCES NfcForumTag.xml NfcForumTag.h NfcForumTag )
+ 
+@@ -25,16 +25,14 @@ set(nfcd_MOCABLE_HEADERS
+ #  NfcForumTag.h
+ )
+ 
+-# Qt Definitions
+-add_definitions(${QT_DEFINITIONS})
+-
+ # Additionnal definitions
+-qt4_wrap_cpp( nfcd_MOC_SOURCES ${nfcd_MOCABLE_HEADERS} )
++qt5_wrap_cpp( nfcd_MOC_SOURCES ${nfcd_MOCABLE_HEADERS} )
+ 
+ add_executable( nfcd ${nfcd_SOURCES} ${nfcd_MOC_SOURCES} )
+ 
+ target_link_libraries( nfcd
+-  ${QT_LIBRARIES}
++  Qt5::Core
++  Qt5::DBus
+   ${LIBNFC_LIBRARIES}
+   ${LIBFREEFARE_LIBRARIES}
+ )
+--- origsrc/qnfcd/src/NfcDevice.cpp	2026-12-20 02:36:39.000000000 +0000
++++ src/qnfcd/src/NfcDevice.cpp	2026-12-20 02:36:40.554946800 +0000
+@@ -153,7 +153,7 @@ NfcDevice::registerTarget(NfcTarget* tar
+ 
+   QDBusConnection connection = QDBusConnection::systemBus();
+   QString path = QString("/nfcd") + QString("/target_") 
+-		+ target->getUuid().toString().remove(QRegExp("[{}-]"));
++		+ target->getUuid().remove(QRegExp("[{}-]"));
+   if( connection.registerObject(path, target) ) {
+     qDebug() << "Target \"" << target->getUid() << "\" is D-Bus registred (" << path << ").";
+ 	 target->setPath(path);
+@@ -175,7 +175,7 @@ void NfcDevice::unregisterTarget(NfcTarg
+       NfcTarget* nfcTarget = targets.takeAt(i);
+       QDBusConnection connection = QDBusConnection::systemBus();
+       QString path = QString("/nfcd") + QString("/target_") 
+-        + nfcTarget->getUuid().toString().remove(QRegExp("[{}-]"));
++        + nfcTarget->getUuid().remove(QRegExp("[{}-]"));
+       connection.unregisterObject(path);
+ 
+       qDebug() << "Target \"" << uid << "\" is D-Bus unregistred (" << path << ").";
+--- origsrc/qnfcd/src/NfcTarget.cpp	2026-12-20 02:36:39.000000000 +0000
++++ src/qnfcd/src/NfcTarget.cpp	2026-12-20 02:36:40.555421600 +0000
+@@ -45,9 +45,9 @@ const QString NfcTarget::getUid()
+   return _uid;
+ }
+ 
+-const QUuid NfcTarget::getUuid()
++QString NfcTarget::getUuid()
+ {
+-  return _uuid;
++  return _uuid.toString();
+ }
+ 
+ const QString NfcTarget::getPath()
+--- origsrc/qnfcd/src/NfcTarget.h	2026-12-20 02:36:39.000000000 +0000
++++ src/qnfcd/src/NfcTarget.h	2026-12-20 02:36:40.556422400 +0000
+@@ -50,7 +50,7 @@ public:
+     ~NfcTarget();
+ 
+     /// getter for _uuid
+-    const QUuid getUuid();
++    QString getUuid();
+ 
+     /// getter for _path
+     const QString getPath();

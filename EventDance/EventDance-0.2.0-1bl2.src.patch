@@ -1,0 +1,686 @@
+--- origsrc/EventDance-0.2.0/evd/evd-poll.c	2017-12-11 19:51:55.000000000 +0000
++++ src/EventDance-0.2.0/evd/evd-poll.c	2026-12-20 09:03:39.001245900 +0000
+@@ -21,8 +21,9 @@
+  */
+ 
+ #include <errno.h>
++#include <fcntl.h>
++#include <poll.h>
+ #include <unistd.h>
+-#include <sys/epoll.h>
+ #include <gio/gio.h>
+ 
+ #include "evd-poll.h"
+@@ -41,15 +42,13 @@ G_DEFINE_TYPE (EvdPoll, evd_poll, G_TYPE
+ /* private data */
+ struct _EvdPollPrivate
+ {
+-  gint epoll_fd;
+   GThread *thread;
+   gboolean started;
+   guint max_fds;
+ 
+   GMainLoop *main_loop;
+ 
+-  struct epoll_event events[DEFAULT_MAX_FDS];
+-  gint nr_events;
++  GList *sessions;
+ 
+   gint interrupt_fds[2];
+ };
+@@ -62,6 +61,7 @@ struct _EvdPollSession
+   gint fd;
+   GIOCondition cond_in;
+   GIOCondition cond_out;
++  GIOCondition fired_cond;
+   GMainContext *main_context;
+   guint priority;
+   EvdPollCallback callback;
+@@ -71,21 +71,15 @@ struct _EvdPollSession
+ };
+ 
+ G_LOCK_DEFINE_STATIC (epoll_mutex);
+-G_LOCK_DEFINE_STATIC (interrupt_mutex);
+ 
+ static EvdPoll *evd_poll_default = NULL;
+ 
+-static void     evd_poll_class_init   (EvdPollClass *class);
+-static void     evd_poll_init         (EvdPoll *self);
+-static void     evd_poll_finalize     (GObject *obj);
+-
+-static void     evd_poll_stop         (EvdPoll *self);
+-
+-static gboolean evd_poll_epoll_ctl    (EvdPoll      *self,
+-                                       gint          fd,
+-                                       gint          op,
+-                                       GIOCondition  cond,
+-                                       gpointer      data);
++static void     evd_poll_class_init     (EvdPollClass *class);
++static void     evd_poll_init           (EvdPoll *self);
++static void     evd_poll_finalize       (GObject *obj);
++
++static void     evd_poll_stop           (EvdPoll *self);
++static gboolean evd_poll_interrupt_wait (EvdPoll *self);
+ 
+ static void
+ evd_poll_class_init (EvdPollClass *class)
+@@ -113,6 +107,9 @@ evd_poll_init (EvdPoll *self)
+   priv->max_fds = DEFAULT_MAX_FDS;
+ 
+   priv->main_loop = NULL;
++  priv->sessions = NULL;
++  priv->interrupt_fds[0] = -1;
++  priv->interrupt_fds[1] = -1;
+ }
+ 
+ static void
+@@ -176,124 +173,186 @@ evd_poll_session_unref (EvdPollSession *
+ static gboolean
+ evd_poll_callback_wrapper (gpointer user_data)
+ {
+-  EvdPollSession *session;
++  EvdPollSession *session = (EvdPollSession *) user_data;
++  EvdPoll *self = NULL;
+   GIOCondition cond_out = 0;
+   EvdPollCallback callback = NULL;
++  gpointer cb_user_data = NULL;
+ 
+   G_LOCK (epoll_mutex);
+ 
+-  session = (EvdPollSession *) user_data;
+-
+   session->src_id = 0;
+ 
+-  if (evd_poll_session_unref (session))
++  if (session->callback != NULL)
+     {
++      self = g_object_ref (session->self);
+       callback = session->callback;
+-
+       cond_out = session->cond_out;
+-
++      cb_user_data = session->user_data;
+       session->cond_out = 0;
+     }
+ 
+   G_UNLOCK (epoll_mutex);
+ 
+   if (callback != NULL)
+-    callback (session->self, cond_out, session->user_data);
++    callback (self, cond_out, cb_user_data);
++
++  G_LOCK (epoll_mutex);
++
++  if (session->callback != NULL && self != NULL &&
++      self->priv->started && session->fired_cond != 0)
++    {
++      struct pollfd pfd;
++
++      pfd.fd = session->fd;
++      pfd.events = POLLIN | POLLOUT;
++      pfd.revents = 0;
++
++      if (poll (&pfd, 1, 0) >= 0)
++        {
++          GIOCondition before = session->fired_cond;
++
++          if ((pfd.revents & (POLLIN | POLLPRI)) == 0)
++            session->fired_cond &= ~G_IO_IN;
++          if ((pfd.revents & POLLOUT) == 0)
++            session->fired_cond &= ~G_IO_OUT;
++
++          if (session->fired_cond != before)
++            evd_poll_interrupt_wait (self);
++        }
++    }
++
++  evd_poll_session_unref (session);
++
++  G_UNLOCK (epoll_mutex);
++
++  if (self != NULL)
++    g_object_unref (self);
+ 
+   return FALSE;
+ }
+ 
+-static gboolean
+-evd_poll_check_and_consume_interrupt_event (EvdPoll            *self,
+-                                            struct epoll_event  event)
++static void
++evd_poll_consume_interrupt (EvdPoll *self)
+ {
+-  if (* (gint *) event.data.ptr == self->priv->interrupt_fds[0])
+-    {
+-      static gchar buf[1024];
++  gchar buf[1024];
+ 
+-      /* self-pipe trick, here we just read long enough to guarantee that pipe
+-         is empty, and next call to write will edge-trigger a read event again */
+-      return read (self->priv->interrupt_fds[0], buf, 1024) > 0;
+-    }
+-  else
+-    {
+-      return FALSE;
+-    }
++  while (read (self->priv->interrupt_fds[0], buf, sizeof (buf)) > 0)
++    ;
+ }
+ 
+ static gboolean
+ evd_poll_dispatch (gpointer user_data)
+ {
+   EvdPoll *self = EVD_POLL (user_data);
+-  gint i;
+-  gint nfds;
++  struct pollfd *pfds;
++  EvdPollSession **sessions;
++  nfds_t max_nfds;
++  nfds_t idx = 0;
++  nfds_t i;
++  GList *l;
++  gint ret;
+   gboolean started;
+-  struct epoll_event *events;
+ 
+-  G_LOCK (interrupt_mutex);
+-  self->priv->nr_events = epoll_wait (self->priv->epoll_fd,
+-                                      self->priv->events,
+-                                      self->priv->max_fds,
+-                                      -1);
+-  G_UNLOCK (interrupt_mutex);
++  G_LOCK (epoll_mutex);
++
++  if (! self->priv->started)
++    {
++      G_UNLOCK (epoll_mutex);
++      return FALSE;
++    }
++
++  max_nfds = 1 + g_list_length (self->priv->sessions);
++  pfds = g_new (struct pollfd, max_nfds);
++  sessions = g_new (EvdPollSession *, max_nfds);
++
++  pfds[idx].fd = self->priv->interrupt_fds[0];
++  pfds[idx].events = POLLIN;
++  pfds[idx].revents = 0;
++  sessions[idx] = NULL;
++  idx++;
++
++  for (l = self->priv->sessions; l != NULL; l = l->next)
++    {
++      EvdPollSession *session = (EvdPollSession *) l->data;
++      GIOCondition watch = session->cond_in & ~session->fired_cond;
++      short events = 0;
++
++      if (session->src_id != 0 || watch == 0)
++        continue;
++
++      if (watch & G_IO_IN)
++        events |= POLLIN | POLLPRI;
++      if (watch & G_IO_OUT)
++        events |= POLLOUT;
++
++      if (events == 0)
++        continue;
++
++      pfds[idx].fd = session->fd;
++      pfds[idx].events = events;
++      pfds[idx].revents = 0;
++      evd_poll_session_ref (session);
++      sessions[idx] = session;
++      idx++;
++    }
++
++  G_UNLOCK (epoll_mutex);
++
++  ret = poll (pfds, idx, -1);
+ 
+   G_LOCK (epoll_mutex);
+ 
+-  events = self->priv->events;
+-  nfds = self->priv->nr_events;
++  if (ret > 0 && (pfds[0].revents & POLLIN) != 0)
++    evd_poll_consume_interrupt (self);
+ 
+   started = self->priv->started;
+ 
+-  if (started && nfds > 0)
+-    for (i=0; i < nfds; i++)
+-      {
+-        EvdPollSession *session;
+-        GIOCondition cond = 0;
++  for (i = 1; i < idx; i++)
++    {
++      EvdPollSession *session = sessions[i];
+ 
+-        session = (EvdPollSession *) events[i].data.ptr;
++      if (ret > 0 && started && session->callback != NULL && pfds[i].revents != 0)
++        {
++          GIOCondition cond = 0;
+ 
+-        if (session == NULL ||
+-            evd_poll_check_and_consume_interrupt_event (self, events[i]) ||
+-            ! evd_poll_session_unref (session))
+-          {
+-            continue;
+-          }
+-        else
+-          {
+-            evd_poll_session_ref (session);
+-          }
+-
+-        if ( (events[i].events & EPOLLIN) > 0 ||
+-             (events[i].events & EPOLLPRI) > 0)
+-          cond |= G_IO_IN;
+-
+-        if (events[i].events & EPOLLOUT)
+-          cond |= G_IO_OUT;
+-
+-        if ( (events[i].events & EPOLLHUP) > 0 ||
+-             (events[i].events & EPOLLRDHUP) > 0)
+-          cond |= G_IO_HUP;
+-
+-        if (events[i].events & EPOLLERR)
+-          cond |= G_IO_ERR;
+-
+-        session->cond_out |= cond;
+-
+-        if (session->src_id == 0)
+-          {
+-            evd_poll_session_ref (session);
+-            session->src_id = evd_timeout_add (session->main_context,
+-                                               0,
+-                                               session->priority,
+-                                               evd_poll_callback_wrapper,
+-                                               session);
+-          }
+-      }
++          if (pfds[i].revents & (POLLIN | POLLPRI))
++            cond |= G_IO_IN;
+ 
+-  self->priv->nr_events = 0;
++          if (pfds[i].revents & POLLOUT)
++            cond |= G_IO_OUT;
++
++          if (pfds[i].revents & POLLHUP)
++            cond |= G_IO_HUP;
++
++          if (pfds[i].revents & (POLLERR | POLLNVAL))
++            cond |= G_IO_ERR;
++
++          if (cond != 0)
++            {
++              session->cond_out |= cond;
++              session->fired_cond |= cond;
++
++              if (session->src_id == 0)
++                {
++                  evd_poll_session_ref (session);
++                  session->src_id = evd_timeout_add (session->main_context,
++                                                     0,
++                                                     session->priority,
++                                                     evd_poll_callback_wrapper,
++                                                     session);
++                }
++            }
++        }
++
++      evd_poll_session_unref (session);
++    }
+ 
+   G_UNLOCK (epoll_mutex);
+ 
++  g_free (pfds);
++  g_free (sessions);
++
+   return started;
+ }
+ 
+@@ -326,31 +385,41 @@ evd_poll_thread_loop (gpointer data)
+ }
+ 
+ static gboolean
+-evd_poll_start (EvdPoll *self, GError **error)
++evd_poll_set_nonblock (gint fd)
+ {
+-  self->priv->started = TRUE;
++  gint flags = fcntl (fd, F_GETFL, 0);
+ 
+-  if ( (self->priv->epoll_fd = epoll_create (DEFAULT_MAX_FDS)) == -1)
+-    {
+-      g_set_error_literal (error,
+-                           G_IO_ERROR,
+-                           G_IO_ERROR_FAILED,
+-                           "Failed to create epoll set");
++  if (flags == -1)
++    return FALSE;
+ 
+-      return FALSE;
+-    }
++  return fcntl (fd, F_SETFL, flags | O_NONBLOCK) != -1;
++}
++
++static gboolean
++evd_poll_start (EvdPoll *self, GError **error)
++{
++  self->priv->started = TRUE;
+ 
+   errno = 0;
+   if (pipe (self->priv->interrupt_fds) != 0 ||
+-      ! evd_poll_epoll_ctl (self,
+-                            self->priv->interrupt_fds[0],
+-                            EPOLL_CTL_ADD, G_IO_IN | G_IO_OUT,
+-                            &self->priv->interrupt_fds[0]))
++      ! evd_poll_set_nonblock (self->priv->interrupt_fds[0]) ||
++      ! evd_poll_set_nonblock (self->priv->interrupt_fds[1]))
+     {
+       g_set_error_literal (error,
+                            G_IO_ERROR,
+                            g_io_error_from_errno (errno),
+-                           "Failed to setup epoll's interrupt pipe");
++                           "Failed to setup poll's interrupt pipe");
++      if (self->priv->interrupt_fds[0] >= 0)
++        {
++          close (self->priv->interrupt_fds[0]);
++          self->priv->interrupt_fds[0] = -1;
++        }
++      if (self->priv->interrupt_fds[1] >= 0)
++        {
++          close (self->priv->interrupt_fds[1]);
++          self->priv->interrupt_fds[1] = -1;
++        }
++      self->priv->started = FALSE;
+       return FALSE;
+     }
+ 
+@@ -372,44 +441,14 @@ evd_poll_start (EvdPoll *self, GError **
+ }
+ 
+ static gboolean
+-evd_poll_epoll_ctl (EvdPoll      *self,
+-                    gint          fd,
+-                    gint          op,
+-                    GIOCondition  cond,
+-                    gpointer      data)
+-{
+-  gboolean result;
+-
+-  if (op == EPOLL_CTL_DEL)
+-    {
+-      result = epoll_ctl (self->priv->epoll_fd, EPOLL_CTL_DEL, fd, NULL) != -1;
+-    }
+-  else
+-    {
+-      struct epoll_event ev = { 0 };
+-
+-      ev.events = EPOLLET | EPOLLRDHUP;
+-
+-      if (cond & G_IO_IN)
+-        ev.events |= EPOLLIN | EPOLLPRI;
+-      if (cond & G_IO_OUT)
+-        ev.events |= EPOLLOUT;
+-
+-      ev.data.fd = fd;
+-      ev.data.ptr = (void *) data;
+-
+-      result = (epoll_ctl (self->priv->epoll_fd, op, fd, &ev) == 0);
+-    }
+-
+-  return result;
+-}
+-
+-static gboolean
+-evd_poll_interrupt_epoll_wait (EvdPoll *self)
++evd_poll_interrupt_wait (EvdPoll *self)
+ {
+   const gchar *buf = " ";
+ 
+-  /* self-pipe trick, here we write to pipe to wake up epoll_wait */
++  if (self->priv->interrupt_fds[1] < 0)
++    return FALSE;
++
++  /* self-pipe trick, here we write to pipe to wake up poll() */
+   return write (self->priv->interrupt_fds[1], buf, 1) > 0;
+ }
+ 
+@@ -420,7 +459,7 @@ evd_poll_stop (EvdPoll *self)
+ 
+   self->priv->started = FALSE;
+ 
+-  evd_poll_interrupt_epoll_wait (self);
++  evd_poll_interrupt_wait (self);
+ 
+   if (self->priv->main_loop != NULL)
+     g_main_loop_quit (self->priv->main_loop);
+@@ -433,11 +472,17 @@ evd_poll_stop (EvdPoll *self)
+       self->priv->thread = NULL;
+     }
+ 
+-  close (self->priv->epoll_fd);
+-  self->priv->epoll_fd = 0;
++  if (self->priv->interrupt_fds[0] >= 0)
++    {
++      close (self->priv->interrupt_fds[0]);
++      self->priv->interrupt_fds[0] = -1;
++    }
+ 
+-  close (self->priv->interrupt_fds[0]);
+-  close (self->priv->interrupt_fds[1]);
++  if (self->priv->interrupt_fds[1] >= 0)
++    {
++      close (self->priv->interrupt_fds[1]);
++      self->priv->interrupt_fds[1] = -1;
++    }
+ }
+ 
+ /* public methods */
+@@ -497,7 +542,10 @@ evd_poll_add (EvdPoll          *self,
+ 
+   if (! self->priv->started)
+     if (! evd_poll_start (self, error))
+-      return NULL;
++      {
++        G_UNLOCK (epoll_mutex);
++        return NULL;
++      }
+ 
+   session = g_slice_new0 (EvdPollSession);
+   session->ref_count = 1;
+@@ -506,6 +554,7 @@ evd_poll_add (EvdPoll          *self,
+   session->fd = fd;
+   session->cond_in = condition;
+   session->cond_out = 0;
++  session->fired_cond = 0;
+ 
+   session->main_context = g_main_context_get_thread_default ();
+   if (session->main_context == NULL)
+@@ -518,24 +567,10 @@ evd_poll_add (EvdPoll          *self,
+   session->user_data_free_func = user_data_free_func;
+   session->src_id = 0;
+ 
+-  if (! evd_poll_epoll_ctl (self,
+-                            fd,
+-                            EPOLL_CTL_ADD,
+-                            condition,
+-                            session))
+-    {
+-      g_set_error_literal (error,
+-                           G_IO_ERROR,
+-                           G_IO_ERROR_FAILED,
+-                           "Failed to add file descriptor to epoll set");
++  self->priv->sessions = g_list_prepend (self->priv->sessions, session);
++  evd_poll_session_ref (session);
+ 
+-      evd_poll_session_unref (session);
+-      session = NULL;
+-    }
+-  else
+-    {
+-      evd_poll_session_ref (session);
+-    }
++  evd_poll_interrupt_wait (self);
+ 
+   G_UNLOCK (epoll_mutex);
+ 
+@@ -549,33 +584,20 @@ evd_poll_mod (EvdPoll         *self,
+               guint            priority,
+               GError         **error)
+ {
+-  gboolean result = TRUE;
+-
+   g_return_val_if_fail (EVD_IS_POLL (self), FALSE);
+   g_return_val_if_fail (session != NULL, FALSE);
+ 
+   G_LOCK (epoll_mutex);
+ 
+   session->priority = priority;
++  session->cond_in = condition;
++  session->fired_cond = 0;
+ 
+-  if (session->cond_in != condition)
+-    {
+-      session->cond_in = condition;
+-
+-      if (! evd_poll_epoll_ctl (self, session->fd, EPOLL_CTL_MOD, condition, session))
+-        {
+-          g_set_error_literal (error,
+-                               G_IO_ERROR,
+-                               G_IO_ERROR_FAILED,
+-                               "Failed to modify watched conditions in epoll set");
+-
+-          result = FALSE;
+-        }
+-    }
++  evd_poll_interrupt_wait (self);
+ 
+   G_UNLOCK (epoll_mutex);
+ 
+-  return result;
++  return TRUE;
+ }
+ 
+ gboolean
+@@ -583,25 +605,11 @@ evd_poll_del (EvdPoll         *self,
+               EvdPollSession  *session,
+               GError         **error)
+ {
+-  gboolean result;
+-  gint i;
+-
+   g_return_val_if_fail (EVD_IS_POLL (self), FALSE);
+   g_return_val_if_fail (session != NULL, FALSE);
+ 
+   G_LOCK (epoll_mutex);
+ 
+-  if (! G_TRYLOCK (interrupt_mutex))
+-    {
+-      evd_poll_interrupt_epoll_wait (self);
+-
+-      G_LOCK (interrupt_mutex);
+-    }
+-
+-  for (i = 0; i < self->priv->nr_events; i++)
+-    if (self->priv->events[i].data.ptr == session)
+-      self->priv->events[i].data.ptr = NULL;
+-
+   if (session->src_id != 0)
+     {
+       g_source_remove (session->src_id);
+@@ -610,25 +618,13 @@ evd_poll_del (EvdPoll         *self,
+     }
+   session->callback = NULL;
+ 
+-  if (evd_poll_epoll_ctl (self, session->fd, EPOLL_CTL_DEL, 0, NULL))
+-    {
+-      evd_poll_session_unref (session);
+-      result = TRUE;
+-    }
+-  else
+-    {
+-      g_set_error_literal (error,
+-                           G_IO_ERROR,
+-                           G_IO_ERROR_FAILED,
+-                           "Failed to delete file descriptor from epoll set");
+-
+-      result = FALSE;
+-    }
++  self->priv->sessions = g_list_remove (self->priv->sessions, session);
++  evd_poll_interrupt_wait (self);
+ 
+   evd_poll_session_unref (session);
++  evd_poll_session_unref (session);
+ 
+-  G_UNLOCK (interrupt_mutex);
+   G_UNLOCK (epoll_mutex);
+ 
+-  return result;
++  return TRUE;
+ }
+--- origsrc/EventDance-0.2.0/evd/evd-socket.c	2017-12-11 19:51:55.000000000 +0000
++++ src/EventDance-0.2.0/evd/evd-socket.c	2026-12-20 09:03:39.003259500 +0000
+@@ -1285,6 +1285,13 @@ evd_socket_watch_condition (EvdSocket *s
+     {
+       self->priv->cond = ~cond;
+ 
++      if (self->priv->poll_session != NULL)
++        return evd_poll_mod (self->priv->poll,
++                             self->priv->poll_session,
++                             G_IO_IN | G_IO_OUT,
++                             self->priv->actual_priority,
++                             error);
++
+       return TRUE;
+     }
+   else
+--- origsrc/EventDance-0.2.0/examples/dbus-bridge.c	2017-12-11 19:51:55.000000000 +0000
++++ src/EventDance-0.2.0/examples/dbus-bridge.c	2026-12-20 09:03:39.003259500 +0000
+@@ -10,6 +10,7 @@
+  */
+ 
+ #include <evd.h>
++#include <evd-dbus-agent.h>
+ 
+ #define LISTEN_PORT 8080
+ #define DBUS_ADDR "alias:abstract=/org/eventdance/lib/examples/dbus-bridge"
+--- origsrc/EventDance-0.2.0/tests/test-all.c	2017-12-11 19:51:55.000000000 +0000
++++ src/EventDance-0.2.0/tests/test-all.c	2026-12-20 09:03:39.005273000 +0000
+@@ -82,7 +82,7 @@ main (gint argc, gchar *argv[])
+   gchar *current_dir;
+   gchar *test_dir;
+   const gchar *name;
+-  gboolean abort = FALSE;
++  gboolean do_abort = FALSE;
+ 
+   gchar *filename;
+   GError *error = NULL;
+@@ -107,7 +107,7 @@ main (gint argc, gchar *argv[])
+   dir = g_dir_open (test_dir, 0, NULL);
+   g_assert (dir != NULL);
+ 
+-  while ( (! abort) && (name = g_dir_read_name (dir)) != NULL)
++  while ( (! do_abort) && (name = g_dir_read_name (dir)) != NULL)
+     {
+       if (g_str_has_prefix (name, "test-all"))
+         continue;
+@@ -121,7 +121,7 @@ main (gint argc, gchar *argv[])
+               /* TODO: decide whether to abort running tests when one fails */
+ 
+               g_error ("%s", error->message);
+-              abort = TRUE;
++              do_abort = TRUE;
+ 
+               g_error_free (error);
+               error = NULL;
+--- origsrc/EventDance-0.2.0/tests/test-dbus-bridge.c	2017-12-11 19:51:55.000000000 +0000
++++ src/EventDance-0.2.0/tests/test-dbus-bridge.c	2026-12-20 09:03:39.005273000 +0000
+@@ -38,7 +38,8 @@ static const gchar *self_name;
+ 
+ static GOptionEntry entries[] =
+ {
+-  { "run-test", 'r', 0, G_OPTION_ARG_INT, &test_index, "Only run specified test case", NULL }
++  { "run-test", 'r', 0, G_OPTION_ARG_INT, &test_index, "Only run specified test case", NULL },
++  { NULL }
+ };
+ 
+ typedef struct

@@ -9,10 +9,18 @@ LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libepoll-devel libglib2.0-devel libgnutls-devel libjson-glib1.0-devel libsoup2.4-devel libuuid-devel"
+BUILD_REQUIRES="
+	dbus
+	gobject-introspection
+	gtk-doc
+	libglib2.0-devel
+	libgnutls-devel
+	libjson-glib1.0-devel
+	libsoup2.4-devel
+	libuuid-devel
+"
 
-export CPPFLAGS="${CPPFLAGS} -DEPOLLPRI=0 -DEPOLLHUP=0 -DEPOLLRDHUP=0"
-export LIBS="-lepoll"
+CFLAGS="${CFLAGS} -std=gnu17"
 
 PKG_NAMES="
 	EventDance

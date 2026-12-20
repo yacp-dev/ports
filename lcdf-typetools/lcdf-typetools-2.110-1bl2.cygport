@@ -1,0 +1,25 @@
+HOMEPAGE="https://github.com/kohler/${PN}"
+SRC_URI="https://github.com/kohler/${PN}/archive/v${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Tools for OpenType, multiple-master, and Type 1 fonts"
+DESCRIPTION="LCDF Typetools comprises several programs for manipulating
+PostScript Type 1, Type 1 Multiple Master, OpenType, and TrueType fonts."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libkpathsea-devel
+"
+
+src_test() {
+	cd "${B}"
+	local prog
+	for prog in cfftot1 mmafm mmpfb otfinfo otftotfm \
+		t1dotlessj t1lint t1rawafm t1reencode t1testpage ttftotype42
+	do
+		verbose "./${prog}/${prog}.exe" --version || error "${prog} --version failed"
+	done
+}

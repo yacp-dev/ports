@@ -1,0 +1,59 @@
+HOMEPAGE="https://github.com/droe/${PN}"
+SRC_URI="https://github.com/droe/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/fc0df4819cf65619f4df3d4f8b76945c44c37abd/net-analyzer/${PN}/files/${P}-openssl3.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/7bb7ed201f33e94137d7e032f4627158141411a4/net-analyzer/${PN}/files/${P}-libnet-pkgconfig.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/7bb7ed201f33e94137d7e032f4627158141411a4/net-analyzer/${PN}/files/${P}-libcrypto-pkgconfig.patch
+"
+
+CATEGORY="Security"
+SUMMARY="Transparent SSL/TLS interception"
+DESCRIPTION="SSLsplit is a tool for man-in-the-middle attacks against SSL/TLS
+encrypted network connections. Connections are transparently intercepted through
+a network address translation engine and redirected to SSLsplit. SSLsplit
+terminates SSL/TLS and initiates a new SSL/TLS connection to the original
+destination address, while logging all data transmitted. SSLsplit is intended
+to be useful for network forensics and penetration testing."
+
+LICENSE="BSD-2-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	check
+	libevent-devel
+	libssl-devel
+	openssl
+"
+
+MAKEOPTS+=" PKGCONFIG=/usr/bin/pkg-config"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	(
+		if [ ! -e /etc/resolv.conf ]; then
+			printf 'nameserver 127.0.0.1\n' > /etc/resolv.conf
+			trap 'rm -f /etc/resolv.conf' EXIT
+		fi
+		cd ${B}
+		cygmake test
+	)
+}
+
+DOCS="
+	*.md
+	LICENSE*
+"
+
+src_install()
+{
+	cd ${B}
+	cyginstall PREFIX=/usr SYSCONFDIR=/etc
+}

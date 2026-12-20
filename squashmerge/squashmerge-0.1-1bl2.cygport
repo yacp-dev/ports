@@ -9,11 +9,22 @@ LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="liblz4-devel liblzo2-devel"
+BUILD_REQUIRES="
+	liblz4-devel
+	liblzo2-devel
+"
 
 REQUIRES="xdelta3"
 
 DOCS="
 	FORMAT
 "
+
+src_test() {
+	cd ${B}
+	local out rc=0
+	out=$(verbose ./squashmerge.exe 2>&1) || rc=$?
+	echo "${out}"
+	[ "${rc}" -eq 1 ] && [[ "${out}" == *Usage:*\<source\>*\<patch\>*\<target\>* ]]
+}
 

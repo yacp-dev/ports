@@ -1,0 +1,49 @@
+PYTHON_WHEEL_VERSIONS="3.12"
+inherit python-wheel
+
+CATEGORY="Python"
+SUMMARY="Powerful data structures for data analysis, time series, and statistics"
+DESCRIPTION="pandas is a Python package that provides fast, flexible, and
+expressive data structures designed to make working with 'relational' or
+'labeled' data both easy and intuitive. It aims to be the fundamental high-level
+building block for doing practical, real world data analysis in Python.
+Additionally, it has the broader goal of becoming the most powerful and flexible
+open source data analysis / manipulation tool available in any language. It is
+already well on its way towards this goal."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gcc-g++
+	meson
+	ninja
+	python3-devel
+	python312-cython
+	python312-meson-python
+	python312-numpy
+	python312-pip
+	python312-versioneer
+	python312-wheel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+RESTRICT="debuginfo"
+
+src_install()
+{
+    cd ${B}
+    python_wheel_install
+
+    local f
+    for f in $(find ${D}/usr/lib/python3.12/site-packages/pandas -name '*.dll.a'); do
+        verbose rm -f "${f}"
+    done
+
+    insinto /usr/share/doc/Cygwin
+    newins ${C}/README ${PN}.README
+}
+
+python312_pandas_CONTENTS+=" usr/share/doc/Cygwin"
+PKG_NAMES=${PKG_NAMES//python3-pandas/}

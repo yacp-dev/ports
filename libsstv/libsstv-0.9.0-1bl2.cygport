@@ -9,7 +9,11 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libMagick-devel libsndfile-devel"
+BUILD_REQUIRES="
+	libMagick-devel
+	libsndfile-devel
+	pkg-config
+"
 
 inherit cmake
 
@@ -40,3 +44,8 @@ libsstv_devel_CONTENTS="
 libsstv_SUMMARY="${SUMMARY} (utilities)"
 libsstv0_SUMMARY="${SUMMARY} (runtime)"
 libsstv_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	PATH="${B}:${PATH}" verbose ./sstv-encode.exe --help
+}

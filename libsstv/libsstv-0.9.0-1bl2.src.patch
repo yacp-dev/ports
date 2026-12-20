@@ -1,5 +1,5 @@
---- origsrc/libsstv-0.9.0/CMakeLists.txt	2023-08-27 18:57:00.000000000 +0900
-+++ src/libsstv-0.9.0/CMakeLists.txt	2023-09-28 09:28:21.992850400 +0900
+--- origsrc/libsstv-0.9.0/CMakeLists.txt	2023-08-27 09:57:00.000000000 +0000
++++ src/libsstv-0.9.0/CMakeLists.txt	2026-12-20 08:43:44.958294400 +0000
 @@ -21,9 +21,6 @@ option (BUILD_TOOLS "build sstv-encode a
  # Directory setup
  set(SRC_DIR "${PROJECT_SOURCE_DIR}/src")
@@ -10,7 +10,7 @@
  
  # Configuration file
  configure_file (
-@@ -44,18 +41,16 @@ set (ENCODE_TOOL_SOURCES
+@@ -44,30 +41,45 @@ set (ENCODE_TOOL_SOURCES
  
  # Library (C compiler)
  add_library (${PROJECT_NAME}_shared SHARED ${LIB_SOURCES})
@@ -33,30 +33,36 @@
  
  # Tools (C++ compiler)
  if (BUILD_TOOLS)
-@@ -69,5 +64,12 @@ if (BUILD_TOOLS)
+     # Dependencies
+     find_library(SNDFILE sndfile)
+-    find_package(ImageMagick COMPONENTS Magick++)
++    find_package(PkgConfig REQUIRED)
++    pkg_check_modules(MAGICKPP REQUIRED IMPORTED_TARGET Magick++)
+ 
+     # Target
+     add_executable (${PROJECT_NAME}-encode ${ENCODE_TOOL_SOURCES})
+     set_property (TARGET ${PROJECT_NAME}-encode PROPERTY LINKER_LANGUAGE CXX)
      set_property (TARGET ${PROJECT_NAME}-encode PROPERTY CXX_STANDARD 17)
-     target_include_directories(${PROJECT_NAME}-encode PUBLIC "${SRC_DIR}/tools" PUBLIC "${INCLUDE_DIR}" PUBLIC "${ImageMagick_INCLUDE_DIRS}")
-     target_link_libraries (${PROJECT_NAME}-encode ${PROJECT_NAME}_shared ${SNDFILE} ${ImageMagick_LIBRARIES})
+-    target_include_directories(${PROJECT_NAME}-encode PUBLIC "${SRC_DIR}/tools" PUBLIC "${INCLUDE_DIR}" PUBLIC "${ImageMagick_INCLUDE_DIRS}")
+-    target_link_libraries (${PROJECT_NAME}-encode ${PROJECT_NAME}_shared ${SNDFILE} ${ImageMagick_LIBRARIES})
 -    install (TARGETS ${PROJECT_NAME}-encode)
++    target_include_directories(${PROJECT_NAME}-encode PUBLIC "${SRC_DIR}/tools" PUBLIC "${INCLUDE_DIR}")
++    target_link_libraries (${PROJECT_NAME}-encode ${PROJECT_NAME}_shared ${SNDFILE} PkgConfig::MAGICKPP)
 +    install (TARGETS ${PROJECT_NAME}-encode RUNTIME DESTINATION bin)
  endif (BUILD_TOOLS)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libsstv.pc.in ${CMAKE_BINARY_DIR}/libsstv.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libsstv.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libsstv-0.9.0/libsstv.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libsstv-0.9.0/libsstv.pc.in	2023-09-28 09:29:01.680538000 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libsstv.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libsstv
 +Description: SSTV encoder/decoder C library
-+Version: @VERSION_MAJOR@.@VERSION_MINOR@.@VERSION_PATCH@
-+Libs: -L${libdir} -lsstv
-+Cflags: -I${includedir}
++Version: ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}
++Libs: -L\${libdir} -lsstv
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libsstv.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

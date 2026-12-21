@@ -1,0 +1,45 @@
+HOMEPAGE="https://gitea.nouspiro.space/nou/libXISF"
+SRC_URI="https://gitea.nouspiro.space/nou/libXISF/archive/v${PV}.tar.gz"
+SRC_DIR="libxisf"
+
+CATEGORY="Libs"
+SUMMARY="Library to load and write XISF format from PixInsight"
+DESCRIPTION="LibXISF is a C++ library that can read and write XISF files
+produced by PixInsight. It implements the XISF 1.0 specification."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	liblz4-devel
+	libpugixml-devel
+	libzstd-devel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DUSE_BUNDLED_LIBS:BOOL=OFF
+"
+
+PKG_NAMES="
+	libXISF
+	libXISF0
+	libXISF-devel
+"
+libXISF_CONTENTS="
+	usr/share
+"
+libXISF0_CONTENTS="
+	usr/bin/cygXISF-0.dll
+"
+libXISF_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libXISF_SUMMARY="${SUMMARY} (licensing & readmes)"
+libXISF0_SUMMARY="${SUMMARY} (runtime)"
+libXISF_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,66 @@
+HOMEPAGE="https://github.com/awslabs/${PN}"
+SRC_URI="https://github.com/awslabs/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Foreign function interface (FFI) for the AWS Common Runtime (CRT) libraries"
+DESCRIPTION="Foreign function interface (FFI) for the AWS Common Runtime (CRT)
+libraries."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libaws-c-auth-devel
+	libaws-c-cal-devel
+	libaws-c-common-devel
+	libaws-c-compression-devel
+	libaws-c-event-stream-devel
+	libaws-c-http-devel
+	libaws-c-io-devel
+	libaws-c-sdkutils-devel
+	libaws-checksums-devel
+	libs2n-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_DEPS:BOOL=OFF
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_MODULE_PATH:PATH=/usr/lib/cmake/s2n
+	-DCMAKE_PREFIX_PATH:PATH=/usr
+	-DSOVERSION:STRING=${PV[1]}
+	-DVERSION:STRING=${PV}
+"
+
+PKG_NAMES="
+	aws-crt-ffi
+	libaws-crt-ffi0
+	libaws-crt-ffi-devel
+"
+aws_crt_ffi_CONTENTS="
+	usr/share
+"
+libaws_crt_ffi0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libaws_crt_ffi_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+aws_crt_ffi_SUMMARY="${SUMMARY} (licensing & readmes)"
+libaws_crt_ffi0_SUMMARY="${SUMMARY} (runtime)"
+libaws_crt_ffi_devel_SUMMARY="${SUMMARY} (development)"
+libaws_crt_ffi_devel_REQUIRES="
+	libaws-c-auth-devel
+	libaws-c-cal-devel
+	libaws-c-common-devel
+	libaws-c-compression-devel
+	libaws-c-event-stream-devel
+	libaws-c-http-devel
+	libaws-c-io-devel
+	libaws-c-sdkutils-devel
+	libaws-checksums-devel
+	libs2n-devel
+"

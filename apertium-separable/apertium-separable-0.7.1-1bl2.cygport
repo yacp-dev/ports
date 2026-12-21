@@ -1,0 +1,27 @@
+HOMEPAGE="https://github.com/apertium/${PN}"
+SRC_URI="https://github.com/apertium/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Text"
+SUMMARY="Module for reordering separable/discontiguous multiwords"
+DESCRIPTION="Lttoolbox provides a module for reordering separable/discontiguous
+multiwords and processing them in the pipeline. Multiwords are manually written
+in an additional xml-format dictionary."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	utf8cpp-devel
+	libicu-devel
+	liblttoolbox-devel
+	python3
+"
+
+src_test()
+{
+	cd ${B}
+	rm -rf ${B}/tests
+	cp -r ${S}/tests ${B}/tests
+	PATH=${B}/src:${PATH} verbose python3 ${B}/tests/run_tests.py
+}

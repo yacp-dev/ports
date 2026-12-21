@@ -1,0 +1,35 @@
+--- origsrc/apertium-separable-0.7.1/configure.ac	2024-03-01 19:33:28.000000000 +0000
++++ src/apertium-separable-0.7.1/configure.ac	2026-12-21 04:15:15.964363800 +0000
+@@ -1,6 +1,5 @@
+ AC_PREREQ(2.61)
+ 
+-m4_define([required_libxml_version], [2.6.17])
+ m4_define([required_lttoolbox_version], [3.7.8])
+ 
+ AC_INIT([apertium-separable], [0.7.1], [apertium-stuff@lists.sourceforge.net])
+@@ -27,11 +26,6 @@ PKG_CHECK_MODULES([LTTOOLBOX], [lttoolbo
+ AC_SUBST(LTTOOLBOX_CFLAGS)
+ AC_SUBST(LTTOOLBOX_LIBS)
+ 
+-PKG_CHECK_MODULES([LIBXML], [libxml-2.0 >= required_libxml_version])
+-
+-AC_SUBST(LIBXML_CFLAGS)
+-AC_SUBST(LIBXML_LIBS)
+-
+ PKG_CHECK_MODULES([ICU], [icu-i18n, icu-io, icu-uc])
+ 
+ AC_CHECK_HEADER([utf8cpp/utf8.h], [CPPFLAGS="-I/usr/include/utf8cpp/ $CPPFLAGS"], [
+@@ -41,11 +35,8 @@ AC_CHECK_HEADER([utf8cpp/utf8.h], [CPPFL
+ AC_SUBST(ICU_CFLAGS)
+ AC_SUBST(ICU_LIBS)
+ 
+-# Checks for libraries.
+-AC_CHECK_LIB(xml2, xmlReaderForFile)
+-
+-CPPFLAGS="$CPPFLAGS $CFLAGS $LTTOOLBOX_CFLAGS $LIBXML_CFLAGS $ICU_CFLAGS"
+-LIBS="$LIBS $LTTOOLBOX_LIBS $LIBXML_LIBS $ICU_LIBS"
++CPPFLAGS="$CPPFLAGS $CFLAGS $LTTOOLBOX_CFLAGS $ICU_CFLAGS"
++LIBS="$LIBS $LTTOOLBOX_LIBS $ICU_LIBS"
+ 
+ # Checks for highest supported C++ standard
+ AC_LANG(C++)

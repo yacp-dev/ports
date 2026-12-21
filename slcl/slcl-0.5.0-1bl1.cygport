@@ -1,0 +1,39 @@
+HOMEPAGE="https://gitea.privatedns.org/xavi/slcl/"
+SRC_URI="
+	https://gitea.privatedns.org/xavi/slcl/snapshot/${P}.tar.gz
+	Finddynstr.cmake
+"
+
+CATEGORY="Web"
+SUMMARY="Small and lightweight cloud storage written in C99 and POSIX.1-2008"
+DESCRIPTION="slcl is a simple and lightweight implementation of a web file
+server, commonly known as cloud storage or simply cloud, written in C99 plus
+POSIX.1-2008 extensions."
+
+LICENSE="AGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: AGPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	cmake
+	libcjson-devel
+	libdynstr-devel
+	libfdzipstream-devel
+	libsodium-devel
+	libweb-devel
+	ninja
+	pkg-config
+	zlib-devel
+"
+
+inherit cmake
+
+src_prepare()
+{
+	cd ${S}
+	verbose cp ${origsrcdir}/Finddynstr.cmake cmake/
+}
+
+DOCS="
+	README.md
+"

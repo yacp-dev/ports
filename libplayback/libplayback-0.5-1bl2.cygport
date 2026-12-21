@@ -1,0 +1,72 @@
+HOMEPAGE="https://github.com/maemo-leste/${PN}"
+SRC_URI="https://github.com/maemo-leste/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Playback management client API"
+DESCRIPTION="libplayback is a client API that allows an application to declare
+its playback state."
+
+LICENSE="LGPL-2.1-only"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-only"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libdbus1-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake LDFLAGS=-no-undefined
+}
+
+src_test()
+{
+	cat <<-'EOF' > "${T}/smoke_test.c"
+	#include <stdio.h>
+	#include <string.h>
+	#include <libplayback/playback.h>
+
+	int main(void)
+	{
+		if (pb_string_to_state("Play") != PB_STATE_PLAY)
+			return 1;
+		if (strcmp(pb_state_to_string(PB_STATE_PLAY), "Play") != 0)
+			return 2;
+		if (pb_string_to_class("Media") != PB_CLASS_MEDIA)
+			return 3;
+		if (strcmp(pb_class_to_string(PB_CLASS_MEDIA), "Media") != 0)
+			return 4;
+		puts("smoke test ok");
+		return 0;
+	}
+	EOF
+	${CC:-gcc} ${CFLAGS} $(pkg-config --cflags dbus-1) -I"${S}/include" \
+		"${T}/smoke_test.c" -L"${B}/.libs" -lplayback-1 -o "${T}/smoke_test.exe" || error "smoke test compile failed"
+	PATH="${B}/.libs:${PATH}" verbose "${T}/smoke_test.exe" || error "smoke test failed"
+}
+
+PKG_IGNORE="
+	usr/lib/libplayback-1.a
+"
+
+PKG_NAMES="
+	libplayback
+	libplayback1_0
+	libplayback1-devel
+"
+libplayback_CONTENTS="
+	usr/share
+"
+libplayback1_0_CONTENTS="
+	usr/bin/cygplayback-1-0.dll
+"
+libplayback1_devel_CONTENTS="
+	usr/include
+	usr/lib/lib*.dll.a
+	usr/lib/pkgconfig
+"
+libplayback_SUMMARY="${SUMMARY} (licensing & readmes)"
+libplayback1_0_SUMMARY="${SUMMARY} (runtime)"
+libplayback1_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,77 @@
+HOMEPAGE="https://www.asterisk.org/"
+SRC_URI="
+	https://downloads.asterisk.org/pub/telephony/${PN}/${P}.tar.gz
+	CMakeLists.txt
+"
+PATCH_URI="
+	https://sources.debian.org/data/main/libs/libss7/2.0.1-2/debian/patches/0002-fix-time_t-sprintf-format-mismatch.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Implementation of Signaling System 7 (SS7)"
+DESCRIPTION="Libss7 is a userspace library that is used for providing SS7
+protocol services to applications.  It has a working MTP2, MTP3, and ISUP for
+ITU and ANSI style SS7, however it was written in a manner that will easily
+allow support for other various national specific variants in the future. For a
+working reference implementation, see the various link test programs, as well
+as the Asterisk Open Source PBX."
+
+LICENSE="GPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-only"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+DOCS="
+	${P}-summary.txt
+	NEWS-*
+"
+HTMLDOCS="
+	${P}-summary.html
+"
+
+src_test()
+{
+	cd ${B}
+	cat > smoke.c <<-'EOF'
+		#include <assert.h>
+		#include <string.h>
+		#include "libss7.h"
+
+		int main(void)
+		{
+			struct ss7 *ss7;
+
+			assert(strcmp(ss7_get_version(), VERSION) == 0);
+			ss7 = ss7_new(SS7_ITU);
+			assert(ss7 != NULL);
+			ss7_destroy(ss7);
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -DVERSION=\"${PV}\" -I${S} smoke.c -o smoke.exe -L${B} -lss7 ${LDFLAGS} || error "cannot link smoke.c"
+	PATH=${B}:${PATH} verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}_2
+	${PN}-devel
+"
+libss7_CONTENTS="
+	usr/share
+"
+libss7_2_CONTENTS="
+	usr/bin/cygss7-2.dll
+"
+libss7_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libss7_SUMMARY="${SUMMARY} (licensing & readmes)"
+libss7_2_SUMMARY="${SUMMARY} (runtime)"
+libss7_devel_SUMMARY="${SUMMARY} (development)"

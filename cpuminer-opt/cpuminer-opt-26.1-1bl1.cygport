@@ -1,0 +1,27 @@
+HOMEPAGE="https://github.com/JayDDee/${PN}"
+SRC_URI="https://github.com/JayDDee/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Security"
+SUMMARY="Optimized multi-algorithm CPU miner"
+DESCRIPTION="cpuminer-opt is a fork of cpuminer-multi by TPruvot with
+optimizations imported from other miners and additional optimizations by Jay D
+Dee."
+
+LICENSE="GPL-2.0-or-later AND BSD-2-Clause AND BSD-4-Clause AND CC0-1.0 AND ISC AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND BSD-2-Clause AND BSD-4-Clause AND CC0-1.0 AND ISC AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libcurl-devel
+	libgmp-devel
+	libjansson-devel
+	zlib-devel
+"
+
+CYGCONF_ARGS="--with-curl=/usr"
+
+src_test()
+{
+	cd ${B}
+	verbose ./cpuminer.exe --version
+}

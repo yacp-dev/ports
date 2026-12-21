@@ -1,0 +1,39 @@
+HOMEPAGE="https://www.over-yonder.net/~fullermd/projects/${PN}"
+SRC_URI="
+	https://www.over-yonder.net/~fullermd/projects/${PN}/${P}.tar.xz
+	CMakeLists.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="Library to handle manipulating CIDR netblocks in IPv4 and IPv6"
+DESCRIPTION="libcidr is a library to handle manipulating CIDR netblocks in IPv4
+and IPv6 in a host of ways. It is useful for parsing textual representations of
+addresses and blocks, comparing blocks in various ways, and outputting them in
+different formats."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libcidr_CONTENTS="
+	usr/bin/cidrcalc.exe
+	usr/share/doc
+"
+libcidr0_CONTENTS="
+	usr/bin/cygcidr-0.dll
+"
+libcidr_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man3
+"
+libcidr_SUMMARY="${SUMMARY} (utilities & documentation)"
+libcidr0_SUMMARY="${SUMMARY} (runtime)"
+libcidr_devel_SUMMARY="${SUMMARY} (development)"

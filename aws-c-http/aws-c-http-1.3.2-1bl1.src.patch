@@ -1,0 +1,109 @@
+--- origsrc/aws-c-http-1.3.2/CMakeLists.txt	2026-12-11 21:29:59.000000000 +0000
++++ src/aws-c-http-1.3.2/CMakeLists.txt	2026-12-21 02:16:28.000886300 +0000
+@@ -81,7 +81,7 @@ else()
+ endif()
+ 
+ install(EXPORT "${PROJECT_NAME}-targets"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/${TARGET_DIR}/"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         NAMESPACE AWS::
+         COMPONENT Development)
+ 
+@@ -90,7 +90,7 @@ configure_file("cmake/${PROJECT_NAME}-co
+         @ONLY)
+ 
+ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         COMPONENT Development)
+ 
+ include(CTest)
+@@ -101,3 +101,18 @@ if (NOT BYO_CRYPTO AND BUILD_TESTING)
+         add_subdirectory(bin/h2benchmark)
+     endif()
+ endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/aws-c-http.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: aws-c-http
++Description: C99 implementation of the HTTP/1.1 and HTTP/2 specifications
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -laws-c-http
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/aws-c-http.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/aws-c-http-1.3.2/cmake/aws-c-http-config.cmake	2026-12-11 21:29:59.000000000 +0000
++++ src/aws-c-http-1.3.2/cmake/aws-c-http-config.cmake	2026-12-21 02:16:28.000886300 +0000
+@@ -3,21 +3,4 @@ include(CMakeFindDependencyMacro)
+ find_dependency(aws-c-io)
+ find_dependency(aws-c-compression)
+ 
+-macro(aws_load_targets type)
+-    include(${CMAKE_CURRENT_LIST_DIR}/${type}/@PROJECT_NAME@-targets.cmake)
+-endmacro()
+-
+-# try to load the lib follow BUILD_SHARED_LIBS. Fall back if not exist.
+-if (BUILD_SHARED_LIBS)
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/shared")
+-        aws_load_targets(shared)
+-    else()
+-        aws_load_targets(static)
+-    endif()
+-else()
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/static")
+-        aws_load_targets(static)
+-    else()
+-        aws_load_targets(shared)
+-    endif()
+-endif()
++include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake)
+--- origsrc/aws-c-http-1.3.2/tests/test_connection.c	2026-12-11 21:29:59.000000000 +0000
++++ src/aws-c-http-1.3.2/tests/test_connection.c	2026-12-21 02:16:28.002893700 +0000
+@@ -349,9 +349,14 @@ static int s_tester_init(struct tester *
+     tester->server_bootstrap = aws_server_bootstrap_new(tester->alloc, tester->server_event_loop_group);
+     ASSERT_NOT_NULL(tester->server_bootstrap);
+ 
++    bool use_tcp = options->use_tcp;
++#ifdef __CYGWIN__
++    use_tcp = true;
++#endif
++
+     struct aws_socket_options socket_options = {
+         .type = AWS_SOCKET_STREAM,
+-        .domain = options->use_tcp ? AWS_SOCKET_IPV4 : AWS_SOCKET_LOCAL,
++        .domain = use_tcp ? AWS_SOCKET_IPV4 : AWS_SOCKET_LOCAL,
+         .connect_timeout_ms =
+             (uint32_t)aws_timestamp_convert(TESTER_TIMEOUT_SEC, AWS_TIMESTAMP_SECS, AWS_TIMESTAMP_MILLIS, NULL),
+     };
+@@ -360,7 +365,7 @@ static int s_tester_init(struct tester *
+     struct aws_socket_endpoint endpoint;
+     AWS_ZERO_STRUCT(endpoint);
+ 
+-    if (options->use_tcp) {
++    if (use_tcp) {
+         snprintf(endpoint.address, sizeof(endpoint.address), "127.0.0.1");
+     } else {
+         aws_socket_endpoint_init_local_address_for_test(&endpoint);
+@@ -390,7 +395,7 @@ static int s_tester_init(struct tester *
+      * localhost server binds to any port, so let's get the final listener endpoint whether or not we're making
+      * connections to it.
+      */
+-    if (options->use_tcp) {
++    if (use_tcp) {
+         tester->endpoint = *aws_http_server_get_listener_endpoint(tester->server);
+     }
+ 
+@@ -906,7 +911,7 @@ static int s_test_connection_server_shut
+     /* Connect */
+     struct aws_socket_options socket_options = {
+         .type = AWS_SOCKET_STREAM,
+-        .domain = AWS_SOCKET_LOCAL,
++        .domain = tester.socket_options.domain,
+         .connect_timeout_ms =
+             (uint32_t)aws_timestamp_convert(TESTER_TIMEOUT_SEC, AWS_TIMESTAMP_SECS, AWS_TIMESTAMP_MILLIS, NULL),
+     };

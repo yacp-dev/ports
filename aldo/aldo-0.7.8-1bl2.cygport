@@ -1,0 +1,33 @@
+HOMEPAGE="https://www.nongnu.org/${PN}/"
+GIT_URI="git://git.savannah.gnu.org/${PN}.git"
+GIT_TAG="v${PV}"
+PATCH_URI="
+	https://sources.debian.org/data/main/a/aldo/0.7.8-3/debian/patches/use-default-ld-search-path.patch
+	https://sources.debian.org/data/main/a/aldo/0.7.8-3/debian/patches/aldo_config.patch
+	https://sources.debian.org/data/main/a/aldo/0.7.8-3/debian/patches/fortify_source.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Morse code learning tool"
+DESCRIPTION="Aldo is a morse code learning tool released under GPL."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/GPL-2.0-or-later.html"
+
+BUILD_REQUIRES="
+	libao-devel
+"
+
+inherit git
+
+CXXFLAGS+=" -std=gnu++14"
+
+src_compile() {
+	cd ${S}
+	verbose rm -f ${S}/COPYING
+	cygautoreconf
+	cd ${B}
+	cygconf
+	cygmake
+}

@@ -1,0 +1,39 @@
+inherit qt4-qmake
+
+HOMEPAGE="https://launchpad.net/qink"
+SRC_URI="https://launchpad.net/qink/0.3/0.3.5/+download/${P}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Simple printer ink level monitor based on libinklevel and Qt4"
+DESCRIPTION="QInk is a simple printer ink level monitor based on libinklevel
+and Qt4. It supports printers attached via parallel port or USB for brands
+supported by libinklevel."
+
+LICENSE="GPL-2.0-or-later AND LGPL-2.1-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND LGPL-2.1-only"
+LICENSE_URI="COPYING COPYING.LGPL"
+
+BUILD_REQUIRES="
+	libinklevel-devel
+	libQtCore4-devel
+	libQtGui4-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	./configure --prefix=/usr --datadir=/usr/share --qtdir=${QT4_QTDIR} || error "configure failed"
+	cygmake
+}
+
+src_install()
+{
+	cd ${B}
+	qt4_qmake_install
+}
+
+DOCS="
+	COPYING
+	COPYING.LGPL
+"

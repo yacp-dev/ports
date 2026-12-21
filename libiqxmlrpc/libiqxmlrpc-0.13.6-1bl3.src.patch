@@ -1,0 +1,55 @@
+--- origsrc/libiqxmlrpc-0.13.6/libiqxmlrpc/CMakeLists.txt	2018-04-04 21:01:21.000000000 +0000
++++ src/libiqxmlrpc-0.13.6/libiqxmlrpc/CMakeLists.txt	2026-12-21 23:05:27.515394500 +0000
+@@ -132,7 +132,10 @@ string(REPLACE ";" " " PC_BOOST_LIBRARIE
+ string(REPLACE ";" " " PC_OPENSSL_LDFLAGS "${OPENSSL_LDFLAGS}")
+ configure_file(../libiqxmlrpc.pc.in libiqxmlrpc.pc @ONLY)
+ 
+-install(TARGETS iqxmlrpc DESTINATION lib)
++install(TARGETS iqxmlrpc RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++if (DEFINED SOVERSION)
++	set_target_properties(iqxmlrpc PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ install(FILES ${PUBLIC_HEADERS} DESTINATION include/libiqxmlrpc)
+ if (UNIX)
+ 	install(FILES ${CMAKE_BINARY_DIR}/libiqxmlrpc/libiqxmlrpc.pc DESTINATION lib/pkgconfig)
+--- origsrc/libiqxmlrpc-0.13.6/libiqxmlrpc/inet_addr.cc	2018-04-04 21:01:21.000000000 +0000
++++ src/libiqxmlrpc-0.13.6/libiqxmlrpc/inet_addr.cc	2026-12-21 23:05:27.515394500 +0000
+@@ -17,7 +17,7 @@ std::string get_host_name()
+ }
+ 
+ 
+-#if defined(WIN32) || defined(__APPLE__)
++#if defined(WIN32) || defined(__APPLE__) || defined(__CYGWIN__)
+ #define IQXMLRPC_GETHOSTBYNAME(_h) \
+   hent = ::gethostbyname( _h ); \
+   if( !hent ) { \
+--- origsrc/libiqxmlrpc-0.13.6/libiqxmlrpc/parser2.cc	2018-04-04 21:01:21.000000000 +0000
++++ src/libiqxmlrpc-0.13.6/libiqxmlrpc/parser2.cc	2026-12-21 23:05:27.517409700 +0000
+@@ -159,7 +159,7 @@ public:
+     curr.done = true;
+ 
+     if (code < 0) {
+-      xmlErrorPtr err = xmlGetLastError();
++      const xmlError* err = xmlGetLastError();
+       throw Parse_error(err ? err->message : "unknown parsing error");
+     }
+ 
+--- origsrc/libiqxmlrpc-0.13.6/libiqxmlrpc/xml_builder.cc	2018-04-04 21:01:21.000000000 +0000
++++ src/libiqxmlrpc-0.13.6/libiqxmlrpc/xml_builder.cc	2026-12-21 23:05:27.517409700 +0000
+@@ -2,6 +2,7 @@
+ //  Copyright (C) 2011 Anton Dedov
+ 
+ #include <stdexcept>
++#include <libxml/xmlerror.h>
+ #include "except.h"
+ #include "xml_builder.h"
+ 
+@@ -14,7 +15,7 @@ void
+ throwBuildError(T res, T err_res)
+ {
+   if (res == err_res) {
+-    xmlErrorPtr err = xmlGetLastError();
++    const xmlError* err = xmlGetLastError();
+     throw XmlBuild_error(err ? err->message : "unknown error");
+   }
+ }

@@ -3,16 +3,20 @@ SRC_URI="https://github.com/adedov/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Implementation of the XML-RPC standard in C++"
-DESCRIPTION="Libiqxmlrpc - an object-oriented XML-RPC library written in C++.  It provides
-client/server API, supports HTTP and HTTPS transports, both single-threaded
-and multi-threaded computation models on a server side, method interceptors,
-and other features."
+DESCRIPTION="Libiqxmlrpc - an object-oriented XML-RPC library written in C++.
+It provides client/server API, supports HTTP and HTTPS transports, both
+single-threaded and multi-threaded computation models on a server side,
+method interceptors, and other features."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="License"
 
-BUILD_REQUIRES="libboost-devel libssl-devel libxml2-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libssl-devel
+	libxml2-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -DBOOST_CHECKPOINT=BOOST_TEST_CHECKPOINT"
 
@@ -22,6 +26,7 @@ CYGCMAKE_ARGS="
 	-Dbuild_tests:BOOL=ON
 	-Dbuild_docs:BOOL=OFF
 	-DSOVERSION:STRING=0
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 src_test()

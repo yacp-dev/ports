@@ -1,0 +1,12 @@
+--- origsrc/timescaledb-2.32.2/src/build-defs.cmake	2026-12-01 14:48:47.000000000 +0000
++++ src/timescaledb-2.32.2/src/build-defs.cmake	2026-12-21 14:02:59.865884500 +0000
+@@ -60,5 +60,9 @@ if(WIN32)
+   endif(MSVC)
+ endif(WIN32)
+ 
++if(CYGWIN)
++  set(CMAKE_C_STANDARD_LIBRARIES "${CMAKE_C_STANDARD_LIBRARIES} -lpostgres -lssl -lcrypto")
++endif(CYGWIN)
++
+ # Name of library with test-specific code
+ set(TESTS_LIB_NAME ${PROJECT_NAME}-tests)

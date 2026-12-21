@@ -1,0 +1,47 @@
+HOMEPAGE="https://www.tigerdata.com/"
+SRC_URI="https://github.com/timescale/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Database"
+SUMMARY="Time-series database packaged as a PostgreSQL extension"
+DESCRIPTION="TimescaleDB is an open-source time-series database optimized for
+fast ingest and complex queries, packaged as a PostgreSQL extension."
+
+LICENSE="Apache-2.0 AND PostgreSQL"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND PostgreSQL"
+LICENSE_URI="LICENSE-APACHE"
+
+DOCS="
+	LICENSE-APACHE
+	NOTICE
+"
+
+BUILD_REQUIRES="
+	cmake
+	libpq-devel
+	libssl-devel
+	ninja
+	postgresql-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DAPACHE_ONLY:BOOL=ON
+	-DREGRESS_CHECKS:BOOL=OFF
+	-DSEND_TELEMETRY_DEFAULT:BOOL=OFF
+	-DTAP_CHECKS:BOOL=OFF
+"
+
+DIFF_EXCLUDES="*-[0-9][0-9].sql"
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	# Remove test mock/probe modules installed by test/src/loader/CMakeLists.txt
+	verbose rm -f ${D}/usr/lib/postgresql/timescaledb*mock*.dll
+	verbose rm -f ${D}/usr/lib/postgresql/timescaledb_pu_probe.dll
+}
+
+REQUIRES="postgresql"

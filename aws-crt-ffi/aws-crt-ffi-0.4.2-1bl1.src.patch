@@ -1,0 +1,69 @@
+--- origsrc/aws-crt-ffi-0.4.2/CMakeLists.txt	2025-01-30 18:36:23.000000000 +0000
++++ src/aws-crt-ffi-0.4.2/CMakeLists.txt	2026-12-21 06:33:13.446820900 +0000
+@@ -67,6 +67,7 @@ else()
+     find_package(aws-c-common REQUIRED)
+ 
+     include(AwsFindPackage)
++    set(SHARED_FFI_LIB ${BUILD_SHARED_LIBS})
+     set(IN_SOURCE_BUILD OFF)
+ endif()
+ 
+@@ -83,6 +84,9 @@ file(GLOB AWS_CRT_SRC "src/*.h" "src/*.c
+ add_library(${PROJECT_NAME} ${AWS_CRT_SRC})
+ aws_set_common_properties(${PROJECT_NAME})
+ aws_prepare_shared_lib_exports(${PROJECT_NAME})
++if (DEFINED SOVERSION)
++    set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ 
+ aws_use_package(aws-c-common)
+ aws_use_package(aws-c-sdkutils)
+@@ -99,10 +103,39 @@ aws_add_sanitizers(${PROJECT_NAME})
+ target_link_libraries(${PROJECT_NAME} PRIVATE ${DEP_AWS_LIBS})
+ aws_set_common_properties(${PROJECT_NAME})
+ 
++target_include_directories(${PROJECT_NAME} PUBLIC
++    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
++    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
++
++install(FILES "src/api.h"
++    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/aws/crt/ffi"
++    COMPONENT Development)
++
++install(EXPORT "${PROJECT_NAME}-targets"
++    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
++    NAMESPACE AWS::
++    COMPONENT Development)
++
+ configure_file("cmake/${PROJECT_NAME}-config.cmake"
+         "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
+         @ONLY)
+ 
+ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         COMPONENT Development)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ${PROJECT_NAME}
++Description: Foreign function interface (FFI) for the AWS Common Runtime (CRT) libraries
++Version: ${VERSION}
++Libs: -L\${libdir} -laws-crt-ffi
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++    DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
++    COMPONENT Development)
+--- origsrc/aws-crt-ffi-0.4.2/cmake/aws-crt-ffi-config.cmake	2025-01-30 18:36:23.000000000 +0000
++++ src/aws-crt-ffi-0.4.2/cmake/aws-crt-ffi-config.cmake	2026-12-21 06:33:13.446820900 +0000
+@@ -14,4 +14,4 @@ find_dependency(aws-c-event-stream)
+ find_dependency(aws-c-compression)
+ find_dependency(aws-checksums)
+ 
+-include(${CMAKE_CURRENT_LIST_DIR}/shared/@PROJECT_NAME@-targets.cmake)
++include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake)

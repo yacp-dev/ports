@@ -1,0 +1,65 @@
+--- origsrc/aws-c-iot-1.0.1/CMakeLists.txt	2026-10-26 18:24:23.000000000 +0000
++++ src/aws-c-iot-1.0.1/CMakeLists.txt	2026-12-21 06:17:30.361704500 +0000
+@@ -118,7 +118,7 @@ else()
+ endif()
+ 
+ install(EXPORT "${PROJECT_NAME}-targets"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/${TARGET_DIR}"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         NAMESPACE AWS::
+         COMPONENT Development)
+ 
+@@ -127,10 +127,25 @@ configure_file("cmake/${PROJECT_NAME}-co
+         @ONLY)
+ 
+ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         COMPONENT Development)
+ 
+ include(CTest)
+ if (BUILD_TESTING)
+     add_subdirectory(tests)
+ endif ()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/aws-c-iot.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: aws-c-iot
++Description: C99 implementation of AWS IoT cloud services integration with devices
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -laws-c-iot
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/aws-c-iot.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/aws-c-iot-1.0.1/cmake/aws-c-iot-config.cmake	2026-10-26 18:24:23.000000000 +0000
++++ src/aws-c-iot-1.0.1/cmake/aws-c-iot-config.cmake	2026-12-21 06:17:30.361704500 +0000
+@@ -4,21 +4,4 @@ find_dependency(aws-c-io)
+ find_dependency(aws-c-mqtt)
+ find_dependency(aws-c-common)
+ 
+-macro(aws_load_targets type)
+-    include(${CMAKE_CURRENT_LIST_DIR}/${type}/@PROJECT_NAME@-targets.cmake)
+-endmacro()
+-
+-# try to load the lib follow BUILD_SHARED_LIBS. Fall back if not exist.
+-if (BUILD_SHARED_LIBS)
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/shared")
+-        aws_load_targets(shared)
+-    else()
+-        aws_load_targets(static)
+-    endif()
+-else()
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/static")
+-        aws_load_targets(static)
+-    else()
+-        aws_load_targets(shared)
+-    endif()
+-endif()
+\ No newline at end of file
++include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake)
+\ No newline at end of file

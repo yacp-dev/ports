@@ -1,0 +1,74 @@
+--- origsrc/amethyst/CMakeLists.txt	2026-12-21 08:50:00.000000000 +0000
++++ src/amethyst/CMakeLists.txt	2026-12-21 08:50:02.036535500 +0000
+@@ -16,7 +16,7 @@
+ cmake_minimum_required (VERSION 3.10)
+ project (Amethyst)
+ 
+-include (../../cmake/QtConfig.cmake)
++find_package (Qt5 COMPONENTS Core REQUIRED)
+ 
+ set (CMAKE_INCLUDE_CURRENT_DIR ON)
+ set (CMAKE_AUTOMOC ON)
+@@ -28,21 +28,17 @@ set (CMAKE_MODULE_PATH
+     ${CMAKE_CURRENT_SOURCE_DIR}/../../cmake
+ )
+ 
+-include (Macros)
+-list (APPEND CMAKE_PREFIX_PATH "${QT_PREFIX_DIR}")
+-
+ file (GLOB SOURCES src/*.cpp src/*.h)
+ add_executable (amethyst ${SOURCES})
+ set_property (TARGET amethyst PROPERTY FOLDER Tools)
+-strict_warnings (amethyst)
+ 
+-add_definitions (-DHAVE_QT6)
+-target_link_libraries (amethyst Qt6::Core)
++add_definitions (-DHAVE_QT5)
++target_link_libraries (amethyst Qt5::Core)
+ 
+ if (UNIX)
+     set (LIB_PREFIX "share/amethyst")
+     set (DOC_PREFIX "share/doc/amethyst")
+-    add_definitions (-DAME_LIBDIR="${CMAKE_INSTALL_PREFIX}${LIB_PREFIX}/lib")
++    add_definitions (-DAME_LIBDIR="${CMAKE_INSTALL_PREFIX}/${LIB_PREFIX}/lib")
+ else ()
+     set (LIB_PREFIX ".")
+     set (DOC_PREFIX "doc")
+--- origsrc/amethyst/src/main.cpp	2026-12-21 08:50:00.000000000 +0000
++++ src/amethyst/src/main.cpp	2026-12-21 08:50:02.036535500 +0000
+@@ -22,7 +22,7 @@
+ #include <QDebug>
+ 
+ #ifndef _WIN32
+-# ifdef HAVE_QT6
++# if defined (HAVE_QT6) || defined (HAVE_QT5)
+ void messagePrinter(QtMsgType type, const QMessageLogContext &, const QString &msg)
+ # else
+ void messagePrinter(QtMsgType type, const char* msg)
+@@ -33,7 +33,7 @@ void messagePrinter(QtMsgType type, cons
+     case QtDebugMsg:
+     case QtWarningMsg:
+     case QtCriticalMsg:
+-# ifdef HAVE_QT6
++# if defined (HAVE_QT6) || defined (HAVE_QT5)
+         fwprintf(stderr, L"%s\n", msg.toLatin1().constData());
+ # else
+         fwprintf(stderr, L"%s\n", msg);
+@@ -41,7 +41,7 @@ void messagePrinter(QtMsgType type, cons
+         break;
+ 
+     case QtFatalMsg:
+-# ifdef HAVE_QT6
++# if defined (HAVE_QT6) || defined (HAVE_QT5)
+         fwprintf(stderr, L"Fatal Error: %s\n", msg.toLatin1().constData());
+ # else
+         fwprintf(stderr, L"Fatal Error: %s\n", msg);
+@@ -84,7 +84,7 @@ void printUsage(void)
+ int main(int argc, char **argv)
+ {
+ #ifndef _WIN32
+-# if defined (HAVE_QT6)
++# if defined (HAVE_QT6) || defined (HAVE_QT5)
+     qInstallMessageHandler(messagePrinter);
+ # else
+     qInstallMsgHandler(messagePrinter);

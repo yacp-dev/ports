@@ -1,0 +1,47 @@
+HOMEPAGE="https://github.com/CTrabant/${PN}"
+SRC_URI="
+	https://github.com/CTrabant/${PN}/archive/refs/tags/v${PV}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="Create ZIP archives in streaming fashion with simple, embeddable C code"
+DESCRIPTION="Create ZIP archives in streaming fashion, writing to a file
+descriptor. The output stream (file descriptor) does not need to be seekable
+and can be a pipe or a network socket. The entire archive contents does not
+need to be in memory at once."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE.txt"
+
+BUILD_REQUIRES="
+	zlib-devel
+"
+
+inherit cmake
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}:${PATH}" verbose ctest --output-on-failure
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}2
+	lib${PN}-devel
+"
+fdzipstream_CONTENTS="
+	usr/share
+"
+libfdzipstream2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+libfdzipstream_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+fdzipstream_SUMMARY="${SUMMARY} (licensing & readmes)"
+libfdzipstream2_SUMMARY="${SUMMARY} (runtime)"
+libfdzipstream_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,40 @@
+HOMEPAGE="http://www.xl-project.com/"
+SRC_URI="http://www.xl-project.com/download/${PN}_${PV}.tar.gz"
+SRC_DIR="${PN}"
+
+CATEGORY="Games"
+SUMMARY="Unix based emulator of the Atari 8-bit computers"
+DESCRIPTION="The Atari++ Emulator is a Unix based emulator of the Atari 8-bit
+computers, namely the Atari 400 and 800, the Atari 400XL, 800XL and 130XE, and
+the Atari 5200 game console. The emulator is auto-configurable and will compile
+on a variety of systems. Atari++ 1.30 and up contain a built-in ROM emulation
+that tries to mimic the AtariXL operating system closely."
+
+LICENSE="TPL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: TPL-1.0"
+LICENSE_URI="COPYRIGHT README.licence"
+
+BUILD_REQUIRES="
+	libncurses-devel
+	libpng-devel
+	libSDL-devel
+	libX11-devel
+	libXext-devel
+	libXv-devel
+	zlib-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygconf
+	cygmake -f makefile
+}
+
+src_install()
+{
+	cd ${B}
+	dobin atari++.exe
+	newman atari++.man atari++.6
+}

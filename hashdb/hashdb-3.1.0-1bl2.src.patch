@@ -1,13 +1,13 @@
---- origsrc/hashdb-3.1.0/Makefile.am	2017-05-20 03:40:12.000000000 +0900
-+++ src/hashdb-3.1.0/Makefile.am	2020-10-09 11:13:07.304051600 +0900
+--- origsrc/hashdb-3.1.0/Makefile.am	2017-05-19 18:40:12.000000000 +0000
++++ src/hashdb-3.1.0/Makefile.am	2026-12-21 22:17:06.906500600 +0000
 @@ -17,3 +17,5 @@ RELEASE	     = $(PACKAGE)-$(VERSION)
  
  EXTRA_DIST = TESTS
  
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/hashdb-3.1.0/configure.ac	2017-05-20 03:40:12.000000000 +0900
-+++ src/hashdb-3.1.0/configure.ac	2020-10-09 11:12:53.545644500 +0900
+--- origsrc/hashdb-3.1.0/configure.ac	2017-05-19 18:40:12.000000000 +0000
++++ src/hashdb-3.1.0/configure.ac	2026-12-21 22:17:06.908253500 +0000
 @@ -9,7 +9,7 @@ AC_PREREQ(2.57)
  AC_INIT(hashdb, 3.1.0, github.com/NPS-DEEP/hashdb/issues)
  AC_CONFIG_MACRO_DIR(m4)
@@ -17,6 +17,15 @@
                   src_libhashdb/Makefile
                   src/Makefile
                   doc/Makefile
+@@ -203,7 +203,7 @@ AC_CHECK_HEADERS([openssl/aes.h openssl/
+ # OpenSSL has been installed under at least two different names...
+ # note that crypto requires zlib
+ AC_CHECK_LIB([crypto],[EVP_get_digestbyname],[],[AC_MSG_ERROR([Could not find crypto library])])	
+-AC_CHECK_LIB([ssl],[SSL_library_init],[],[AC_MSG_ERROR([Could not find ssl library])])
++AC_CHECK_LIB([ssl],[OPENSSL_init_ssl],[],[AC_MSG_ERROR([Could not find ssl library])])
+ AC_CHECK_FUNCS([EVP_get_digestbyname],,
+ 	AC_MSG_ERROR([SSL/OpenSSL support required]))
+ 
 @@ -218,7 +218,7 @@ fi
  # LIBEWF is required for ingest and scan media interfaces
  # Newer LIBEWF requires bz2
@@ -26,8 +35,8 @@
  if test  x"$mingw" != x"yes";  then
    AC_CHECK_LIB([bz2], BZ2_bzlibVersion, [], [AC_MSG_ERROR([Could not find bz2])])
  fi
---- origsrc/hashdb-3.1.0/hashdb.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/hashdb-3.1.0/hashdb.pc.in	2020-10-09 11:53:34.103611500 +0900
+--- origsrc/hashdb-3.1.0/hashdb.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/hashdb-3.1.0/hashdb.pc.in	2026-12-21 22:17:06.908253500 +0000
 @@ -0,0 +1,11 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -40,8 +49,8 @@
 +Libs: -L${libdir} -lhashdb -llmdb
 +Cflags: -I${includedir}
 +Requires: libewf zlib
---- origsrc/hashdb-3.1.0/python_bindings/Makefile.am	2017-05-20 03:40:12.000000000 +0900
-+++ src/hashdb-3.1.0/python_bindings/Makefile.am	2020-10-09 11:05:36.145704400 +0900
+--- origsrc/hashdb-3.1.0/python_bindings/Makefile.am	2017-05-19 18:40:12.000000000 +0000
++++ src/hashdb-3.1.0/python_bindings/Makefile.am	2026-12-21 22:17:06.908253500 +0000
 @@ -40,7 +40,7 @@ hashdb_wrap.cpp: hashdb.i \
  python_PYTHON = $(builddir)/hashdb.py
  
@@ -60,8 +69,8 @@
  
  # c++ flags for compiling _hashdb.la
  _hashdb_la_CPPFLAGS = ${PYTHON_CPPFLAGS} -Wno-deprecated-register -I${top_srcdir}/src_libhashdb
---- origsrc/hashdb-3.1.0/src/Makefile.am	2017-05-20 03:40:12.000000000 +0900
-+++ src/hashdb-3.1.0/src/Makefile.am	2020-10-09 10:27:05.281721900 +0900
+--- origsrc/hashdb-3.1.0/src/Makefile.am	2017-05-19 18:40:12.000000000 +0000
++++ src/hashdb-3.1.0/src/Makefile.am	2026-12-21 22:17:06.910261200 +0000
 @@ -26,8 +26,6 @@ AM_CXXFLAGS = $(HASHDB_CXXFLAGS)
  
  hashdb_LDADD = ../src_libhashdb/libhashdb.la
@@ -71,8 +80,8 @@
  HASHDB_INCS = \
  	adder.hpp \
  	adder_set.hpp \
---- origsrc/hashdb-3.1.0/src_libhashdb/Makefile.am	2017-05-20 03:40:12.000000000 +0900
-+++ src/hashdb-3.1.0/src_libhashdb/Makefile.am	2020-10-09 10:51:07.505835900 +0900
+--- origsrc/hashdb-3.1.0/src_libhashdb/Makefile.am	2017-05-19 18:40:12.000000000 +0000
++++ src/hashdb-3.1.0/src_libhashdb/Makefile.am	2026-12-21 22:17:06.910261200 +0000
 @@ -54,43 +54,14 @@ EXTRA_DIST = \
  	rapidjson/stringbuffer.h \
  	rapidjson/writer.h
@@ -120,8 +129,8 @@
  AM_CFLAGS = $(HASHDB_CFLAGS)
  AM_CXXFLAGS = $(HASHDB_CXXFLAGS)
  
---- origsrc/hashdb-3.1.0/src_libhashdb/hasher/ewf_file_reader.hpp	2017-05-20 03:40:12.000000000 +0900
-+++ src/hashdb-3.1.0/src_libhashdb/hasher/ewf_file_reader.hpp	2020-10-09 10:54:49.650593200 +0900
+--- origsrc/hashdb-3.1.0/src_libhashdb/hasher/ewf_file_reader.hpp	2017-05-19 18:40:12.000000000 +0000
++++ src/hashdb-3.1.0/src_libhashdb/hasher/ewf_file_reader.hpp	2026-12-21 22:17:06.910261200 +0000
 @@ -186,7 +186,7 @@ class ewf_file_reader_t {
                     size_t* const bytes_read) const {
  

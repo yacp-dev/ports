@@ -1,0 +1,71 @@
+--- origsrc/libbwsynth/CMakeLists.txt	2026-12-21 04:56:11.000000000 +0000
++++ src/libbwsynth/CMakeLists.txt	2026-12-21 04:56:12.635731700 +0000
+@@ -12,7 +12,7 @@ endif ()
+ find_package (PkgConfig REQUIRED)
+ pkg_check_modules (SDL2 REQUIRED sdl2)
+ 
+-add_library (bwsynth STATIC
++add_library (bwsynth SHARED
+     include/bwsynth/defs.h
+     include/bwsynth/fileheader.h
+     include/bwsynth/library.h
+@@ -32,7 +32,8 @@ add_library (bwsynth STATIC
+ )
+ add_library (bwsynth::bwsynth ALIAS bwsynth)
+ target_include_directories (bwsynth PUBLIC
+-    ${CMAKE_CURRENT_SOURCE_DIR}/include
++    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
++    $<INSTALL_INTERFACE:include>
+     ${SDL2_INCLUDE_DIRS}
+ )
+ target_compile_options (bwsynth
+@@ -43,3 +44,49 @@ target_link_libraries (bwsynth PUBLIC th
+ if (UNIX)
+     target_link_libraries (bwsynth PUBLIC m)
+ endif ()
++
++include (GNUInstallDirs)
++set_target_properties (bwsynth PROPERTIES
++    SOVERSION ${PROJECT_VERSION_MAJOR}
++    VERSION ${PROJECT_VERSION}
++)
++install (TARGETS bwsynth
++    EXPORT bwsynth
++    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
++    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++)
++install (DIRECTORY include/bwsynth
++    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
++)
++install (EXPORT bwsynth
++    FILE bwsynthTargets.cmake
++    NAMESPACE bwsynth::
++    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/bwsynth
++)
++file (WRITE "${CMAKE_CURRENT_BINARY_DIR}/bwsynthConfig.cmake"
++"include(CMakeFindDependencyMacro)
++find_dependency(the_Foundation)
++find_dependency(PkgConfig)
++pkg_check_modules(SDL2 REQUIRED sdl2)
++include(\"\${CMAKE_CURRENT_LIST_DIR}/bwsynthTargets.cmake\")
++")
++install (FILES "${CMAKE_CURRENT_BINARY_DIR}/bwsynthConfig.cmake"
++    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/bwsynth
++)
++file (WRITE "${CMAKE_CURRENT_BINARY_DIR}/bwsynth.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: bwsynth
++Description: ${PROJECT_DESCRIPTION}
++Version: ${VERSION}
++Requires: the_Foundation sdl2
++Libs: -L\${libdir} -lbwsynth
++Cflags: -I\${includedir}
++")
++install (FILES "${CMAKE_CURRENT_BINARY_DIR}/bwsynth.pc"
++    DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
++)

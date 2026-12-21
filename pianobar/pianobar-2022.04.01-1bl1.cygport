@@ -1,0 +1,60 @@
+HOMEPAGE="https://6xq.net/pianobar/"
+SRC_URI="
+	https://6xq.net/pianobar/pianobar-${PV}.tar.bz2
+	CMakeLists.txt
+"
+
+CATEGORY="Audio"
+SUMMARY="Console-based client for the personalized online radio Pandora"
+DESCRIPTION="pianobar is a free/open-source, console-based client for the
+personalized online radio Pandora. It supports playing and managing
+stations, rating songs, viewing upcoming songs and song history,
+customizing keybindings and text output, remote control via FIFO and
+eventcmd interface, and proxy support."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libao-devel
+	libavcodec-devel
+	libavfilter-devel
+	libavformat-devel
+	libavutil-devel
+	libcurl-devel
+	libgcrypt-devel
+	libjson-c-devel
+	pkg-config
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+DOCS="
+	ChangeLog
+	README.rst
+"
+
+PKG_NAMES="
+	pianobar
+	libpiano0
+	libpiano-devel
+"
+pianobar_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libpiano0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libpiano_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+pianobar_SUMMARY="${SUMMARY}"
+libpiano0_SUMMARY="${SUMMARY} (runtime)"
+libpiano_devel_SUMMARY="${SUMMARY} (development)"

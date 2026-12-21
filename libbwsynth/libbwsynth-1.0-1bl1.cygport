@@ -1,0 +1,45 @@
+HOMEPAGE="https://git.skyjake.fi/skyjake/${PN}"
+GIT_URI="https://git.skyjake.fi/skyjake/${PN}"
+GIT_TAG="v${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Music synthesizer with SID-like instruments"
+DESCRIPTION="Music synthesizer with SID-like instruments, written in C. This is
+the audio engine of Bitwise Harmony: voices, voice libraries, patterns, songs,
+the synthesizer, and SDL audio playback."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libSDL2-devel
+	lib_Foundation-devel
+	pkg-config
+"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+PKG_NAMES="
+	libbwsynth
+	libbwsynth1
+	libbwsynth-devel
+"
+libbwsynth_CONTENTS="
+	usr/share
+"
+libbwsynth1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libbwsynth_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libbwsynth_SUMMARY="${SUMMARY} (licensing & readmes)"
+libbwsynth1_SUMMARY="${SUMMARY} (runtime)"
+libbwsynth_devel_SUMMARY="${SUMMARY} (development)"

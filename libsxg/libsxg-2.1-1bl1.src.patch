@@ -1,0 +1,93 @@
+--- origsrc/libsxg-2.1/CMakeLists.txt	2021-02-22 17:28:59.000000000 +0000
++++ src/libsxg-2.1/CMakeLists.txt	2026-12-21 23:13:26.193529600 +0000
+@@ -67,7 +67,7 @@ else ()
+   cmake_minimum_required (VERSION 3.0)
+ endif ()
+ 
+-set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -std=c++11 -fPIC")
++set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -std=c++17 -fPIC")
+ set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -std=c99 -fPIC")
+ 
+ set (CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -ggdb")
+@@ -220,6 +220,11 @@ if (RUN_TEST)
+ 
+   file (COPY tests/testdata DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+ 
++  find_package (GTest)
++  if (GTEST_FOUND)
++    set (GTEST_INCLUDE ${GTEST_INCLUDE_DIRS})
++    set (GTEST_TARGETS GTest::gtest GTest::gtest_main)
++  else ()
+   ExternalProject_Add (
+     gtest
+     GIT_REPOSITORY https://github.com/google/googletest
+@@ -243,6 +248,8 @@ if (RUN_TEST)
+                "IMPORTED_LINK_INTERFACE_LIBRARIES" "${CMAKE_THREAD_LIBS_INIT}")
+   set (GTEST_INCLUDE
+        "${PROJECT_BINARY_DIR}/third_party/gtest/googletest/include")
++  set (GTEST_TARGETS libgtest libgtest_main)
++  endif ()
+   if (SXG_BUILD_SHARED)
+     add_library (test_util SHARED tests/test_util.cc)
+   else ()
+@@ -253,13 +260,21 @@ if (RUN_TEST)
+                                                ${OPENSSL_INCLUDE_DIR}
+                                                ${GTEST_INCLUDE})
+   if (SXG_BUILD_SHARED)
+-    add_dependencies (test_util gtest libgtest libgtest_main sxg)
+-    target_link_libraries (test_util INTERFACE libgtest libgtest_main pthread sxg
+-                                              ${OPENSSL_LIBRARIES})
++    if (NOT GTEST_FOUND)
++      add_dependencies (test_util gtest libgtest libgtest_main sxg)
++    else ()
++      add_dependencies (test_util sxg)
++    endif ()
++    target_link_libraries (test_util PUBLIC ${GTEST_TARGETS} pthread sxg
++                                           ${OPENSSL_LIBRARIES})
+   else ()
+-    add_dependencies (test_util gtest libgtest libgtest_main sxg_static)
+-    target_link_libraries (test_util INTERFACE libgtest libgtest_main pthread sxg_static
+-                                              ${OPENSSL_LIBRARIES})
++    if (NOT GTEST_FOUND)
++      add_dependencies (test_util gtest libgtest libgtest_main sxg_static)
++    else ()
++      add_dependencies (test_util sxg_static)
++    endif ()
++    target_link_libraries (test_util PUBLIC ${GTEST_TARGETS} pthread sxg_static
++                                           ${OPENSSL_LIBRARIES})
+   endif ()
+ endif ()
+ 
+@@ -278,8 +293,10 @@ endmacro ()
+ function (configure_test test_name)
+   message ("-- Configuring test: ${test_name}")
+   add_test_macro (${test_name} ${test_name} FALSE)
+-  message ("-- Configuring test: ${test_name}_sanitizer")
+-  add_test_macro ("${test_name}_sanitizer" ${test_name} TRUE)
++  if (NOT CYGWIN)
++    message ("-- Configuring test: ${test_name}_sanitizer")
++    add_test_macro ("${test_name}_sanitizer" ${test_name} TRUE)
++  endif ()
+ endfunction ()
+ 
+ if (RUN_TEST)
+@@ -331,3 +348,19 @@ if (RUN_TEST)
+     )
+   endif ()
+ endif ()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libsxg.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libsxg
++Description: Signed HTTP Exchange library
++Version: ${VERSION}
++Libs: -L\${libdir} -lsxg
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libsxg.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

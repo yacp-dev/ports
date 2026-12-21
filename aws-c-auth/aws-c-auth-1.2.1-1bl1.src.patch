@@ -1,0 +1,55 @@
+--- origsrc/aws-c-auth-1.2.1/CMakeLists.txt	2026-12-16 20:08:55.000000000 +0000
++++ src/aws-c-auth-1.2.1/CMakeLists.txt	2026-12-21 03:49:14.276518000 +0000
+@@ -98,7 +98,7 @@ else()
+ endif()
+ 
+ install(EXPORT "${PROJECT_NAME}-targets"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/${TARGET_DIR}/"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         NAMESPACE AWS::
+         COMPONENT Development)
+ 
+@@ -114,3 +114,18 @@ include(CTest)
+ if (BUILD_TESTING)
+     add_subdirectory(tests)
+ endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/aws-c-auth.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: aws-c-auth
++Description: C99 library implementation of AWS client-side authentication
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -laws-c-auth
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/aws-c-auth.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/aws-c-auth-1.2.1/cmake/aws-c-auth-config.cmake	2026-12-16 20:08:55.000000000 +0000
++++ src/aws-c-auth-1.2.1/cmake/aws-c-auth-config.cmake	2026-12-21 03:49:14.277029800 +0000
+@@ -6,21 +6,4 @@ find_dependency(aws-c-io)
+ find_dependency(aws-c-http)
+ find_dependency(aws-c-sdkutils)
+ 
+-macro(aws_load_targets type)
+-    include(${CMAKE_CURRENT_LIST_DIR}/${type}/@PROJECT_NAME@-targets.cmake)
+-endmacro()
+-
+-# try to load the lib follow BUILD_SHARED_LIBS. Fall back if not exist.
+-if (BUILD_SHARED_LIBS)
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/shared")
+-        aws_load_targets(shared)
+-    else()
+-        aws_load_targets(static)
+-    endif()
+-else()
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/static")
+-        aws_load_targets(static)
+-    else()
+-        aws_load_targets(shared)
+-    endif()
+-endif()
++include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake)

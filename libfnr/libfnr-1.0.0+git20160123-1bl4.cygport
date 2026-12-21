@@ -1,15 +1,19 @@
 HOMEPAGE="https://github.com/cisco/${PN}"
 GIT_URI="https://github.com/cisco/${PN}.git"
+GIT_REV="400cf06fd0c321c1ee1acb949d57e513769befb4"
 
 CATEGORY="Security"
 SUMMARY="Small domain block cipher to encrypt small objects ( < 128 bits )"
-DESCRIPTION="libFNR - A reference implementation library for FNR encryption scheme."
+DESCRIPTION="libFNR - A reference implementation library for FNR encryption
+scheme."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libssl-devel"
+BUILD_REQUIRES="
+	libssl-devel
+"
 
 inherit git
 
@@ -22,6 +26,11 @@ DOCS="
 	HOWTO.txt
 	README.md
 "
+
+src_test() {
+	cd ${B}
+	verbose ./test/ipv4test.exe -p password -t tweak -f ${S}/test/raw-ips
+}
 
 PKG_NAMES="
 	${PN}

@@ -1,0 +1,58 @@
+HOMEPAGE="https://opensource.platon.org/projects/main_page.php?project_id=3"
+SRC_URI="
+	https://opensource.platon.org/upload/_projects/00003/${P}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="Command line and configuration file parsing library"
+DESCRIPTION="libcfg+ is a C library that features multi-command line and
+configuration file parsing. It supports various special properties such as
+quoting characters, delimiter strings, file comment prefixes, multi-line
+postfixes, and many data types such as booleans, integers, decimal numbers, and
+strings."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+DOCS="
+	doc/examples/example.c
+	doc/examples/example.cfg
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ${CC} ${CFLAGS} -I${S}/src ${S}/doc/examples/example.c -o example.exe -L${B} -lcfg+ ${LDFLAGS} || error "cannot link example.c"
+	local out
+	out=$(PATH=${B}:${PATH} ./example.exe -v -f ${S}/doc/examples/example.cfg /bin/echo ok) || error "example failed"
+	echo "${out}"
+	grep -qx 'ok telnet localhost 25' <<< "${out}" || error "unexpected output"
+}
+
+PKG_NAMES="
+	${PN}
+	libcfg+0
+	libcfg+-devel
+"
+libcfg__CONTENTS="
+	usr/share/doc
+"
+libcfg_0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libcfg__devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man3
+"
+libcfg__SUMMARY="${SUMMARY} (licensing & readmes)"
+libcfg_0_SUMMARY="${SUMMARY} (runtime)"
+libcfg__devel_SUMMARY="${SUMMARY} (development)"

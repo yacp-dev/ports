@@ -1,0 +1,69 @@
+--- origsrc/qink-0.3.5/configure	2007-08-18 09:29:32.000000000 +0000
++++ src/qink-0.3.5/configure	2026-12-21 14:42:29.415464600 +0000
+@@ -422,8 +422,9 @@ public:
+             "}\n"
+             
+             "int main() {\n"
+-            "   int major, minor, revision;\n"
+-            "   sscanf(get_version_string(), \"libinklevel v%i.%i.%i\", &major, &minor, &revision);\n"
++            "   int major = 0, minor = 0, revision = 0;\n"
++            "   if(sscanf(get_version_string(), \"libinklevel v%i.%i.%i\", &major, &minor, &revision) < 2)\n"
++            "       sscanf(get_version_string(), \"libinklevel %i.%i.%i\", &major, &minor, &revision);\n"
+             
+             "   if((major > 0) || ((major == 0) && (minor >= 7))) return 0; else return 1; }\n";
+         
+@@ -912,12 +913,14 @@ int Conf::doCommand(const QString &prog,
+ bool Conf::doCompileAndLink(const QString &filedata, const QStringList &incs, const QString &libs, const QString &proextra, int *retcode)
+ {
+ 	QDir tmp(".qconftemp");
+-	if(!tmp.mkdir("atest"))
++	static int atest_n = 0;
++	QString atest_dir = QString("atest%1").arg(++atest_n);
++	if(!tmp.mkdir(atest_dir))
+ 	{
+ 		debug("unable to create atest dir");
+ 		return false;
+ 	}
+-	QDir dir(tmp.filePath("atest"));
++	QDir dir(tmp.filePath(atest_dir));
+ 	if(!dir.exists())
+ 	{
+ 		debug("atest dir does not exist");
+@@ -995,7 +998,7 @@ bool Conf::doCompileAndLink(const QStrin
+ 	//tmp.rmdir("atest");
+ 
+ 	// remove whole dir since distclean doesn't always work
+-	qc_removedir(tmp.filePath("atest"));
++	qc_removedir(tmp.filePath(atest_dir));
+ 
+ 	if(!ok)
+ 		return false;
+--- origsrc/qink-0.3.5/libqicon/icontheme.cpp	2008-02-11 11:47:12.000000000 +0000
++++ src/qink-0.3.5/libqicon/icontheme.cpp	2026-12-21 14:42:29.415464600 +0000
+@@ -420,7 +420,7 @@ unsigned IconTheme::dirSizeDistance(cons
+     switch (dir.type)
+     {
+         case IconDirData::Fixed:
+-            return abs(dir.size - size);
++            return dir.size > size ? dir.size - size : size - dir.size;
+         case IconDirData::Scalable:
+             if(size < dir.minsize)
+                 return dir.minsize - size;
+--- origsrc/qink-0.3.5/qink.pro	2008-02-11 11:47:12.000000000 +0000
++++ src/qink-0.3.5/qink.pro	2026-12-21 14:42:29.417478400 +0000
+@@ -1,4 +1,4 @@
+ SUBDIRS +=libqicon src 
+ TEMPLATE = subdirs
+-CONFIG += warn_on qt debug thread
++CONFIG += warn_on qt debug thread ordered
+ include(conf.pri)
+--- origsrc/qink-0.3.5/src/AboutDlg.ui	2007-10-24 09:59:41.000000000 +0000
++++ src/qink-0.3.5/src/AboutDlg.ui	2026-12-21 14:42:29.417478400 +0000
+@@ -256,7 +256,6 @@
+   </layout>
+  </widget>
+  <layoutdefault spacing="6" margin="11" />
+- <pixmapfunction>qPixmapFromMimeSource</pixmapfunction>
+  <resources>
+   <include location="qink.qrc" />
+  </resources>

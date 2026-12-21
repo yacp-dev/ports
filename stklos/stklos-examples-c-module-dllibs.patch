@@ -1,0 +1,31 @@
+Link examples/C-module/string-obfuscate.so against DLLIBS (libstklos.dll.a on Cygwin).
+Because examples/C-module uses a handwritten Makefile.in without Makefile.am,
+this patch is kept separate from .src.patch (cygport diff excludes Makefile.in).
+
+--- a/examples/C-module/Makefile.in
++++ b/examples/C-module/Makefile.in
+@@ -7,6 +7,7 @@
+ #  General variables which depends of the choices made when configure was run
+ # (compiler used, global compilation flags, ...)
+ BASEDIR=../..
++top_builddir=../..
+ CC=@CC@
+ CFLAGS=@CFLAGS@
+ CPPFLAGS=@CPPFLAGS@
+@@ -16,6 +17,7 @@
+ SH_LOADER=@SH_LOADER@
+ SH_LOAD_FLAGS=@SH_LOAD_FLAGS@
+ SO=@SH_SUFFIX@
++DLLIBS=@DLLIBS@
+ STKCFLAGS=@STKCFLAGS@
+ GCINC=@GCINC@
+ 
+@@ -73,7 +75,7 @@
+ 
+ # And finally, we make it a shared library so STklos will be able to load it:
+ string-obfuscate.so: $(C_OBJ)
+-	$(LD) $(LDFLAGS) $(SH_LOAD_FLAGS) -o $(SHARED_OBJ) $(C_OBJ)
++	$(LD) $(LDFLAGS) $(SH_LOAD_FLAGS) -o $(SHARED_OBJ) $(C_OBJ) $(DLLIBS)
+ 
+ # Install is a noop for this directory
+ install:

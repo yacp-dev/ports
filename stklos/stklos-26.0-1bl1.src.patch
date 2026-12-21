@@ -1,0 +1,137 @@
+--- origsrc/stklos-26.0/configure.ac	2026-02-09 14:41:37.000000000 +0000
++++ src/stklos-26.0/configure.ac	2026-12-21 14:36:11.991580600 +0000
+@@ -653,7 +653,14 @@ case $UNAME_O in
+                    RDLINE="-ledit";
+                 fi
+             fi;;
+-  *) DLLIBS="";;
++  *)
++    if test "$OS" = "CYGWIN" ;then
++      DLLIBS='$(top_builddir)/src/libstklos.dll.a '"$DLLIBS"
++      RDLINE="-lreadline"
++    else
++      DLLIBS=""
++    fi
++    ;;
+ esac
+ 
+ # Get configure/compilation directory
+--- origsrc/stklos-26.0/lib/Makefile.am	2026-02-08 11:09:20.000000000 +0000
++++ src/stklos-26.0/lib/Makefile.am	2026-12-21 14:36:11.991580600 +0000
+@@ -112,7 +112,7 @@ SUFFIXES = .stk .ostk .scm  -incl.c  .$(
+ .c.@SH_SUFFIX@ :
+ 	@CC@ @CFLAGS@ @CPPFLAGS@ @STKCFLAGS@ @SH_COMP_FLAGS@ \
+ 		-I../src @GCINC@ -c -o $*.o $*.c
+-	@SH_LOADER@ @LDFLAGS@ @SH_LOAD_FLAGS@ -o $*.@SH_SUFFIX@ $*.o @DLLIBS@
++	@SH_LOADER@ @LDFLAGS@ @SH_LOAD_FLAGS@ -o $*.@SH_SUFFIX@ $*.o @DLLIBS@ @RDLINE@
+ 	/bin/rm -f $*.o
+ 
+ #======================================================================
+--- origsrc/stklos-26.0/src/fport.c	2025-11-17 18:33:27.000000000 +0000
++++ src/stklos-26.0/src/fport.c	2026-12-21 14:36:11.993604900 +0000
+@@ -836,6 +836,15 @@ static int find_file_nature(SCM f)
+     if ((iscntrl(c) && c!= '\n' && c!= '\t') || !isascii(c))
+       return FILE_IS_OBJECT;
+ 
++#ifdef __CYGWIN__
++    if (c == 'M') {
++      STk_getc(f); /* consume 'M' */
++      if (STk_getc(f) == 'Z')
++        return FILE_IS_OBJECT;
++      STk_rewind(f);
++    }
++#endif
++
+     tmp = STk_read(f, TRUE);
+     if (tmp == STk_intern("STklos"))
+       return FILE_IS_BCODE;
+--- origsrc/stklos-26.0/src/path.c	2025-11-17 18:33:27.000000000 +0000
++++ src/stklos-26.0/src/path.c	2026-12-21 14:36:11.993604900 +0000
+@@ -28,6 +28,9 @@
+ #ifdef HAVE_GLOB
+ #  include <glob.h>
+ #endif
++#ifdef __CYGWIN__
++#  include <sys/cygwin.h>
++#endif
+ 
+ 
+ /*===========================================================================*\
+@@ -209,7 +212,11 @@ char *STk_expand_file_name(const char *s
+   /* Warning: absolute makes no control about path overflow. Hence the "2 *" */
+ 
+ #ifdef WIN32
++#  ifdef __CYGWIN__
++  cygwin_conv_path(CCP_WIN_A_TO_POSIX | CCP_RELATIVE, s, abs, sizeof(abs));
++#  else
+   cygwin_conv_to_full_posix_path(s, abs);
++#  endif
+   tilde_expand(abs, expanded, sizeof(expanded));
+ #else
+   tilde_expand(s, expanded, sizeof(expanded));
+--- origsrc/stklos-26.0/src/system.c	2025-11-17 18:33:27.000000000 +0000
++++ src/stklos-26.0/src/system.c	2026-12-21 14:36:11.995620700 +0000
+@@ -37,6 +37,9 @@
+ #include <time.h>
+ #include <locale.h>
+ #include <math.h>
++#ifdef __CYGWIN__
++#  include <sys/cygwin.h>
++#endif
+ 
+ #ifndef MAXBUFF
+ #  define MAXBUFF 1024
+@@ -685,7 +688,11 @@ DEFINE_PRIMITIVE("winify-file-name", win
+ 
+   if (!STRINGP(f)) error_bad_string(f);
+ 
++#  ifdef __CYGWIN__
++  cygwin_conv_path(CCP_POSIX_TO_WIN_A | CCP_RELATIVE, STRING_CHARS(f), expanded, sizeof(expanded));
++#  else
+   cygwin_conv_to_win32_path(STRING_CHARS(f), expanded);
++#  endif
+   return STk_Cstring2string(expanded);
+ #else
+   error_win32_primitive();
+@@ -716,7 +723,11 @@ DEFINE_PRIMITIVE("posixify-file-name", p
+ 
+   if (!STRINGP(f)) error_bad_string(f);
+ 
++#  ifdef __CYGWIN__
++  cygwin_conv_path(CCP_WIN_A_TO_POSIX | CCP_RELATIVE, STRING_CHARS(f), expanded, sizeof(expanded));
++#  else
+   cygwin_conv_to_posix_path(STRING_CHARS(f), expanded);
++#  endif
+   return STk_Cstring2string(expanded);
+ #else
+   error_win32_primitive();
+@@ -1763,7 +1774,7 @@ doc>
+ DEFINE_PRIMITIVE("running-os", running_os, subr0, (void))
+ {
+ #ifdef WIN32
+-# ifdef __CYGWIN32__
++# if defined(__CYGWIN__) || defined(__CYGWIN32__)
+   return STk_intern("cygwin-windows");
+ # else
+   return STk_intern("windows");
+--- origsrc/stklos-26.0/utils/shlib-options	2023-08-04 21:51:41.000000000 +0000
++++ src/stklos-26.0/utils/shlib-options	2026-12-21 14:36:11.995620700 +0000
+@@ -165,16 +165,14 @@ case $os in
+       SH_LIB_SUFFIX='dylib'
+       ;;
+   CYGWIN*)
+-      # Since I cannot figure yet how to use shared libraries in Cygwin
+-      # And since they are not used yet. Just don't do it;-)
+       OS=CYGWIN;
+       OS_FLAVOUR=WIN32;
+       SH_COMP_FLAGS=
+       SH_LOAD_FLAGS='-shared'
+-      SH_LOADER='true'
++      SH_LOADER="$CC"
+       SH_SUFFIX='so'
+       SH_LIB_SUFFIX='so'
+-      SH_MAIN_LOAD_FLAGS=""
++      SH_MAIN_LOAD_FLAGS="-Wl,--export-all-symbols -Wl,--out-implib,libstklos.dll.a -Wl,--stack,8388608"
+       ;;
+   *)      OS=UNKNOWN;;
+ esac

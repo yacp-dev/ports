@@ -3,19 +3,26 @@ SRC_URI="https://github.com/tatsuhiro-t/${PN}/releases/download/v${PV}/${P}.tar.
 
 CATEGORY="Net"
 SUMMARY="Experimental SPDY protocol version 2 and 3 implementation in C"
-DESCRIPTION="This is an experimental implementation of Google's SPDY protocol in C."
+DESCRIPTION="This is an experimental implementation of Google's SPDY protocol in
+C."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libevent-devel libssl-devel libxml2-devel zlib-devel"
+BUILD_REQUIRES="
+	CUnit
+	libevent-devel
+	libssl-devel
+	libxml2-devel
+	zlib-devel
+"
+
+DOCS="
+	README.rst
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_BSD_SOURCE -D_XOPEN_SOURCE"
-
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
 
 src_test()
 {

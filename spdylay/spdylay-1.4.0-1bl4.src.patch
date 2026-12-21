@@ -1,0 +1,163 @@
+--- origsrc/spdylay-1.4.0/configure.ac	2016-09-25 12:14:49.000000000 +0000
++++ src/spdylay-1.4.0/configure.ac	2026-12-21 22:57:14.094233600 +0000
+@@ -115,6 +115,8 @@ case "$host" in
+     # android does not need -pthread, but needs followng 2 libs for C++
+     SRC_LIBS="$SRC_LIBS -lstdc++ -lsupc++"
+     ;;
++  *cygwin*)
++    ;;
+   *)
+     SRC_LIBS="$SRC_LIBS -pthread"
+     ;;
+@@ -181,8 +183,11 @@ AM_CONDITIONAL([HAVE_LIBEVENT_OPENSSL],
+ # libxml2 (for examples/spdycat)
+ have_libxml2=no
+ if test "x$with_libxml2" != "xno"; then
+-  AM_PATH_XML2(2.7.7, [have_libxml2=yes], [have_libxml2=no])
++  PKG_CHECK_MODULES([XML], [libxml-2.0 >= 2.7.7],
++                    [have_libxml2=yes], [have_libxml2=no])
+   if test "x${have_libxml2}" = "xyes"; then
++    XML_CPPFLAGS="${XML_CFLAGS}"
++    AC_SUBST([XML_CPPFLAGS])
+     AC_DEFINE([HAVE_LIBXML2], [1], [Define to 1 if you have `libxml2` library.])
+   fi
+ fi
+@@ -289,7 +294,9 @@ esac
+ if test "x$maintainer_mode" != "xno"; then
+     AX_CHECK_COMPILE_FLAG([-Wall], [CFLAGS="$CFLAGS -Wall"])
+     AX_CHECK_COMPILE_FLAG([-Wextra], [CFLAGS="$CFLAGS -Wextra"])
+-    AX_CHECK_COMPILE_FLAG([-Werror], [CFLAGS="$CFLAGS -Werror"])
++    if test "$host_os" != "cygwin"; then
++      AX_CHECK_COMPILE_FLAG([-Werror], [CFLAGS="$CFLAGS -Werror"])
++    fi
+     AX_CHECK_COMPILE_FLAG([-Wmissing-prototypes], [CFLAGS="$CFLAGS -Wmissing-prototypes"])
+     AX_CHECK_COMPILE_FLAG([-Wstrict-prototypes], [CFLAGS="$CFLAGS -Wstrict-prototypes"])
+     AX_CHECK_COMPILE_FLAG([-Wmissing-declarations], [CFLAGS="$CFLAGS -Wmissing-declarations"])
+--- origsrc/spdylay-1.4.0/src/Makefile.am	2016-09-25 12:14:49.000000000 +0000
++++ src/spdylay-1.4.0/src/Makefile.am	2026-12-21 22:57:14.094233600 +0000
+@@ -115,7 +115,7 @@ shrpx_unittest_SOURCES = shrpx-unittest.
+ 	${SHRPX_SRCS}
+ shrpx_unittest_CPPFLAGS = ${AM_CPPFLAGS}\
+ 	 -DSPDYLAY_TESTS_DIR=\"$(top_srcdir)/tests\"
+-shrpx_unittest_LDFLAGS = -static @OPENSSL_LIBS@ @LIBEVENT_OPENSSL_LIBS@\
++shrpx_unittest_LDFLAGS = @OPENSSL_LIBS@ @LIBEVENT_OPENSSL_LIBS@\
+ 	@SRC_LIBS@ @CUNIT_LIBS@ @TESTS_LIBS@
+ TESTS += shrpx-unittest
+ endif # HAVE_CUNIT
+--- origsrc/spdylay-1.4.0/tests/Makefile.am	2016-09-25 12:14:49.000000000 +0000
++++ src/spdylay-1.4.0/tests/Makefile.am	2026-12-21 22:57:14.096242600 +0000
+@@ -41,7 +41,7 @@ HFILES = spdylay_pq_test.h spdylay_map_t
+ main_SOURCES = $(HFILES) $(OBJECTS)
+ 
+ main_LDADD = ${top_builddir}/lib/libspdylay.la
+-main_LDFLAGS = -static @CUNIT_LIBS@ @TESTS_LIBS@
++main_LDFLAGS = @CUNIT_LIBS@ @TESTS_LIBS@
+ 
+ failmalloc_SOURCES = failmalloc.c failmalloc_test.c failmalloc_test.h \
+ 	malloc_wrapper.c malloc_wrapper.h \
+@@ -57,7 +57,9 @@ TESTS = main failmalloc
+ if ENABLE_SRC
+ 
+ EXTRA_DIST = end_to_end.py
++if ENABLE_SPDYD
+ TESTS += end_to_end.py
++endif # ENABLE_SPDYD
+ 
+ endif # ENABLE_SRC
+ 
+--- origsrc/spdylay-1.4.0/tests/end_to_end.py	2016-09-25 12:14:49.000000000 +0000
++++ src/spdylay-1.4.0/tests/end_to_end.py	2026-12-21 22:57:14.096242600 +0000
+@@ -13,18 +13,20 @@ __author__ = 'Jim Morrison <jim@twist.co
+ 
+ import os
+ import subprocess
++import sys
+ import time
+ import unittest
+ 
+ 
+ _PORT = 9893
++_EXEEXT = '.exe' if sys.platform in ('cygwin', 'win32') else ''
+ 
+ 
+ def _run_server(port, args):
+   srcdir = os.environ.get('srcdir', '.')
+   testdata = '%s/testdata' % srcdir
+   top_builddir = os.environ.get('top_builddir', '..')
+-  base_args = ['%s/src/spdyd' % top_builddir, '-d', testdata]
++  base_args = ['%s/src/spdyd%s' % (top_builddir, _EXEEXT), '-d', testdata]
+   if args:
+     base_args.extend(args)
+   base_args.extend([str(port), '%s/privkey.pem' % testdata,
+@@ -58,36 +60,36 @@ class EndToEndSpdyTests(unittest.TestCas
+ 
+   def setUp(self):
+     build_dir = os.environ.get('top_builddir', '..')
+-    self.client = '%s/src/spdycat' % build_dir
++    self.client = '%s/src/spdycat%s' % (build_dir, _EXEEXT)
+     self.stdout = 'No output'
+ 
+   def call(self, path, args):
+      full_args = [self.client,'http://localhost:%d%s' % (_PORT, path)] + args
+      p = subprocess.Popen(full_args, stdout=subprocess.PIPE,
+-                          stdin=subprocess.PIPE)
++                          stdin=subprocess.PIPE, text=True)
+      self.stdout, self.stderr = p.communicate()
+      return p.returncode
+ 
+ 
+ class EndToEndSpdy2Tests(EndToEndSpdyTests):
+   def testSimpleRequest(self):
+-    self.assertEquals(0, self.call('/', []))
++    self.assertEqual(0, self.call('/', []))
+ 
+   def testSimpleRequestSpdy3(self):
+-    self.assertEquals(0, self.call('/', ['-v', '-3']))
++    self.assertEqual(0, self.call('/', ['-v', '-3']))
+     self.assertIn('NPN selected the protocol: spdy/3', self.stdout)
+ 
+   def testFailedRequests(self):
+-    self.assertEquals(
++    self.assertEqual(
+         2, self.call('/', ['https://localhost:25/', 'http://localhost:79']))
+ 
+   def testOneFailedRequest(self):
+-    self.assertEquals(1, subprocess.call([self.client, 'http://localhost:2/']))
++    self.assertEqual(1, subprocess.call([self.client, 'http://localhost:2/']))
+ 
+   def testOneTimedOutRequest(self):
+-    self.assertEquals(1, self.call('/?spdyd_do_not_respond_to_req=yes',
++    self.assertEqual(1, self.call('/?spdyd_do_not_respond_to_req=yes',
+                                    ['--timeout=2']))
+-    self.assertEquals(0, self.call('/', ['--timeout=20']))
++    self.assertEqual(0, self.call('/', ['--timeout=20']))
+ 
+ 
+ class EndToEndSpdy3Tests(EndToEndSpdyTests):
+@@ -96,7 +98,7 @@ class EndToEndSpdy3Tests(EndToEndSpdyTes
+     cls.setUpServer(['-3'])
+ 
+   def testSimpleRequest(self):
+-    self.assertEquals(0, self.call('/', ['-v']))
++    self.assertEqual(0, self.call('/', ['-v']))
+     self.assertIn('NPN selected the protocol: spdy/3', self.stdout)
+ 
+ 
+--- origsrc/spdylay-1.4.0/tests/malloc_wrapper.c	2016-09-25 12:14:49.000000000 +0000
++++ src/spdylay-1.4.0/tests/malloc_wrapper.c	2026-12-21 22:57:14.096242600 +0000
+@@ -32,6 +32,7 @@ int spdylay_failstart = 0;
+ int spdylay_countmalloc = 1;
+ int spdylay_nmalloc = 0;
+ 
++#if defined(RTLD_NEXT)
+ static void* (*real_malloc)(size_t) = NULL;
+ 
+ static void init(void)
+@@ -53,6 +54,7 @@ void* malloc(size_t size)
+     return real_malloc(size);
+   }
+ }
++#endif
+ 
+ static int failmalloc_bk, countmalloc_bk;
+ 

@@ -9,16 +9,21 @@ LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libaws-c-common-devel libaws-c-http-devel libaws-c-io-devel libs2n-devel"
+BUILD_REQUIRES="
+	libaws-c-common-devel
+	libaws-c-http-devel
+	libaws-c-io-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
-	-DCMAKE_MODULE_PATH:PATH=/usr/lib/cmake/s2n
-	-DSOVERSION:STRING=${PV[1]}
-	-DVERSION:STRING=${PV}
+	-DCMAKE_PREFIX_PATH:PATH=/usr
 "
+
+# 576 ctest tests take ~12 min on CI
+YACP_CHECK_TIMEOUT_MINUTES=20
 
 src_test()
 {
@@ -28,20 +33,24 @@ src_test()
 
 PKG_NAMES="
 	aws-c-mqtt
-	libaws-c-mqtt0
+	libaws-c-mqtt1.1
 	libaws-c-mqtt-devel
 "
 aws_c_mqtt_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
-libaws_c_mqtt0_CONTENTS="
-	usr/bin/*.dll
+libaws_c_mqtt1_1_CONTENTS="
+	usr/bin/cyg*-1.1.dll
 "
 libaws_c_mqtt_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 aws_c_mqtt_SUMMARY="${SUMMARY} (licensing & readmes)"
-libaws_c_mqtt0_SUMMARY="${SUMMARY} (runtime)"
+libaws_c_mqtt1_1_SUMMARY="${SUMMARY} (runtime)"
 libaws_c_mqtt_devel_SUMMARY="${SUMMARY} (development)"
+
+libaws_c_mqtt_devel_REQUIRES="
+	libaws-c-http-devel
+"

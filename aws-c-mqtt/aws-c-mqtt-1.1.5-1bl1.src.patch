@@ -1,0 +1,217 @@
+--- origsrc/aws-c-mqtt-1.1.5/CMakeLists.txt	2026-11-30 23:07:27.000000000 +0000
++++ src/aws-c-mqtt-1.1.5/CMakeLists.txt	2026-12-21 05:18:51.143160700 +0000
+@@ -107,7 +107,7 @@ else()
+ endif()
+ 
+ install(EXPORT "${PROJECT_NAME}-targets"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/${TARGET_DIR}"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         NAMESPACE AWS::
+         COMPONENT Development)
+ 
+@@ -116,7 +116,7 @@ configure_file("cmake/${PROJECT_NAME}-co
+         @ONLY)
+ 
+ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         COMPONENT Development)
+ 
+ include(CTest)
+@@ -129,3 +129,18 @@ if (BUILD_TESTING)
+         add_subdirectory(bin/mqtt5canary)
+     endif()
+ endif ()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/aws-c-mqtt.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: aws-c-mqtt
++Description: C99 implementation of the MQTT 3.1.1 specification
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -laws-c-mqtt
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/aws-c-mqtt.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/aws-c-mqtt-1.1.5/cmake/aws-c-mqtt-config.cmake	2026-11-30 23:07:27.000000000 +0000
++++ src/aws-c-mqtt-1.1.5/cmake/aws-c-mqtt-config.cmake	2026-12-21 05:18:51.143160700 +0000
+@@ -2,21 +2,4 @@ include(CMakeFindDependencyMacro)
+ 
+ find_dependency(aws-c-http)
+ 
+-macro(aws_load_targets type)
+-    include(${CMAKE_CURRENT_LIST_DIR}/${type}/@PROJECT_NAME@-targets.cmake)
+-endmacro()
+-
+-# try to load the lib follow BUILD_SHARED_LIBS. Fall back if not exist.
+-if(BUILD_SHARED_LIBS)
+-    if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/shared")
+-        aws_load_targets(shared)
+-    else()
+-        aws_load_targets(static)
+-    endif()
+-else()
+-    if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/static")
+-        aws_load_targets(static)
+-    else()
+-        aws_load_targets(shared)
+-    endif()
+-endif()
++include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake)
+--- origsrc/aws-c-mqtt-1.1.5/tests/v3/operation_statistics_test.c	2026-11-30 23:07:27.000000000 +0000
++++ src/aws-c-mqtt-1.1.5/tests/v3/operation_statistics_test.c	2026-12-21 05:18:51.145169300 +0000
+@@ -48,6 +48,9 @@ struct mqtt_connection_state_test {
+     bool connection_resumed;
+     bool subscribe_completed;
+     bool listener_destroyed;
++#ifdef __CYGWIN__
++    bool listener_set_up;
++#endif
+     int interruption_error;
+     int subscribe_complete_error;
+     int op_complete_error;
+@@ -177,6 +180,28 @@ static void s_operation_statistics_on_co
+     aws_condition_variable_notify_one(&state_test_data->cvar);
+ }
+ 
++#ifdef __CYGWIN__
++static void s_operation_statistics_on_listener_set_up(
++    struct aws_server_bootstrap *bootstrap,
++    int error_code,
++    void *user_data) {
++    (void)bootstrap;
++    (void)error_code;
++
++    struct mqtt_connection_state_test *state_test_data = user_data;
++
++    aws_mutex_lock(&state_test_data->lock);
++    state_test_data->listener_set_up = true;
++    aws_condition_variable_notify_one(&state_test_data->cvar);
++    aws_mutex_unlock(&state_test_data->lock);
++}
++
++static bool s_operation_statistics_is_listener_set_up(void *arg) {
++    struct mqtt_connection_state_test *state_test_data = arg;
++    return state_test_data->listener_set_up;
++}
++#endif
++
+ /** sets up a unix domain socket server and socket options. Creates an mqtt connection configured to use
+  * the domain socket.
+  */
+@@ -198,20 +223,32 @@ static int s_operation_statistics_setup_
+ 
+     struct aws_socket_options socket_options = {
+         .connect_timeout_ms = 100,
++#ifdef __CYGWIN__
++        .domain = AWS_SOCKET_IPV4,
++#else
+         .domain = AWS_SOCKET_LOCAL,
++#endif
+     };
+ 
+     state_test_data->socket_options = socket_options;
+     ASSERT_SUCCESS(aws_condition_variable_init(&state_test_data->cvar));
+     ASSERT_SUCCESS(aws_mutex_init(&state_test_data->lock));
+ 
++#ifdef __CYGWIN__
++    strncpy(&state_test_data->endpoint.address[0], "127.0.0.1", sizeof("127.0.0.1"));
++    state_test_data->endpoint.port = 0;
++#else
+     aws_socket_endpoint_init_local_address_for_test(&state_test_data->endpoint);
++#endif
+ 
+     struct aws_server_socket_channel_bootstrap_options server_bootstrap_options = {
+         .bootstrap = state_test_data->server_bootstrap,
+         .host_name = state_test_data->endpoint.address,
+         .port = state_test_data->endpoint.port,
+         .socket_options = &state_test_data->socket_options,
++#ifdef __CYGWIN__
++        .setup_callback = s_operation_statistics_on_listener_set_up,
++#endif
+         .incoming_callback = s_operation_statistics_on_incoming_channel_setup_fn,
+         .shutdown_callback = s_operation_statistics_on_incoming_channel_shutdown_fn,
+         .destroy_callback = s_operation_statistics_on_listener_destroy,
+@@ -221,6 +258,14 @@ static int s_operation_statistics_setup_
+ 
+     ASSERT_NOT_NULL(state_test_data->listener);
+ 
++#ifdef __CYGWIN__
++    aws_mutex_lock(&state_test_data->lock);
++    aws_condition_variable_wait_pred(
++        &state_test_data->cvar, &state_test_data->lock, s_operation_statistics_is_listener_set_up, state_test_data);
++    aws_mutex_unlock(&state_test_data->lock);
++    state_test_data->endpoint.port = state_test_data->listener->local_endpoint.port;
++#endif
++
+     struct aws_host_resolver_default_options resolver_options = {
+         .el_group = state_test_data->el_group,
+         .max_entries = 1,
+@@ -500,6 +545,7 @@ static int s_test_mqtt_operation_statist
+         .clean_session = false,
+         .client_id = aws_byte_cursor_from_c_str("client1234"),
+         .host_name = aws_byte_cursor_from_c_str(state_test_data->endpoint.address),
++        .port = state_test_data->endpoint.port,
+         .socket_options = &state_test_data->socket_options,
+         .on_connection_complete = s_operation_statistics_on_connection_complete_fn,
+     };
+@@ -584,6 +630,7 @@ static int s_test_mqtt_operation_statist
+         .clean_session = false,
+         .client_id = aws_byte_cursor_from_c_str("client1234"),
+         .host_name = aws_byte_cursor_from_c_str(state_test_data->endpoint.address),
++        .port = state_test_data->endpoint.port,
+         .socket_options = &state_test_data->socket_options,
+         .on_connection_complete = s_operation_statistics_on_connection_complete_fn,
+     };
+@@ -692,6 +739,7 @@ static int s_test_mqtt_operation_statist
+         .clean_session = false,
+         .client_id = aws_byte_cursor_from_c_str("client1234"),
+         .host_name = aws_byte_cursor_from_c_str(state_test_data->endpoint.address),
++        .port = state_test_data->endpoint.port,
+         .socket_options = &state_test_data->socket_options,
+         .on_connection_complete = s_operation_statistics_on_connection_complete_fn,
+     };
+@@ -782,6 +830,7 @@ static int s_test_mqtt_operation_statist
+         .clean_session = false,
+         .client_id = aws_byte_cursor_from_c_str("client1234"),
+         .host_name = aws_byte_cursor_from_c_str(state_test_data->endpoint.address),
++        .port = state_test_data->endpoint.port,
+         .socket_options = &state_test_data->socket_options,
+         .on_connection_complete = s_operation_statistics_on_connection_complete_fn,
+     };
+@@ -907,6 +956,7 @@ static int s_test_mqtt_operation_statist
+         .clean_session = false,
+         .client_id = aws_byte_cursor_from_c_str("client1234"),
+         .host_name = aws_byte_cursor_from_c_str(state_test_data->endpoint.address),
++        .port = state_test_data->endpoint.port,
+         .socket_options = &state_test_data->socket_options,
+         .on_connection_complete = s_operation_statistics_on_connection_complete_fn,
+     };
+@@ -993,6 +1043,7 @@ static int s_test_mqtt_operation_statist
+         .clean_session = false,
+         .client_id = aws_byte_cursor_from_c_str("client1234"),
+         .host_name = aws_byte_cursor_from_c_str(state_test_data->endpoint.address),
++        .port = state_test_data->endpoint.port,
+         .socket_options = &state_test_data->socket_options,
+         .on_connection_complete = s_operation_statistics_on_connection_complete_fn,
+     };
+@@ -1072,6 +1123,7 @@ static int s_test_mqtt_operation_statist
+         .clean_session = false,
+         .client_id = aws_byte_cursor_from_c_str("client1234"),
+         .host_name = aws_byte_cursor_from_c_str(state_test_data->endpoint.address),
++        .port = state_test_data->endpoint.port,
+         .socket_options = &state_test_data->socket_options,
+         .on_connection_complete = s_operation_statistics_on_connection_complete_fn,
+     };
+@@ -1236,6 +1288,7 @@ static int s_test_mqtt_operation_statist
+         .clean_session = true,
+         .client_id = aws_byte_cursor_from_c_str("client1234"),
+         .host_name = aws_byte_cursor_from_c_str(state_test_data->endpoint.address),
++        .port = state_test_data->endpoint.port,
+         .socket_options = &state_test_data->socket_options,
+         .on_connection_complete = s_operation_statistics_on_connection_complete_fn,
+     };

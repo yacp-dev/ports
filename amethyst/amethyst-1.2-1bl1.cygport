@@ -1,0 +1,34 @@
+HOMEPAGE="https://git.skyjake.fi/skyjake/${PN}"
+GIT_URI="https://git.skyjake.fi/skyjake/${PN}"
+GIT_TAG="v${PV}"
+
+CATEGORY="Text"
+SUMMARY="Macro-based text document processor"
+DESCRIPTION="Amethyst is a macro-based text document processor that allows you
+to write documents using a simple, generic syntax and convert them to plain
+text, HTML, rich text, Unix manual page, or Mediawiki source format."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="gpl.txt"
+
+BUILD_REQUIRES="
+	libQt5Core-devel
+"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe --help
+}
+
+DOCS="
+	gpl.txt
+"

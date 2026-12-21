@@ -3,11 +3,25 @@ SRC_URI="https://github.com/NPS-DEEP/${PN}/archive/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Block hash database tool and API"
-DESCRIPTION="hashdb is used for finding blacklist data in raw media by using cryptographic
-hashes calculated from hash blocks."
+DESCRIPTION="hashdb is used for finding blacklist data in raw media by using
+cryptographic hashes calculated from hash blocks."
 
-export CPPFLAGS="${CPPFLAGS} -I/usr/lib/openssl-1.0/include"
-export LDFLAGS="${LDFLAGS} -L/usr/lib/openssl-1.0/lib"
+LICENSE="CC0-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: CC0-1.0"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libbfio-devel
+	libbz2-devel
+	libewf-devel
+	liblmdb-devel
+	libssl-devel
+	python3-devel
+	rapidjson-devel
+	swig
+	zlib-devel
+"
+
 export PYTHON=python3
 
 src_test()
@@ -20,24 +34,24 @@ PKG_NAMES="
 	hashdb
 	libhashdb0
 	libhashdb-devel
-	python36-hashdb
+	python312-hashdb
 "
 hashdb_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
 libhashdb0_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyghashdb-0.dll
 "
 libhashdb_devel_CONTENTS="
 	usr/include
 	usr/lib/lib*.dll.a
 	usr/lib/pkgconfig
 "
-python36_hashdb_CONTENTS="
-	usr/lib/python*
+python312_hashdb_CONTENTS="
+	usr/lib/python3.12
 "
 hashdb_SUMMARY="${SUMMARY} (utilities)"
 libhashdb0_SUMMARY="${SUMMARY} (runtime)"
 libhashdb_devel_SUMMARY="${SUMMARY} (development)"
-python36_hashdb_SUMMARY="${SUMMARY} (python36 bindings)"
+python312_hashdb_SUMMARY="${SUMMARY} (python312 bindings)"

@@ -1,0 +1,52 @@
+HOMEPAGE="https://stklos.net/"
+SRC_URI="https://stklos.net/download/stklos-26.0.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/2f243f591d5f76f116406dd493e7b9b810a6dab8/dev-scheme/stklos/files/stklos-gentoo.patch
+	stklos-examples-c-module-dllibs.patch
+"
+
+CATEGORY="Scheme"
+SUMMARY="Fast and light R7RS Scheme system with CLOS object system"
+DESCRIPTION="STklos is a free Scheme system mostly compliant with the language
+features defined in R7RS small. It aims to be fast and light, based on an
+ad-hoc Virtual Machine with a CLOS-based object system, a full numerical tower,
+FFI, PCRE2 regular expressions, Unicode support, and Posix threads."
+
+LICENSE="GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-3.0-or-later AND BSD-3-Clause AND MIT AND GFDL-1.3-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-3.0-or-later AND BSD-3-Clause AND MIT AND GFDL-1.3-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libffi-devel
+	libgc-devel
+	libgmp-devel
+	libpcre2-devel
+	libreadline-devel
+"
+
+DOCS="
+	lib/Lalr.d/lgpl-3.txt
+"
+DIFF_EXCLUDES="
+	boot.c
+"
+
+CFLAGS+=" -std=gnu17"
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	lndirs
+	cygconf
+	cygmake -j1
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	# .so modules import symbols from stklos.exe; keep a hardlink so Windows PE loader finds it
+	verbose ln -f ${D}/usr/bin/stklos-${PV}.exe ${D}/usr/bin/stklos.exe
+}

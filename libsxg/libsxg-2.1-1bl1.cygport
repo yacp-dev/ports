@@ -3,14 +3,18 @@ SRC_URI="https://github.com/google/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Signed HTTP Exchange library"
-DESCRIPTION="Signed HTTP Exchange(SXG) is file format which contains an HTTP exchange
-(request and response) signed by a publisher's origin."
+DESCRIPTION="Signed HTTP Exchange(SXG) is file format which contains an HTTP
+exchange (request and response) signed by a publisher's origin."
 
 LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libssl-devel"
+BUILD_REQUIRES="
+	gmock-devel
+	gtest-devel
+	libssl-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
@@ -18,25 +22,29 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DRUN_TEST:BOOL=ON
+	-DSXG_BUILD_EXECUTABLES:BOOL=ON
+	-DSXG_WITH_CERT_CHAIN:BOOL=ON
+	-DVERSION:STRING=${PV}
 "
 
 PKG_NAMES="
 	libsxg
-	libsxg0.2
+	libsxg0
 	libsxg-devel
 "
 libsxg_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
-libsxg0_2_CONTENTS="
-	usr/bin/cyg*-0.2.dll
+libsxg0_CONTENTS="
+	usr/bin/cyg*-0.dll
 "
 libsxg_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 libsxg_SUMMARY="${SUMMARY} (utilities)"
-libsxg0_2_SUMMARY="${SUMMARY} (runtime)"
+libsxg0_SUMMARY="${SUMMARY} (runtime)"
 libsxg_devel_SUMMARY="${SUMMARY} (development)"

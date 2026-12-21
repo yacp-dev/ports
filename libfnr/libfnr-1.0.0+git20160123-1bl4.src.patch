@@ -1,13 +1,13 @@
---- origsrc/libfnr/Makefile.am	2024-05-06 09:39:12.000000000 +0900
-+++ src/libfnr/Makefile.am	2024-05-06 09:39:13.098795500 +0900
+--- origsrc/libfnr/Makefile.am	2026-12-21 23:08:36.000000000 +0000
++++ src/libfnr/Makefile.am	2026-12-21 23:08:37.544986200 +0000
 @@ -12,3 +12,5 @@ test/raw-ips
  
  ACLOCAL_AMFLAGS = -I m4
  
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = libfnr.pc
---- origsrc/libfnr/configure.ac	2024-05-06 09:39:12.000000000 +0900
-+++ src/libfnr/configure.ac	2024-05-06 09:39:13.112441800 +0900
+--- origsrc/libfnr/configure.ac	2026-12-21 23:08:36.000000000 +0000
++++ src/libfnr/configure.ac	2026-12-21 23:08:37.544986200 +0000
 @@ -66,7 +66,8 @@ AC_CHECK_LIB([ssl], [SSL_set_msg_callbac
  
  LT_INIT
@@ -18,8 +18,8 @@
                   src/Makefile
                   test/Makefile])
  
---- origsrc/libfnr/libfnr.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libfnr/libfnr.pc.in	2024-05-06 09:39:13.112441800 +0900
+--- origsrc/libfnr/libfnr.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libfnr/libfnr.pc.in	2026-12-21 23:08:37.547014800 +0000
 @@ -0,0 +1,11 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -32,8 +32,8 @@
 +Libs: -L${libdir} -lfnr
 +Cflags: -I${includedir}
 +Requires: openssl
---- origsrc/libfnr/src/Makefile.am	2024-05-06 09:39:12.000000000 +0900
-+++ src/libfnr/src/Makefile.am	2024-05-06 09:39:13.112441800 +0900
+--- origsrc/libfnr/src/Makefile.am	2026-12-21 23:08:36.000000000 +0000
++++ src/libfnr/src/Makefile.am	2026-12-21 23:08:37.547014800 +0000
 @@ -4,7 +4,7 @@ lib_LTLIBRARIES = libfnr.la
  
  include_HEADERS = fnr.h
@@ -43,3 +43,13 @@
  libfnr_la_LIBADD = $(LIBSSL)
  
  if DEBUG
+--- origsrc/libfnr/test/test_timestamp.c	2026-12-21 23:08:36.000000000 +0000
++++ src/libfnr/test/test_timestamp.c	2026-12-21 23:08:37.549043700 +0000
+@@ -42,6 +42,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <inttypes.h>
++#include <arpa/inet.h>
+ #include <openssl/evp.h>
+ #include <openssl/rand.h>
+ #include "fnr.h"

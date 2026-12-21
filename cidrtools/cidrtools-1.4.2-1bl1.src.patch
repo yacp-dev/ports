@@ -1,0 +1,59 @@
+--- origsrc/cidrtools-1.4.2/meson.build	2026-10-06 12:35:12.000000000 +0000
++++ src/cidrtools-1.4.2/meson.build	2026-12-21 15:37:43.690489300 +0000
+@@ -94,12 +94,16 @@ endif
+ #
+ my_ldflags = [
+   '-Wl,--as-needed',                    # Limit shared to 'as needed'
+-  '-Wl,-z,relro',                       # Mark relocation tables read-only
+-  '-Wl,-z,now',                         # Force immediate binding (Full RELRO)
+-  '-Wl,-z,noexecstack',                 # Strictly enforce non-executable stack
+-  '-Wl,-z,pack-relative-relocs',        # Optimize layout with DT_RELR packing
+-  '-Wl,-z,defs',                        # Catch unresolved symbols at link time, not at runtime
+ ]
++if host_machine.system() != 'cygwin'
++  my_ldflags += [
++    '-Wl,-z,relro',                       # Mark relocation tables read-only
++    '-Wl,-z,now',                         # Force immediate binding (Full RELRO)
++    '-Wl,-z,noexecstack',                 # Strictly enforce non-executable stack
++    '-Wl,-z,pack-relative-relocs',        # Optimize layout with DT_RELR packing
++    '-Wl,-z,defs',                        # Catch unresolved symbols at link time, not at runtime
++  ]
++endif
+ 
+ #
+ # Apply cflags/ldflags
+@@ -136,8 +140,8 @@ cidrtools_lib = library('cidrtools',
+     resolv_dep,
+     openmp_dep,
+     ],
++    soversion: '0',
+     install: true,
+-  install_dir: d_lib
+   )
+ 
+ cidrtools_dep = declare_dependency(
+@@ -154,6 +158,13 @@ lib_headers = files([
+ # Install them into /usr/include/cidrtools/
+ install_headers(lib_headers, subdir: 'cidrtools')
+ 
++pkg = import('pkgconfig')
++pkg.generate(
++  cidrtools_lib,
++  subdirs: 'cidrtools',
++  description: 'Compiled C library of useful CIDR tools',
++)
++
+ 
+ # ----------------------
+ ## Executables
+--- origsrc/cidrtools-1.4.2/src/apps/hostcheck.c	2026-10-06 12:35:12.000000000 +0000
++++ src/cidrtools-1.4.2/src/apps/hostcheck.c	2026-12-21 15:37:43.692518800 +0000
+@@ -4,7 +4,7 @@
+  */
+ #include "cidrtools.h"
+ #include <arpa/nameser.h>
+-#include <bits/getopt_core.h>
++#include <unistd.h>
+ #include <locale.h>
+ #include <stdint.h>
+ #include <stdio.h>

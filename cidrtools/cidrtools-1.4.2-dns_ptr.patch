@@ -1,0 +1,154 @@
+--- a/src/lib/dns_ptr.c	2026-10-06 21:35:12.000000000 +0900
++++ b/src/lib/dns_ptr.c	2026-12-22 00:08:00.236545874 +0900
+@@ -8,7 +8,6 @@
+ #include <arpa/inet.h>
+ #include <arpa/nameser.h>           // IWYU pragma: keep
+ #include <arpa/nameser_compat.h> // IWYU pragma: keep
+-#include <bits/types/res_state.h>
+ #include <netinet/in.h>
+ #include <resolv.h>                 // IWYU pragma: keep
+ #include <stdint.h>
+@@ -16,6 +15,110 @@
+ #include <string.h>
+ #include <sys/socket.h>
+ 
++#ifdef __CYGWIN__
++static const unsigned char *skip_dns_name(const unsigned char *end, const unsigned char *p) {
++    while (p < end) {
++        unsigned int len = (unsigned int)*p;
++        if (len == 0U) {
++            return p + 1;
++        }
++        if ((len & 0xC0U) == 0xC0U) {
++            return (p + 2 <= end) ? (p + 2) : nullptr;
++        }
++        if ((len & 0xC0U) != 0U) {
++            return nullptr;
++        }
++        p += 1U + len;
++    }
++    return nullptr;
++}
++
++static int expand_dns_name(const unsigned char *base, const unsigned char *end,
++                           const unsigned char *p, char *out, size_t out_sz) {
++    size_t pos = 0;
++    unsigned int jumps = 0;
++    while (p < end) {
++        unsigned int len = (unsigned int)*p;
++        if (len == 0U) {
++            if (pos < out_sz) {
++                out[pos] = '\0';
++                return 0;
++            }
++            return -1;
++        }
++        if ((len & 0xC0U) == 0xC0U) {
++            if (p + 2 > end || ++jumps > 16U) {
++                return -1;
++            }
++            size_t offset = ((size_t)(len & 0x3FU) << 8U) | (size_t)p[1];
++            if (base + offset >= end) {
++                return -1;
++            }
++            p = base + offset;
++            continue;
++        }
++        if ((len & 0xC0U) != 0U) {
++            return -1;
++        }
++        p++;
++        if (p + len > end) {
++            return -1;
++        }
++        if (pos > 0U) {
++            if (pos + 1U >= out_sz) {
++                return -1;
++            }
++            out[pos++] = '.';
++        }
++        if (pos + len >= out_sz) {
++            return -1;
++        }
++        memcpy(out + pos, p, len);
++        pos += len;
++        p += len;
++    }
++    return -1;
++}
++
++static int parse_ptr_response(const unsigned char *pkt, size_t pkt_len,
++                              char *hostname, size_t hostname_sz) {
++    if (pkt_len < 12U) {
++        return -1;
++    }
++    const unsigned char *end = pkt + pkt_len;
++    const unsigned char *p = pkt + 12U;
++    unsigned int qdcount = ((unsigned int)pkt[4] << 8U) | (unsigned int)pkt[5];
++    unsigned int ancount = ((unsigned int)pkt[6] << 8U) | (unsigned int)pkt[7];
++
++    for (unsigned int idx = 0; idx < qdcount; idx++) {
++        p = skip_dns_name(end, p);
++        if (!p || p + 4 > end) {
++            return -1;
++        }
++        p += 4;
++    }
++    for (unsigned int idx = 0; idx < ancount; idx++) {
++        p = skip_dns_name(end, p);
++        if (!p || p + 10 > end) {
++            return -1;
++        }
++        unsigned int rtype = ((unsigned int)p[0] << 8U) | (unsigned int)p[1];
++        unsigned int rdlen = ((unsigned int)p[8] << 8U) | (unsigned int)p[9];
++        p += 10;
++        if (p + rdlen > end) {
++            return -1;
++        }
++        if (rtype == (unsigned int)T_PTR) {
++            if (expand_dns_name(pkt, end, p, hostname, hostname_sz) == 0) {
++                return 0;
++            }
++        }
++        p += rdlen;
++    }
++    return 0;
++}
++#endif
++
+ 
+ /**
+  * Convenience function to do a direct reverse dns (PTR) lookup of an IP string.
+@@ -32,9 +135,11 @@
+     struct __res_state dns_state = {};
+     unsigned char response_packet[NS_PACKETSZ] = {};
+     int response_len = 0;
++#ifndef __CYGWIN__
+     ns_msg handle = {};
+     int answer_count = 0;
+     char *fqdn = nullptr;
++#endif
+     int i = 0;
+ 
+     if (!ip || !hostname) {
+@@ -104,6 +209,12 @@
+         return -1; 
+     }
+ 
++#ifdef __CYGWIN__
++    if (parse_ptr_response(response_packet, (size_t)response_len, hostname, NS_MAXDNAME) < 0) {
++        res_nclose(&dns_state);
++        return -1;
++    }
++#else
+     /*
+      *  Parse the returned payload
+      */
+@@ -135,6 +246,7 @@
+             break;
+         }
+     }
++#endif
+ 
+     res_nclose(&dns_state);
+     return 0;

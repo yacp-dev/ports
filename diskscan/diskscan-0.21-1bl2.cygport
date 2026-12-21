@@ -1,0 +1,47 @@
+HOMEPAGE="https://github.com/baruch/${PN}"
+SRC_URI="https://github.com/baruch/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Scan disk for bad or near failure sectors, performs disk diagnostics"
+DESCRIPTION="DiskScan is a Unix/Linux tool to scan a block device and check if
+there are unreadable sectors, in addition it uses read latency times as an
+assessment for a near failure as sectors that are problematic to read usually
+entail many retries. This can be used to assess the state of the disk and maybe
+decide on a replacement in advance to its imminent failure. The disk self test
+may or may not pick up on such clues depending on the disk vendor decision
+making logic."
+
+LICENSE="GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libhdr_histogram-devel
+	libncurses-devel
+	libscsicmd-devel
+	pkg-config
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/VERSION 0\.[0-9]*/VERSION ${PV}/" CMakeLists.txt
+}
+
+src_test()
+{
+	cd "${B}"
+	local status=0
+	verbose ./diskscan.exe > "${B}/smoke.out" || status=$?
+	cat "${B}/smoke.out"
+	[ "${status}" -eq 1 ] || error "expected exit status 1, got ${status}"
+	grep -q "diskscan version ${PV}" "${B}/smoke.out" || error "unexpected output"
+}

@@ -1,12 +1,20 @@
 HOMEPAGE="https://github.com/yusiwen/${PN}"
 GIT_URI="https://github.com/yusiwen/${PN}.git"
+GIT_REV="168cb64f424c9e608275a9476e080d8500da7465"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/libptytty/raw/6371d8fdf8ba7bd98eca6b67990b2c3b92755801/f/libptytty-cmake-c99.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="OS independent and secure pty/tty and utmp/wtmp/lastlog handling"
-DESCRIPTION="Libptytty is a small library that offers pseudo-tty management in an
-OS-independent way. It was created out of frustration over the many
-differences of pty/tty handling in different operating systems for the
-use inside rxvt-unicode."
+DESCRIPTION="Libptytty is a small library that offers pseudo-tty management in
+an OS-independent way. It was created out of frustration over the many
+differences of pty/tty handling in different operating systems for the use
+inside rxvt-unicode."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
@@ -22,7 +30,7 @@ libptytty_CONTENTS="
 	usr/share/doc
 "
 libptytty0_CONTENTS="
-	usr/bin
+	usr/bin/cygptytty-0.dll
 "
 libptytty_devel_CONTENTS="
 	usr/include

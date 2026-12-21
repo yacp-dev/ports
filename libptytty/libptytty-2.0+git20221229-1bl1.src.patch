@@ -1,6 +1,6 @@
---- origsrc/libptytty/CMakeLists.txt	2021-09-07 06:08:52.000000000 +0900
-+++ src/libptytty/CMakeLists.txt	2021-09-07 06:12:07.551872500 +0900
-@@ -305,6 +305,9 @@ add_library(ptytty
+--- origsrc/libptytty/CMakeLists.txt	2026-12-21 15:38:55.942087400 +0000
++++ src/libptytty/CMakeLists.txt	2026-12-21 15:38:56.118802400 +0000
+@@ -306,6 +306,9 @@ add_library(ptytty
    src/ptytty.C)
  target_include_directories(ptytty PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
  set_target_properties(ptytty PROPERTIES VERSION 0)
@@ -10,7 +10,7 @@
  if(HAVE_LIBSUPCXX)
    set_target_properties(ptytty PROPERTIES LINKER_LANGUAGE C)
    target_link_libraries(ptytty PRIVATE supc++)
-@@ -349,7 +352,8 @@ add_custom_target(alldoc
+@@ -339,7 +342,8 @@ add_custom_target(alldoc
  
  install(
    TARGETS ptytty
@@ -20,8 +20,8 @@
  install(
    FILES src/libptytty.h
    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
---- origsrc/libptytty/src/logging.C	2021-09-07 06:08:52.000000000 +0900
-+++ src/libptytty/src/logging.C	2021-09-07 06:20:05.534726400 +0900
+--- origsrc/libptytty/src/logging.C	2026-12-21 15:38:54.000000000 +0000
++++ src/libptytty/src/logging.C	2026-12-21 15:38:56.120308200 +0000
 @@ -144,7 +144,7 @@ ptytty_unix::log_session (bool login, co
  
    if (login_shell)

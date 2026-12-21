@@ -1,0 +1,41 @@
+HOMEPAGE="https://gnupg.org/software/scute/"
+SRC_URI="https://gnupg.org/ftp/gcrypt/scute/scute-1.7.0.tar.bz2"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/29ad841a10f9929a012e33ac47fe70d4ee47fd23/app-crypt/scute/files/scute-1.7.0-fno-common.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/29ad841a10f9929a012e33ac47fe70d4ee47fd23/app-crypt/scute/files/scute-1.7.0-sha512.patch
+"
+
+CATEGORY="Security"
+SUMMARY="PKCS#11 provider on top of GnuPG"
+DESCRIPTION="Scute is a PKCS#11 provider on top of GnuPG allowing the use of
+GnuPG supported smartcards with Mozilla's Network Security Services and other
+software supporting the PKCS#11 specification."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING.LESSER"
+
+BUILD_REQUIRES="
+	ImageMagick
+	gnupg2
+	libassuan-devel
+	libgpg-error-devel
+	texinfo
+"
+
+DOCS="
+	COPYING.LESSER
+"
+
+DIFF_EXCLUDES="
+	VERSION
+"
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	cygconf
+	cygmake LDFLAGS="${LDFLAGS} -no-undefined"
+}

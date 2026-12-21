@@ -1,0 +1,217 @@
+--- origsrc/diskscan-0.21/CMakeLists.txt	2026-12-21 02:12:29.555434900 +0000
++++ src/diskscan-0.21/CMakeLists.txt	2026-12-21 02:12:30.003176900 +0000
+@@ -14,6 +14,11 @@ endif(NOT CMAKE_BUILD_TYPE)
+ # Pull in zlib
+ find_package(ZLIB REQUIRED)
+ 
++# Pull in hdr_histogram and libscsicmd
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(HDR_HISTOGRAM REQUIRED hdr_histogram)
++pkg_check_modules(SCSICMD REQUIRED libscsicmd)
++
+ # Ensure clock_gettime can build with or without -lrt as needed
+ include(CheckLibraryExists)
+ CHECK_LIBRARY_EXISTS(rt clock_gettime "time.h" HAVE_CLOCK_GETTIME)
+@@ -58,19 +63,14 @@ add_definitions(-DVERSION="${PROJECT_VER
+ include_directories(.)
+ include_directories(progressbar/include)
+ 
+-# Build libscsicmd for diskscan
+-include_directories(libscsicmd/include)
+-add_subdirectory(libscsicmd/src)
+-
+ # Build diskscan library
++include_directories(${HDR_HISTOGRAM_INCLUDE_DIRS} ${SCSICMD_INCLUDE_DIRS})
+ add_library(diskscanlib STATIC lib/data.c lib/diskscan.c lib/sha1.c lib/system_id.c lib/verbose.c lib/disk.c
+-        hdrhistogram/src/hdr_histogram.c hdrhistogram/src/hdr_histogram_log.c
+-        hdrhistogram/src/hdr_encoding.c ${ARCH_SRC} ${CMAKE_CURRENT_SOURCE_DIR}/include/arch-internal.h)
+-add_dependencies(diskscanlib scsicmd)
++        ${ARCH_SRC} ${CMAKE_CURRENT_SOURCE_DIR}/include/arch-internal.h)
+ 
+ # Build diskscan cli command
+ add_executable(diskscan diskscan.c cli/cli.c cli/verbose.c progressbar/lib/progressbar.c)
+-target_link_libraries(diskscan diskscanlib scsicmd m ${tinfo_LIBRARY} ${ZLIB_LIBRARIES} ${LIBS})
++target_link_libraries(diskscan diskscanlib ${SCSICMD_LIBRARIES} m ${tinfo_LIBRARY} ${ZLIB_LIBRARIES} ${HDR_HISTOGRAM_LIBRARIES} ${LIBS})
+ 
+ install(TARGETS diskscan
+         RUNTIME DESTINATION bin)
+--- origsrc/diskscan-0.21/arch/arch-generic.c	2024-02-19 17:22:48.000000000 +0000
++++ src/diskscan-0.21/arch/arch-generic.c	2026-12-21 02:12:30.005192000 +0000
+@@ -1,5 +1,7 @@
+ #include "arch.h"
+ 
++#include <mntent.h>
++#include <stdio.h>
+ #include <sys/types.h>
+ #include <unistd.h>
+ 
+@@ -36,3 +38,76 @@ void mac_read(unsigned char *buf, int le
+ 	(void)len;
+ 	*buf = 0;
+ }
++
++static disk_mount_e mount_point_check(struct mntent *mnt)
++{
++	char *next = mnt->mnt_opts;
++	char *opt;
++
++	/* Device is mounted, check it */
++	while ((opt = strtok(next, ", \t\r\n")) != NULL) {
++		next = NULL; // continue scanning for this string
++		if (strcmp(opt, "rw") == 0)
++			return DISK_MOUNTED_RW;
++	}
++
++	return DISK_MOUNTED_RO;
++}
++
++disk_mount_e disk_dev_mount_state(const char *path)
++{
++	struct stat dev_st_buf;
++	struct stat st_buf;
++	FILE *f = NULL;
++	struct mntent *mnt;
++	disk_mount_e state = DISK_MOUNTED_RW; // assume the worst
++
++	f = setmntent("/proc/mounts", "r");
++	if (f == NULL) {
++		ERROR("Failed to open /proc/mounts to know the state, errno=%d", errno);
++		goto Exit;
++	}
++
++	if (stat(path, &dev_st_buf) != 0) {
++		ERROR("Failed to stat the path %s, errno=%d", path, errno);
++		goto Exit;
++	}
++
++	if (!S_ISBLK(dev_st_buf.st_mode)) {
++		ERROR("Device %s is not a block device", path);
++		goto Exit; // We only want block devices
++	}
++
++	// From here we assume the disk is not mounted
++	state = DISK_NOT_MOUNTED;
++
++	while ((mnt = getmntent(f)) != NULL) {
++		disk_mount_e cur_state = DISK_NOT_MOUNTED;
++
++		/* Ignore non-full-path entries */
++		if (mnt->mnt_fsname[0] != '/')
++			continue;
++		/* Check for a name prefix match, we may check a full block device and a partition is mounted */
++		if (strncmp(path, mnt->mnt_fsname, strlen(path)) == 0) {
++			cur_state = mount_point_check(mnt);
++			if (cur_state > state)
++				state = cur_state;
++			continue;
++		}
++		/* Check for an underlying device match (name may have changed in between actions) */
++		if (stat(mnt->mnt_fsname, &st_buf) == 0) {
++			if (!S_ISBLK(st_buf.st_mode))
++				continue;
++			if (dev_st_buf.st_rdev == st_buf.st_rdev) {
++				cur_state = mount_point_check(mnt);
++				if (cur_state > state)
++					state = cur_state;
++			}
++		}
++	}
++
++Exit:
++	if (f)
++		endmntent(f);
++	return state;
++}
+--- origsrc/diskscan-0.21/arch/arch-linux.c	2024-02-19 17:22:48.000000000 +0000
++++ src/diskscan-0.21/arch/arch-linux.c	2026-12-21 02:12:30.005192000 +0000
+@@ -1,7 +1,7 @@
+ #include "arch.h"
+-#include "libscsicmd/include/scsicmd.h"
+-#include "libscsicmd/include/ata.h"
+-#include "libscsicmd/include/ata_parse.h"
++#include <scsicmd/scsicmd.h>
++#include <scsicmd/ata.h>
++#include <scsicmd/ata_parse.h>
+ #include "verbose.h"
+ 
+ #include <linux/fs.h>
+--- origsrc/diskscan-0.21/cli/cli.c	2024-02-19 17:22:48.000000000 +0000
++++ src/diskscan-0.21/cli/cli.c	2026-12-21 02:12:30.005192000 +0000
+@@ -24,7 +24,7 @@
+ #include "cli.h"
+ 
+ #include "progressbar/include/progressbar.h"
+-#include "hdrhistogram/src/hdr_histogram.h"
++#include <hdr/hdr_histogram.h>
+ 
+ #include <stdio.h>
+ #include <signal.h>
+--- origsrc/diskscan-0.21/include/arch.h	2024-02-19 17:22:48.000000000 +0000
++++ src/diskscan-0.21/include/arch.h	2026-12-21 02:12:30.007203800 +0000
+@@ -1,7 +1,7 @@
+ #ifndef _DISKSCAN_ARCH_H
+ #define _DISKSCAN_ARCH_H
+ 
+-#include "libscsicmd/include/scsicmd.h"
++#include <scsicmd/scsicmd.h>
+ 
+ #include <stdint.h>
+ #include <stdbool.h>
+--- origsrc/diskscan-0.21/include/disk.h	2024-02-19 17:22:48.000000000 +0000
++++ src/diskscan-0.21/include/disk.h	2026-12-21 02:12:30.007203800 +0000
+@@ -2,7 +2,7 @@
+ #define DISKSCAN_DISK_H
+ 
+ #include "arch.h"
+-#include "libscsicmd/include/ata.h"
++#include <scsicmd/ata.h>
+ 
+ /** Check if the disk had a smart trip, only relevant for ATA disks.
+  *
+--- origsrc/diskscan-0.21/include/diskscan.h	2024-02-19 17:22:48.000000000 +0000
++++ src/diskscan-0.21/include/diskscan.h	2026-12-21 02:12:30.008960700 +0000
+@@ -5,8 +5,8 @@
+ #include <stdint.h>
+ #include "arch.h"
+ 
+-#include "libscsicmd/include/ata.h"
+-#include "hdrhistogram/src/hdr_histogram.h"
++#include <scsicmd/ata.h>
++#include <hdr/hdr_histogram.h>
+ 
+ #define ARRAY_SIZE(a) (sizeof(a)/sizeof(a[0]))
+ 
+--- origsrc/diskscan-0.21/lib/data.c	2024-02-19 17:22:48.000000000 +0000
++++ src/diskscan-0.21/lib/data.c	2026-12-21 02:12:30.009471100 +0000
+@@ -23,7 +23,7 @@
+ #include "compiler.h"
+ #include "system_id.h"
+ 
+-#include "hdrhistogram/src/hdr_histogram_log.h"
++#include <hdr/hdr_histogram_log.h>
+ 
+ #include <inttypes.h>
+ #include <memory.h>
+--- origsrc/diskscan-0.21/lib/disk.c	2024-02-19 17:22:48.000000000 +0000
++++ src/diskscan-0.21/lib/disk.c	2026-12-21 02:12:30.009471100 +0000
+@@ -1,6 +1,6 @@
+ #include "disk.h"
+ 
+-#include "libscsicmd/include/ata.h"
++#include <scsicmd/ata.h>
+ 
+ int disk_smart_trip(disk_dev_t *dev)
+ {
+--- origsrc/diskscan-0.21/lib/diskscan.c	2024-02-19 17:22:48.000000000 +0000
++++ src/diskscan-0.21/lib/diskscan.c	2026-12-21 02:12:30.011489900 +0000
+@@ -25,8 +25,8 @@
+ #include "median.h"
+ #include "compiler.h"
+ #include "data.h"
+-#include "libscsicmd/include/smartdb.h"
+-#include "libscsicmd/include/ata_smart.h"
++#include <scsicmd/smartdb.h>
++#include <scsicmd/ata_smart.h>
+ 
+ #include <sched.h>
+ #include <memory.h>

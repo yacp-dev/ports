@@ -1,0 +1,65 @@
+HOMEPAGE="https://github.com/tiagosh/${PN}"
+GIT_URI="https://github.com/tiagosh/${PN}.git"
+GIT_REV="42fef0fc3b8f40df13c142a0a2ed1a1d5eee2110"
+
+CATEGORY="Libs"
+SUMMARY="Hangouts qt library based on Hangish"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libQt5Core-devel
+	libQt5Script-devel
+	libprotobuf-devel
+"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test() {
+	cd "${B}"
+	cat <<-'EOF' > "${B}/smoke_test.cpp"
+	#include <QCoreApplication>
+	#include <QVariantList>
+	#include "utils.h"
+
+	int main(int argc, char **argv) {
+	    QCoreApplication app(argc, argv);
+	    QVariantList list = Utils::jsArrayToVariantList("[1, \"hello\"]");
+	    if (list.size() != 2 || list.at(0).toInt() != 1 || list.at(1).toString() != "hello") {
+	        return 1;
+	    }
+	    return 0;
+	}
+	EOF
+	verbose ${CXX:-g++} ${CXXFLAGS} -I"${S}" -I"${B}" $(pkg-config --cflags Qt5Core Qt5Script protobuf) \
+		"${B}/smoke_test.cpp" -L"${B}" -lhangish $(pkg-config --libs Qt5Core Qt5Script protobuf) \
+		-o "${B}/smoke_test.exe" || error "smoke test compile failed"
+	PATH="${B}:${PATH}" verbose "${B}/smoke_test.exe" || error "smoke test failed"
+}
+
+PKG_NAMES="
+	libhangish
+	libhangish0.1
+	libhangish-devel
+"
+libhangish_CONTENTS="
+	usr/share
+"
+libhangish0_1_CONTENTS="
+	usr/bin/cyghangish-0.1.dll
+"
+libhangish_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libhangish_SUMMARY="${SUMMARY} (licensing & readmes)"
+libhangish0_1_SUMMARY="${SUMMARY} (runtime)"
+libhangish_devel_SUMMARY="${SUMMARY} (development)"

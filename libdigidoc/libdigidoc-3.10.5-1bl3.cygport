@@ -1,6 +1,10 @@
 HOMEPAGE="https://github.com/open-eid/${PN}"
 GIT_URI="https://github.com/open-eid/libdigidoc.git"
 GIT_TAG="v${PV}"
+PATCH_URI="
+	https://sources.debian.org/data/main/libd/libdigidoc/3.10.5-6/debian/patches/missing-prototypes.patch
+	https://sources.debian.org/data/main/libd/libdigidoc/3.10.5-6/debian/patches/openssl.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Library for handling digitally signed documents"
@@ -12,7 +16,11 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="LICENSE.LGPL"
 
-BUILD_REQUIRES="libssl-devel libxml2-devel zlib-devel"
+BUILD_REQUIRES="
+	libssl-devel
+	libxml2-devel
+	zlib-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -DOCSP_R_SERVER_RESPONSE_ERROR=114 -DOCSP_R_SERVER_RESPONSE_PARSE_ERROR=115"
 
@@ -20,7 +28,8 @@ inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
-	-DCMAKE_INSTALL_SYSCONFDIR=/etc
+	-DCMAKE_INSTALL_SYSCONFDIR:PATH=/etc
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 DOCS="
@@ -28,6 +37,11 @@ DOCS="
 	RELEASE-NOTES.md
 	doc/*.pdf
 "
+
+src_test() {
+	cd ${B}
+	PATH="${B}/libdigidoc:${PATH}" verbose ./libdigidoc/cdigidoc.exe --version
+}
 
 PKG_NAMES="
 	${PN}

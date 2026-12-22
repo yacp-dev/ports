@@ -3,24 +3,25 @@ SRC_URI="https://github.com/zerotao/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Library of Useful C Utilities"
-DESCRIPTION="LibZT is a collection of tools or utilities that I have built or pickedup over
-the years. It is primarily focused on systems development but does include
-useful utilities for unix(command line) application development."
+DESCRIPTION="LibZT is a collection of tools or utilities that I have built or
+pickedup over the years. It is primarily focused on systems development but
+does include useful utilities for unix(command line) application development."
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="MIT AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-2-Clause"
 LICENSE_URI="COPYING"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DBUILD_SHARED_LIBS:BOOL=ON
 "
 
 src_test()
 {
-	cd ${B}
-	PATH=${B}/src:${PATH} ninja_test
+	cd ${B}/tests
+	PATH=${B}/src:${PATH} verbose ./unit_test.exe
 }
 
 PKG_NAMES="

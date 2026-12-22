@@ -1,5 +1,5 @@
---- origsrc/libzt-1.6.9/CMakeModules/BaseConfig.cmake	2014-03-06 06:58:20.000000000 +0900
-+++ src/libzt-1.6.9/CMakeModules/BaseConfig.cmake	2024-05-08 08:36:36.332012400 +0900
+--- origsrc/libzt-1.6.9/CMakeModules/BaseConfig.cmake	2014-03-05 21:58:20.000000000 +0000
++++ src/libzt-1.6.9/CMakeModules/BaseConfig.cmake	2026-12-22 00:23:10.612360100 +0000
 @@ -6,7 +6,7 @@ IF(NOT CMAKE_BUILD_TYPE)
  ENDIF(NOT CMAKE_BUILD_TYPE)
  
@@ -9,9 +9,15 @@
      SET(RSN_BASE_CXX_FLAGS "-Wall")
  
      SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${RSN_BASE_C_FLAGS} -DLUA_USE_MKSTEMP")
-@@ -32,7 +32,9 @@ if(CMAKE_COMPILER_IS_GNUCC)
+@@ -28,11 +28,13 @@ if(CMAKE_COMPILER_IS_GNUCC)
+             set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wshorten-64-to-32 -D_BSD_SOURCE")
+         endif(APPLE)
+ 
+-        if(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
++        if(${CMAKE_SYSTEM_NAME} MATCHES "Linux" OR CYGWIN)
              set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -D_GNU_SOURCE")
-         endif(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
+-        endif(${CMAKE_SYSTEM_NAME} MATCHES "Linux")
++        endif(${CMAKE_SYSTEM_NAME} MATCHES "Linux" OR CYGWIN)
  
 +        if (NOT CYGWIN)
          set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fPIC")
@@ -19,8 +25,8 @@
      endif(UNIX)
  
      if (${CMAKE_BUILD_TYPE} STREQUAL Debug)
---- origsrc/libzt-1.6.9/src/CMakeLists.txt	2014-03-06 06:58:20.000000000 +0900
-+++ src/libzt-1.6.9/src/CMakeLists.txt	2024-05-08 08:36:36.332012400 +0900
+--- origsrc/libzt-1.6.9/src/CMakeLists.txt	2014-03-05 21:58:20.000000000 +0000
++++ src/libzt-1.6.9/src/CMakeLists.txt	2026-12-22 00:23:10.614384400 +0000
 @@ -111,6 +111,7 @@ if (WIN32)
  endif(WIN32)
  
@@ -29,8 +35,19 @@
          ARCHIVE DESTINATION lib
          LIBRARY DESTINATION lib)
  
---- origsrc/libzt-1.6.9/src/zt_cstr.h	2014-03-06 06:58:20.000000000 +0900
-+++ src/libzt-1.6.9/src/zt_cstr.h	2024-05-08 08:36:36.332012400 +0900
+--- origsrc/libzt-1.6.9/src/zt_base.c	2014-03-05 21:58:20.000000000 +0000
++++ src/libzt-1.6.9/src/zt_base.c	2026-12-22 00:23:10.616148600 +0000
+@@ -571,7 +571,7 @@ zt_base_encode(zt_base_definition_t * de
+     }
+ 
+     if (out && outp == NULL && *out_bytes == 0) {
+-        outp = zt_calloc(unsigned char, ocount);
++        outp = zt_calloc(unsigned char, ocount + 1);
+         *out = (void *)outp;
+         *out_bytes = ocount;
+     }
+--- origsrc/libzt-1.6.9/src/zt_cstr.h	2014-03-05 21:58:20.000000000 +0000
++++ src/libzt-1.6.9/src/zt_cstr.h	2026-12-22 00:23:10.616148600 +0000
 @@ -69,7 +69,7 @@ typedef int (*zt_hexdump_output)(void *
  int zt_hexdump_default_printer(UNUSED void * ctx, size_t addr, char * hex, char * txt);
  size_t zt_hexdump_str(char * data, size_t size,
@@ -40,8 +57,8 @@
                    zt_hexdump_output output, void * odata);
  
  extern size_t zt_binary_to_hex(void *data, size_t dlen, char *hex, size_t hlen);
---- origsrc/libzt-1.6.9/src/zt_progname.c	2014-03-06 06:58:20.000000000 +0900
-+++ src/libzt-1.6.9/src/zt_progname.c	2024-05-08 08:36:36.332012400 +0900
+--- origsrc/libzt-1.6.9/src/zt_progname.c	2014-03-05 21:58:20.000000000 +0000
++++ src/libzt-1.6.9/src/zt_progname.c	2026-12-22 00:23:10.616148600 +0000
 @@ -50,7 +50,7 @@ zt_progname(const char *name, int opts)
  }
  
@@ -60,8 +77,8 @@
      /* check proc */
      snprintf(path, PATH_MAX, "/proc/%d/exe", pid);
  # elif defined(sun) && defined(svr4)
---- origsrc/libzt-1.6.9/src/zt_uuid.c	2014-03-06 06:58:20.000000000 +0900
-+++ src/libzt-1.6.9/src/zt_uuid.c	2024-05-08 08:36:36.347637500 +0900
+--- origsrc/libzt-1.6.9/src/zt_uuid.c	2014-03-05 21:58:20.000000000 +0000
++++ src/libzt-1.6.9/src/zt_uuid.c	2026-12-22 00:23:10.618168800 +0000
 @@ -500,6 +500,10 @@ base62_encode_int64(uint64_t in, char *
      return ret;
  }
@@ -73,8 +90,8 @@
  static int
  base62_decode_int64(const char * in, size_t ilen, uint64_t * out) {
      uint64_t    v    = 0;
---- origsrc/libzt-1.6.9/tests/base_test.c	2014-03-06 06:58:20.000000000 +0900
-+++ src/libzt-1.6.9/tests/base_test.c	2024-05-08 08:36:36.347637500 +0900
+--- origsrc/libzt-1.6.9/tests/base_test.c	2014-03-05 21:58:20.000000000 +0000
++++ src/libzt-1.6.9/tests/base_test.c	2026-12-22 00:23:10.618168800 +0000
 @@ -5,6 +5,8 @@
  #include <ctype.h>
  #include <zt_base.h>

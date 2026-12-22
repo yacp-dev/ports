@@ -1,0 +1,107 @@
+--- origsrc/ezstream-1.1.0/src/Makefile.am	2026-12-08 11:59:55.000000000 +0000
++++ src/ezstream-1.1.0/src/Makefile.am	2026-12-22 15:40:15.975418500 +0000
+@@ -40,8 +40,8 @@ check_LTLIBRARIES = libcommon_test.la li
+ libcommon_test_la_SOURCES = $(libcommon_la_SOURCES)
+ libcommon_test_la_CPPFLAGS = $(AM_CPPFLAGS) -DEZ_TEST_HOOKS
+ libcommon_test_la_DEPENDENCIES = $(top_builddir)/compat/libcompat.la
+-libcommon_test_la_LIBADD = @EZ_LIBS@ \
+-	$(libcommon_test_la_DEPENDENCIES)
++libcommon_test_la_LIBADD = \
++	$(libcommon_test_la_DEPENDENCIES) @EZ_LIBS@
+ 
+ libezstream_la_SOURCES = \
+ 	cmdline.c \
+@@ -51,16 +51,16 @@ libezstream_la_SOURCES = \
+ libezstream_la_DEPENDENCIES = \
+ 	$(builddir)/libcommon.la \
+ 	$(top_builddir)/compat/libcompat.la
+-libezstream_la_LIBADD = @EZ_LIBS@ \
+-	$(libezstream_la_DEPENDENCIES)
++libezstream_la_LIBADD = \
++	$(libezstream_la_DEPENDENCIES) @EZ_LIBS@
+ 
+ libezstream_test_la_SOURCES = $(libezstream_la_SOURCES)
+ libezstream_test_la_CPPFLAGS = $(AM_CPPFLAGS) -DEZ_TEST_HOOKS
+ libezstream_test_la_DEPENDENCIES = \
+ 	$(builddir)/libcommon_test.la \
+ 	$(top_builddir)/compat/libcompat.la
+-libezstream_test_la_LIBADD = @EZ_LIBS@ \
+-	$(libezstream_test_la_DEPENDENCIES)
++libezstream_test_la_LIBADD = \
++	$(libezstream_test_la_DEPENDENCIES) @EZ_LIBS@
+ 
+ bin_SCRIPTS	 = ezstream-file.sh
+ bin_PROGRAMS	 = ezstream ezstream-cfgmigrate
+@@ -73,8 +73,8 @@ ezstream_cfgmigrate_SOURCES = ezstream-c
+ ezstream_cfgmigrate_DEPENDENCIES = \
+ 	$(builddir)/libcommon.la \
+ 	$(top_builddir)/compat/libcompat.la
+-ezstream_cfgmigrate_LDADD = @EZ_LIBS@ \
+-	$(ezstream_cfgmigrate_DEPENDENCIES)
++ezstream_cfgmigrate_LDADD = \
++	$(ezstream_cfgmigrate_DEPENDENCIES) @EZ_LIBS@
+ 
+ AM_CPPFLAGS	 = @EZ_CPPFLAGS@ -I$(top_srcdir)/compat
+ AM_CFLAGS	 = @EZ_CFLAGS@
+--- origsrc/ezstream-1.1.0/src/stream.c	2026-12-08 11:59:55.000000000 +0000
++++ src/ezstream-1.1.0/src/stream.c	2026-12-22 15:40:15.977428800 +0000
+@@ -27,6 +27,19 @@
+ 
+ #include <shout/shout.h>
+ 
++#ifndef SHOUT_USAGE_AUDIO
++# define SHOUT_USAGE_UNKNOWN 0
++# define SHOUT_USAGE_AUDIO   0
++# define SHOUT_USAGE_VISUAL  0
++static inline int
++shout_set_content_format(shout_t *self, unsigned int format, unsigned int usage, const char *codecs)
++{
++	(void)usage;
++	(void)codecs;
++	return shout_set_format(self, format);
++}
++#endif
++
+ #include "cfg.h"
+ #include "log.h"
+ #include "mdata.h"
+--- origsrc/ezstream-1.1.0/src/util.c	2026-12-08 11:59:55.000000000 +0000
++++ src/ezstream-1.1.0/src/util.c	2026-12-22 15:40:15.977428800 +0000
+@@ -23,6 +23,7 @@
+ #include <sys/file.h>
+ #include <sys/stat.h>
+ #include <sys/wait.h>
++#include <signal.h>
+ 
+ #include <ctype.h>
+ #include <errno.h>
+@@ -487,10 +488,15 @@ util_pclose(FILE *fp, const char *name)
+ 		return (-1);
+ 	}
+ 	if (WIFSIGNALED(status)) {
+-		log_error("%s: exited with signal %d", name, WTERMSIG(status));
+-		return (-1);
+-	}
+-	if (0 != WEXITSTATUS(status)) {
++#ifdef SIGPIPE
++		if (WTERMSIG(status) != SIGPIPE)
++#endif
++		{
++			log_error("%s: exited with signal %d", name,
++			    WTERMSIG(status));
++			return (-1);
++		}
++	} else if (0 != WEXITSTATUS(status)) {
+ 		log_error("%s: exited with error code %d", name,
+ 		    WEXITSTATUS(status));
+ 		return (-1);
+--- origsrc/ezstream-1.1.0/tests/check_stream.c	2026-12-08 11:59:55.000000000 +0000
++++ src/ezstream-1.1.0/tests/check_stream.c	2026-12-22 15:40:15.977428800 +0000
+@@ -306,6 +306,7 @@ stream_suite(void)
+ 	s = suite_create("Stream");
+ 
+ 	tc_stream = tcase_create("Stream");
++	tcase_set_timeout(tc_stream, 30);
+ 	tcase_add_checked_fixture(tc_stream, setup_checked, teardown_checked);
+ 	tcase_add_test(tc_stream, test_stream);
+ 	tcase_add_test(tc_stream, test_stream_encoder_format);

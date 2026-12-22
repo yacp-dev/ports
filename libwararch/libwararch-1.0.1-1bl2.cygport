@@ -9,12 +9,22 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="LICENSE"
 
+BUILD_REQUIRES="
+	libboost-devel
+"
+
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSAMPLECODE:BOOL=ON
 	-DUNITTESTS:BOOL=ON
 "
+
+src_test() {
+	cd "${B}"
+	PATH="${B}:${PATH}" verbose ./libwararchUnitTests.exe
+}
 
 PKG_NAMES="
 	libwararch

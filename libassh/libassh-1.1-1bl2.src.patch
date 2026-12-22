@@ -1,5 +1,5 @@
---- origsrc/libassh-1.1/src/Makefile.am	2023-02-06 07:58:50.000000000 +0900
-+++ src/libassh-1.1/src/Makefile.am	2024-05-09 09:19:53.650223100 +0900
+--- origsrc/libassh-1.1/src/Makefile.am	2023-02-05 22:58:50.000000000 +0000
++++ src/libassh-1.1/src/Makefile.am	2026-12-22 02:42:55.994291700 +0000
 @@ -27,7 +27,7 @@ libassh_la_SOURCES = assh_deps.c assh_co
  	helper_key.c helper_io.c helper_base64.c helper_bcrypt.c	\
  	helper_interactive.c helper_portfwd.c sign_rsa.h
@@ -9,8 +9,8 @@
  
  if COND_prng_devrandom
  libassh_la_SOURCES += prng_dev_random.c
---- origsrc/libassh-1.1/src/assh_deps.c	2023-02-06 07:58:50.000000000 +0900
-+++ src/libassh-1.1/src/assh_deps.c	2024-05-09 09:20:29.620775500 +0900
+--- origsrc/libassh-1.1/src/assh_deps.c	2023-02-05 22:58:50.000000000 +0000
++++ src/libassh-1.1/src/assh_deps.c	2026-12-22 02:42:55.992279300 +0000
 @@ -125,7 +125,7 @@ assh_default_prng(void)
  #include <assh/assh_sign.h>
  #include <assh/assh_compress.h>
@@ -20,8 +20,8 @@
  __attribute__((weak))
  #endif
  const struct assh_algo_s *assh_algo_table[] = {
---- origsrc/libassh-1.1/test/Makefile.am	2023-02-06 07:58:50.000000000 +0900
-+++ src/libassh-1.1/test/Makefile.am	2024-05-09 09:25:51.134261800 +0900
+--- origsrc/libassh-1.1/test/Makefile.am	2023-02-05 22:58:50.000000000 +0000
++++ src/libassh-1.1/test/Makefile.am	2026-12-22 02:42:55.996311100 +0000
 @@ -17,9 +17,11 @@
  AM_CPPFLAGS = -I$(top_builddir)/src/assh -I$(top_srcdir)/src
  AUTOMAKE_OPTIONS = serial-tests
@@ -191,4 +191,85 @@
 +fail_LDADD = libasshtest.la $(top_builddir)/src/libassh.la
  TESTS += fail
  XFAIL_TESTS = fail
+ 
+--- origsrc/libassh-1.1/test/buffer.c	2023-02-05 22:58:50.000000000 +0000
++++ src/libassh-1.1/test/buffer.c	2026-12-22 02:42:55.994291700 +0000
+@@ -455,25 +455,25 @@ static void test_scan_ok()
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st", &blob, &len, 4) == 0);
++    TEST_ASSERT(assh_blob_scan(&context, "st", &blob, &len, (size_t)4) == 0);
+   }
+ 
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st>", &blob, &len, 3) == 0);
++    TEST_ASSERT(assh_blob_scan(&context, "st>", &blob, &len, (size_t)3) == 0);
+   }
+ 
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st<=", &blob, &len, 4) == 0);
++    TEST_ASSERT(assh_blob_scan(&context, "st<=", &blob, &len, (size_t)4) == 0);
+   }
+ 
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st>=", &blob, &len, 4) == 0);
++    TEST_ASSERT(assh_blob_scan(&context, "st>=", &blob, &len, (size_t)4) == 0);
+   }
+ 
+   {
+@@ -782,42 +782,42 @@ static void test_scan_error()
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st", &blob, &len, 7)
++    TEST_ASSERT(assh_blob_scan(&context, "st", &blob, &len, (size_t)7)
+ 		== ASSH_ERR_BAD_DATA);
+   }
+ 
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st", &blob, &len, 9)
++    TEST_ASSERT(assh_blob_scan(&context, "st", &blob, &len, (size_t)9)
+ 		== ASSH_ERR_BAD_DATA);
+   }
+ 
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st>", &blob, &len, 5)
++    TEST_ASSERT(assh_blob_scan(&context, "st>", &blob, &len, (size_t)5)
+ 		== ASSH_ERR_BAD_DATA);
+   }
+ 
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st<", &blob, &len, 3)
++    TEST_ASSERT(assh_blob_scan(&context, "st<", &blob, &len, (size_t)3)
+ 		== ASSH_ERR_BAD_DATA);
+   }
+ 
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st<", &blob, &len, 4)
++    TEST_ASSERT(assh_blob_scan(&context, "st<", &blob, &len, (size_t)4)
+ 		== ASSH_ERR_BAD_DATA);
+   }
+ 
+   {
+     static const uint8_t *blob = (const uint8_t *)"\x00\x00\x00\x04\xab\xcd\xef\x91";
+     size_t len = 8;
+-    TEST_ASSERT(assh_blob_scan(&context, "st>", &blob, &len, 4)
++    TEST_ASSERT(assh_blob_scan(&context, "st>", &blob, &len, (size_t)4)
+ 		== ASSH_ERR_BAD_DATA);
+   }
  

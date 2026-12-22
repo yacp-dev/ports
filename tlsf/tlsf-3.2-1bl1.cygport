@@ -1,0 +1,74 @@
+HOMEPAGE="https://github.com/mattconte/${PN}"
+GIT_URI="https://github.com/mattconte/${PN}.git"
+GIT_REV="046e3031054492dde4d9ff4b2e2e4a2bc61afdc4"
+
+CATEGORY="Libs"
+SUMMARY="Two Level Segregated Fit memory allocator"
+DESCRIPTION="TLSF (two level segregated fit) is a relatively new memory
+allocator designed for embedded systems. It boasts constant time O(1)
+malloc/free response time and a 4-byte block overhead. Though it typically is
+slightly slower than other allocators such as dlmalloc, it has no worst-case
+behavior."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="${PN}.h"
+
+inherit git cmake
+
+SRC_URI+="
+	CMakeLists.txt
+"
+
+src_test() {
+	cd "${B}"
+	cat <<-'EOF' > "${B}/smoke_test.c"
+	#include <stdlib.h>
+	#include "tlsf.h"
+
+	int main(void) {
+		void *mem = malloc(64 * 1024);
+		if (!mem)
+			return 1;
+		tlsf_t tlsf = tlsf_create_with_pool(mem, 64 * 1024);
+		if (!tlsf)
+			return 2;
+		void *p = tlsf_malloc(tlsf, 128);
+		if (!p)
+			return 3;
+		p = tlsf_realloc(tlsf, p, 256);
+		if (!p)
+			return 4;
+		if (tlsf_check(tlsf) != 0)
+			return 5;
+		tlsf_free(tlsf, p);
+		if (tlsf_check(tlsf) != 0)
+			return 6;
+		tlsf_destroy(tlsf);
+		free(mem);
+		return 0;
+	}
+	EOF
+	verbose ${CC:-gcc} ${CFLAGS} -I"${S}" "${B}/smoke_test.c" \
+		-L"${B}" -ltlsf -o "${B}/smoke_test.exe" || error "smoke test compile failed"
+	PATH="${B}:${PATH}" verbose "${B}/smoke_test.exe" || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+tlsf_CONTENTS="
+	usr/share
+"
+libtlsf0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libtlsf_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+tlsf_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtlsf0_SUMMARY="${SUMMARY} (runtime)"
+libtlsf_devel_SUMMARY="${SUMMARY} (development)"

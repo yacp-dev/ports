@@ -1,5 +1,5 @@
---- origsrc/libwararch-1.0.1/CMakeLists.txt	2014-06-21 08:24:30.000000000 +0900
-+++ src/libwararch-1.0.1/CMakeLists.txt	2024-05-10 09:13:47.817897600 +0900
+--- origsrc/libwararch-1.0.1/CMakeLists.txt	2014-06-20 23:24:30.000000000 +0000
++++ src/libwararch-1.0.1/CMakeLists.txt	2026-12-22 02:42:15.702438100 +0000
 @@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 2.6)
  #Set the current version of the library
  set(LIBWARARCH_MAJOR_VERSION 1)
@@ -17,7 +17,7 @@
  
  if(APPLE)
  
-@@ -136,12 +137,23 @@ if(SAMPLECODE)
+@@ -136,12 +137,32 @@ if(SAMPLECODE)
  	add_executable(ExtractFile ${SAMPLES_EXTRACTFILE_SOURCE})
  	target_link_libraries(ExtractFile wararch)
  
@@ -37,22 +37,18 @@
 \ No newline at end of file
 +message(" Sample Code: ${SAMPLECODE} [-DSAMPLECODE=(off-on)\n")
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libwararch.pc.in ${CMAKE_BINARY_DIR}/libwararch.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libwararch.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libwararch-1.0.1/libwararch.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libwararch-1.0.1/libwararch.pc.in	2024-05-10 09:15:00.406633300 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libwararch.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libwararch
 +Description: Library to extract files from Blizzard's WAR archive format
-+Version: @LIBWARARCH_MAJOR_VERSION@.@LIBWARARCH_MINOR_VERSION@.@LIBWARARCH_PATCH_VERSION@
-+Libs: -L${libdir} -lwararch
-+Cflags: -I${includedir}
++Version: ${LIBWARARCH_MAJOR_VERSION}.${LIBWARARCH_MINOR_VERSION}.${LIBWARARCH_PATCH_VERSION}
++Libs: -L\${libdir} -lwararch
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libwararch.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

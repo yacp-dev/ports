@@ -1,0 +1,177 @@
+--- origsrc/cpp-rotor-0.42/CMakeLists.txt	2026-12-12 10:04:09.000000000 +0000
++++ src/cpp-rotor-0.42/CMakeLists.txt	2026-12-22 11:09:45.182643500 +0000
+@@ -99,6 +99,10 @@ set_target_properties(rotor PROPERTIES
+     CXX_STANDARD_REQUIRED YES
+     CXX_EXTENSIONS NO
+ )
++if (CYGWIN)
++    set_target_properties(rotor PROPERTIES SOVERSION "${CMAKE_PROJECT_VERSION_MAJOR}")
++endif()
++
+ add_library(rotor::core ALIAS rotor)
+ list(APPEND ROTOR_TARGETS_TO_INSTALL rotor)
+ 
+@@ -110,6 +114,21 @@ install(
+     RUNTIME DESTINATION bin
+ )
+ 
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rotor.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: rotor
++Description: Event loop friendly C++ actor micro framework
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lrotor
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rotor.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+ if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.29")
+     if(CMAKE_GENERATOR STREQUAL "Unix Makefiles")
+         add_custom_command(
+@@ -201,6 +220,9 @@ if (ROTOR_BUILD_ASIO)
+             $<$<PLATFORM_ID:Windows>:ws2_32>
+     )
+     add_library(rotor::asio ALIAS rotor_asio)
++    if (CYGWIN)
++        set_target_properties(rotor_asio PROPERTIES SOVERSION "${CMAKE_PROJECT_VERSION_MAJOR}")
++    endif()
+ 
+     install(
+         TARGETS rotor_asio
+@@ -211,6 +233,22 @@ if (ROTOR_BUILD_ASIO)
+     )
+     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/rotor/asio/export.h
+         DESTINATION include/rotor/asio)
++
++    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rotor_asio.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: rotor_asio
++Description: Event loop friendly C++ actor micro framework (Boost.Asio support)
++Version: ${PROJECT_VERSION}
++Requires: rotor
++Libs: -L\${libdir} -lrotor_asio
++Cflags: -I\${includedir}
++")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rotor_asio.pc"
++            DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ endif()
+ 
+ if (ROTOR_BUILD_WX)
+@@ -242,6 +280,9 @@ if (ROTOR_BUILD_WX)
+     target_compile_definitions(rotor_wx PUBLIC ${wxWidgets_DEFINITIONS})
+ 
+     add_library(rotor::wx ALIAS rotor_wx)
++    if (CYGWIN)
++        set_target_properties(rotor_wx PROPERTIES SOVERSION "${CMAKE_PROJECT_VERSION_MAJOR}")
++    endif()
+ 
+     install(
+         TARGETS rotor_wx
+@@ -252,6 +293,29 @@ if (ROTOR_BUILD_WX)
+     )
+     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/rotor/wx/export.h
+         DESTINATION include/rotor/wx)
++
++    set(ROTOR_WX_PC_CFLAGS "${wxWidgets_CXX_FLAGS}")
++    foreach(_dir ${wxWidgets_INCLUDE_DIRS})
++        string(APPEND ROTOR_WX_PC_CFLAGS " -I${_dir}")
++    endforeach()
++    foreach(_def ${wxWidgets_DEFINITIONS})
++        string(APPEND ROTOR_WX_PC_CFLAGS " -D${_def}")
++    endforeach()
++    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rotor_wx.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: rotor_wx
++Description: Event loop friendly C++ actor micro framework (wxWidgets support)
++Version: ${PROJECT_VERSION}
++Requires: rotor
++Libs: -L\${libdir} -lrotor_wx
++Cflags: -I\${includedir} ${ROTOR_WX_PC_CFLAGS}
++")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rotor_wx.pc"
++            DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ endif()
+ 
+ if (ROTOR_BUILD_EV)
+@@ -275,8 +339,11 @@ if (ROTOR_BUILD_EV)
+     target_sources(rotor_ev PRIVATE ${EV_SOURCES})
+ 
+     target_include_directories(rotor_ev PUBLIC ${LIBEV_INCLUDE_DIRS})
+-    target_link_libraries(rotor_ev PUBLIC rotor libev::libev)
++    target_link_libraries(rotor_ev PUBLIC rotor ${LIBEV_LIBRARY})
+     add_library(rotor::ev ALIAS rotor_ev)
++    if (CYGWIN)
++        set_target_properties(rotor_ev PROPERTIES SOVERSION "${CMAKE_PROJECT_VERSION_MAJOR}")
++    endif()
+ 
+     install(
+         TARGETS rotor_ev
+@@ -287,6 +354,22 @@ if (ROTOR_BUILD_EV)
+     )
+     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/rotor/ev/export.h
+         DESTINATION include/rotor/ev)
++
++    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rotor_ev.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: rotor_ev
++Description: Event loop friendly C++ actor micro framework (libev support)
++Version: ${PROJECT_VERSION}
++Requires: rotor
++Libs: -L\${libdir} -lrotor_ev -lev
++Cflags: -I\${includedir}
++")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rotor_ev.pc"
++            DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ endif()
+ 
+ if (ROTOR_BUILD_FLTK)
+@@ -344,6 +427,9 @@ if (ROTOR_BUILD_THREAD)
+     target_sources(rotor_thread PRIVATE ${THREAD_SOURCES})
+     target_link_libraries(rotor_thread PUBLIC rotor Threads::Threads)
+     add_library(rotor::thread ALIAS rotor_thread)
++    if (CYGWIN)
++        set_target_properties(rotor_thread PROPERTIES SOVERSION "${CMAKE_PROJECT_VERSION_MAJOR}")
++    endif()
+ 
+     install(
+         TARGETS rotor_thread
+@@ -354,6 +440,22 @@ if (ROTOR_BUILD_THREAD)
+     )
+     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/include/rotor/thread/export.h
+         DESTINATION include/rotor/thread)
++
++    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rotor_thread.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: rotor_thread
++Description: Event loop friendly C++ actor micro framework (thread support)
++Version: ${PROJECT_VERSION}
++Requires: rotor
++Libs: -L\${libdir} -lrotor_thread
++Cflags: -I\${includedir}
++")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rotor_thread.pc"
++            DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ endif()
+ 
+ 

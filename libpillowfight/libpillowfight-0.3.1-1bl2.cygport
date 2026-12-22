@@ -1,0 +1,90 @@
+HOMEPAGE="https://gitlab.gnome.org/World/OpenPaperwork/${PN}"
+SRC_URI="https://gitlab.gnome.org/World/OpenPaperwork/${PN}/-/archive/${PV}/${P}.tar.bz2"
+PATCH_URI="
+	https://sources.debian.org/data/main/libp/libpillowfight/0.3.1-3/debian/patches/cmake-4.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Small library containing various image processing algorithms"
+DESCRIPTION="Really simple C Library containing various image processing
+algorithms. It includes Python 3 bindings designed to operate on Pillow images
+(PIL.Image)."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	python3-devel
+	python312-imaging
+	python312-setuptools
+"
+
+inherit cmake
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	echo "#define INTERNAL_PILLOWFIGHT_VERSION \"${PV}\"" > src/pillowfight/_version.h
+}
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+src_compile()
+{
+	cd ${B}
+	cygcmake
+	cygmake
+	cd ${S}
+	verbose python3 setup.py build --build-base "${B}/pybuild"
+}
+
+src_test()
+{
+	cd ${S}
+	local pydir
+	pydir=$(echo "${B}"/pybuild/lib.*)
+	PYTHONPATH="${pydir}" verbose python3 -B -m unittest discover -s tests -v
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	cd ${S}
+	verbose python3 setup.py build --build-base "${B}/pybuild" \
+		install --prefix /usr --root "${D}" --single-version-externally-managed
+}
+
+DIFF_EXCLUDES="
+	*.egg-info
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+	python312-${PN}
+"
+libpillowfight_CONTENTS="
+	usr/share
+"
+libpillowfight0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libpillowfight_devel_CONTENTS="
+	usr/include
+	usr/lib/lib*.dll.a
+	usr/lib/pkgconfig
+"
+python312_libpillowfight_CONTENTS="
+	usr/lib/python3.12
+"
+libpillowfight_SUMMARY="${SUMMARY} (licensing & readmes)"
+libpillowfight0_SUMMARY="${SUMMARY} (runtime)"
+libpillowfight_devel_SUMMARY="${SUMMARY} (development)"
+python312_libpillowfight_SUMMARY="${SUMMARY} (python312 bindings)"
+python312_libpillowfight_REQUIRES="python312-imaging"

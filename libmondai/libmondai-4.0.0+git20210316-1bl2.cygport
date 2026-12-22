@@ -1,22 +1,25 @@
 HOMEPAGE="https://github.com/montsuqi/${PN}"
 GIT_URI="https://github.com/montsuqi/${PN}.git"
+GIT_REV="484a4228de297b877cb314d6b47be6946285c6c7"
 
 CATEGORY="Libs"
 SUMMARY="Common function set for MON-suite"
-DESCRIPTION="This library is common function set for MON-suite. MONDAI: MON Data Access
-Interface."
+DESCRIPTION="This library is common function set for MON-suite. MONDAI: MON Data
+Access Interface."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libglib2.0-devel libiconv-devel libjson-c-devel libxml2-devel"
+BUILD_REQUIRES="
+	gettext-devel
+	libglib2.0-devel
+	libiconv-devel
+	libjson-c-devel
+	libxml2-devel
+"
 
 inherit git
-
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
 
 PKG_NAMES="
 	${PN}
@@ -37,3 +40,9 @@ libmondai_devel_CONTENTS="
 libmondai_SUMMARY="${SUMMARY} (utilities)"
 libmondai4_SUMMARY="${SUMMARY} (runtime)"
 libmondai_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd "${B}"
+	PATH="${B}/src/.libs:${PATH}" verbose ./tools/monconv.exe -?
+	PATH="${B}/src/.libs:${PATH}" verbose ./tools/rec2copy.exe -?
+}

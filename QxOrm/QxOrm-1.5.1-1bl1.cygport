@@ -3,19 +3,23 @@ SRC_URI="https://github.com/${PN}/${PN}/archive/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++ Qt ORM and ODM library"
-DESCRIPTION="QxOrm library is an Object Relational Mapping (ORM) and Object Document Mapper
-(ODM) database library for C++ Qt developers."
+DESCRIPTION="QxOrm library is an Object Relational Mapping (ORM) and Object
+Document Mapper (ODM) database library for C++ Qt developers."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND BSD-3-Clause"
 LICENSE_URI="license.gpl3.txt"
 
-BUILD_REQUIRES="libQt5Core-devel libQt5Sql-devel"
+BUILD_REQUIRES="
+	libQt5Core-devel
+	libQt5Sql-devel
+"
 
 inherit qt5-qmake
 
 CYGQMAKE5_ARGS="
 	PREFIX=/usr
+	DEFINES+=_QX_CREATE_PKG_CONFIG
 "
 
 DOCS="
@@ -25,6 +29,8 @@ DOCS="
 
 DIFF_EXCLUDES="
 	*.dll.a
+	*.pc
+	*.prl
 "
 
 PKG_NAMES="

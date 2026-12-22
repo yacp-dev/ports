@@ -1,5 +1,6 @@
 HOMEPAGE="https://github.com/webmproject/${PN}"
 GIT_URI="https://github.com/webmproject/${PN}.git"
+GIT_REV="35765e9d034199d2a8dbda08bbd13a96ab51f5b0"
 
 CATEGORY="Libs"
 SUMMARY="Simple jpeg encoder"
@@ -9,32 +10,37 @@ LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libGL-devel libglut-devel libjpeg-devel libpng-devel"
+BUILD_REQUIRES="
+	libGL-devel
+	libGLU-devel
+	libglut-devel
+	libjpeg-devel
+	libpng-devel
+"
 
 inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
-	-DConfigPackageLocation:PATH=/usr/lib/cmake/${PN}
 "
 
 PKG_NAMES="
 	sjpeg
-	libsjpeg0.1
+	libsjpeg0.1.6
 	libsjpeg-devel
 "
 sjpeg_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
-libsjpeg0_1_CONTENTS="
-	usr/bin/cyg*-0.1.dll
+libsjpeg0_1_6_CONTENTS="
+	usr/bin/cyg*-0.1.6.dll
 "
 libsjpeg_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 sjpeg_SUMMARY="${SUMMARY} (utilities)"
-libsjpeg0_1_SUMMARY="${SUMMARY} (runtime)"
+libsjpeg0_1_6_SUMMARY="${SUMMARY} (runtime)"
 libsjpeg_devel_SUMMARY="${SUMMARY} (development)"

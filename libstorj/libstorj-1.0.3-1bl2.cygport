@@ -2,15 +2,21 @@ HOMEPAGE="https://github.com/storj-archived/${PN}"
 SRC_URI="https://github.com/storj-archived/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
-SUMMARY="Asynchronous multi-platform C client library and CLI for encrypted file transfer on the Storj network"
-DESCRIPTION="Asynchronous multi-platform C client library and CLI for encrypted file
-transfer on the Storj network."
+SUMMARY="Client library and CLI for encrypted file transfer on the Storj network"
+DESCRIPTION="Asynchronous multi-platform C client library and CLI for encrypted
+file transfer on the Storj network."
 
-LICENSE="LGPL-2.1-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE="LGPL-2.1-or-later AND BSD-2-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND BSD-2-Clause AND MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libcurl-devel libjson-c-devel libnettle-devel libuv-devel"
+BUILD_REQUIRES="
+	libcurl-devel
+	libjson-c-devel
+	libmicrohttpd-devel
+	libnettle-devel
+	libuv-devel
+"
 
 export CFLAGS="${CFLAGS} -DSTORJDLL"
 
@@ -33,3 +39,8 @@ libstorj_devel_CONTENTS="
 libstorj_SUMMARY="${SUMMARY} (utilities)"
 libstorj0_SUMMARY="${SUMMARY} (runtime)"
 libstorj_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	TMPDIR=/tmp PATH="${B}/src/.libs:${PATH}" cygmake check
+}

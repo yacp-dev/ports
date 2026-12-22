@@ -1,0 +1,327 @@
+--- origsrc/libstorj-1.0.3/src/Makefile.am	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/src/Makefile.am	2026-12-22 00:25:41.571507900 +0000
+@@ -1,10 +1,10 @@
+ lib_LTLIBRARIES = libstorj.la
+ libstorj_la_SOURCES = storj.c utils.c utils.h http.c http.h uploader.c uploader.h downloader.c downloader.h bip39.c bip39.h bip39_english.h crypto.c crypto.h rs.c rs.h
+ libstorj_la_LIBADD = -lcurl -lnettle -ljson-c -luv -lm
+-libstorj_la_LDFLAGS = -Wall
++libstorj_la_LDFLAGS = -Wall -no-undefined
+ include_HEADERS = storj.h
+ 
+ bin_PROGRAMS = storj
+ storj_SOURCES = cli.c storj.h
+ storj_LDADD = libstorj.la
+-storj_LDFLAGS = -Wall -static
++storj_LDFLAGS = -Wall
+--- origsrc/libstorj-1.0.3/src/crypto.c	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/src/crypto.c	2026-12-22 00:25:41.573533200 +0000
+@@ -191,7 +191,7 @@ int sha256_of_str(const uint8_t *str, in
+     struct sha256_ctx ctx;
+     sha256_init(&ctx);
+     sha256_update(&ctx, str_len, str);
+-    sha256_digest(&ctx, SHA256_DIGEST_SIZE, digest);
++    sha256_digest(&ctx, digest);
+ 
+     return 0;
+ }
+@@ -201,7 +201,7 @@ int ripemd160_of_str(const uint8_t *str,
+     struct ripemd160_ctx ctx;
+     ripemd160_init(&ctx);
+     ripemd160_update(&ctx, str_len, str);
+-    ripemd160_digest(&ctx, RIPEMD160_DIGEST_SIZE, digest);
++    ripemd160_digest(&ctx, digest);
+ 
+     return 0;
+ }
+@@ -211,11 +211,12 @@ int sha512_of_str(const uint8_t *str, in
+     struct sha512_ctx ctx;
+     sha512_init(&ctx);
+     sha512_update(&ctx, str_len, str);
+-    sha512_digest(&ctx, SHA512_DIGEST_SIZE, digest);
++    sha512_digest(&ctx, digest);
+ 
+     return 0;
+ }
+ 
++#if 0
+ void pbkdf2_hmac_sha512 (
+     unsigned key_length,
+     const uint8_t *key,
+@@ -229,6 +230,7 @@ void pbkdf2_hmac_sha512 (
+     PBKDF2 (&sha512ctx, hmac_sha512_update, hmac_sha512_digest,
+     SHA512_DIGEST_SIZE, iterations, salt_length, salt, length, dst);
+ }
++#endif
+ 
+ int increment_ctr_aes_iv(uint8_t *iv, uint64_t bytes_position)
+ {
+@@ -318,7 +320,7 @@ int decrypt_data(const char *passphrase,
+     }
+ 
+     uint8_t actual_digest[GCM_DIGEST_SIZE];
+-    gcm_aes256_digest(&gcm_ctx, GCM_DIGEST_SIZE, actual_digest);
++    gcm_aes256_digest(&gcm_ctx, actual_digest);
+ 
+     int digest_match = memcmp(actual_digest, digest, GCM_DIGEST_SIZE);
+     if (digest_match != 0) {
+@@ -345,8 +347,8 @@ int encrypt_data(const char *passphrase,
+     struct hmac_sha512_ctx hmac_ctx;
+     hmac_sha512_set_key(&hmac_ctx, SHA256_DIGEST_SIZE, key);
+     hmac_sha512_update(&hmac_ctx, data_size, (uint8_t *)data);
+-    uint8_t data_iv[SHA256_DIGEST_SIZE];
+-    hmac_sha512_digest(&hmac_ctx, SHA256_DIGEST_SIZE, data_iv);
++    uint8_t data_iv[SHA512_DIGEST_SIZE];
++    hmac_sha512_digest(&hmac_ctx, data_iv);
+ 
+     // Encrypt the data
+     struct gcm_aes256_ctx gcm_ctx;
+@@ -370,7 +372,7 @@ int encrypt_data(const char *passphrase,
+ 
+     // Get the digest
+     uint8_t digest[GCM_DIGEST_SIZE];
+-    gcm_aes256_digest(&gcm_ctx, GCM_DIGEST_SIZE, digest);
++    gcm_aes256_digest(&gcm_ctx, digest);
+ 
+ 
+     // Copy the digest, iv and cipher text to a buffer
+@@ -421,7 +423,7 @@ int encrypt_meta(const char *filemeta,
+     }
+ 
+     uint8_t digest[GCM_DIGEST_SIZE];
+-    gcm_aes256_digest(&ctx2, GCM_DIGEST_SIZE, digest);
++    gcm_aes256_digest(&ctx2, digest);
+ 
+     uint32_t buf_len = GCM_DIGEST_SIZE + SHA256_DIGEST_SIZE + length;
+     uint8_t buf[buf_len];
+@@ -506,7 +508,7 @@ int decrypt_meta(const char *buffer_base
+     }
+ 
+     uint8_t actual_digest[GCM_DIGEST_SIZE];
+-    gcm_aes256_digest(&ctx2, GCM_DIGEST_SIZE, actual_digest);
++    gcm_aes256_digest(&ctx2, actual_digest);
+ 
+     int digest_match = memcmp(actual_digest, digest, GCM_DIGEST_SIZE);
+     if (digest_match != 0) {
+--- origsrc/libstorj-1.0.3/src/crypto.h	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/src/crypto.h	2026-12-22 00:25:41.573533200 +0000
+@@ -11,7 +11,7 @@
+ #include <nettle/ripemd160.h>
+ #include <nettle/hmac.h>
+ #include <nettle/pbkdf2.h>
+-#include <nettle/sha.h>
++#include <nettle/sha2.h>
+ #include <nettle/ctr.h>
+ #include <nettle/gcm.h>
+ #include <nettle/base64.h>
+@@ -40,11 +40,13 @@ int double_ripemd160sha256(uint8_t *data
+ int double_ripemd160sha256_as_string(uint8_t *data, uint64_t data_size,
+                                     char **digest);
+ 
++#if 0
+ void pbkdf2_hmac_sha512(unsigned key_length,
+                         const uint8_t *key,
+                         unsigned iterations,
+                         unsigned salt_length, const uint8_t *salt,
+                         unsigned length, uint8_t *dst);
++#endif
+ 
+ /**
+  * @brief Generate a bucket's key
+--- origsrc/libstorj-1.0.3/src/downloader.c	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/src/downloader.c	2026-12-22 00:25:41.574712000 +0000
+@@ -1394,7 +1394,7 @@ static int prepare_file_hmac(storj_downl
+     }
+ 
+     uint8_t digest_raw[SHA512_DIGEST_SIZE];
+-    hmac_sha512_digest(&hmac_ctx, SHA512_DIGEST_SIZE, digest_raw);
++    hmac_sha512_digest(&hmac_ctx, digest_raw);
+ 
+     size_t digest_len = BASE16_ENCODE_LENGTH(SHA512_DIGEST_SIZE);
+     state->hmac = calloc(digest_len + 1, sizeof(char));
+--- origsrc/libstorj-1.0.3/src/http.c	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/src/http.c	2026-12-22 00:25:41.575563100 +0000
+@@ -412,7 +412,7 @@ int fetch_shard(storj_http_options_t *ht
+     if (!hash_sha256) {
+         return 1;
+     }
+-    sha256_digest(body->sha256_ctx, SHA256_DIGEST_SIZE, hash_sha256);
++    sha256_digest(body->sha256_ctx, hash_sha256);
+ 
+     struct ripemd160_ctx rctx;
+     ripemd160_init(&rctx);
+@@ -424,7 +424,7 @@ int fetch_shard(storj_http_options_t *ht
+     if (!hash_rmd160) {
+         return 1;
+     }
+-    ripemd160_digest(&rctx, RIPEMD160_DIGEST_SIZE, hash_rmd160);
++    ripemd160_digest(&rctx, hash_rmd160);
+ 
+     char *hash = calloc(RIPEMD160_DIGEST_SIZE * 2 + 1, sizeof(char));
+     if (!hash) {
+@@ -578,7 +578,7 @@ int fetch_json(storj_http_options_t *htt
+         struct sha256_ctx ctx;
+         sha256_init(&ctx);
+         sha256_update(&ctx, strlen(options->pass), (uint8_t *)options->pass);
+-        sha256_digest(&ctx, SHA256_DIGEST_SIZE, pass_hash);
++        sha256_digest(&ctx, pass_hash);
+         for (unsigned i = 0; i < SHA256_DIGEST_SIZE; i++) {
+             sprintf(&pass[i*2], "%02x", pass_hash[i]);
+         }
+--- origsrc/libstorj-1.0.3/src/http.h	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/src/http.h	2026-12-22 00:25:41.576721200 +0000
+@@ -8,7 +8,7 @@
+ #define STORJ_HTTP_H
+ 
+ #include <curl/curl.h>
+-#include <nettle/sha.h>
++#include <nettle/sha2.h>
+ #include <nettle/ripemd160.h>
+ 
+ #ifdef _WIN32
+--- origsrc/libstorj-1.0.3/src/storj.c	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/src/storj.c	2026-12-22 00:25:41.577597800 +0000
+@@ -40,16 +40,16 @@ static void create_bucket_request_worker
+     struct hmac_sha512_ctx ctx1;
+     hmac_sha512_set_key(&ctx1, SHA256_DIGEST_SIZE, bucket_key);
+     hmac_sha512_update(&ctx1, SHA256_DIGEST_SIZE, BUCKET_META_MAGIC);
+-    uint8_t key[SHA256_DIGEST_SIZE];
+-    hmac_sha512_digest(&ctx1, SHA256_DIGEST_SIZE, key);
++    uint8_t key[SHA512_DIGEST_SIZE];
++    hmac_sha512_digest(&ctx1, key);
+ 
+     // Generate the synthetic iv with first half of hmac w/ name
+     struct hmac_sha512_ctx ctx2;
+     hmac_sha512_set_key(&ctx2, SHA256_DIGEST_SIZE, bucket_key);
+     hmac_sha512_update(&ctx2, strlen(req->bucket_name),
+                        (uint8_t *)req->bucket_name);
+-    uint8_t bucketname_iv[SHA256_DIGEST_SIZE];
+-    hmac_sha512_digest(&ctx2, SHA256_DIGEST_SIZE, bucketname_iv);
++    uint8_t bucketname_iv[SHA512_DIGEST_SIZE];
++    hmac_sha512_digest(&ctx2, bucketname_iv);
+ 
+     free(bucket_key);
+ 
+@@ -122,8 +122,8 @@ static void get_buckets_request_worker(u
+     struct hmac_sha512_ctx ctx1;
+     hmac_sha512_set_key(&ctx1, SHA256_DIGEST_SIZE, bucket_key);
+     hmac_sha512_update(&ctx1, SHA256_DIGEST_SIZE, BUCKET_META_MAGIC);
+-    uint8_t key[SHA256_DIGEST_SIZE];
+-    hmac_sha512_digest(&ctx1, SHA256_DIGEST_SIZE, key);
++    uint8_t key[SHA512_DIGEST_SIZE];
++    hmac_sha512_digest(&ctx1, key);
+ 
+     free(bucket_key);
+ 
+@@ -206,8 +206,8 @@ static void list_files_request_worker(uv
+     struct hmac_sha512_ctx ctx1;
+     hmac_sha512_set_key(&ctx1, SHA256_DIGEST_SIZE, bucket_key);
+     hmac_sha512_update(&ctx1, SHA256_DIGEST_SIZE, BUCKET_META_MAGIC);
+-    uint8_t key[SHA256_DIGEST_SIZE];
+-    hmac_sha512_digest(&ctx1, SHA256_DIGEST_SIZE, key);
++    uint8_t key[SHA512_DIGEST_SIZE];
++    hmac_sha512_digest(&ctx1, key);
+ 
+     free(bucket_key);
+ 
+--- origsrc/libstorj-1.0.3/src/uploader.c	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/src/uploader.c	2026-12-22 00:25:41.578476700 +0000
+@@ -491,7 +491,7 @@ static int prepare_bucket_entry_hmac(sto
+     }
+ 
+     uint8_t digest_raw[SHA512_DIGEST_SIZE];
+-    hmac_sha512_digest(&hmac_ctx, SHA512_DIGEST_SIZE, digest_raw);
++    hmac_sha512_digest(&hmac_ctx, digest_raw);
+ 
+     size_t digest_len = BASE16_ENCODE_LENGTH(SHA512_DIGEST_SIZE);
+     state->hmac_id = calloc(digest_len + 1, sizeof(char));
+@@ -1441,7 +1441,7 @@ static void prepare_frame(uv_work_t *wor
+ 
+     shard_meta->size = total_read;
+ 
+-    sha256_digest(&shard_hash_ctx, SHA256_DIGEST_SIZE, prehash_sha256);
++    sha256_digest(&shard_hash_ctx, prehash_sha256);
+ 
+     uint8_t prehash_ripemd160[RIPEMD160_DIGEST_SIZE];
+     memset_zero(prehash_ripemd160, RIPEMD160_DIGEST_SIZE);
+@@ -1464,7 +1464,7 @@ static void prepare_frame(uv_work_t *wor
+     memset(leaf, '\0', RIPEMD160_DIGEST_SIZE*2 +1);
+     for (int i = 0; i < STORJ_SHARD_CHALLENGES; i++ ) {
+         // finish first sha256 for leaf
+-        sha256_digest(&first_sha256_for_leaf[i], SHA256_DIGEST_SIZE, preleaf_sha256);
++        sha256_digest(&first_sha256_for_leaf[i], preleaf_sha256);
+ 
+         // ripemd160 result of sha256
+         ripemd160_of_str(preleaf_sha256, SHA256_DIGEST_SIZE, preleaf_ripemd160);
+@@ -2469,8 +2469,8 @@ static void prepare_upload_state(uv_work
+     struct hmac_sha512_ctx ctx1;
+     hmac_sha512_set_key(&ctx1, SHA256_DIGEST_SIZE, bucket_key);
+     hmac_sha512_update(&ctx1, SHA256_DIGEST_SIZE, BUCKET_META_MAGIC);
+-    uint8_t key[SHA256_DIGEST_SIZE];
+-    hmac_sha512_digest(&ctx1, SHA256_DIGEST_SIZE, key);
++    uint8_t key[SHA512_DIGEST_SIZE];
++    hmac_sha512_digest(&ctx1, key);
+ 
+     // Generate the synthetic iv with first half of hmac w/ bucket and filename
+     struct hmac_sha512_ctx ctx2;
+@@ -2479,8 +2479,8 @@ static void prepare_upload_state(uv_work
+                        (uint8_t *)state->bucket_id);
+     hmac_sha512_update(&ctx2, strlen(state->file_name),
+                        (uint8_t *)state->file_name);
+-    uint8_t filename_iv[SHA256_DIGEST_SIZE];
+-    hmac_sha512_digest(&ctx2, SHA256_DIGEST_SIZE, filename_iv);
++    uint8_t filename_iv[SHA512_DIGEST_SIZE];
++    hmac_sha512_digest(&ctx2, filename_iv);
+ 
+     free(bucket_key);
+ 
+@@ -2593,7 +2593,7 @@ char *create_tmp_name(storj_upload_state
+     uint8_t digest_encoded[encode_len + 1];
+     sha256_init(&ctx);
+     sha256_update(&ctx, file_name_len, state->encrypted_file_name);
+-    sha256_digest(&ctx, SHA256_DIGEST_SIZE, digest);
++    sha256_digest(&ctx, digest);
+     base16_encode_update(digest_encoded, SHA256_DIGEST_SIZE, digest);
+     digest_encoded[encode_len] = '\0';
+ 
+--- origsrc/libstorj-1.0.3/test/mockbridge.c	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/test/mockbridge.c	2026-12-22 00:25:41.578476700 +0000
+@@ -44,7 +44,7 @@ int parse_json(const char *json, json_ob
+     return 0;
+ }
+ 
+-int mock_bridge_server(void *cls,
++enum MHD_Result mock_bridge_server(void *cls,
+                        struct MHD_Connection *connection,
+                        const char *url,
+                        const char *method,
+--- origsrc/libstorj-1.0.3/test/mockfarmer.c	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/test/mockfarmer.c	2026-12-22 00:25:41.580485400 +0000
+@@ -84,7 +84,7 @@ static void farmer_request_completed(voi
+     *con_cls = NULL;
+ }
+ 
+-int mock_farmer_shard_server(void *cls,
++enum MHD_Result mock_farmer_shard_server(void *cls,
+                              struct MHD_Connection *connection,
+                              const char *url,
+                              const char *method,
+--- origsrc/libstorj-1.0.3/test/storjtests.h	2018-05-10 18:45:47.000000000 +0000
++++ src/libstorj-1.0.3/test/storjtests.h	2026-12-22 00:25:41.580485400 +0000
+@@ -17,7 +17,7 @@
+ #define PASS "dce18e67025a8fd68cab186e196a9f8bcca6c9e4a7ad0be8a6f5e48f3abd1b04"
+ #define PASSHASH "83c2db176985cb39d2885b15dc3d2afc020bd886ffee10e954a5848429c03c6d"
+ 
+-int mock_bridge_server(void *cls,
++enum MHD_Result mock_bridge_server(void *cls,
+                        struct MHD_Connection *connection,
+                        const char *url,
+                        const char *method,
+@@ -26,7 +26,7 @@ int mock_bridge_server(void *cls,
+                        size_t *upload_data_size,
+                        void **ptr);
+ 
+-int mock_farmer_shard_server(void *cls,
++enum MHD_Result mock_farmer_shard_server(void *cls,
+                              struct MHD_Connection *connection,
+                              const char *url,
+                              const char *method,

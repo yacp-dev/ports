@@ -3,19 +3,35 @@ SRC_URI="https://github.com/rhinstaller/${PN}/archive/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Utilties for embedding and checking md5sums in ISO9660 images"
-DESCRIPTION="isomd5sum provides a way of making use of the ISO9660 application data area to
-store md5sum data about the iso.  This allows you to check the iso given
-nothing more than the iso itself."
+DESCRIPTION="isomd5sum provides a way of making use of the ISO9660 application
+data area to store md5sum data about the iso.  This allows you to check the
+iso given nothing more than the iso itself."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libpopt-devel python39-devel"
-
-DIFF_EXCLUDES="
-	Makefile
+BUILD_REQUIRES="
+	libpopt-devel
+	mkisofs
+	python3-devel
 "
+
+inherit cmake
+
+SRC_URI+="
+	CMakeLists.txt
+"
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	PYTHONPATH=${B} PATH=${B}:${PATH} verbose python3 ${S}/testpyisomd5sum.py
+}
 
 PKG_NAMES="
 	${PN}
@@ -23,7 +39,7 @@ PKG_NAMES="
 	libcheckisomd5-devel
 	libimplantisomd5_0
 	libimplantisomd5-devel
-	python39-${PN}
+	python312-${PN}
 "
 isomd5sum_CONTENTS="
 	usr/bin/*.exe
@@ -45,12 +61,12 @@ libimplantisomd5_devel_CONTENTS="
 	usr/lib/libimplantisomd5.*
 	usr/lib/pkgconfig/libimplantisomd5.pc
 "
-python39_isomd5sum_CONTENTS="
-	usr/lib/python3.9
+python312_isomd5sum_CONTENTS="
+	usr/lib/python3.12
 "
 isomd5sum_SUMMARY="${SUMMARY} (utilities)"
 libcheckisomd5_0_SUMMARY="${SUMMARY} (runtime)"
 libcheckisomd5_devel_SUMMARY="${SUMMARY} (development)"
 libimplantisomd5_0_SUMMARY="${SUMMARY} (runtime / implant)"
 libimplantisomd5_devel_SUMMARY="${SUMMARY} (development / implant)"
-python39_isomd5sum_SUMMARY="${SUMMARY} (python bindings)"
+python312_isomd5sum_SUMMARY="${SUMMARY} (python bindings)"

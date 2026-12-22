@@ -12,8 +12,18 @@ LICENSE_URI="LICENSE"
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DMyHTML_BUILD_STATIC:BOOL=OFF
 "
+
+src_test()
+{
+	cd ${B}
+	verbose ${CC} ${CFLAGS} -I${S}/include ${S}/examples/myhtml/fragment_high_level.c -L${B} -lmyhtml -o fragment_high_level.exe || error "smoke test compile failed"
+	PATH="${B}:${PATH}" verbose ./fragment_high_level.exe > smoke.log
+	cat smoke.log
+	grep -q 'Best of Fragments' smoke.log
+}
 
 PKG_NAMES="
 	myhtml

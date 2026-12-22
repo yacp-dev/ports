@@ -1,15 +1,28 @@
 HOMEPAGE="https://github.com/jeffdaily/${PN}"
 SRC_URI="https://github.com/jeffdaily/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/p/parasail/2.6.2+dfsg-3/debian/patches/gcc-14.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Pairwise Sequence Alignment Library"
 DESCRIPTION="${SUMMARY}"
 
+# Custom Battelle BSD-style license (requires citation) has no SPDX ID;
+# contrib/sais-lite-lcp (linked into parasail_aligner) is MIT.
 # LICENSE="Battelle BSD-style"
 # LICENSE_SPDX="SPDX-License-Identifier: "
 LICENSE_URI="LICENSE.md"
 
-BUILD_REQUIRES="zlib-devel"
+BUILD_REQUIRES="
+	zlib-devel
+"
+
+# -fno-strict-aliasing: GCC 14 -O2 miscompiles sg_diag_sse2_128_64 SIMD helpers.
+# -Wa,-muse-unaligned-vector-move: Cygwin x86_64 ABI is 16-byte stack aligned,
+# avoiding SIGSEGV on GCC AVX2 vmovdqa stack spills.
+CFLAGS+=" -fno-strict-aliasing -Wa,-muse-unaligned-vector-move"
+CXXFLAGS+=" -fno-strict-aliasing -Wa,-muse-unaligned-vector-move"
 
 PKG_NAMES="
 	parasail

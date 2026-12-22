@@ -1,0 +1,55 @@
+--- origsrc/aws-sdk-cpp-1.11.954/CMakeLists.txt	2026-12-18 19:26:24.000000000 +0000
++++ src/aws-sdk-cpp-1.11.954/CMakeLists.txt	2026-12-22 08:37:39.847252800 +0000
+@@ -141,9 +141,15 @@ if (LEGACY_BUILD)
+     # which could be used to search CMAKE modules by "include()" or "find_package()", but the default value is empty.
+     # Add ${CMAKE_INSTALL_LIBDIR}/cmake and ${CMAKE_PREFIX_PATH}/lib/cmake to search list
+     list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake")
+-    set(AWS_MODULE_DIR "/${CMAKE_INSTALL_LIBDIR}/cmake")
+-    string(REPLACE ";" "${AWS_MODULE_DIR};" AWS_MODULE_PATH "${CMAKE_PREFIX_PATH}${AWS_MODULE_DIR}")
+-    list(APPEND CMAKE_MODULE_PATH ${AWS_MODULE_PATH})
++    if (CMAKE_PREFIX_PATH)
++        if (CMAKE_INSTALL_LIBDIR)
++            set(AWS_MODULE_DIR "/${CMAKE_INSTALL_LIBDIR}/cmake")
++        else ()
++            set(AWS_MODULE_DIR "/lib/cmake")
++        endif ()
++        string(REPLACE ";" "${AWS_MODULE_DIR};" AWS_MODULE_PATH "${CMAKE_PREFIX_PATH}${AWS_MODULE_DIR}")
++        list(APPEND CMAKE_MODULE_PATH ${AWS_MODULE_PATH})
++    endif ()
+ 
+     # include() will "load and run" cmake script
+     include(resolve_platform)
+@@ -312,7 +318,7 @@ if (LEGACY_BUILD)
+         set(INCLUDE_DIRECTORY "${CMAKE_INSTALL_INCLUDEDIR}")
+     endif ()
+ 
+-    if (BUILD_SHARED_LIBS)
++    if (BUILD_SHARED_LIBS AND NOT CYGWIN)
+         set(ARCHIVE_DIRECTORY "${BINARY_DIRECTORY}")
+     else ()
+         set(ARCHIVE_DIRECTORY "${LIBRARY_DIRECTORY}")
+--- origsrc/aws-sdk-cpp-1.11.954/cmake/utilities.cmake	2026-12-18 19:26:24.000000000 +0000
++++ src/aws-sdk-cpp-1.11.954/cmake/utilities.cmake	2026-12-22 08:37:39.845237500 +0000
+@@ -81,6 +81,9 @@ function(enable_unity_build UNITY_SUFFIX
+ endfunction(enable_unity_build)
+ 
+ macro(setup_install)
++    if (DEFINED SOVERSION)
++        set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++    endif()
+     if(SIMPLE_INSTALL)
+         configure_file("${AWS_NATIVE_SDK_ROOT}/toolchains/pkg-config.pc.in" "${PROJECT_NAME}.pc" @ONLY)
+ 
+--- origsrc/aws-sdk-cpp-1.11.954/src/aws-cpp-sdk-core/CMakeLists.txt	2026-12-18 19:26:24.000000000 +0000
++++ src/aws-sdk-cpp-1.11.954/src/aws-cpp-sdk-core/CMakeLists.txt	2026-12-22 08:37:39.847252800 +0000
+@@ -670,6 +670,10 @@ endif()
+ set_compiler_flags(${PROJECT_NAME})
+ set_compiler_warnings(${PROJECT_NAME})
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(${PROJECT_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ if(SIMPLE_INSTALL)
+     install (
+         TARGETS ${PROJECT_NAME}

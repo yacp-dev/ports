@@ -1,0 +1,39 @@
+HOMEPAGE="https://github.com/cyanreg/${PN}"
+SRC_URI="https://github.com/cyanreg/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://github.com/cyanreg/cyanrip/commit/7dbbe1122248e91510351900af84a6f7c0464271.patch?full_index=1
+"
+
+CATEGORY="Audio"
+SUMMARY="Bule-ish CD ripper"
+DESCRIPTION="Fully featured CD ripping program able to take out most of the
+tedium. Fully accurate, has advanced features most rippers don't, yet has no
+bloat and is cross-platform."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="LICENSE.md"
+
+BUILD_REQUIRES="
+	libavcodec-devel
+	libavfilter-devel
+	libavformat-devel
+	libavutil-devel
+	libcdio-devel
+	libcdio_paranoia-devel
+	libcurl-devel
+	libmusicbrainz5-devel
+	libswresample-devel
+"
+
+inherit meson
+
+src_test()
+{
+	cd ${S}/_build.${CHOST}/src
+	verbose ./${PN}.exe -h
+}
+
+DOCS="
+	Changelog.md
+"

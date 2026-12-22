@@ -1,23 +1,30 @@
 HOMEPAGE="https://github.com/daemotron/${PN}"
 GIT_URI="https://github.com/daemotron/${PN}.git"
+GIT_REV="021e07cb086bb48ca24d0f57dc9fac9ff13ca471"
 
 CATEGORY="Libs"
-SUMMARY="Library providing functionality for creating binary diffs and do binary patching of files"
-DESCRIPTION="libsynctory is a free software library implementing a rolling checksum
-algorithm of remote file synchronization similar to the one used by rsync and
-librsync. This algorithm transfers the differences between 2 files without
-needing both files on the same system."
+SUMMARY="Library providing binary diff creation and binary patching of files"
+DESCRIPTION="libsynctory is a free software library implementing a rolling
+checksum algorithm of remote file synchronization similar to the one used by
+rsync and librsync. This algorithm transfers the differences between 2 files
+without needing both files on the same system."
 
 LICENSE="ISC"
 LICENSE_SPDX="SPDX-License-Identifier: ISC"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libssl-devel"
+BUILD_REQUIRES="
+	libssl-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit cmake
 inherit git
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 src_test()
 {

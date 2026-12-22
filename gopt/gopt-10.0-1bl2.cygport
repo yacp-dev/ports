@@ -1,13 +1,21 @@
 HOMEPAGE="https://www.purposeful.co.uk/${PN}/"
-SRC_URI="https://www.purposeful.co.uk/${PN}/${P}.txz#/${P}.tar.xz"
+SRC_URI="
+	https://www.purposeful.co.uk/${PN}/${P}.txz#/${P}.tar.xz
+	CMakeLists.txt
+"
 
 CATEGORY="Libs"
 SUMMARY="Functions for parsing POSIX and GNU style command line arguments"
 DESCRIPTION="${SUMMARY}"
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+# Public Domain dedication with custom disclaimer in source headers (gopt.h,
+# gopt.c, gopt-errors.c, gopt-usage.c); no standalone license file or SPDX ID
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
 
 DOCS="
 	CHANGELOG.txt
@@ -17,7 +25,7 @@ src_test()
 {
 	cd ${B}
 	./gopt-usage.exe --help | grep "see the manual"
-	./gopt-usage.exe --version | grep "version ${PV}" 
+	./gopt-usage.exe --version | grep "version 1.0"
 }
 
 PKG_NAMES="

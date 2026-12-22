@@ -1,0 +1,42 @@
+--- a/tools/cgreen_libxml_output_diff	2026-12-16 14:49:20.000000000 +0000
++++ b/tools/cgreen_libxml_output_diff	2026-12-22 04:19:38.519141319 +0000
+@@ -90,6 +90,11 @@ echo s/\".*${name}\"/\"${name}\"/g >> $t
+ #                but allow any characters before sourcedir in the string
+ echo s%\".*${sourcedir//[\(\)]/.}/%\"%g >> $tempfile
+ 
++# - cygport's -ffile-prefix-map rewrites __FILE__ to /usr/src/debug/<pf>
++if [ "$OS" = "Cygwin" ]; then
++    echo s%/usr/src/debug/[^/]+/tests/%%g >> $tempfile
++fi
++
+ # Do normalization using the commands in the tempfile and the specified commandfile
+ sed -E -f "${tempfile}" -f "${commandfile}" "${name}.output"  > "${name}.output.normalized"
+ 
+--- a/tools/cgreen_runner_output_diff	2026-12-16 14:49:20.000000000 +0000
++++ b/tools/cgreen_runner_output_diff	2026-12-22 04:19:38.519046486 +0000
+@@ -93,6 +93,11 @@ echo s/\"${prefix}${name}\"/\"${name}\"/
+ # - source path, ensure parenthesis are not interpreted by sed -E
+ echo s%.*${sourcedir//[\(\)]/.}/%%g >> $tempfile
+ 
++# - cygport's -ffile-prefix-map rewrites __FILE__ to /usr/src/debug/<pf>
++if [ "$OS" = "Cygwin" ]; then
++    echo s%/usr/src/debug/[^/]+/tests/%%g >> $tempfile
++fi
++
+ # Do normalization using the commands in the tempfile and the specified commandfile
+ sed -E -f "${tempfile}" -f "${commandfile}" "${name}.output"  > "${name}.output.normalized"
+ 
+--- a/tools/cgreen_xml_output_diff	2026-12-16 14:49:20.000000000 +0000
++++ b/tools/cgreen_xml_output_diff	2026-12-22 04:19:38.519002487 +0000
+@@ -95,6 +95,11 @@ echo s/\"${prefix}${name}\"/\"${name}\"/
+ #                but allow any characters before sourcedir in the string
+ echo s%\".*${sourcedir//[\(\)]/.}/%\"%g >> $tempfile
+ 
++# - cygport's -ffile-prefix-map rewrites __FILE__ to /usr/src/debug/<pf>
++if [ "$OS" = "Cygwin" ]; then
++    echo s%/usr/src/debug/[^/]+/tests/%%g >> $tempfile
++fi
++
+ # Do normalization using the commands in the tempfile and the specified commandfile
+ sed -E -f "${tempfile}" -f "${commandfile}" "${name}.output"  > "${name}.output.normalized"
+ 

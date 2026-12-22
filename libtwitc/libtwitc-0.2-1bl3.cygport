@@ -9,11 +9,18 @@ LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libcurl-devel libjson-c-devel liboauth-devel libxml2-devel"
+BUILD_REQUIRES="
+	libcurl-devel
+	libjson-c-devel
+	liboauth-devel
+	libxml2-devel
+"
 
 CYGCONF_ARGS="
 	--disable-doxygen-doc
 "
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 PKG_NAMES="
 	${PN}

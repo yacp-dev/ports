@@ -1,5 +1,5 @@
---- origsrc/libtwitc-0.2/Makefile.am	2013-08-24 00:12:53.000000000 +0900
-+++ src/libtwitc-0.2/Makefile.am	2024-05-07 21:27:54.265553500 +0900
+--- origsrc/libtwitc-0.2/Makefile.am	2013-08-23 15:12:53.000000000 +0000
++++ src/libtwitc-0.2/Makefile.am	2026-12-22 00:06:11.578456100 +0000
 @@ -14,4 +14,7 @@ all: doxygen-doc
  
  endif
@@ -10,8 +10,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libtwitc-0.2/configure.ac	2013-08-24 00:12:53.000000000 +0900
-+++ src/libtwitc-0.2/configure.ac	2024-05-07 21:30:31.663906200 +0900
+--- origsrc/libtwitc-0.2/configure.ac	2013-08-23 15:12:53.000000000 +0000
++++ src/libtwitc-0.2/configure.ac	2026-12-22 00:06:11.577985500 +0000
 @@ -50,11 +50,11 @@ DX_PDF_FEATURE(ON)
  DX_PS_FEATURE(OFF)
  DX_INIT_DOXYGEN([$PACKAGE_NAME],[twitc.doxyfile],[doc])
@@ -44,8 +44,8 @@
 -AC_OUTPUT
 \ No newline at end of file
 +AC_OUTPUT
---- origsrc/libtwitc-0.2/libtwitc.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libtwitc-0.2/libtwitc.pc.in	2024-05-07 21:27:54.265553500 +0900
+--- origsrc/libtwitc-0.2/libtwitc.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libtwitc-0.2/libtwitc.pc.in	2026-12-22 00:06:11.578456100 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -57,8 +57,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -ltwitc
 +Cflags: -I${includedir}
---- origsrc/libtwitc-0.2/src/Makefile.am	2013-08-24 00:12:53.000000000 +0900
-+++ src/libtwitc-0.2/src/Makefile.am	2024-05-07 21:27:54.265553500 +0900
+--- origsrc/libtwitc-0.2/src/Makefile.am	2013-08-23 15:12:53.000000000 +0000
++++ src/libtwitc-0.2/src/Makefile.am	2026-12-22 00:06:11.580465700 +0000
 @@ -1,6 +1,6 @@
 -noinst_LIBRARIES = libtwitc.a
 +lib_LTLIBRARIES = libtwitc.la
@@ -86,3 +86,34 @@
 -
 -
 -
+--- origsrc/libtwitc-0.2/src/functions.c	2013-08-23 15:12:53.000000000 +0000
++++ src/libtwitc-0.2/src/functions.c	2026-12-22 00:06:11.580465700 +0000
+@@ -23,6 +23,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <sys/stat.h>
+ 
+ #ifdef __cplusplus
+ extern "C"
+--- origsrc/libtwitc-0.2/src/oauth.c	2013-08-23 15:12:53.000000000 +0000
++++ src/libtwitc-0.2/src/oauth.c	2026-12-22 00:06:11.582476000 +0000
+@@ -25,6 +25,8 @@
+ #include <twitc/http.h>
+ #include <twitc/oauth.h>
+ 
++#include <stdio.h>
++#include <stdlib.h>
+ #include <oauth.h>
+ 
+ /*
+--- origsrc/libtwitc-0.2/tests/test.c	2013-08-23 15:12:53.000000000 +0000
++++ src/libtwitc-0.2/tests/test.c	2026-12-22 00:06:11.583774800 +0000
+@@ -24,6 +24,7 @@
+ #include <string.h>
+ 
+ #include <pwd.h>
++#include <unistd.h>
+ 
+ #define PROG_PATH               ".test"
+ #define CONFIG_DIR              "config"

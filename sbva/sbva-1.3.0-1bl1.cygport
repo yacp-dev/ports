@@ -1,0 +1,47 @@
+HOMEPAGE="https://github.com/meelgroup/${PN}"
+SRC_URI="${HOMEPAGE}/archive/refs/tags/release/v${PV}.tar.gz"
+SRC_DIR="SBVA-release-v${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Structured BVA CNF rewriter"
+DESCRIPTION="SBVA is a tool for reducing SAT formulas using structured bounded
+variable addition. Read the SAT'23 paper: Effective Auxiliary Variables via
+Structured Reencoding (preprint)"
+
+LICENSE="MIT AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	eigen3
+"
+
+inherit cmake
+
+PKG_NAMES="
+	sbva
+	libsbva1.3
+	libsbva-devel
+"
+sbva_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libsbva1_3_CONTENTS="
+	usr/bin/cyg*-1.3.dll
+"
+libsbva_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+sbva_SUMMARY="${SUMMARY} (utilities)"
+libsbva1_3_SUMMARY="${SUMMARY} (runtime)"
+libsbva_devel_SUMMARY="${SUMMARY} (development)"
+libsbva_devel_REQUIRES="sbva"
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}:${PATH}" verbose ./test.exe
+	PATH="${B}:${PATH}" verbose ./sbva.exe --version
+}

@@ -1,0 +1,32 @@
+--- origsrc/cminpack-1.4.0/CMakeLists.txt	2026-12-17 17:12:18.000000000 +0000
++++ src/cminpack-1.4.0/CMakeLists.txt	2026-12-22 08:11:20.518219100 +0000
+@@ -340,7 +340,7 @@ foreach (cminpack_lib ${cminpack_libs})
+     file (RELATIVE_PATH pc_to_prefix
+       "${CMAKE_INSTALL_PREFIX}/${CMINPACK_LIB_INSTALL_DIR}/pkgconfig" "${CMAKE_INSTALL_PREFIX}")
+     string (REGEX REPLACE "/$" "" pc_to_prefix "${pc_to_prefix}")
+-    set (PC_CMINPACK_PREFIX "\${pcfiledir}/${pc_to_prefix}")
++    set (PC_CMINPACK_PREFIX "${CMAKE_INSTALL_PREFIX}")
+     set (PC_CMINPACK_LIBDIR "\${prefix}/${CMINPACK_LIB_INSTALL_DIR}")
+   endif ()
+   configure_file (cmake/cminpack.pc.in ${pkg_conf_file} @ONLY)
+@@ -363,17 +363,17 @@ if (NOT cminpackh IN_LIST cminpack_libs)
+   set (cminpack_half_imath FALSE)
+ endif ()
+ include (CMakePackageConfigHelpers)
+-install (EXPORT CMinpackConfig DESTINATION share/cminpack NAMESPACE cminpack::
++install (EXPORT CMinpackConfig DESTINATION lib/cmake/cminpack NAMESPACE cminpack::
+   FILE CMinpackTargets.cmake)
+ configure_package_config_file (cmake/CMinpackConfig.cmake.in
+   ${CMAKE_CURRENT_BINARY_DIR}/cmake/CMinpackConfig.cmake
+-  INSTALL_DESTINATION share/cminpack)
++  INSTALL_DESTINATION lib/cmake/cminpack)
+ # the ABI (SOVERSION 1) is that of every 1.x release
+ write_basic_package_version_file (
+   ${CMAKE_CURRENT_BINARY_DIR}/cmake/CMinpackConfigVersion.cmake
+   VERSION ${CMINPACK_VERSION} COMPATIBILITY SameMajorVersion)
+ install (FILES ${CMAKE_CURRENT_BINARY_DIR}/cmake/CMinpackConfig.cmake
+   ${CMAKE_CURRENT_BINARY_DIR}/cmake/CMinpackConfigVersion.cmake
+-  DESTINATION share/cminpack)
++  DESTINATION lib/cmake/cminpack)
+ 
+ add_subdirectory (examples)

@@ -1,5 +1,25 @@
---- origsrc/smalt-0.7.6/misc/Makefile.am	2014-01-31 23:57:37.000000000 +0900
-+++ src/smalt-0.7.6/misc/Makefile.am	2024-08-30 17:15:19.143940600 +0900
+--- origsrc/smalt-0.7.6/configure.ac	2014-03-20 19:21:00.000000000 +0000
++++ src/smalt-0.7.6/configure.ac	2026-12-22 14:11:38.310531000 +0000
+@@ -19,7 +19,7 @@
+ 
+ AC_PREREQ([2.65])
+ AC_INIT([smalt],[0.7.6],[hp3@sanger.ac.uk],[smalt],[http://smalt.sourceforge.net])
+-AM_INIT_AUTOMAKE([-Wall -Werror foreign])
++AM_INIT_AUTOMAKE([-Wall foreign])
+ AC_CONFIG_SRCDIR([src/elib.c])
+ AC_CONFIG_HEADERS([config.h:config.hin])
+ 
+@@ -35,7 +35,7 @@ AC_PROG_CC([icc gcc cc])
+ # AM_PROG_CC_C_O
+ 
+ # we use a archiver, so add support for unusual archivers
+-# AM_PROG_AR
++AM_PROG_AR
+ 
+ # find pkg-config tests
+ PKG_PROG_PKG_CONFIG
+--- origsrc/smalt-0.7.6/misc/Makefile.am	2014-01-31 14:57:37.000000000 +0000
++++ src/smalt-0.7.6/misc/Makefile.am	2026-12-22 14:11:38.312750700 +0000
 @@ -1,5 +1,5 @@
  ## Process this file with automake to produce Makefile.in
 -AM_CFLAGS = -I../src/
@@ -16,8 +36,8 @@
  
  simread_SOURCES = simread.c rsample.c rsample.h ../src/randef.h
  simread_LDADD = ../src/libsgm.a ../src/libseq.a -lm $(ZLIB_LDFLAG)
---- origsrc/smalt-0.7.6/src/sequence.c	2014-03-20 01:28:44.000000000 +0900
-+++ src/smalt-0.7.6/src/sequence.c	2024-08-30 17:04:41.421188400 +0900
+--- origsrc/smalt-0.7.6/src/sequence.c	2014-03-19 16:28:44.000000000 +0000
++++ src/smalt-0.7.6/src/sequence.c	2026-12-22 14:11:38.314427600 +0000
 @@ -606,7 +606,7 @@ int seqIOReset(SeqIO *p)
      /* read the first line */
      if (p->mode == SEQIO_READ &&
@@ -27,8 +47,8 @@
  #ifdef HAVE_ZLIB
    }
  #endif
---- origsrc/smalt-0.7.6/test/Makefile.am	2014-03-21 04:22:04.000000000 +0900
-+++ src/smalt-0.7.6/test/Makefile.am	2024-08-30 17:15:11.268873900 +0900
+--- origsrc/smalt-0.7.6/test/Makefile.am	2014-03-20 19:22:04.000000000 +0000
++++ src/smalt-0.7.6/test/Makefile.am	2026-12-22 14:11:38.314759200 +0000
 @@ -4,7 +4,7 @@ DIST_SUBDIRS = data
  INCLUDE_PATTERN = -I%
  LIBNAM_PATTERN = -l%
@@ -38,7 +58,17 @@
  
  if ICC_COMPILER
  if ICC_MMIC
-@@ -101,8 +101,8 @@ endif
+@@ -75,7 +75,8 @@ TEST_DRIVERS =  splitReads_test.py \
+ 
+ 
+ if WITH_TESTDRIVER
+-TESTS_ENVIRONMENT = $(PYTHON)
++TEST_EXTENSIONS = .py
++PY_LOG_COMPILER = $(PYTHON)
+ 
+ if WITH_TESTALL
+ TESTS = sequence_test.py consistentFR_test.py \
+@@ -101,8 +102,8 @@ endif
  
  
  ## distribute test drivers

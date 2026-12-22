@@ -1,0 +1,28 @@
+--- origsrc/sjpeg/CMakeLists.txt	2026-12-22 10:22:31.000000000 +0000
++++ src/sjpeg/CMakeLists.txt	2026-12-22 10:22:33.543781900 +0000
+@@ -214,7 +214,7 @@ if(SJPEG_BUILD_EXAMPLES)
+ 
+   # build the utils library
+   include_directories(${SJPEG_DEP_IMG_INCLUDE_DIRS})
+-  add_library(sjpeg-utils
++  add_library(sjpeg-utils STATIC
+               ${CMAKE_CURRENT_SOURCE_DIR}/examples/utils.cc
+               ${CMAKE_CURRENT_SOURCE_DIR}/examples/utils.h
+   )
+@@ -319,6 +319,7 @@ endif()
+ install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/src/sjpeg.h
+         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+ install(TARGETS sjpeg
++        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ 
+@@ -331,7 +332,7 @@ write_basic_package_version_file(
+ )
+ 
+ # Create the Config file.
+-set(ConfigPackageLocation ${CMAKE_INSTALL_DATADIR}/sjpeg/cmake/)
++set(ConfigPackageLocation ${CMAKE_INSTALL_LIBDIR}/cmake/sjpeg)
+ configure_package_config_file(
+   ${CMAKE_CURRENT_SOURCE_DIR}/cmake/sjpegConfig.cmake.in
+   ${CMAKE_CURRENT_BINARY_DIR}/sjpegConfig.cmake

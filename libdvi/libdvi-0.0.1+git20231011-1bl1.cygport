@@ -1,0 +1,50 @@
+HOMEPAGE="https://github.com/vtorri/${PN}"
+GIT_URI="https://github.com/vtorri/${PN}.git"
+GIT_REV="17bd7364285afdff6e0bc80f59c04edbfcaa12b5"
+
+CATEGORY="Libs"
+SUMMARY="DVI rendering library written in C"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libkpathsea-devel
+	texlive
+"
+
+export CFLAGS="${CFLAGS} -D_POSIX_C_SOURCE=200809L"
+
+inherit git meson
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	libdvi
+	libdvi0
+	libdvi-devel
+"
+libdvi_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libdvi0_CONTENTS="
+	usr/bin/cygdvi-0.dll
+"
+libdvi_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libdvi_SUMMARY="${SUMMARY} (utilities)"
+libdvi0_SUMMARY="${SUMMARY} (runtime)"
+libdvi_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test()
+{
+	cd ${S}/_build.${CHOST}
+	PATH="${S}/_build.${CHOST}/src/lib:${PATH}" verbose ./src/bin/dvi.exe --version
+}

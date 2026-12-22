@@ -1,5 +1,5 @@
---- origsrc/bytecoin-3.5.1/CMakeLists.txt	2019-07-19 00:58:45.000000000 +0900
-+++ src/bytecoin-3.5.1/CMakeLists.txt	2024-05-09 07:12:18.317218700 +0900
+--- origsrc/bytecoin-3.5.1/CMakeLists.txt	2019-07-18 15:58:45.000000000 +0000
++++ src/bytecoin-3.5.1/CMakeLists.txt	2026-12-22 02:54:05.287441500 +0000
 @@ -34,7 +34,7 @@ else()
      # Security options below, on old Linux replace -fstack-protector-strong with -fstack-protector
      add_compile_options(-fPIE -fPIC -fstack-protector-strong)
@@ -54,7 +54,7 @@
      )
      set(HID_LIBRARY "udev")
 +elseif(CYGWIN)
-+    set(HID_LIBRARY "hidapi")
++    set(HID_LIBRARY "hidapi-libusb")
  endif()
  
  # We compile those folders with full optimization even in debug mode, otherwise binaries will run much slower in debug
@@ -91,8 +91,8 @@
  add_definitions(-DBOOST_BIND_NO_PLACEHOLDERS=1 -DBOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE=1) # boost::_1 conflicts with std::_1
  add_definitions(-DBOOST_ERROR_CODE_HEADER_ONLY=1 -DBOOST_SYSTEM_NO_DEPRECATED=1) # required for header-only compilation
  add_definitions(-DBOOST_DATE_TIME_NO_LIB=1 -DBOOST_SYSTEM_NO_LIB=1 -DBOOST_REGEX_NO_LIB=1) # required for header-only compilation
---- origsrc/bytecoin-3.5.1/src/common/Math.hpp	2019-07-19 00:58:45.000000000 +0900
-+++ src/bytecoin-3.5.1/src/common/Math.hpp	2024-05-09 07:16:49.649440700 +0900
+--- origsrc/bytecoin-3.5.1/src/common/Math.hpp	2019-07-18 15:58:45.000000000 +0000
++++ src/bytecoin-3.5.1/src/common/Math.hpp	2026-12-22 02:54:05.288734400 +0000
 @@ -5,6 +5,7 @@
  
  #include <ctype.h>
@@ -101,8 +101,8 @@
  #include <string>
  #include <typeinfo>
  #include <vector>
---- origsrc/bytecoin-3.5.1/src/crypto/hash.cpp	2019-07-19 00:58:45.000000000 +0900
-+++ src/bytecoin-3.5.1/src/crypto/hash.cpp	2024-05-09 07:12:18.317218700 +0900
+--- origsrc/bytecoin-3.5.1/src/crypto/hash.cpp	2019-07-18 15:58:45.000000000 +0000
++++ src/bytecoin-3.5.1/src/crypto/hash.cpp	2026-12-22 02:54:05.289456600 +0000
 @@ -37,7 +37,7 @@ CryptoNightContext::~CryptoNightContext(
  #else
  

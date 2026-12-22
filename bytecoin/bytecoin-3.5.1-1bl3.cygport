@@ -1,0 +1,47 @@
+HOMEPAGE="https://github.com/bcndev/${PN}"
+SRC_URI="https://github.com/bcndev/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Security"
+SUMMARY="Private, decentralized cryptocurrency"
+DESCRIPTION="Bytecoin is a private, decentralized cryptocurrency with an open
+source code that allows everyone to take part in the network development of
+Bytecoin. Privacy and security are naturally proponents of Bytecoin and it’s
+best solution for those who want to keep their finances private."
+
+LICENSE="LGPL-3.0-or-later AND BSD-2-Clause AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND BSD-2-Clause AND BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libhidapi-devel
+	libsqlite3-devel
+	libssl-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+export CXXFLAGS="${CXXFLAGS} -include stdexcept"
+export LDFLAGS="${LDFLAGS} -Wl,--image-base,0x10000000"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DUSE_SQLITE:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	./bytecoind.exe --version
+}
+
+src_install()
+{
+	cd ${B}
+	dobin bytecoind.exe minerd.exe walletd.exe
+}
+
+DOCS="
+	docs/*.md
+"

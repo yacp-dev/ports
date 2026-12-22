@@ -1,0 +1,69 @@
+HOMEPAGE="https://github.com/babelouest/${PN}"
+SRC_URI="https://github.com/babelouest/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/i/iddawc/1.1.9+ds-2/debian/patches/t64.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="OAuth2 and OIDC client library"
+DESCRIPTION="Handles the OAuth2 and OpenID Connect authentication process flow
+from the client side."
+
+LICENSE="LGPL-2.1-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	check
+	gnutls
+	libgnutls-devel
+	libjansson-devel
+	liborcania-devel
+	librhonabwy-devel
+	libsubunit-devel
+	libulfius-devel
+	libyder-devel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_IDWCC:BOOL=ON
+	-DBUILD_IDDAWC_TESTING:BOOL=ON
+"
+
+DOCS="
+	API.md
+	CHANGELOG.md
+"
+
+src_test() {
+	cd ${S}/test
+	./cert/create-cert.sh
+	cd ${B}
+	local ret=0
+	( PATH=${B}:${PATH} ninja_test ) || ret=$?
+	rm -f ${S}/test/cert/*.key ${S}/test/cert/*.crt ${S}/test/cert/certtool.log
+	return $ret
+}
+
+PKG_NAMES="
+	iddawc
+	libiddawc${PV[1]}.${PV[2]}
+	libiddawc-devel
+"
+iddawc_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libiddawc1_1_CONTENTS="
+	usr/bin/cygiddawc-1.1.dll
+"
+libiddawc_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+iddawc_SUMMARY="${SUMMARY} (utilities)"
+libiddawc1_1_SUMMARY="${SUMMARY} (runtime)"
+libiddawc_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,32 @@
+--- origsrc/bkcrack-1.8.2/tests/bkcrack/Zip.test.cpp	2026-12-20 16:14:46.000000000 +0000
++++ src/bkcrack-1.8.2/tests/bkcrack/Zip.test.cpp	2026-12-22 02:53:24.479065300 +0000
+@@ -9,7 +9,7 @@
+ 
+ namespace
+ {
+-const auto testFolder = std::filesystem::path{__FILE__}.replace_filename("data");
++const auto testFolder = std::filesystem::path{BKCRACK_TEST_SOURCE_DIR} / "data";
+ } // namespace
+ 
+ TEST("Zip::Error")
+--- origsrc/bkcrack-1.8.2/tests/bkcrack/file.test.cpp	2026-12-20 16:14:46.000000000 +0000
++++ src/bkcrack-1.8.2/tests/bkcrack/file.test.cpp	2026-12-22 02:53:24.479065300 +0000
+@@ -14,7 +14,7 @@ TEST("FileError")
+ 
+ TEST("openInput success")
+ {
+-    CHECK(openInput(__FILE__));
++    CHECK(openInput((std::filesystem::path{BKCRACK_TEST_SOURCE_DIR} / "file.test.cpp").string()));
+ }
+ 
+ TEST("openInput failure")
+--- origsrc/bkcrack-1.8.2/tests/runner/CMakeLists.txt	2026-12-20 16:14:46.000000000 +0000
++++ src/bkcrack-1.8.2/tests/runner/CMakeLists.txt	2026-12-22 02:53:24.480642300 +0000
+@@ -17,6 +17,7 @@ function(bkcrack_add_unittest file)
+     add_executable(unittest-${name} ${file})
+     target_enable_warnings(unittest-${name})
+     target_link_libraries(unittest-${name} PRIVATE bkcrack-testrunner ${ARGN})
++    target_compile_definitions(unittest-${name} PRIVATE BKCRACK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+     add_test(NAME unittest.${name} COMMAND unittest-${name})
+ endfunction()
+ 

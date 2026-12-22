@@ -1,5 +1,6 @@
 HOMEPAGE="https://github.com/apankrat/${PN}"
 GIT_URI="https://github.com/apankrat/${PN}.git"
+GIT_REV="ded09a6674d1015c734f2767c611e8371eef07f7"
 
 CATEGORY="Libs"
 SUMMARY="Hierarchical Allocator for C"
@@ -11,11 +12,40 @@ LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="README.md"
 
-inherit git
+inherit cmake git
 
-DIFF_EXCLUDES="
-	Makefile
+SRC_URI+="
+	CMakeLists.txt
 "
+
+src_test()
+{
+	cd ${B}
+	cat > smoke.c <<-'EOF'
+	#include <assert.h>
+	#include <string.h>
+	#include "halloc.h"
+
+	int main(void)
+	{
+		void *parent = h_malloc(64);
+		assert(parent != NULL);
+
+		char *child = h_strdup("hello");
+		assert(child != NULL && strcmp(child, "hello") == 0);
+		hattach(child, parent);
+
+		parent = halloc(parent, 128);
+		assert(parent != NULL);
+
+		h_free(parent);
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S} smoke.c -o smoke.exe -L${B} -lhalloc ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}:${PATH}" verbose ./smoke.exe || error "smoke.exe failed"
+	verbose rm -f smoke.c smoke.exe
+}
 
 PKG_NAMES="
 	${PN}

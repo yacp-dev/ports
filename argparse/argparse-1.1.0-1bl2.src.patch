@@ -1,0 +1,50 @@
+--- origsrc/argparse-1.1.0/CMakeLists.txt	2026-12-22 04:18:03.960842200 +0000
++++ src/argparse-1.1.0/CMakeLists.txt	2026-12-22 04:18:04.176114000 +0000
+@@ -18,6 +18,10 @@ if(ARGPARSE_SHARED)
+ 	add_library(argparse_shared SHARED ${sources})
+ 	target_include_directories(argparse_shared PUBLIC .)
+ 	set_target_properties(argparse_shared PROPERTIES OUTPUT_NAME argparse)
++	if (DEFINED SOVERSION)
++		set_target_properties(argparse_shared PROPERTIES SOVERSION "${SOVERSION}")
++	endif()
++	install(TARGETS argparse_shared RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+ endif()
+ if(ARGPARSE_STATIC)
+ 	add_library(argparse STATIC ${sources})
+@@ -27,15 +31,34 @@ if(NOT (ARGPARSE_STATIC OR ARGPARSE_SHAR
+ 	add_library(argparse OBJECT ${sources})
+ endif()
+ 
++install(FILES argparse.h DESTINATION include)
++
+ option(ENABLE_TESTS "Enable tests" OFF)
+ if((ENABLE_TESTS OR CMAKE_TESTING_ENABLED) AND UNIX)
+ 	enable_testing()
+ 
+-	add_executable(test_argparse test_argparse.c ${sources})
++	add_executable(test_argparse test_argparse.c)
++	target_link_libraries(test_argparse argparse_shared)
+ 	add_test(NAME argparse_test COMMAND ${CMAKE_SOURCE_DIR}/test.sh)
+ 	add_custom_command(
+ 		TARGET test_argparse
+ 		COMMENT "Running tests"
+ 		POST_BUILD WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+-		COMMAND ${CMAKE_CTEST_COMMAND} -C $<CONFIGURATION> --output-on-failures)
++		COMMAND ${CMAKE_CTEST_COMMAND} -C $<CONFIGURATION> --output-on-failure)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/argparse.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: argparse
++Description: Command-line arguments parsing library
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -largparse
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/argparse.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

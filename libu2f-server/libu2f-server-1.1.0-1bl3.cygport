@@ -1,19 +1,28 @@
 HOMEPAGE="https://github.com/Yubico/${PN}"
 SRC_URI="https://github.com/Yubico/${PN}/archive/refs/tags/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libu/libu2f-server/1.1.0-5/debian/patches/f7c4983b31909299c47bf9b2627c84b6bfe225de.patch
+"
 SRC_DIR="${PN}-${P}"
 
 CATEGORY="Libs"
 SUMMARY="Yubico Universal 2nd Factor (U2F) Server C Library"
-DESCRIPTION="This is a C library that implements the server-side of the U2F protocol. More
-precisely, it provides an API for generating the JSON blobs required by U2F
-devices to perform the U2F Registration and U2F Authentication operations, and
-functionality for verifying the cryptographic operations."
+DESCRIPTION="This is a C library that implements the server-side of the U2F
+protocol. More precisely, it provides an API for generating the JSON blobs
+required by U2F devices to perform the U2F Registration and U2F Authentication
+operations, and functionality for verifying the cryptographic operations."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="check gengetopt help2man libjson-c-devel libssl-devel"
+BUILD_REQUIRES="
+	check
+	gengetopt
+	help2man
+	libjson-c-devel
+	libssl-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -DFALSE=0"
 

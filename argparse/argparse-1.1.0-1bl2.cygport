@@ -13,6 +13,7 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DARGPARSE_STATIC:BOOL=OFF
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DENABLE_TESTS:BOOL=ON
 	-DSOVERSION:STRING=0
 "
@@ -35,3 +36,10 @@ libargparse_devel_CONTENTS="
 argparse_SUMMARY="${SUMMARY} (licensing & readmes)"
 libargparse0_SUMMARY="${SUMMARY} (runtime)"
 libargparse_devel_SUMMARY="${SUMMARY} (development)"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "s/VERSION 0\.1\.0/VERSION ${PV}/" CMakeLists.txt
+}

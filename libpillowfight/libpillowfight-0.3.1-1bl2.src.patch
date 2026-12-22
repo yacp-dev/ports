@@ -1,0 +1,41 @@
+--- origsrc/libpillowfight-0.3.1/CMakeLists.txt	2026-12-22 16:24:39.726094300 +0000
++++ src/libpillowfight-0.3.1/CMakeLists.txt	2026-12-22 16:24:40.291897000 +0000
+@@ -29,10 +29,26 @@ if (UNIX)
+     target_link_libraries(pillowfight m pthread)
+ endif (UNIX)
+ 
+-install(TARGETS pillowfight DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(TARGETS pillowfight RUNTIME DESTINATION bin ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ install(FILES
+     include/pillowfight/pillowfight.h
+     include/pillowfight/util.h
+     DESTINATION
+     include/pillowfight
+ )
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libpillowfight.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libpillowfight
++Description: Small library containing various image processing algorithms
++Version: ${VERSION}
++Libs: -L\${libdir} -lpillowfight
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libpillowfight.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libpillowfight-0.3.1/src/pillowfight/_canny.c	2024-07-07 20:46:52.000000000 +0000
++++ src/libpillowfight-0.3.1/src/pillowfight/_canny.c	2026-12-22 16:24:40.293910100 +0000
+@@ -116,6 +116,8 @@ static void non_maximum_suppression(
+ 
+ 			angle = angle * PF_COUNT_OF(axis_pt_coords) / M_PI;
+ 			axis_nb = fmod(round(angle), PF_COUNT_OF(axis_pt_coords));
++			if (axis_nb < 0)
++				axis_nb += PF_COUNT_OF(axis_pt_coords);
+ 
+ 			for (p = 0 ; p < PF_COUNT_OF(axis_pt_coords[axis_nb]) ; p++) {
+ 				if (x + axis_pt_coords[axis_nb][p][0] < 0

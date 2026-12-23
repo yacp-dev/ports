@@ -1,0 +1,57 @@
+HOMEPAGE="https://github.com/meta/${PN}"
+SRC_URI="https://github.com/meta/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Interpreters"
+SUMMARY="JavaScript engine optimized for running React Native"
+DESCRIPTION="Hermes is a JavaScript engine optimized for fast start-up of
+React Native apps. It features ahead-of-time static optimization and compact
+bytecode."
+
+LICENSE="MIT AND NCSA AND BSD-3-Clause AND Unlicense AND dtoa"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND NCSA AND BSD-3-Clause AND Unlicense AND dtoa"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libicu-devel
+	libreadline-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+export CXXFLAGS="${CXXFLAGS//-Werror=return-type/}"
+export LDFLAGS="${LDFLAGS} -Wl,--allow-multiple-definition"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DSOVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/API/hermes:${B}/jsi:${B}/API/hermes_abi:${B}/API/hermes_sandbox:${PATH} cygninja check-hermes
+}
+
+DOCS="
+	external/llvh/LICENSE.txt
+	external/zip/UNLICENSE
+"
+PKG_NAMES="
+	hermes
+	libhermes${PV}
+	libhermes-devel
+"
+hermes_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libhermes0_13_0_CONTENTS="
+	usr/bin/cyg*-0.13.0.dll
+"
+libhermes_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+hermes_SUMMARY="${SUMMARY} (utilities)"
+libhermes0_13_0_SUMMARY="${SUMMARY} (runtime)"
+libhermes_devel_SUMMARY="${SUMMARY} (development)"

@@ -20,7 +20,11 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./${PN}.exe --help
+	# no --help option: an unknown flag prints the usage and exits 3
+	local status=0
+	verbose ./${PN}.exe --help > help.log 2>&1 || status=$?
+	cat help.log
+	[ ${status} -eq 3 ] && grep "^usage: " help.log
 }
 
 src_install()

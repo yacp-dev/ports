@@ -1,0 +1,84 @@
+HOMEPAGE="https://vu1tur.eu.org/tools/"
+SRC_URI="https://vu1tur.eu.org/tools/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/d/dmg2img/1.6.7-1/debian/patches/dont-strip.patch
+	https://sources.debian.org/data/main/d/dmg2img/1.6.7-1/debian/patches/openssl1.1.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Apple's compressed dmg to standard (hfsplus) image disk file convert tool"
+DESCRIPTION="DMG2IMG is an Apple's compressed dmg to standard (hfsplus)
+image disk file convert tool."
+
+LICENSE="GPL-2.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libbz2-devel
+	libssl-devel
+	openssl
+	zlib-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake CFLAGS="${CFLAGS}"
+}
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe
+
+	# decrypt a small image encrypted the way vfdecrypt reads it: the key
+	# blob holds the AES key (16 bytes) followed by the HMAC key (20 bytes)
+	local aes=000102030405060708090a0b0c0d0e0f
+	local mac=6465666768696a6b6c6d6e6f7071727374757677
+	local salt=000102030405060708090a0b0c0d0e0f10111213
+	local iv=0001020304050607
+	local dk civ i
+
+	hex2bin()
+	{
+		printf '%b' "$(echo "$1" | sed 's/../\\x&/g')"
+	}
+	put()
+	{
+		hex2bin $2 | dd of=${T}/enc.dmg bs=1 seek=$(($1)) conv=notrunc status=none
+	}
+
+	seq -f '%07g' 1024 > ${T}/plain.img
+	dk=$(openssl kdf -keylen 24 -kdfopt digest:SHA1 -kdfopt pass:testpass \
+		-kdfopt hexsalt:${salt} -kdfopt iter:1000 PBKDF2 | tr -d ':\r\n')
+	dd if=/dev/zero of=${T}/enc.dmg bs=4096 count=1 status=none
+	put 0x000 656e637263647361	# "encrcdsa"
+	put 0x034 00001000		# block size
+	put 0x038 0000000000002000	# data size
+	put 0x040 0000000000001000	# data offset
+	put 0x2a8 0000006700000000000003e800000014${salt}
+	put 0x2d8 00000008${iv}
+	put 0x2fc 000000c000000011000000070000000600000028
+	hex2bin ${aes}${mac} | openssl enc -des-ede3-cbc -K ${dk} -iv ${iv} |
+		dd of=${T}/enc.dmg bs=1 seek=$((0x310)) conv=notrunc status=none
+	for i in 0 1
+	do
+		civ=$(hex2bin 0000000${i} |
+			openssl dgst -sha1 -mac HMAC -macopt hexkey:${mac} -r | cut -c1-32)
+		dd if=${T}/plain.img bs=4096 skip=${i} count=1 status=none |
+			openssl enc -aes-128-cbc -K ${aes} -iv ${civ} -nopad >> ${T}/enc.dmg
+	done
+
+	# vfdecrypt exits 0 even on failure, so compare the output
+	verbose ./vfdecrypt.exe -i ${T}/enc.dmg -p testpass -o ${T}/dec.img
+	verbose cmp ${T}/plain.img ${T}/dec.img
+}
+
+src_install()
+{
+	cd ${B}
+	dobin *.exe
+	doman *.1
+}

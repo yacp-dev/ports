@@ -1,0 +1,29 @@
+--- origsrc/dmg2img-1.6.7/Makefile	2026-12-23 15:23:49.702022700 +0000
++++ src/dmg2img-1.6.7/Makefile	2026-12-23 15:23:50.032072000 +0000
+@@ -1,5 +1,5 @@
+ #CC = gcc
+-CFLAGS = -O2 -Wall
++CFLAGS ?= -O2 -Wall
+ BIN_DIR = ${DESTDIR}/usr/bin
+ 
+ all: dmg2img vfdecrypt 
+--- origsrc/dmg2img-1.6.7/vfdecrypt.c	2026-12-23 15:23:49.763357600 +0000
++++ src/dmg2img-1.6.7/vfdecrypt.c	2026-12-23 15:23:50.034087400 +0000
+@@ -305,7 +305,7 @@ int unwrap_v2_header(char *passphrase, c
+   outlen += tmplen;
+   EVP_CIPHER_CTX_free(ctx);
+   memcpy(aes_key, TEMP1, 16);
+-  memcpy(hmacsha1_key, TEMP1, 20);
++  memcpy(hmacsha1_key, TEMP1 + 16, 20);
+ 
+   return(0);
+ }
+@@ -331,8 +331,6 @@ int main(int argc, char *argv[]) {
+   int hdr_version, c, optError = 0;
+   char inFile[512], outFile[512], passphrase[512], cmd[640];
+   int iflag = 0, oflag = 0, pflag = 0, kflag = 0, verbose = 0;
+-  extern char *optarg;
+-  extern int optind, optopt;
+   
+   memset(inFile, 0, 512);
+   memset(outFile, 0, 512);

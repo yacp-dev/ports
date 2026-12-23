@@ -6,50 +6,53 @@ time which output style should be produced.
 
 Runtime requirements:
   bash-5.2.21-1
-  cygwin-3.5.4-1
-  libgcc1-12.4.0-3
-  libxo-devel-1.7.5-1bl1
-  libxo0-1.7.5-1bl1
-  perl_base-5.36.3-1
-  pkg-config-2.3.0-1
+  cygwin-3.6.12-1
+  libgcc1-14.4.0-1
+  libintl8-0.26-2
+  libxo-devel-2.3.0-1bl1
+  libxo0-2.3.0-1bl1
+  perl_base-5.44.0-1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
-  autoconf-15-2
-  automake-20240607-1
-  binutils-2.43.1-1
-  bison-3.8.2-1
-  cygport-0.36.9-1
-  gcc-core-12.4.0-3
-  libtool-2.4.7-1
+  autoconf-20260320-3
+  automake-20261107-1
+  binutils-2.47-1
+  byacc-20220128-1
+  cygport-0.37.13-1
+  gcc-core-14.4.0-1
+  gettext-devel-0.26-2
+  libtool-2.6.2-1
   make-4.4.1-2
 
 Canonical website:
   https://github.com/Juniper/libxo
 
 Canonical download:
-  https://github.com/Juniper/libxo/releases/download/1.7.5/libxo-1.7.5.tar.gz
+  https://github.com/Juniper/libxo/releases/download/2.3.0/libxo-2.3.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack libxo-1.7.5-X-src.tar.xz
+  1. unpack libxo-2.3.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./libxo-1.7.5-X.cygport all
+        % cygport ./libxo-2.3.0-X.cygport all
 
 This will create:
-  /usr/src/libxo-1.7.5-X-src.tar.xz
-  /usr/src/libxo-1.7.5-X.tar.xz
-  /usr/src/libxo0-1.7.5-X.tar.xz
-  /usr/src/libxo-devel-1.7.5-X.tar.xz
+  /usr/src/libxo-2.3.0-X-src.tar.xz
+  /usr/src/libxo-2.3.0-X.tar.xz
+  /usr/src/libxo0-2.3.0-X.tar.xz
+  /usr/src/libxo-devel-2.3.0-X.tar.xz
 
 -------------------------------------------
 
 Files included in the binary package:
 
 (libxo)
+  /usr/bin/xo-logger.exe
   /usr/bin/xo.exe
   /usr/bin/xohtml
   /usr/bin/xolint
@@ -57,11 +60,9 @@ Files included in the binary package:
   /usr/share/doc/Cygwin/libxo.README
   /usr/share/doc/libxo/Copyright
   /usr/share/doc/libxo/README.md
-  /usr/share/libxo/external/jquery.js
-  /usr/share/libxo/external/jquery.qtip.css
-  /usr/share/libxo/external/jquery.qtip.js
   /usr/share/libxo/xohtml.css
   /usr/share/libxo/xohtml.js
+  /usr/share/man/man1/xo-logger.1.gz
   /usr/share/man/man1/xo.1.gz
   /usr/share/man/man1/xohtml.1.gz
   /usr/share/man/man1/xolint.1.gz
@@ -74,8 +75,14 @@ Files included in the binary package:
 (libxo0)
   /usr/bin/cygenc_cbor-0.dll
   /usr/bin/cygenc_csv-0.dll
+  /usr/bin/cygenc_rtoon-0.dll
   /usr/bin/cygenc_test-0.dll
   /usr/bin/cygxo-0.dll
+  /usr/bin/cygxo_format-0.dll
+  /usr/lib/libxo/encoder/cbor.enc
+  /usr/lib/libxo/encoder/csv.enc
+  /usr/lib/libxo/encoder/rtoon.enc
+  /usr/lib/libxo/encoder/test.enc
 
 (libxo-devel)
   /usr/bin/libxo-config
@@ -84,9 +91,12 @@ Files included in the binary package:
   /usr/lib/libxo.dll.a
   /usr/lib/libxo/encoder/libenc_cbor.dll.a
   /usr/lib/libxo/encoder/libenc_csv.dll.a
+  /usr/lib/libxo/encoder/libenc_rtoon.dll.a
   /usr/lib/libxo/encoder/libenc_test.dll.a
+  /usr/lib/libxo_format.dll.a
   /usr/lib/pkgconfig/libxo.pc
   /usr/share/man/man3/libxo.3.gz
+  /usr/share/man/man3/xo_add_filter.3.gz
   /usr/share/man/man3/xo_attr.3.gz
   /usr/share/man/man3/xo_create.3.gz
   /usr/share/man/man3/xo_emit.3.gz
@@ -95,6 +105,8 @@ Files included in the binary package:
   /usr/share/man/man3/xo_error.3.gz
   /usr/share/man/man3/xo_finish.3.gz
   /usr/share/man/man3/xo_flush.3.gz
+  /usr/share/man/man3/xo_is_emitting.3.gz
+  /usr/share/man/man3/xo_map_add.3.gz
   /usr/share/man/man3/xo_message.3.gz
   /usr/share/man/man3/xo_no_setlocale.3.gz
   /usr/share/man/man3/xo_open_container.3.gz
@@ -114,6 +126,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 2.3.0-1bl1 -----
+Version bump.
 
 ----- version 1.7.5-1bl1 -----
 Version bump.

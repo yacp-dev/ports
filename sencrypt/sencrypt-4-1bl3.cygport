@@ -1,0 +1,41 @@
+HOMEPAGE="https://code.guido-berhoerster.org/projects/${PN}/"
+SRC_URI="https://code.guido-berhoerster.org/projects/${PN}/downloads/${P}.tar.gz"
+
+CATEGORY="Security"
+SUMMARY="Utilities for encrypting and decrypting data with AES, DES, 3DES, and RC4"
+DESCRIPTION="sencrypt and sdecrypt are utilities for encrypting and decrypting
+data with the AES, DES, 3DES, and RC4 algorithms. It can read keys from files or
+ask for a passphrase and use that together with a salt to derive a key using the
+PBKDF2 key derivation function."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="https://spdx.org/licenses/MIT.txt"
+
+BUILD_REQUIRES="
+	libssl-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake sencrypt
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ln -sf ${PN}.exe sdecrypt
+	printf '%s' 0123456789abcdef0123456789abcdef > test.key
+	verbose ./sencrypt -a aes -k test.key -i ${S}/README -o test.enc
+	verbose ./sdecrypt -a aes -k test.key -i test.enc -o test.dec
+	verbose cmp ${S}/README test.dec
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+	dosym ${PN}.exe /usr/bin/sdecrypt.exe
+}

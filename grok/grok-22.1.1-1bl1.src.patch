@@ -1,0 +1,294 @@
+--- origsrc/grok/examples/codec/CMakeLists.txt	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/examples/codec/CMakeLists.txt	2026-12-23 14:08:51.079012700 +0000
+@@ -10,7 +10,7 @@ foreach(exe codec_decompress_from_file
+ )
+   add_executable(${exe} ${exe}.cpp)
+   target_compile_options(${exe} PRIVATE ${GROK_COMPILE_OPTIONS})
+-  if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
++  if (CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND NOT CYGWIN)
+ 	target_link_options(${exe}  PUBLIC "LINKER:-z,now")
+   endif()
+ 
+--- origsrc/grok/examples/core/CMakeLists.txt	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/examples/core/CMakeLists.txt	2026-12-23 14:08:51.081030700 +0000
+@@ -13,7 +13,7 @@ foreach(exe core_decompress
+ )
+   add_executable(${exe} ${exe}.cpp ${common_SRCS})
+   target_compile_options(${exe} PRIVATE ${GROK_COMPILE_OPTIONS})
+-  if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
++  if (CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND NOT CYGWIN)
+ 	  target_link_options(${exe}  PUBLIC "LINKER:-z,now")
+   endif()
+ 
+--- origsrc/grok/src/bin/codec/CMakeLists.txt	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/bin/codec/CMakeLists.txt	2026-12-23 14:08:51.083042900 +0000
+@@ -7,7 +7,7 @@ include_directories(
+ foreach(exe grk_decompress grk_compress grk_dump)
+   add_executable(${exe} ${exe}.cpp)
+   target_compile_options(${exe} PRIVATE ${GROK_COMPILE_OPTIONS})
+-  if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
++  if (CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND NOT CYGWIN)
+ 	target_link_options(${exe}  PUBLIC "LINKER:-z,now")
+   endif()
+ 
+@@ -30,7 +30,7 @@ endforeach()
+ # grk_transcode only needs the core library, not the codec library
+ add_executable(grk_transcode grk_transcode.cpp)
+ target_compile_options(grk_transcode PRIVATE ${GROK_COMPILE_OPTIONS})
+-if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
++if (CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND NOT CYGWIN)
+   target_link_options(grk_transcode PUBLIC "LINKER:-z,now")
+ endif()
+ target_link_libraries(grk_transcode ${GROK_CORE_NAME})
+--- origsrc/grok/src/include/taskflow/taskflow/core/nonblocking_notifier.hpp	2026-12-23 14:08:21.000000000 +0000
++++ src/grok/src/include/taskflow/taskflow/core/nonblocking_notifier.hpp	2026-12-23 14:08:51.093373700 +0000
+@@ -1,6 +1,10 @@
+ #pragma once
+ 
+ #include <iostream>
++#ifdef __CYGWIN__
++#include <condition_variable>
++#include <mutex>
++#endif
+ #include <vector>
+ #include <cstdlib>
+ #include <cstdio>
+@@ -95,6 +99,10 @@ class NonblockingNotifier {
+       kSignaled,
+     };
+     std::atomic<unsigned> state {0};
++#ifdef __CYGWIN__
++    std::mutex mu;
++    std::condition_variable cv;
++#endif
+ 
+     //mutable std::mutex mu;
+     //std::condition_variable cv;
+@@ -559,7 +567,15 @@ class NonblockingNotifier {
+     unsigned target = Waiter::kNotSignaled;
+     if(w->state.compare_exchange_strong(target, Waiter::kWaiting, std::memory_order_relaxed
+                                                                 , std::memory_order_relaxed)) {
++#ifdef __CYGWIN__
++      // std::atomic::wait locks a libstdc++ static that exit() destroys under us
++      std::unique_lock<std::mutex> lock(w->mu);
++      w->cv.wait(lock, [w] {
++        return w->state.load(std::memory_order_relaxed) != Waiter::kWaiting;
++      });
++#else
+       w->state.wait(Waiter::kWaiting, std::memory_order_relaxed);
++#endif
+     }
+     //std::unique_lock<std::mutex> lock(w->mu);
+     //while (w->state != Waiter::kSignaled) {
+@@ -577,7 +593,12 @@ class NonblockingNotifier {
+       // variable instead of binary-state variable (i.e., atomic_flag)
+       // Performance is about 0.1% faster
+       if(w->state.exchange(Waiter::kSignaled, std::memory_order_relaxed) == Waiter::kWaiting) {
++#ifdef __CYGWIN__
++        { std::lock_guard<std::mutex> lock(w->mu); }
++        w->cv.notify_one();
++#else
+         w->state.notify_one();
++#endif
+       }
+       //unsigned state;
+       //{
+--- origsrc/grok/src/lib/codec/CMakeLists.txt	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/lib/codec/CMakeLists.txt	2026-12-23 14:08:51.083042900 +0000
+@@ -80,7 +80,7 @@ set_target_properties(${GROK_CODEC_NAME}
+ target_compile_options(${GROK_CODEC_NAME} PRIVATE ${GROK_COMPILE_OPTIONS})
+ 
+ # hardening
+-if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
++if (CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND NOT CYGWIN)
+ 	target_link_options(${GROK_CODEC_NAME} PRIVATE "LINKER:-z,now")
+ endif()
+ 
+--- origsrc/grok/src/lib/codec/shared/Messenger.h	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/lib/codec/shared/Messenger.h	2026-12-23 14:08:51.085058300 +0000
+@@ -118,7 +118,7 @@ Decompress workflow:
+ //        We must match this convention for dcpomatic compatibility.
+ //
+ // TODO: Coordinate with dcpomatic to adopt a unified naming scheme.
+-#ifdef __APPLE__
++#if defined(__APPLE__) || defined(__CYGWIN__)
+ static std::string grokToClientMessageBuf = "/grok_to_client_message";
+ static std::string grokSentSynch = "/grok_sent";
+ static std::string clientReceiveReadySynch = "/client_receive_ready";
+@@ -507,7 +507,7 @@ struct SharedMemoryManager
+       //
+       // TODO: Unify this once dcpomatic is updated to not pre-create SHM
+       // segments before launching the server.
+-#ifdef __APPLE__
++#if defined(__APPLE__) || defined(__CYGWIN__)
+       *shm_fd = shm_open(name.c_str(), O_CREAT | O_EXCL | O_RDWR, 0666);
+       if(*shm_fd < 0 && errno == EEXIST)
+       {
+--- origsrc/grok/src/lib/core/CMakeLists.txt	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/lib/core/CMakeLists.txt	2026-12-23 14:08:51.085414400 +0000
+@@ -246,13 +246,18 @@ if (GRK_BUILD_PLUGIN_LOADER)
+     add_definitions(-DGRK_BUILD_PLUGIN_LOADER)
+ endif()
+ 
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(HWY libhwy)
++
+ set(HWY_ENABLE_EXAMPLES OFF CACHE BOOL "Enable HWY examples")
+ set(HWY_ENABLE_CONTRIB OFF CACHE BOOL "Enable HWY contrib")
+ set(HWY_ENABLE_INSTALL OFF CACHE BOOL "Enable HWY install")
+ set(HWY_FORCE_STATIC_LIBS ON CACHE BOOL "Enable HWY force static libs")
+ set(INSTALL_GTEST OFF CACHE BOOL "Install GTest")
+ set(HWY_ENABLE_TESTS OFF CACHE BOOL "Disable tests")
+-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/highway EXCLUDE_FROM_ALL)
++if (NOT HWY_FOUND)
++  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/highway EXCLUDE_FROM_ALL)
++endif()
+ 
+ add_library(${GROK_CORE_NAME} ${GROK_LIBRARY_SRCS})
+ set_target_properties(${GROK_CORE_NAME} PROPERTIES ${GROK_LIBRARY_PROPERTIES})
+@@ -263,7 +268,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL Emscripte
+   target_compile_options(${exe} PUBLIC -matomics)
+ endif()
+ 
+-if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
++if (CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND NOT CYGWIN)
+   target_link_options(${GROK_CORE_NAME} PRIVATE "LINKER:-z,now")
+ endif()
+ 
+--- origsrc/grok/src/lib/core/codestream/compress/CodeStreamCompress.cpp	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/lib/core/codestream/compress/CodeStreamCompress.cpp	2026-12-23 14:08:51.087431400 +0000
+@@ -381,6 +381,12 @@ bool CodeStreamCompress::init(grk_cparam
+       grklog.error("Invalid component precision of 0 found while setting up JP2 compressor");
+       return false;
+     }
++    if(comp->prec > GRK_MAX_SUPPORTED_IMAGE_PRECISION)
++    {
++      grklog.error("Component precision %u is above the supported maximum of %u", comp->prec,
++                   GRK_MAX_SUPPORTED_IMAGE_PRECISION);
++      return false;
++    }
+     bool valid16BitInput = comp->data_type == GRK_INT_16 && comp->prec <= (comp->sgnd ? 16 : 15);
+     if(comp->data_type != GRK_INT_32 && !valid16BitInput)
+     {
+--- origsrc/grok/src/lib/core/grok.cpp	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/lib/core/grok.cpp	2026-12-23 14:08:51.087431400 +0000
+@@ -216,7 +216,10 @@ public:
+   ~GrkCleanup()
+   {
+     grk_plugin_cleanup();
++    // Cygwin: at exit, libstdc++ state used by ~Executor may be gone already
++#ifndef __CYGWIN__
+     TFSingleton::destroy();
++#endif
+   }
+ };
+ 
+--- origsrc/grok/src/lib/core/scheduling/CodecScheduler.cpp	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/lib/core/scheduling/CodecScheduler.cpp	2026-12-23 14:08:51.089350000 +0000
+@@ -58,7 +58,13 @@ struct ITileProcessor;
+ #include "canvas/tile/Tile.h"
+ #include "ITileProcessor.h"
+ 
++#ifdef __CYGWIN__
++// Never destroyed: waking the workers from a static destructor throws
++// std::system_error (EINVAL) on Cygwin.
++std::shared_ptr<tf::Executor>& TFSingleton::instance_ = *new std::shared_ptr<tf::Executor>();
++#else
+ std::shared_ptr<tf::Executor> TFSingleton::instance_ = nullptr;
++#endif
+ std::mutex TFSingleton::mutex_;
+ size_t TFSingleton::numThreads_;
+ thread_local tf::Executor* TFSingleton::tlsExec_ = nullptr;
+--- origsrc/grok/src/lib/core/scheduling/TFSingleton.h	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/lib/core/scheduling/TFSingleton.h	2026-12-23 14:08:51.089350000 +0000
+@@ -250,7 +250,12 @@ private:
+   /**
+    * @brief Taskflow Executor instance
+    */
++#ifdef __CYGWIN__
++  // a reference: the executor must not be destroyed at process exit
++  static std::shared_ptr<tf::Executor>& instance_;
++#else
+   static std::shared_ptr<tf::Executor> instance_;
++#endif
+ 
+   /**
+    * @brief std::mutex to control access to instance_
+--- origsrc/grok/src/lib/core/stream/MemAdvisor.h	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/lib/core/stream/MemAdvisor.h	2026-12-23 14:08:51.091359000 +0000
+@@ -101,7 +101,9 @@ public:
+ 
+     if(madvise(advise_addr, advise_len, advice) != 0)
+     {
++#ifndef __CYGWIN__
+       throw std::runtime_error("madvise failed");
++#endif
+     }
+ #endif
+   }
+--- origsrc/grok/src/lib/plugin/CMakeLists.txt	2026-12-23 14:07:59.000000000 +0000
++++ src/grok/src/lib/plugin/CMakeLists.txt	2026-12-23 14:08:51.091359000 +0000
+@@ -13,7 +13,7 @@ set(GROK_PLUGIN_SRCS
+ add_library(${GROK_PLUGIN_NAME} ${GROK_PLUGIN_SRCS})
+ 
+ set_target_properties(${GROK_PLUGIN_NAME} PROPERTIES ${GROK_LIBRARY_PROPERTIES})
+-if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
++if (CMAKE_CXX_COMPILER_ID MATCHES "GNU" AND NOT CYGWIN)
+   target_link_options(${GROK_PLUGIN_NAME} PRIVATE "LINKER:-z,now")
+ endif()
+ 
+--- origsrc/grok/tests/GrkMessengerTest.cpp	2026-12-23 14:08:00.000000000 +0000
++++ src/grok/tests/GrkMessengerTest.cpp	2026-12-23 14:08:51.092863200 +0000
+@@ -29,6 +29,13 @@
+ #include "GrkMessengerTest.h"
+ #include "Messenger.h"
+ 
++// Cygwin rejects a backslash in POSIX shared memory and semaphore names
++#ifdef __CYGWIN__
++#define GRK_TEST_SHM_PREFIX "/"
++#else
++#define GRK_TEST_SHM_PREFIX "Global\\"
++#endif
++
+ using namespace grk_plugin;
+ using namespace std::chrono_literals;
+ 
+@@ -418,9 +425,9 @@ static void testFrameAccessors()
+   const size_t compressedSize = 128;
+   const size_t numFrames = 4;
+ 
+-  MessengerInit init(false, "Global\\grk_test_out", "Global\\grk_test_out_sent",
+-                     "Global\\grk_test_out_ready", "Global\\grk_test_in",
+-                     "Global\\grk_test_in_sent", "Global\\grk_test_in_ready", proc, 0,
++  MessengerInit init(false, GRK_TEST_SHM_PREFIX "grk_test_out", GRK_TEST_SHM_PREFIX "grk_test_out_sent",
++                     GRK_TEST_SHM_PREFIX "grk_test_out_ready", GRK_TEST_SHM_PREFIX "grk_test_in",
++                     GRK_TEST_SHM_PREFIX "grk_test_in_sent", GRK_TEST_SHM_PREFIX "grk_test_in_ready", proc, 0,
+                      uncompressedSize, compressedSize, numFrames);
+   Messenger m(init);
+ 
+@@ -459,9 +466,9 @@ static void testServerBufferQueue()
+   const size_t compressedSize = 64;
+   const size_t numFrames = 3;
+ 
+-  MessengerInit init(false, "Global\\grk_test2_out", "Global\\grk_test2_out_sent",
+-                     "Global\\grk_test2_out_ready", "Global\\grk_test2_in",
+-                     "Global\\grk_test2_in_sent", "Global\\grk_test2_in_ready", proc, 0, 0,
++  MessengerInit init(false, GRK_TEST_SHM_PREFIX "grk_test2_out", GRK_TEST_SHM_PREFIX "grk_test2_out_sent",
++                     GRK_TEST_SHM_PREFIX "grk_test2_out_ready", GRK_TEST_SHM_PREFIX "grk_test2_in",
++                     GRK_TEST_SHM_PREFIX "grk_test2_in_sent", GRK_TEST_SHM_PREFIX "grk_test2_in_ready", proc, 0, 0,
+                      compressedSize, numFrames);
+   Messenger m(init);
+ 
+@@ -500,9 +507,9 @@ static void testClientInitBufferQueue()
+                                true);
+ #endif
+ 
+-  MessengerInit init(true, "Global\\grk_test3_out", "Global\\grk_test3_out_sent",
+-                     "Global\\grk_test3_out_ready", "Global\\grk_test3_in",
+-                     "Global\\grk_test3_in_sent", "Global\\grk_test3_in_ready", proc, 0, 0, 0, 0);
++  MessengerInit init(true, GRK_TEST_SHM_PREFIX "grk_test3_out", GRK_TEST_SHM_PREFIX "grk_test3_out_sent",
++                     GRK_TEST_SHM_PREFIX "grk_test3_out_ready", GRK_TEST_SHM_PREFIX "grk_test3_in",
++                     GRK_TEST_SHM_PREFIX "grk_test3_in_sent", GRK_TEST_SHM_PREFIX "grk_test3_in_ready", proc, 0, 0, 0, 0);
+   Messenger m(init);
+ 
+   TEST_ASSERT(!m.initialized_, "client should not be initialized before initClient");

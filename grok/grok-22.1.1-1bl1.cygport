@@ -17,11 +17,12 @@ BUILD_REQUIRES="
 	liblcms2-devel
 	libpng-devel
 	libtiff-devel
-	perl
-	perl-Image-ExifTool
 "
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+# AVX spills to an unaligned stack otherwise (GCC PR 54412)
+export CFLAGS="${CFLAGS} -Wa,-muse-unaligned-vector-move"
+export CXXFLAGS="${CXXFLAGS} -Wa,-muse-unaligned-vector-move"
 
 inherit cmake
 inherit git
@@ -32,13 +33,16 @@ CYGCMAKE_ARGS="
 	-DGRK_BUILD_LCMS2:BOOL=OFF
 	-DGRK_BUILD_LIBPNG:BOOL=OFF
 	-DGRK_BUILD_LIBTIFF:BOOL=OFF
+	-DGRK_BUILD_MERCURY:BOOL=OFF
 	-DSPDLOG_FMT_EXTERNAL:BOOL=ON
 "
 
 src_test()
 {
 	cd ${B}
-	PATH=${B}/bin:${PATH} ninja_test
+	# the other tests need the separate grok-test-data repository
+	PATH=${B}/bin:${PATH} verbose ctest -j$(nproc) --timeout 300 --output-on-failure \
+		-R '^grk_' -E '^grk_double_decompress_test$'
 }
 
 src_install()
@@ -58,21 +62,21 @@ src_install()
 
 PKG_NAMES="
 	grok
-	libgrokj2k2
+	libgrokj2k4
 	libgrokj2k-devel
 "
 grok_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
-libgrokj2k2_CONTENTS="
-	usr/bin/cyg*-2.dll
+libgrokj2k4_CONTENTS="
+	usr/bin/cyg*-4.dll
 "
 libgrokj2k_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 grok_SUMMARY="${SUMMARY} (utilities)"
-libgrokj2k2_SUMMARY="${SUMMARY} (runtime)"
+libgrokj2k4_SUMMARY="${SUMMARY} (runtime)"
 libgrokj2k_devel_SUMMARY="${SUMMARY} (development)"
 libgrokj2k_devel_REQUIRES="grok"

@@ -1,0 +1,55 @@
+HOMEPAGE="https://quickjs-ng.github.io/quickjs/"
+SRC_URI="https://github.com/quickjs-ng/quickjs/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/q/quickjs-ng/0.18.0-3/debian/patches/cmake-rename-and-pc.patch
+"
+SRC_DIR="quickjs-${PV}"
+
+CATEGORY="Interpreters"
+SUMMARY="QuickJS, the Next Generation: a mighty JavaScript engine"
+DESCRIPTION="QuickJS is a small and embeddable JavaScript engine. It aims to
+support the latest ECMAScript specification."
+
+LICENSE="MIT AND Unicode-3.0"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND Unicode-3.0"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_INSTALL_DOCDIR:STRING=share/doc/${PN}
+	-DQJS_BUILD_LIBC:BOOL=ON
+"
+
+src_test()
+{
+	cd ${S}
+	verbose ${B}/run-test262 -c tests.conf
+	verbose ${B}/api-test
+	verbose ${B}/lre-test
+}
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	quickjs-ng
+	libqjs0
+	libqjs-devel
+"
+quickjs_ng_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libqjs0_CONTENTS="
+	usr/bin/cygqjs-0.dll
+"
+libqjs_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+quickjs_ng_SUMMARY="${SUMMARY} (utilities)"
+libqjs0_SUMMARY="${SUMMARY} (runtime)"
+libqjs_devel_SUMMARY="${SUMMARY} (development)"

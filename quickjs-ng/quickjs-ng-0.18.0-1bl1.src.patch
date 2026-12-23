@@ -1,0 +1,11 @@
+--- origsrc/quickjs-0.18.0/CMakeLists.txt	2026-12-23 12:29:02.516767600 +0000
++++ src/quickjs-0.18.0/CMakeLists.txt	2026-12-23 12:29:02.898745800 +0000
+@@ -390,7 +390,7 @@ set_target_properties(qjs_exe PROPERTIES
+ )
+ target_compile_definitions(qjs_exe PRIVATE ${qjs_defines})
+ target_link_libraries(qjs_exe PRIVATE qjs)
+-if (NOT WIN32)
++if (NOT WIN32 AND NOT CYGWIN)
+     set_target_properties(qjs_exe PROPERTIES ENABLE_EXPORTS TRUE)
+ endif()
+ 

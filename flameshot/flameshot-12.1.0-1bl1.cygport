@@ -1,0 +1,42 @@
+HOMEPAGE="https://github.com/flameshot-org/${PN}"
+SRC_URI="https://github.com/flameshot-org/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Powerful yet simple to use screenshot software"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-or-later AND Apache-2.0 AND LAL-1.3 AND MIT AND CC0-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND Apache-2.0 AND LAL-1.3 AND MIT AND CC0-1.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libQt5Core-devel
+	libQt5Gui-devel
+	libQt5Svg-devel
+	libQtColorWidgets-Qt52-devel
+	qt5-linguist-tools
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DBUILD_STATIC_LIBS:BOOL=OFF
+"
+
+src_test() {
+	cd ${B}
+	verbose ./src/flameshot.exe --version
+}
+
+src_install() {
+	cd ${B}
+	ninja_install
+	cd ${S}
+	newdoc external/singleapplication/LICENSE LICENSE.singleapplication
+	newdoc data/img/material/LICENSE.txt LICENSE.material
+}
+
+DOCS="
+	data/img/app/flameshotLogoLicense.txt
+"

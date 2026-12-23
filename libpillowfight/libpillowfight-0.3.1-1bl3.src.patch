@@ -1,0 +1,90 @@
+--- origsrc/libpillowfight-0.3.1/CMakeLists.txt	2026-12-23 02:27:10.450023200 +0000
++++ src/libpillowfight-0.3.1/CMakeLists.txt	2026-12-23 02:27:11.100587900 +0000
+@@ -29,10 +29,26 @@ if (UNIX)
+     target_link_libraries(pillowfight m pthread)
+ endif (UNIX)
+ 
+-install(TARGETS pillowfight DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(TARGETS pillowfight RUNTIME DESTINATION bin ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ install(FILES
+     include/pillowfight/pillowfight.h
+     include/pillowfight/util.h
+     DESTINATION
+     include/pillowfight
+ )
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libpillowfight.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libpillowfight
++Description: Small library containing various image processing algorithms
++Version: ${VERSION}
++Libs: -L\${libdir} -lpillowfight
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libpillowfight.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libpillowfight-0.3.1/src/pillowfight/_canny.c	2024-07-07 20:46:52.000000000 +0000
++++ src/libpillowfight-0.3.1/src/pillowfight/_canny.c	2026-12-23 02:27:11.100587900 +0000
+@@ -116,6 +116,10 @@ static void non_maximum_suppression(
+ 
+ 			angle = angle * PF_COUNT_OF(axis_pt_coords) / M_PI;
+ 			axis_nb = fmod(round(angle), PF_COUNT_OF(axis_pt_coords));
++			/* negative angles: no suppression, as the upstream test images expect
++			 * (and no out-of-bounds read of axis_pt_coords) */
++			if (axis_nb < 0)
++				continue;
+ 
+ 			for (p = 0 ; p < PF_COUNT_OF(axis_pt_coords[axis_nb]) ; p++) {
+ 				if (x + axis_pt_coords[axis_nb][p][0] < 0
+--- origsrc/libpillowfight-0.3.1/src/pillowfight/_swt.c	2024-07-07 20:46:52.000000000 +0000
++++ src/libpillowfight-0.3.1/src/pillowfight/_swt.c	2026-12-23 02:27:11.102620000 +0000
+@@ -1045,22 +1045,6 @@ static struct swt_chains make_valid_pair
+ 	return chains;
+ }
+ 
+-#ifdef PF_WINDOWS
+-static int compare_chains(void *_nop, const void *_chain_a, const void *_chain_b)
+-#else
+-static int compare_chains(const void *_chain_a, const void *_chain_b, void *_nop)
+-#endif
+-{
+-	struct swt_chain * const *chain_a = _chain_a;
+-	struct swt_chain * const *chain_b = _chain_b;
+-
+-	if ((*chain_a)->dist > (*chain_b)->dist)
+-		return 1;
+-	if ((*chain_a)->dist < (*chain_b)->dist)
+-		return -1;
+-	return 0;
+-}
+-
+ static void reverse_chain(struct swt_chain *chain)
+ {
+ 	struct swt_link *link, *plink, *nlink;
+@@ -1110,13 +1094,14 @@ static int merge_chains(struct swt_chain
+ 		chains[i] = chain_i;
+ 	}
+ 
+-	// sort the chains by distance
+-#ifdef PF_WINDOWS
+-	qsort_s
+-#else
+-	qsort_r
+-#endif
+-	(chains, nb_chains, sizeof(struct swt_chain *), compare_chains, NULL);
++	// sort the chains by distance; the merge below depends on the order of
++	// equal distances, so the sort must be stable (qsort_r is not on Cygwin)
++	for (i = 1 ; i < nb_chains ; i++) {
++		t_chain = chains[i];
++		for (j = i ; j > 0 && chains[j - 1]->dist > t_chain->dist ; j--)
++			chains[j] = chains[j - 1];
++		chains[j] = t_chain;
++	}
+ 
+ 	// merge what can be merged
+ 	for (i = 0 ; i < nb_chains ; i++) {

@@ -1,0 +1,64 @@
+HOMEPAGE="https://github.com/llnl/${PN}"
+SRC_URI="https://github.com/llnl/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for sorting and ranking distributed data using MPI"
+DESCRIPTION="The Datatype Comparison (DTCMP) Library provides pre-defined and
+user-defined comparison operations to compare the values of two
+items which can be arbitrary MPI datatypes."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE.TXT"
+
+BUILD_REQUIRES="
+	liblwgrp-devel
+	libopenmpi-devel
+"
+
+DOCS="
+	*.md
+	*.TXT
+"
+
+PKG_IGNORE="
+	usr/share/dtcmp/LICENSE.TXT
+	usr/share/dtcmp/README.md
+"
+
+src_test()
+{
+	local status=0
+	cd ${B}/src
+	# mpicc also links Open MPI's own dependencies, whose -devel aren't needed
+	local cflags="$(mpicc -showme:compile) -I${S}/src"
+	local libs="-L${B}/src/.libs -ldtcmp -lmpi"
+	verbose ${CC} ${cflags} ${S}/src/test_segscan.c -o test_segscan.exe ${libs}
+	verbose ${CC} ${cflags} ${S}/src/tests.c -o tests.exe ${libs} -llwgrp
+	export PATH=${B}/src/.libs:${PATH}
+	verbose mpirun --oversubscribe -n 4 ./test_segscan.exe || status=$?
+	# tests.exe exits 0 even when a check fails
+	verbose mpirun --oversubscribe -n 4 ./tests.exe > tests.log 2>&1 || status=$?
+	cat tests.log
+	! grep -q 'ERROR DETECTED' tests.log || status=1
+	return ${status}
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+dtcmp_CONTENTS="
+	usr/share/doc
+"
+libdtcmp0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libdtcmp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+dtcmp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libdtcmp0_SUMMARY="${SUMMARY} (runtime)"
+libdtcmp_devel_SUMMARY="${SUMMARY} (development)"

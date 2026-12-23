@@ -1,0 +1,39 @@
+--- origsrc/dtcmp-1.1.5/configure.ac	2023-10-12 22:24:30.000000000 +0000
++++ src/dtcmp-1.1.5/configure.ac	2026-12-23 14:25:46.939224000 +0000
+@@ -23,7 +23,7 @@ AC_PROG_CC
+ AM_PROG_CC_C_O
+ AC_PROG_CXX
+ LX_FIND_MPI
+-X_AC_LWGRP
++PKG_CHECK_MODULES([LWGRP], [liblwgrp])
+ 
+ ##
+ # enable libtool
+--- origsrc/dtcmp-1.1.5/src/Makefile.am	2023-10-12 22:24:30.000000000 +0000
++++ src/dtcmp-1.1.5/src/Makefile.am	2026-12-23 14:25:46.941234900 +0000
+@@ -50,5 +50,5 @@ libdtcmp_la_SOURCES = \
+   dtcmp_rankv_sort.c \
+   dtcmp_seg_exscan.c
+ libdtcmp_la_CFLAGS = $(INCLUDES)
+-libdtcmp_la_LIBADD = $(LWGRP_LDFLAGS) $(LWGRP_LIBS)
+-libdtcmp_la_LDFLAGS = -avoid-version
++libdtcmp_la_LIBADD = -lmpi $(LWGRP_LDFLAGS) $(LWGRP_LIBS)
++libdtcmp_la_LDFLAGS = -no-undefined
+--- origsrc/dtcmp-1.1.5/src/tests.c	2023-10-12 22:24:30.000000000 +0000
++++ src/dtcmp-1.1.5/src/tests.c	2026-12-23 14:25:46.941234900 +0000
+@@ -14,6 +14,15 @@
+ #include "dtcmp.h"
+ #include "dtcmp_internal.h"
+ 
++/* compiled into the library, but disabled with #if 0 in dtcmp.h */
++int DTCMP_Partitionz(void* buf, int count, uint64_t k, int dividerank,
++  void** outbuf, int* outcount, MPI_Datatype key, MPI_Datatype keysat,
++  DTCMP_Op cmp, DTCMP_Flags hints, MPI_Comm comm, DTCMP_Handle* handle);
++int DTCMP_Partitionz_list(void* buf, int count, int num, uint64_t k[],
++  int divideranks[], void** outbuf, int* outcount, MPI_Datatype key,
++  MPI_Datatype keysat, DTCMP_Op cmp, DTCMP_Flags hints, MPI_Comm comm,
++  DTCMP_Handle* handle);
++
+ #define SIZE (50)
+ 
+ typedef int(*selectv_fn)(const void* inbuf, int size, uint64_t k, void* outbuf, MPI_Datatype key, MPI_Datatype keysat, DTCMP_Op op, DTCMP_Flags hints, MPI_Comm comm);

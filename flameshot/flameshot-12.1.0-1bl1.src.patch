@@ -1,0 +1,64 @@
+--- origsrc/flameshot-12.1.0/CMakeLists.txt	2022-07-03 13:42:21.000000000 +0000
++++ src/flameshot-12.1.0/CMakeLists.txt	2026-12-23 14:31:33.207903700 +0000
+@@ -107,7 +107,14 @@ endif()
+ 
+ option(BUILD_STATIC_LIBS ON)
+ option(BUILD_SHARED_LIBS OFF)
+-add_subdirectory(external/Qt-Color-Widgets EXCLUDE_FROM_ALL) 
++
++find_package(pkgconfig)
++pkg_check_modules(QTCOLORWIDGETS QtColorWidgets-Qt52)
++if (NOT QTCOLORWIDGETS_FOUND)
++  add_subdirectory(external/Qt-Color-Widgets EXCLUDE_FROM_ALL)
++  set(QTCOLORWIDGETS_LIBRARIES QtColorWidgets)
++  set(QTCOLORWIDGETS_INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/external/Qt-Color-Widgets/include)
++endif()
+ 
+ 
+ if (APPLE)
+--- origsrc/flameshot-12.1.0/src/CMakeLists.txt	2022-07-03 13:42:21.000000000 +0000
++++ src/flameshot-12.1.0/src/CMakeLists.txt	2026-12-23 14:31:33.209922100 +0000
+@@ -134,15 +134,21 @@ target_sources(
+         # ${CMAKE_CURRENT_SOURCE_DIR}/../external/Qt-Color-Widgets/src/QtColorWidgets/color_wheel.cpp
+         # ${CMAKE_CURRENT_SOURCE_DIR}/../external/Qt-Color-Widgets/include/QtColorWidgets/color_wheel.hpp
+         ${CMAKE_CURRENT_SOURCE_DIR}/../data/graphics.qrc
+-        ${CMAKE_CURRENT_SOURCE_DIR}/../data/flameshot.rc # windows binary icon resource file
+         ${QM_FILES}
+         main.cpp)
+ 
++if (WIN32)
++  target_sources(
++    flameshot
++    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../data/flameshot.rc # windows binary icon resource file
++  )
++endif()
++
+ target_include_directories(
+   flameshot
+   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/>
+-         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../external/Qt-Color-Widgets/include>
++         $<BUILD_INTERFACE:${QTCOLORWIDGETS_INCLUDE_DIRS}>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../dbus/>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/cli>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/config>
+@@ -201,7 +207,7 @@ target_link_libraries(
+         Qt5::Network
+         Qt5::Widgets
+         ${QTSINGLEAPPLICATION_LIBRARY}
+-        QtColorWidgets
++        ${QTCOLORWIDGETS_LIBRARIES}
+ 
+ )
+ 
+--- origsrc/flameshot-12.1.0/src/core/flameshot.cpp	2022-07-03 13:42:21.000000000 +0000
++++ src/flameshot-12.1.0/src/core/flameshot.cpp	2026-12-23 14:31:33.209922100 +0000
+@@ -144,7 +144,7 @@ void Flameshot::screen(CaptureRequest re
+ 
+     if (screenNumber < 0) {
+         QPoint globalCursorPos = QCursor::pos();
+-        screen = qApp->screenAt(globalCursorPos);
++        screen = QGuiAppCurrentScreen().currentScreen(globalCursorPos);
+     } else if (screenNumber >= qApp->screens().count()) {
+         AbstractLogger() << QObject::tr(
+           "Requested screen exceeds screen count");

@@ -1,0 +1,28 @@
+HOMEPAGE="https://github.com/royhills/${PN}"
+SRC_URI="https://github.com/royhills/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/i/ike-scan/1.9.5-2/debian/patches/disable_aggressive_in_v2.patch
+	https://sources.debian.org/data/main/i/ike-scan/1.9.5-2/debian/patches/0001-Use-zu-instead-of-u-printf-format-for-size_t.patch
+	https://sources.debian.org/data/main/i/ike-scan/1.9.5-2/debian/patches/0002-Use-printf-ld-format-for-timeval-tv_usec-field.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/3cdb40eee187debe65b1bf38c96dd0b485650d60/net-analyzer/ike-scan/files/ike-scan-1.9.5-clang-16.patch
+"
+
+CATEGORY="Net"
+SUMMARY="Discover and fingerprint IKE hosts"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libssl-devel
+"
+
+CYGCONF_ARGS="
+	--with-openssl
+"
+
+DOCS="
+	*.pdf
+"

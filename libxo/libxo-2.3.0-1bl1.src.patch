@@ -1,0 +1,124 @@
+--- origsrc/libxo-2.3.0/configure.ac	2026-09-18 17:06:30.000000000 +0000
++++ src/libxo-2.3.0/configure.ac	2026-12-23 15:37:54.401215500 +0000
+@@ -283,10 +283,14 @@ if test "$GETTEXT_ENABLE" != "no"; then
+              [int main() {char *cp = dgettext(NULL, "xx"); return 0; }]])],
+                  [GETTEXT_INTL=])
+ 
++  dnl libintl is an import library: it has to follow the test program
++  _save_libs="$LIBS"
++  LIBS="$LIBS ${GETTEXT_INTL}"
++
+   AC_MSG_CHECKING([gettext in ${GETTEXT_PREFIX}])
+ 
+   _save_cflags="$CFLAGS"
+-  CFLAGS="$CFLAGS -I${GETTEXT_PREFIX}/include -L${GETTEXT_PREFIX}/lib -Werror ${GETTEXT_INTL}"
++  CFLAGS="$CFLAGS -I${GETTEXT_PREFIX}/include -L${GETTEXT_PREFIX}/lib ${GETTEXT_INTL}"
+   AC_LINK_IFELSE([AC_LANG_SOURCE([[#include <libintl.h>]
+              [#include <stddef.h>]
+              [int main() {char *cp = dgettext(NULL, "xx"); return 0; }]])],
+@@ -299,7 +303,7 @@ if test "$GETTEXT_ENABLE" != "no"; then
+       AC_MSG_CHECKING([gettext in ${GETTEXT_PREFIX}])
+ 
+       _save_cflags="$CFLAGS"
+-      CFLAGS="$CFLAGS -I${GETTEXT_PREFIX}/include -L${GETTEXT_PREFIX}/lib -Werror ${GETTEXT_INTL}"
++      CFLAGS="$CFLAGS -I${GETTEXT_PREFIX}/include -L${GETTEXT_PREFIX}/lib ${GETTEXT_INTL}"
+       AC_LINK_IFELSE([AC_LANG_SOURCE([[#include <libintl.h>]
+              [#include <stddef.h>]
+                  [int main() {char *cp = dgettext(NULL, "xx"); return 0; }]])],
+@@ -315,7 +319,7 @@ if test "$GETTEXT_ENABLE" != "no"; then
+       AC_MSG_CHECKING([gettext in ${GETTEXT_PREFIX}])
+ 
+       _save_cflags="$CFLAGS"
+-      CFLAGS="$CFLAGS -I${GETTEXT_PREFIX}/include -L${GETTEXT_PREFIX}/lib -Werror ${GETTEXT_INTL}"
++      CFLAGS="$CFLAGS -I${GETTEXT_PREFIX}/include -L${GETTEXT_PREFIX}/lib ${GETTEXT_INTL}"
+       AC_LINK_IFELSE([AC_LANG_SOURCE([[#include <libintl.h>]
+              [#include <stddef.h>]
+                  [int main() {char *cp = dgettext(NULL, "xx"); return 0; }]])],
+@@ -325,6 +329,7 @@ if test "$GETTEXT_ENABLE" != "no"; then
+ 
+       AC_MSG_RESULT([$HAVE_GETTEXT])
+   fi
++  LIBS="$_save_libs"
+ fi
+ 
+ if test "$HAVE_GETTEXT" = "yes"; then
+--- origsrc/libxo-2.3.0/libxo/Makefile.am	2026-09-11 20:44:36.000000000 +0000
++++ src/libxo-2.3.0/libxo/Makefile.am	2026-12-23 15:37:54.403229700 +0000
+@@ -90,7 +90,6 @@ man5_files = \
+ man7_files = \
+     libxo.7 \
+     xo_csv.7 \
+-    xo_plugins.7 \
+     xo_options.7
+ 
+ man_MANS = ${man3_files} ${man5_files} ${man7_files}
+--- origsrc/libxo-2.3.0/libxo/xo_syslog.c	2026-09-09 09:20:44.000000000 +0000
++++ src/libxo-2.3.0/libxo/xo_syslog.c	2026-12-23 15:37:54.404016000 +0000
+@@ -348,6 +348,10 @@ static xo_syslog_close_t xo_syslog_close
+ 
+ static char xo_syslog_enterprise_id[12];
+ 
++#if !defined(_PATH_CONSOLE)
++#define _PATH_CONSOLE "/dev/console"
++#endif
++
+ /*
+  * Record an enterprise ID, which functions as a namespace for syslog
+  * messages.  The value is pre-formatted into a string.  This allows
+--- origsrc/libxo-2.3.0/tests/gettext/gt_01.c	2026-08-27 16:35:59.000000000 +0000
++++ src/libxo-2.3.0/tests/gettext/gt_01.c	2026-12-23 15:37:54.406029800 +0000
+@@ -23,9 +23,9 @@
+ 
+ #include "xo_config.h"
+ 
+-#ifdef HAVE_GCC
++#ifdef HAVE_BSD_STRING_H
+ #include <bsd/string.h>
+-#endif /* HAVE_GCC */
++#endif /* HAVE_BSD_STRING_H */
+ 
+ #include "xo.h"
+ #include "xo_encoder.h"
+--- origsrc/libxo-2.3.0/tests/utf8/utf8_03.c	2026-08-27 16:35:59.000000000 +0000
++++ src/libxo-2.3.0/tests/utf8/utf8_03.c	2026-12-23 15:37:54.406029800 +0000
+@@ -30,8 +30,8 @@
+ static void
+ test_xo_utf8_wtolower (void)
+ {
+-    wchar_t wc;
+-    for (wchar_t i = 1; i < 0x1f000; i++) {
++    xo_codepoint_t wc;
++    for (xo_codepoint_t i = 1; i < 0x1f000; i++) {
+ 	wc = xo_utf8_wtolower(i);
+ 	if (i != wc) {
+ 	    xo_emit("{:base/%#06x} {:lower/%#06x}\n", i, wc);
+@@ -42,8 +42,8 @@ test_xo_utf8_wtolower (void)
+ static void
+ test_xo_utf8_wtoupper (void)
+ {
+-    wchar_t wc;
+-    for (wchar_t i = 1; i < 0x1f000; i++) {
++    xo_codepoint_t wc;
++    for (xo_codepoint_t i = 1; i < 0x1f000; i++) {
+ 	wc = xo_utf8_wtoupper(i);
+ 	if (i != wc) {
+ 	    xo_emit("{:base/%#06x} {:lower/%#06x}\n", i, wc);
+--- origsrc/libxo-2.3.0/tests/xo-logger/xol_01.sh	2026-09-09 09:20:44.000000000 +0000
++++ src/libxo-2.3.0/tests/xo-logger/xol_01.sh	2026-12-23 15:37:54.408039700 +0000
+@@ -17,6 +17,10 @@
+ XO_LOGGER=$1
+ shift
+ 
++# the saved output was made by user "phil" in US Eastern time
++export TZ=EST5EDT,M3.2.0,M11.1.0
++run_tests () {
++
+ ${XO_LOGGER} --test-mode \
+     'Disk {:disk} is at {:percent/%d}%\n' /dev/da0 97
+ 
+@@ -34,3 +38,5 @@ ${XO_LOGGER} --test-mode -s -t print-tes
+ echo "line one
+ line two
+ line three" | ${XO_LOGGER} --test-mode -t stdin-test
++}
++run_tests | sed "s/ $(id -un) / phil /"

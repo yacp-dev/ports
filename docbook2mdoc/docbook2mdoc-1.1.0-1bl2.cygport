@@ -16,13 +16,25 @@ src_patch_hook()
 	chmod -R u+w *
 }
 
-BUILD_REQUIRES="libbsd-devel"
+BUILD_REQUIRES="
+	libbsd-devel
+"
 
 src_compile()
 {
 	cd ${B}
 	lndirs
+	export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE -DLIBBSD_OVERLAY -isystem /usr/include/bsd"
 	cygmake LIBS=-lbsd
+}
+
+src_test()
+{
+	cd ${B}
+	local status=0
+	verbose ./${PN}.exe -x > usage.log 2>&1 || status=$?
+	cat usage.log
+	[ ${status} -eq 5 ] && grep '^usage:' usage.log
 }
 
 src_install()

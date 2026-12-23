@@ -1,0 +1,68 @@
+HOMEPAGE="https://github.com/earthscope/libmseed"
+SRC_URI="https://github.com/earthscope/libmseed/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="The miniSEED data format library"
+DESCRIPTION="libmseed is a C library for reading and writing miniSEED data
+records, the format used for seismological time series. It supports miniSEED
+versions 2 and 3, including packing and unpacking of records and managing data
+as continuous traces."
+
+LICENSE="Apache-2.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libcurl-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_STATIC_LIBS:BOOL=OFF
+	-DBUILD_TESTS:BOOL=ON
+	-DLIBMSEED_URL:BOOL=ON
+"
+
+DOCS="
+	README.byteorder
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	local status=0
+	PATH=${B}:${PATH} ninja_test || status=$?
+	# the tests write their output into the source tree
+	verbose rm -f ${S}/test/testdata-*.mseed*
+	return ${status}
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	# upstream installs the example sources next to the documentation
+	verbose rm -rf ${D}/usr/share/doc/${PN}/examples
+}
+
+PKG_NAMES="
+	libmseed
+	libmseed3
+	libmseed-devel
+"
+libmseed_CONTENTS="
+	usr/share
+"
+libmseed3_CONTENTS="
+	usr/bin/cyg*-3.dll
+"
+libmseed_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libmseed_SUMMARY="${SUMMARY} (licensing & readmes)"
+libmseed3_SUMMARY="${SUMMARY} (runtime)"
+libmseed_devel_SUMMARY="${SUMMARY} (development)"
+libmseed_devel_REQUIRES="libcurl-devel"

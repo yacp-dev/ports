@@ -1,0 +1,36 @@
+--- origsrc/raylib-6.2/raylib.pc.in	2026-10-15 15:12:55.000000000 +0000
++++ src/raylib-6.2/raylib.pc.in	2026-12-23 23:38:59.084251700 +0000
+@@ -7,7 +7,7 @@ Name: raylib
+ Description: A simple and easy-to-use library to enjoy videogames programming
+ URL: https://github.com/raysan5/raylib
+ Version: @PROJECT_VERSION@
+-Libs: -L"${libdir}" -lraylib @PKG_CONFIG_LIBS_EXTRA@
++Libs: -L${libdir} -lraylib @PKG_CONFIG_LIBS_EXTRA@
+ Libs.private: @PKG_CONFIG_LIBS_PRIVATE@
+ Requires.private: @GLFW_PKG_DEPS@
+-Cflags: -I"${includedir}"
++Cflags: -I${includedir}
+--- origsrc/raylib-6.2/src/CMakeLists.txt	2026-10-15 15:12:55.000000000 +0000
++++ src/raylib-6.2/src/CMakeLists.txt	2026-12-23 23:38:59.086266700 +0000
+@@ -99,7 +99,7 @@ if (WITH_PIC OR BUILD_SHARED_LIBS)
+     set_property(TARGET raylib PROPERTY POSITION_INDEPENDENT_CODE ON)
+ endif ()
+ 
+-if (BUILD_SHARED_LIBS)
++if (BUILD_SHARED_LIBS AND NOT CYGWIN)
+     # Hide raylib's symbols by default so RLAPI can expose them
+     set_property(TARGET raylib PROPERTY C_VISIBILITY_PRESET hidden)
+ endif ()
+--- origsrc/raylib-6.2/src/rlgl.h	2026-10-15 15:12:55.000000000 +0000
++++ src/raylib-6.2/src/rlgl.h	2026-12-23 23:38:59.086266700 +0000
+@@ -835,7 +835,9 @@ RLAPI void rlLoadDrawQuad(void);     //
+ #if defined(RLGL_IMPLEMENTATION)
+ 
+ // Expose OpenGL functions from glad in raylib
+-#if defined(BUILD_LIBTYPE_SHARED)
++// NOTE: glad would mark them dllexport on Cygwin, which turns off the linker's
++// auto-export and leaves the raylib API out of the DLL
++#if defined(BUILD_LIBTYPE_SHARED) && !defined(__CYGWIN__)
+     #define GLAD_API_CALL_EXPORT
+     #define GLAD_API_CALL_EXPORT_BUILD
+ #endif

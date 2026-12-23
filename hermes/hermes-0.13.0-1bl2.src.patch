@@ -1,0 +1,245 @@
+--- origsrc/hermes-0.13.0/API/hermes/CMakeLists.txt	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/API/hermes/CMakeLists.txt	2026-12-23 22:00:44.675463000 +0000
+@@ -158,6 +158,8 @@ if(APPLE AND HERMES_BUILD_APPLE_FRAMEWOR
+       COMMAND /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string ${CMAKE_OSX_DEPLOYMENT_TARGET}" $<TARGET_FILE_DIR:libhermes>/Info.plist
+     )
+   endif()
++elseif(DEFINED SOVERSION)
++  set_target_properties(libhermes PROPERTIES SOVERSION "${SOVERSION}")
+ endif()
+ 
+ install(TARGETS libhermes
+--- origsrc/hermes-0.13.0/API/hermes/cdp/DomainState.h	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/API/hermes/cdp/DomainState.h	2026-12-23 22:00:44.673448700 +0000
+@@ -11,7 +11,9 @@
+ #include <memory>
+ #include <mutex>
+ #include <optional>
++#include <string>
+ #include <unordered_map>
++#include <utility>
+ #include <vector>
+ 
+ #if defined(__clang__) && (!defined(SWIG)) && \
+--- origsrc/hermes-0.13.0/API/hermes_sandbox/external/wasm-rt-fb.h	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/API/hermes_sandbox/external/wasm-rt-fb.h	2026-12-23 22:00:44.677475700 +0000
+@@ -20,12 +20,12 @@ typedef atomic_uint seed_t;
+ #if defined(__linux__) || defined(__ANDROID__)
+ #include <sys/random.h>
+ #include <sys/syscall.h>
+-#include <unistd.h>
+-#elif defined(__APPLE__)
+-#include <time.h>
+-#include <unistd.h>
++#elif defined(__CYGWIN__)
++#include <sys/random.h>
+ #endif
+ 
++#include <unistd.h>
++
+ #if (defined(__linux__) || defined(__ANDROID__)) && defined(__aarch64__)
+ /* On Linux on ARM64 we most likely have at least 39 bits of virtual address
+  * space https://github.com/torvalds/linux/blob/v6.7/arch/arm64/Kconfig#L1262 If
+@@ -73,7 +73,7 @@ uint32_t rand_u32() {
+ #if defined(__ANDROID__) && __ANDROID_API__ < 28
+   ret =
+       syscall(__NR_getrandom, &val, sizeof(val), GRND_NONBLOCK) != sizeof(val);
+-#elif defined(__linux__) || defined(__ANDROID__)
++#elif defined(__linux__) || defined(__ANDROID__) || defined(__CYGWIN__)
+   ret = getrandom(&val, sizeof(val), GRND_NONBLOCK) != sizeof(val);
+ #elif defined(_WIN32)
+   {
+--- origsrc/hermes-0.13.0/API/jsi/jsi/CMakeLists.txt	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/API/jsi/jsi/CMakeLists.txt	2026-12-23 22:00:44.677475700 +0000
+@@ -26,6 +26,11 @@ if (HERMES_ENABLE_BITCODE)
+ endif ()
+ target_compile_options(jsi PRIVATE ${jsi_compile_flags})
+ 
++if (DEFINED SOVERSION)
++  set_target_properties(jsi PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ install(DIRECTORY "${PROJECT_SOURCE_DIR}/API/jsi/" DESTINATION include
+   FILES_MATCHING PATTERN "*.h"
+   PATTERN "test" EXCLUDE)
++install(TARGETS jsi RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+--- origsrc/hermes-0.13.0/CMakeLists.txt	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/CMakeLists.txt	2026-12-23 22:00:44.679490700 +0000
+@@ -35,13 +35,6 @@ if(POLICY CMP0022)
+   cmake_policy(SET CMP0022 NEW)
+ endif()
+ 
+-# Allow reading the LOCATION property of a target to determine the eventual
+-# location of build targets. This is needed when building the debugging symbols
+-# bundles for Apple platforms.
+-if (POLICY CMP0026)
+-  cmake_policy(SET CMP0026 OLD)
+-endif()
+-
+ # Has to be set before `project` as per documentation
+ # https://cmake.org/cmake/help/latest/variable/CMAKE_OSX_SYSROOT.html
+ set(CMAKE_OSX_SYSROOT ${HERMES_APPLE_TARGET_PLATFORM})
+--- origsrc/hermes-0.13.0/cmake/modules/Hermes.cmake	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/cmake/modules/Hermes.cmake	2026-12-23 22:00:44.679490700 +0000
+@@ -34,7 +34,7 @@ if (MSVC)
+   # behavior was changed in CMake 2.8.11 (Issue 12437) to use the MSVC default
+   # value (1 MB) which is not enough for some of our stack overflow tests.
+   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /STACK:10000000")
+-elseif (MINGW) # FIXME: Also cygwin?
++elseif (MINGW OR CYGWIN)
+   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--stack,16777216")
+ endif ()
+ 
+--- origsrc/hermes-0.13.0/lib/Support/OSCompatPosix.cpp	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/lib/Support/OSCompatPosix.cpp	2026-12-23 22:00:44.681504300 +0000
+@@ -17,6 +17,7 @@
+ 
+ #include <signal.h>
+ #include <sys/mman.h>
++#include <cstring>
+ #include <sys/resource.h>
+ 
+ #if defined(__linux__)
+@@ -233,10 +234,28 @@ void vm_release_aligned(void *p, size_t
+ }
+ 
+ llvh::ErrorOr<void *> vm_commit(void *p, size_t sz) {
++#ifdef __CYGWIN__
++  // Cygwin's mmap rejects MAP_FIXED over part of an existing mapping.
++  if (mprotect(p, sz, kVMAllocateProt))
++    return std::error_code(errno, std::generic_category());
++  return p;
++#endif
+   return vm_mmap(p, sz, kVMAllocateProt, kVMAllocateFlags | MAP_FIXED, false);
+ }
+ 
+ void vm_uncommit(void *p, size_t sz) {
++#ifdef __CYGWIN__
++  // Zero the pages, as a later vm_commit() expects them to read as zero.
++  int err = mprotect(p, sz, kVMAllocateProt);
++  if (!err) {
++    memset(p, 0, sz);
++    madvise(p, sz, MADV_DONTNEED);
++    err = mprotect(p, sz, kVMReserveProt);
++  }
++  (void)err;
++  assert(!err && "uncommit failed");
++  return;
++#endif
+   auto res = vm_mmap(p, sz, kVMReserveProt, kVMReserveFlags | MAP_FIXED, false);
+   (void)res;
+   assert(res && "uncommit failed");
+@@ -269,7 +288,7 @@ void vm_unused(void *p, size_t sz) {
+ /// the process's physical footprint.
+ #define MADV_UNUSED MADV_FREE
+ 
+-#elif defined(__linux__)
++#elif defined(__linux__) || defined(__CYGWIN__)
+ 
+ /// On linux, telling the OS that we \p MADV_DONTNEED some pages will cause it
+ /// to immediately deduct their size from the process's resident set.
+@@ -434,9 +453,11 @@ int pages_in_ram(const void *p, size_t s
+   using MapElm = char;
+ #endif
+   std::vector<MapElm> bitMap(mapSize);
++#if defined(__GLIBC__)
+   if (mincore(const_cast<void *>(p), sz, bitMap.data())) {
+     return -1;
+   }
++#endif
+   // Total pages in RAM.
+   int totalIn = 0;
+   bool currentRunStatus = true;
+@@ -603,6 +624,12 @@ uint64_t global_thread_id() {
+   return syscall(__NR_gettid);
+ }
+ 
++#elif defined(__CYGWIN__)
++
++uint64_t global_thread_id() {
++  return getpid();
++}
++
+ #else
+ #error "Thread ID not supported on this platform"
+ #endif
+@@ -685,7 +712,7 @@ std::chrono::microseconds thread_cpu_tim
+   return microseconds(total);
+ }
+ 
+-#elif defined(__linux__) // !(__APPLE__ && __MACH__)
++#elif defined(__linux__) || defined(__CYGWIN__) // !(__APPLE__ && __MACH__)
+ 
+ std::chrono::microseconds thread_cpu_time() {
+   using namespace std::chrono;
+@@ -722,7 +749,11 @@ bool thread_page_fault_count(int64_t *ou
+   return kr == KERN_SUCCESS;
+ }
+ 
+-#elif defined(__linux__) // !(__APPLE__ && __MACH__)
++#elif defined(__linux__) || defined(__CYGWIN__) // !(__APPLE__ && __MACH__)
++
++#if !defined(RUSAGE_THREAD) && defined(RUSAGE_SELF)
++#define RUSAGE_THREAD RUSAGE_SELF
++#endif
+ 
+ bool thread_page_fault_count(int64_t *outMinorFaults, int64_t *outMajorFaults) {
+   struct rusage stats = {};
+--- origsrc/hermes-0.13.0/lib/VM/Instrumentation/ProcessStats.cpp	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/lib/VM/Instrumentation/ProcessStats.cpp	2026-12-23 22:00:44.681504300 +0000
+@@ -19,7 +19,7 @@
+ #include <psapi.h>
+ #elif defined(__MACH__)
+ #include <mach/mach.h>
+-#elif defined(__linux__)
++#elif defined(__linux__) || defined(__CYGWIN__)
+ #include <unistd.h>
+ #include <fstream>
+ #endif // __MACH__, __linux__
+@@ -61,7 +61,7 @@ ProcessStats::Info getProcessStatSnapsho
+ 
+   rss = info.resident_size / 1024;
+   va = info.virtual_size / 1024;
+-#elif defined(__linux__)
++#elif defined(__linux__) || defined(__CYGWIN__)
+   std::ifstream statm("/proc/self/statm");
+   statm >> va >> rss;
+ 
+--- origsrc/hermes-0.13.0/lib/VM/Runtime.cpp	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/lib/VM/Runtime.cpp	2026-12-23 22:00:44.683520700 +0000
+@@ -74,6 +74,8 @@ __attribute__((__weak__)) extern "C" boo
+ }
+ #endif
+ 
++#include <alloca.h>
++
+ namespace hermes {
+ namespace vm {
+ 
+--- origsrc/hermes-0.13.0/test/lit.cfg	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/test/lit.cfg	2026-12-23 22:00:44.685534500 +0000
+@@ -69,9 +69,6 @@ if isTrue(lit_config.params.get("ubsan")
+ if not isTrue(lit_config.params.get("facebook_build")):
+   config.available_features.add("es6_class");
+ 
+-if sys.platform.startswith('cygwin'):
+-  lit_config.fatal('Running Hermes LIT tests in cygwin Python is not supported. ' +
+-    'When running LIT tests on Windows, please use regular Python.')
+ if lit_config.isWindows:
+   config.available_features.add("windows")
+   if not lit_config.getBashPath():
+--- origsrc/hermes-0.13.0/unittests/VMRuntime/Instrumentation/ProcessStatsTest.cpp	2024-08-15 07:17:16.000000000 +0000
++++ src/hermes-0.13.0/unittests/VMRuntime/Instrumentation/ProcessStatsTest.cpp	2026-12-23 22:00:44.685534500 +0000
+@@ -207,7 +207,12 @@ void flushRSSEvents() {
+ }
+ 
+ void touchPages(char *from, char *to) {
++#ifdef __CYGWIN__
++  // Cygwin's pages are 64K, but only the 4K pages written count as resident.
++  const size_t PS = 4096;
++#else
+   const size_t PS = hermes::oscompat::page_size();
++#endif
+   for (volatile char *p = from; p < to; p += PS)
+     *p = 1;
+ }

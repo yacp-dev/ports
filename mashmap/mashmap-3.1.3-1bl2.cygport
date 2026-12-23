@@ -1,0 +1,48 @@
+HOMEPAGE="https://github.com/marbl/MashMap"
+SRC_URI="https://github.com/marbl/MashMap/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="MashMap-${PV}"
+
+CATEGORY="Science"
+SUMMARY="Fast approximate aligner for long DNA sequences"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LicenseRef-Public-Domain AND GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND BSL-1.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-Public-Domain AND GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND BSL-1.0 AND MIT"
+LICENSE_URI="LICENSE.txt"
+
+BUILD_REQUIRES="
+	libgsl-devel
+	libhts-devel
+	zlib-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DSKIP_VERSION_FILE:BOOL=ON
+	-DUSE_HTSLIB:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}/bin
+	verbose ./${PN}.exe --version
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	cd ${S}
+	insinto /usr/share/${PN}/data
+	doins data/*
+	insinto /usr/share/${PN}/scripts
+	doins scripts/*
+}
+
+DIFF_EXCLUDES="
+	mashmap_git_version.hpp
+"

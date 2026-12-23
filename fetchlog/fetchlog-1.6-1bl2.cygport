@@ -1,0 +1,40 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/fetchlog/raw/d049d770b9d2a5a7a9c89cb7ea31b84b7265e68d/f/fetchlog-1.6-test-version.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Fetch and convert new messages of a logfile"
+DESCRIPTION="The fetchlog utility displays the last new messages of a logfile
+(syslog). fetchlog is similar like tail but offers some extra functionality
+like pattern matching with regular expressions, output formatting for email,
+SMS, pager or SNMP tools, etc."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="LICENSE"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake CFLAGS="${CFLAGS}"
+}
+
+src_test()
+{
+	cd ${B}
+	cygmake testall
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+	doman ${PN}.1
+}
+
+DOCS="
+	README.*
+"

@@ -37,6 +37,8 @@ src_install()
 {
 	cd ${B}
 	DESTDIR=${D} verbose cmake --install . || error "cmake --install failed"
+	# the index of documentation/ would take the place of README.md from DOCS
+	verbose rm -f ${D}/usr/share/doc/${PN}/README.md
 }
 
 # the eltwise kernel tests take 20 minutes with AVX2, and over CTest's default

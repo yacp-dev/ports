@@ -1,0 +1,16 @@
+--- origsrc/apache-log4cxx-2.0.0/src/test/cpp/helpers/transcodertestcase.cpp	2026-12-15 02:51:59.000000000 +0000
++++ src/apache-log4cxx-2.0.0/src/test/cpp/helpers/transcodertestcase.cpp	2026-12-24 15:20:48.454777287 +0000
+@@ -206,8 +206,13 @@ public:
+ #if defined(__STDC_ISO_10646__)
+ 		std::wstring encoded110000(1, 0x110000);
+ 		std::wstring::const_iterator i110000 = encoded110000.begin();
++#if defined(__CYGWIN__)
++		// wchar_t is 16 bits wide, so 0x110000 has been truncated to 0
++		LOGUNIT_ASSERT_EQUAL(0u, Transcoder::getCodePoint(encoded110000, i110000));
++#else
+ 		LOGUNIT_ASSERT_EQUAL(replacementCharacter, Transcoder::getCodePoint(encoded110000, i110000));
+ #endif
++#endif
+ 	}
+ #endif
+ 

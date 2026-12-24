@@ -1,14 +1,15 @@
 HOMEPAGE="https://github.com/discord/${PN}"
 SRC_URI="https://github.com/discord/${PN}/archive/refs/tags/v${PV}.tar.gz"
 PATCH_URI="
-	https://sources.debian.org/data/main/${PN:0:1}/${PN}/${PV}-1/debian/patches/01-fix-install-paths.patch
+	https://sources.debian.org/data/main/d/discord-rpc/3.4.0-1/debian/patches/01-fix-install-paths.patch
+	https://sources.debian.org/data/main/d/discord-rpc/3.4.0-2/debian/patches/02-update-cmake.patch
 "
 
 CATEGORY="Libs"
 SUMMARY="Library for interfacing your game with a locally running Discord desktop client"
-DESCRIPTION="This is a library for interfacing your game with a locally running Discord
-desktop client. It's known to work on Windows, macOS, and Linux. You can use
-the lib directly if you like, or use it as a guide to writing your own if it
+DESCRIPTION="This is a library for interfacing your game with a locally running
+Discord desktop client. It's known to work on Windows, macOS, and Linux. You can
+use the lib directly if you like, or use it as a guide to writing your own if it
 doesn't suit your game as is. PRs/feedback welcome if you have an improvement
 everyone might want, or can describe how this doesn't meet your needs."
 
@@ -16,7 +17,9 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="rapidjson-devel"
+BUILD_REQUIRES="
+	rapidjson-devel
+"
 
 inherit cmake
 
@@ -24,6 +27,12 @@ CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
 	-DCLANG_FORMAT_SUFFIX:STRING=not-found
 "
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} verbose ./examples/send-presence/send-presence.exe </dev/null
+}
 
 DOCS="
 	documentation/*.md

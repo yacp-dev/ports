@@ -1,0 +1,44 @@
+HOMEPAGE="https://software.opensuse.org/package/libnscd"
+SRC_URI="https://cdn.opensuse.org/source/distribution/leap/16.1/repo/oss/src/${P}-160100.2.1.src.rpm"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/libnscd/c823157b729ca51d5ebcf9a3762081da0f195260/libnscd-writev.patch
+"
+
+# The files in the source rpm are unpacked in order, and those that are not
+# archives are copied into SRC_DIR, which the tarball has not created yet.
+[ "${ARCH}" != "x86_64" ] || mkdir -p "${top}/${PF}.${ARCH}/origsrc/${P}"
+
+CATEGORY="Libs"
+SUMMARY="Library to Allow Applications to Communicate with nscd"
+DESCRIPTION="This library provides an easy interface for normal programs to
+communicate with the nscd daemon from the GNU C Library."
+
+LICENSE="LGPL-2.1-only"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-only"
+LICENSE_URI="COPYING.LIB"
+
+BUILD_REQUIRES="
+	cpio
+	rpm
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+"
+libnscd_CONTENTS="
+	usr/share/doc
+"
+libnscd1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libnscd_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man
+"
+
+libnscd_SUMMARY="${SUMMARY} (licensing & readmes)"
+libnscd1_SUMMARY="${SUMMARY} (runtime)"
+libnscd_devel_SUMMARY="${SUMMARY} (development)"

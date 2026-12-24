@@ -1,0 +1,32 @@
+--- origsrc/pffft-1.3.2/CMakeLists.txt	2026-11-29 09:08:08.000000000 +0000
++++ src/pffft-1.3.2/CMakeLists.txt	2026-12-24 14:10:10.252845700 +0000
+@@ -175,7 +175,7 @@ endif()
+ 
+ add_library(PFFFT ${FLOAT_SOURCES} ${DOUBLE_SOURCES} src/pffft_common.c src/pffft_priv_impl.h include/pffft/pffft.hpp )
+ add_library(PFFFT::PFFFT ALIAS PFFFT)
+-set_target_properties(PFFFT PROPERTIES OUTPUT_NAME "pffft")
++set_target_properties(PFFFT PROPERTIES OUTPUT_NAME "pffft" SOVERSION 1)
+ target_compile_definitions(PFFFT PRIVATE _USE_MATH_DEFINES)
+ target_activate_c_compiler_warnings(PFFFT)
+ if (PFFFT_USE_SCALAR_VECT)
+@@ -208,6 +208,20 @@ endif()
+ if (INSTALL_PFFFT)
+   set(INSTALL_TARGETS ${INSTALL_TARGETS} PFFFT)
+   set(INSTALL_HEADERS ${INSTALL_HEADERS} include/pffft/pffft.hpp)
++  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pffft.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: pffft
++Description: Pretty Fast FFT (PFFFT) library
++Version: ${VERSION}
++Libs: -L\${libdir} -lpffft
++Cflags: -I\${includedir}
++")
++  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/pffft.pc"
++          DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ endif()
+ 
+ ######################################################

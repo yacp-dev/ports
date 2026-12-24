@@ -1,0 +1,55 @@
+HOMEPAGE="https://github.com/marton78/pffft"
+SRC_URI="https://github.com/marton78/pffft/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Pretty Fast FFT (PFFFT) library"
+DESCRIPTION="PFFFT does 1D Fast Fourier Transforms of single and double
+precision real and complex vectors. It is fast, correct, and small. This is a
+fork of Julien Pommier's original library, adding double precision, further SIMD
+backends, a C++ wrapper and CMake support."
+
+LICENSE="NCL AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: NCL AND BSD-3-Clause"
+LICENSE_URI="LICENSE.txt"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DPFFFT_BUILD_BENCHMARKS:BOOL=OFF
+	-DPFFFT_BUILD_EXAMPLES:BOOL=OFF
+	-DPFFFT_BUILD_TESTS:BOOL=ON
+	-DVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} ninja_test
+}
+
+DOCS="
+	LICENSE.txt
+	README.md
+"
+
+PKG_NAMES="
+	pffft
+	libpffft1
+	libpffft-devel
+"
+pffft_CONTENTS="
+	usr/share
+"
+libpffft1_CONTENTS="
+	usr/bin/cygpffft-1.dll
+"
+libpffft_devel_CONTENTS="
+	usr/include/pffft
+	usr/lib/cmake/pffft
+	usr/lib/libpffft.dll.a
+	usr/lib/pkgconfig/pffft.pc
+"
+pffft_SUMMARY="${SUMMARY} (licensing & readmes)"
+libpffft1_SUMMARY="${SUMMARY} (runtime)"
+libpffft_devel_SUMMARY="${SUMMARY} (development)"

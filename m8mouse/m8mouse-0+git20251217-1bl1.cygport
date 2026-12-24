@@ -1,0 +1,41 @@
+HOMEPAGE="https://github.com/keircn/m8mouse"
+GIT_URI="https://github.com/keircn/m8mouse.git"
+GIT_REV="5d13cceec2f58a94f3e5d93a7d5319ed4f1c7a76"
+
+CATEGORY="Utils"
+SUMMARY="RGB and DPI controller for M8 Mouse (Zi You Lang) gaming mice"
+DESCRIPTION="m8mouse is a small command-line tool that replicates the M8 Mouse
+Windows application to control Zi You Lang gaming mice, which are sold under
+many brands (USB ID 1bcf:08a0). It queries and sets the DPI, LED mode, LED
+speed, brightness and polling rate, and saves and loads profiles."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libhidapi-devel
+"
+
+inherit cmake
+inherit git
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe -l
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	# udev rules are Linux only
+	verbose rm -rf ${D}/etc
+}
+
+DOCS="
+	LICENSE
+	README.md
+"

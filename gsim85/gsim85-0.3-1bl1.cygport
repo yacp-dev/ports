@@ -1,0 +1,32 @@
+HOMEPAGE="https://gsim85.sourceforge.net/"
+SRC_URI="https://downloads.sourceforge.net/project/${PN}/${P}/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/gsim85/raw/afd3bc32a43437bb3f612dce4bfbeca108c22018/f/gsim85-0.3-format-security.patch
+"
+
+CATEGORY="Devel"
+SUMMARY="8085 microprocessor simulator"
+DESCRIPTION="GSim85 is an 8085 microprocessor simulator with a graphical user
+interface. It can be used to test 8085 programs before actually implementing
+them on a target board."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	intltool
+	libglade2.0-devel
+	libglib2.0-devel
+	libgtk2.0-devel
+"
+
+# callbacks are declared as void (*)(), which C23 reads as taking no arguments
+CFLAGS+=" -std=gnu17"
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	verbose rm -f ${D}/usr/share/doc/${PN}/INSTALL
+}

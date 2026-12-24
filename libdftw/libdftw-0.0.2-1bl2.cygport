@@ -1,0 +1,47 @@
+HOMEPAGE="https://github.com/hpc/${PN}"
+SRC_URI="https://github.com/hpc/${PN}/archive/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Distributed and decentralized filesystem treewalk function"
+DESCRIPTION="A distributed and decentralized filesystem treewalk function,
+similiar to the interface of linux's ftw(3). libdftw automatically and
+dynamically balances the treewalk workload across many nodes in a large
+distributed system."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libcircle-devel
+	openmpi
+"
+
+src_test()
+{
+	cd ${B}
+	# upstream's own target: dftw_test walks the build directory under mpirun
+	# upstream runs 3 ranks, more than the runner may have slots for
+	export OMPI_MCA_rmaps_base_oversubscribe=1
+	verbose cygmake test
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libdftw_CONTENTS="
+	usr/share
+"
+libdftw0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libdftw_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+
+libdftw_SUMMARY="${SUMMARY} (licensing & readmes)"
+libdftw0_SUMMARY="${SUMMARY} (runtime)"
+libdftw_devel_SUMMARY="${SUMMARY} (development)"

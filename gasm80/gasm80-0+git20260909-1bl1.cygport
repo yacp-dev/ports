@@ -1,0 +1,46 @@
+HOMEPAGE="https://github.com/nanochess/gasm80"
+GIT_URI="https://github.com/nanochess/gasm80.git"
+GIT_REV="7d08ec419157a9afbdc759ea29b67d9b486e2cb2"
+
+CATEGORY="Devel"
+SUMMARY="Generic assembler for Z80/6502"
+DESCRIPTION="Gasm80 is a small assembler for Z80 and 6502 programs, including
+their undocumented instructions. It uses a command line syntax similar to NASM
+and can write listing and symbol files. It was developed to support the CVBasic
+compiler for ColecoVision."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE.txt"
+
+inherit git
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake CFLAGS="${CFLAGS}"
+}
+
+# Assemble upstream's test sources and compare with the expected binaries.
+src_test()
+{
+	cd ${B}/test
+	local t
+	for t in test test2 test6502; do
+		verbose ${B}/gasm80.exe ${t}.asm -o ${t}.out || return 1
+		verbose cmp ${t}.out ${t}.bin || return 1
+		rm ${t}.out
+	done
+}
+
+DOCS="
+	LICENSE.txt
+	README.md
+"
+
+src_install()
+{
+	cd ${B}
+	dobin gasm80.exe
+}

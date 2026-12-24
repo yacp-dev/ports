@@ -5,36 +5,35 @@ which uses Apache Portable Runtime for most platform-specific code and should
 be usable on any platform supported by APR.
 
 Runtime requirements:
-  cygwin-3.6.11-1
+  cygwin-3.6.12-1
   libQt5Core5-5.9.4-2
   libapr1-1.6.5-1
   libapr1-devel-1.6.5-1
   libaprutil1-1.6.1-1
   libaprutil1-devel-1.6.1-1
   libesmtp6-1.0.6-2
-  libfmt12-12.2.0-1bl1
+  libfmt12-12.2.1-1bl1
   libgcc1-14.4.0-1
   libiodbc2-3.52.8-2
-  liblog4cxx-devel-1.8.0-1bl1
-  liblog4cxx-qt-devel-1.8.0-1bl1
-  liblog4cxx-qt15-1.8.0-1bl1
-  liblog4cxx15-1.8.0-1bl1
+  liblog4cxx-devel-2.0.0-1bl1
+  liblog4cxx-qt-devel-2.0.0-1bl1
+  liblog4cxx-qt16-2.0.0-1bl1
+  liblog4cxx16-2.0.0-1bl1
   libstdc++6-14.4.0-1
-  pkg-config-3.0.9-1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
   binutils-2.47-1
-  cmake-4.4.4-1
-  cygport-0.37.10-1
-  gcc-core-14.4.0-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
   gcc-g++-14.4.0-1
   libQt5Core-devel-5.9.4-2
   libapr1-devel-1.6.5-1
   libaprutil1-devel-1.6.1-1
   libesmtp-devel-1.0.6-2
-  libexpat-devel-2.9.0-1
-  libfmt-devel-12.2.0-1bl1
+  libexpat-devel-2.10.0-1
+  libfmt-devel-12.2.1-1bl1
   libiodbc-devel-3.52.8-2
   ninja-1.13.2-1
   zip-3.0-13
@@ -43,24 +42,24 @@ Canonical website:
   https://logging.apache.org/log4cxx/latest_stable/
 
 Canonical download:
-  https://archive.apache.org/dist/logging/log4cxx/1.8.0/apache-log4cxx-1.8.0.tar.gz
+  https://archive.apache.org/dist/logging/log4cxx/2.0.0/apache-log4cxx-2.0.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack log4cxx-1.8.0-X-src.tar.xz
+  1. unpack log4cxx-2.0.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./log4cxx-1.8.0-X.cygport all
+        % cygport ./log4cxx-2.0.0-X.cygport all
 
 This will create:
-  /usr/src/log4cxx-1.8.0-X-src.tar.xz
-  /usr/src/log4cxx-1.8.0-X.tar.xz
-  /usr/src/liblog4cxx15-1.8.0-X.tar.xz
-  /usr/src/liblog4cxx-devel-1.8.0-X.tar.xz
-  /usr/src/liblog4cxx-qt15-1.8.0-X.tar.xz
-  /usr/src/liblog4cxx-qt-devel-1.8.0-X.tar.xz
+  /usr/src/log4cxx-2.0.0-X-src.tar.xz
+  /usr/src/log4cxx-2.0.0-X.tar.xz
+  /usr/src/liblog4cxx16-2.0.0-X.tar.xz
+  /usr/src/liblog4cxx-devel-2.0.0-X.tar.xz
+  /usr/src/liblog4cxx-qt16-2.0.0-X.tar.xz
+  /usr/src/liblog4cxx-qt-devel-2.0.0-X.tar.xz
 
 -------------------------------------------
 
@@ -72,8 +71,8 @@ Files included in the binary package:
   /usr/share/doc/log4cxx/NOTICE
   /usr/share/doc/log4cxx/README.md
 
-(liblog4cxx15)
-  /usr/bin/cyglog4cxx-15.dll
+(liblog4cxx16)
+  /usr/bin/cyglog4cxx-16.dll
 
 (liblog4cxx-devel)
   /usr/include/log4cxx/appender.h
@@ -85,10 +84,11 @@ Files included in the binary package:
   /usr/include/log4cxx/db/dbappender.h
   /usr/include/log4cxx/db/odbcappender.h
   /usr/include/log4cxx/defaultconfigurator.h
-  /usr/include/log4cxx/defaultloggerfactory.h
+  /usr/include/log4cxx/ecslayout.h
   /usr/include/log4cxx/file.h
   /usr/include/log4cxx/fileappender.h
   /usr/include/log4cxx/filter/andfilter.h
+  /usr/include/log4cxx/filter/burstfilter.h
   /usr/include/log4cxx/filter/denyallfilter.h
   /usr/include/log4cxx/filter/expressionfilter.h
   /usr/include/log4cxx/filter/levelmatchfilter.h
@@ -128,6 +128,7 @@ Files included in the binary package:
   /usr/include/log4cxx/helpers/inputstreamreader.h
   /usr/include/log4cxx/helpers/integer.h
   /usr/include/log4cxx/helpers/iso8601dateformat.h
+  /usr/include/log4cxx/helpers/lazyptr.h
   /usr/include/log4cxx/helpers/loader.h
   /usr/include/log4cxx/helpers/locale.h
   /usr/include/log4cxx/helpers/loglog.h
@@ -159,7 +160,6 @@ Files included in the binary package:
   /usr/include/log4cxx/helpers/systemerrwriter.h
   /usr/include/log4cxx/helpers/systemoutwriter.h
   /usr/include/log4cxx/helpers/tchar.h
-  /usr/include/log4cxx/helpers/threadlocal.h
   /usr/include/log4cxx/helpers/threadspecificdata.h
   /usr/include/log4cxx/helpers/threadutility.h
   /usr/include/log4cxx/helpers/timezone.h
@@ -182,6 +182,7 @@ Files included in the binary package:
   /usr/include/log4cxx/logstring.h
   /usr/include/log4cxx/mdc.h
   /usr/include/log4cxx/ndc.h
+  /usr/include/log4cxx/net/jsonsocketappender.h
   /usr/include/log4cxx/net/smtpappender.h
   /usr/include/log4cxx/net/socketappenderskeleton.h
   /usr/include/log4cxx/net/syslogappender.h
@@ -193,6 +194,7 @@ Files included in the binary package:
   /usr/include/log4cxx/pattern/colorendpatternconverter.h
   /usr/include/log4cxx/pattern/colorstartpatternconverter.h
   /usr/include/log4cxx/pattern/datepatternconverter.h
+  /usr/include/log4cxx/pattern/encodingpatternconverter.h
   /usr/include/log4cxx/pattern/filedatepatternconverter.h
   /usr/include/log4cxx/pattern/filelocationpatternconverter.h
   /usr/include/log4cxx/pattern/formattinginfo.h
@@ -212,6 +214,7 @@ Files included in the binary package:
   /usr/include/log4cxx/pattern/ndcpatternconverter.h
   /usr/include/log4cxx/pattern/patternconverter.h
   /usr/include/log4cxx/pattern/patternparser.h
+  /usr/include/log4cxx/pattern/processidpatternconverter.h
   /usr/include/log4cxx/pattern/propertiespatternconverter.h
   /usr/include/log4cxx/pattern/relativetimepatternconverter.h
   /usr/include/log4cxx/pattern/shortfilelocationpatternconverter.h
@@ -256,8 +259,6 @@ Files included in the binary package:
   /usr/include/log4cxx/writerappender.h
   /usr/include/log4cxx/xml/domconfigurator.h
   /usr/include/log4cxx/xml/xmllayout.h
-  /usr/lib/cmake/log4cxx/log4cxx-qtTargets-relwithdebinfo.cmake
-  /usr/lib/cmake/log4cxx/log4cxx-qtTargets.cmake
   /usr/lib/cmake/log4cxx/log4cxxConfig.cmake
   /usr/lib/cmake/log4cxx/log4cxxConfigVersion.cmake
   /usr/lib/cmake/log4cxx/log4cxxTargets-relwithdebinfo.cmake
@@ -265,8 +266,8 @@ Files included in the binary package:
   /usr/lib/liblog4cxx.dll.a
   /usr/lib/pkgconfig/liblog4cxx.pc
 
-(liblog4cxx-qt15)
-  /usr/bin/cyglog4cxx-qt-15.dll
+(liblog4cxx-qt16)
+  /usr/bin/cyglog4cxx-qt-16.dll
 
 (liblog4cxx-qt-devel)
   /usr/include/log4cxx-qt/configuration.h
@@ -274,15 +275,17 @@ Files included in the binary package:
   /usr/include/log4cxx-qt/messagebuffer.h
   /usr/include/log4cxx-qt/messagehandler.h
   /usr/include/log4cxx-qt/transcoder.h
-  /usr/lib/cmake/log4cxx-qt/log4cxx-qtConfig-relwithdebinfo.cmake
-  /usr/lib/cmake/log4cxx-qt/log4cxx-qtConfig.cmake
-  /usr/lib/cmake/log4cxx-qt/log4cxx-qtConfigVersion.cmake
+  /usr/lib/cmake/log4cxx/log4cxx-qtTargets-relwithdebinfo.cmake
+  /usr/lib/cmake/log4cxx/log4cxx-qtTargets.cmake
   /usr/lib/liblog4cxx-qt.dll.a
   /usr/lib/pkgconfig/liblog4cxx-qt.pc
 
 ------------------
 
 Port Notes:
+
+----- version 2.0.0-1bl1 -----
+Version bump.
 
 ----- version 1.8.0-1bl1 -----
 Version bump.

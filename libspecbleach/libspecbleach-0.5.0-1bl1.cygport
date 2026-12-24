@@ -3,42 +3,32 @@ SRC_URI="https://github.com/lucianodato/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C library for audio noise reduction and other spectral effects"
-DESCRIPTION="This library is based on the algorithms that were used in noise-repellent.
-These were extracted into a this standalone library to remove the lv2
-dependency. It was design to be extensible and modular. It uses the concept of
-a spectral processor which itself uses a short time Fourier transform (STFT)
-to process the audio. There are two initial processors in place, one which
-uses the adaptive part of noise repellent and one that uses the manual
+DESCRIPTION="This library is based on the algorithms that were used in
+noise-repellent. These were extracted into a this standalone library to remove
+the lv2 dependency. It was design to be extensible and modular. It uses the
+concept of a spectral processor which itself uses a short time Fourier transform
+(STFT) to process the audio. There are two initial processors in place, one
+which uses the adaptive part of noise repellent and one that uses the manual
 capturing profile based denoising. The library could be extended with more
-spectral processors using any STFT-based algorithm such as de-crackle,
-de-click and other audio restoration algorithms."
+spectral processors using any STFT-based algorithm such as de-crackle, de-click
+and other audio restoration algorithms."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="LICENSE"
 
 BUILD_REQUIRES="
+	libpffft-devel
 	libsndfile-devel
 "
 
 inherit cmake
 
 CYGCMAKE_ARGS="
-	-DENABLE_EXAMPLES=ON
-	-DENABLE_TESTS=ON
-	-DSPECBLEACH_BUILD_EXTRAS=ON
+	-DENABLE_EXAMPLES:BOOL=ON
+	-DENABLE_TESTS:BOOL=ON
+	-DSPECBLEACH_BUILD_EXTRAS:BOOL=ON
 "
-
-CYGPORT_USE_UNSTABLE_API=1
-
-# upstream's v0.4.2 tag still says 0.4.1 in CMakeLists.txt and the version header
-src_patch_hook()
-{
-	cd ${origsrcdir}/${SRC_DIR}
-	verbose sed -i -e "s/VERSION 0\.4\.1 LANGUAGES/VERSION ${PV} LANGUAGES/" CMakeLists.txt
-	verbose sed -i -e "s/\"0\.4\.1\"/\"${PV}\"/" include/specbleach_version.h
-	verbose sed -i -e "s/SPECBLEACH_VERSION_PATCH 1/SPECBLEACH_VERSION_PATCH 2/" include/specbleach_version.h
-}
 
 src_install()
 {
@@ -51,8 +41,8 @@ src_install()
 
 PKG_NAMES="
 	libspecbleach
-	libspecbleach0
-	libspecbleach_extras0
+	libspecbleach0.5
+	libspecbleach_extras0.5
 	libspecbleach-devel
 	libspecbleach_extras-devel
 "
@@ -60,11 +50,11 @@ libspecbleach_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
-libspecbleach0_CONTENTS="
-	usr/bin/cygspecbleach-0.dll
+libspecbleach0_5_CONTENTS="
+	usr/bin/cygspecbleach-0.5.dll
 "
-libspecbleach_extras0_CONTENTS="
-	usr/bin/cygspecbleach_extras-0.dll
+libspecbleach_extras0_5_CONTENTS="
+	usr/bin/cygspecbleach_extras-0.5.dll
 "
 libspecbleach_devel_CONTENTS="
 	usr/include/specbleach.hpp
@@ -83,8 +73,8 @@ libspecbleach_extras_devel_CONTENTS="
 	usr/lib/pkgconfig/specbleach-extras.pc
 "
 libspecbleach_SUMMARY="${SUMMARY} (utilities)"
-libspecbleach0_SUMMARY="${SUMMARY} (runtime)"
-libspecbleach_extras0_SUMMARY="${SUMMARY} (multi-channel extras runtime)"
+libspecbleach0_5_SUMMARY="${SUMMARY} (runtime)"
+libspecbleach_extras0_5_SUMMARY="${SUMMARY} (multi-channel extras runtime)"
 libspecbleach_devel_SUMMARY="${SUMMARY} (development)"
 libspecbleach_extras_devel_SUMMARY="${SUMMARY} (multi-channel extras development)"
 

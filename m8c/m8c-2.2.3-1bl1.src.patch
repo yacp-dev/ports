@@ -1,0 +1,62 @@
+--- origsrc/m8c-2.2.3/CMakeLists.txt	2026-01-14 11:33:12.000000000 +0000
++++ src/m8c-2.2.3/CMakeLists.txt	2026-12-24 00:01:59.072412300 +0000
+@@ -65,7 +65,7 @@ if (USE_RTMIDI)
+     target_compile_definitions(${APP_NAME} PRIVATE USE_RTMIDI)
+ endif ()
+ 
+-if (WIN32)
++if (WIN32 OR CYGWIN)
+     target_link_libraries(${APP_NAME} ${SDL3_LIBRARIES} ${LIBSERIALPORT_LIBRARIES})
+ endif ()
+ 
+@@ -113,5 +113,5 @@ elseif (UNIX)
+     install(DIRECTORY package/share/applications DESTINATION share/)
+     install(DIRECTORY package/share/icons DESTINATION share/)
+     install(FILES AUDIOGUIDE.md README.md LICENSE DESTINATION share/doc/${APP_NAME})
+-    install(FILES gamecontrollerdb.txt DESTINATION bin/)
++    install(FILES gamecontrollerdb.txt DESTINATION share/${APP_NAME}/)
+ endif ()
+--- origsrc/m8c-2.2.3/src/backends/m8_libserialport.c	2026-01-14 11:33:12.000000000 +0000
++++ src/m8c-2.2.3/src/backends/m8_libserialport.c	2026-12-24 00:01:59.074178900 +0000
+@@ -98,6 +98,11 @@ static int serial_port_connected() {
+ 
+   const enum sp_return result = sp_list_ports(&port_list);
+ 
++  if (result == SP_ERR_SUPP) {
++    // Ports cannot be listed here (Cygwin): let the ping decide
++    return 1;
++  }
++
+   if (result != SP_OK) {
+     SDL_LogError(SDL_LOG_CATEGORY_SYSTEM, "sp_list_ports() failed!\n");
+     abort();
+@@ -213,6 +218,15 @@ static int find_and_select_device(const
+   struct sp_port **port_list;
+   const enum sp_return port_result = sp_list_ports(&port_list);
+ 
++  if (port_result == SP_ERR_SUPP) {
++    // Ports cannot be listed here (Cygwin): open the one given with --dev
++    if (preferred_device == NULL) {
++      SDL_LogError(SDL_LOG_CATEGORY_SYSTEM, "Pass the M8's port with --dev /dev/ttySN");
++      return 0;
++    }
++    return sp_get_port_by_name(preferred_device, &m8_port) == SP_OK;
++  }
++
+   if (port_result != SP_OK) {
+     SDL_LogError(SDL_LOG_CATEGORY_SYSTEM, "sp_list_ports() failed!");
+     return 0;
+--- origsrc/m8c-2.2.3/src/gamepads.c	2026-01-14 11:33:12.000000000 +0000
++++ src/m8c-2.2.3/src/gamepads.c	2026-12-24 00:01:59.075189800 +0000
+@@ -47,7 +47,11 @@ int gamepads_initialize(void) {
+   SDL_Log("Trying to open game controller database from %s", db_filename);
+   SDL_IOStream *db_rw = SDL_IOFromFile(db_filename, "rb");
+   if (db_rw == NULL) {
++#ifdef __CYGWIN__
++    snprintf(db_filename, sizeof(db_filename), "/usr/share/m8c/gamecontrollerdb.txt");
++#else
+     snprintf(db_filename, sizeof(db_filename), "%sgamecontrollerdb.txt", SDL_GetBasePath());
++#endif
+     SDL_Log("Trying to open game controller database from %s", db_filename);
+     db_rw = SDL_IOFromFile(db_filename, "rb");
+   }

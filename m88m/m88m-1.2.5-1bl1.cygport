@@ -1,0 +1,67 @@
+HOMEPAGE="https://github.com/bubio/M88M"
+SRC_URI="
+	https://github.com/bubio/M88M/archive/refs/tags/v${PV}.tar.gz
+	https://github.com/raysan5/raygui/archive/refs/tags/5.0.tar.gz#/raygui-5.0.tar.gz
+"
+SRC_DIR="M88M-${PV}"
+
+CATEGORY="Games"
+SUMMARY="Modern cross-platform PC-8801 emulator based on M88"
+DESCRIPTION="M88M is a port of the PC-8801 series emulator M88 by cisc, with a
+raylib frontend. You need the ROM images dumped from your own PC-8801; put
+them into ~/.config/m88m/roms, or into the directory named by M88M_ROM_DIR."
+
+LICENSE="BSD-2-Clause AND LicenseRef-M88 AND OFL-1.1 AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND LicenseRef-M88 AND OFL-1.1 AND Zlib"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libGL-devel
+	libX11-devel
+	libglfw-devel
+	libiconv-devel
+	libnfd-devel
+	libraylib-devel
+	zlib-devel
+"
+
+# -std=c++17 without extensions hides setenv() and friends
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_INSTALL_DOCDIR:PATH=/usr/share/doc/${PN}
+"
+
+DOCS="
+	LICENSE
+	README.md
+"
+
+src_compile()
+{
+	cd "${B}"
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	cygcmake -DFETCHCONTENT_SOURCE_DIR_RAYGUI:PATH=${srcdir}/raygui-5.0
+	cygninja
+}
+
+src_test()
+{
+	cd "${B}"
+	cygninja config_load_test d88_writeback_test || return 1
+	verbose rm -rf "${B}/config-test" "${B}/d88-test"
+	verbose ./config_load_test.exe "${B}/config-test" || return 1
+	verbose ./d88_writeback_test.exe "${B}/d88-test"
+}
+
+src_install()
+{
+	cd "${B}"
+	ninja_install
+	insinto /usr/share/doc/${PN}
+	# The M88 terms require its notice to be shipped
+	newins "${S}/docs/README.md" M88.README.md
+	newins "${srcdir}/raygui-5.0/LICENSE" raygui.LICENSE
+}

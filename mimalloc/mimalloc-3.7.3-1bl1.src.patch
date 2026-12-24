@@ -1,0 +1,43 @@
+--- origsrc/mimalloc-3.7.3/src/heap/subproc.c	2026-12-22 23:28:15.000000000 +0000
++++ src/mimalloc-3.7.3/src/heap/subproc.c	2026-12-24 23:34:04.504300900 +0000
+@@ -628,7 +628,11 @@ void _mi_fork_child(void) {
+ // Called at process initialization.
+ void _mi_fork_init(void) {
+   #if MI_FORK_HANDLERS
++  #ifdef __CYGWIN__  // holding all locks across fork() deadlocks on Cygwin, so register the child handler only
++  if (pthread_atfork(NULL, NULL, &_mi_fork_child) != 0) {
++  #else
+   if (pthread_atfork(&mi_fork_prepare, &mi_fork_release, &_mi_fork_child) != 0) {
++  #endif
+     _mi_warning_message("unable to register the pthread fork handler\n");
+   }
+   #endif
+--- origsrc/mimalloc-3.7.3/test/test-api.c	2026-12-22 23:28:15.000000000 +0000
++++ src/mimalloc-3.7.3/test/test-api.c	2026-12-24 23:34:04.504300900 +0000
+@@ -718,6 +718,11 @@ int main(void) {
+   CHECK_BODY("realloc-reserve-memtag") {  // a reserved block in OS memory or arena slices grows in place, keeping its memory tag until it is huge
+     const size_t reserve = (mi_arena_max_object_size()/2 < 16*MI_MiB ? mi_arena_max_object_size()/2 : 16*MI_MiB);  // fits in an arena
+     const size_t huge = reserve/2;
++    #ifdef __CYGWIN__
++    const size_t mid = 128*MI_KiB;   // the OS page size is 64 KiB: 32 KiB would shrink (and move) the initial block
++    #else
++    const size_t mid = 32*MI_KiB;
++    #endif
+     mi_arena_id_t arena_id = NULL;
+     result = (0 == mi_reserve_os_memory_ex(64*MI_MiB, false /* commit */, false /* allow large */, true /* exclusive */, &arena_id));
+     for (int i = 0; i < 2 && result; i++) {
+@@ -725,11 +730,11 @@ int main(void) {
+       uint8_t* const p = (heap != NULL ? (uint8_t*)mi_heap_malloc_reserve(heap, 1000, reserve) : NULL);
+       result = (p != NULL);
+       if (result) { memset(p, 1, 1000); }
+-      uint8_t* const q = (result ? (uint8_t*)mi_heap_realloc(heap, p, 32*MI_KiB) : NULL);   // stays tagged
++      uint8_t* const q = (result ? (uint8_t*)mi_heap_realloc(heap, p, mid) : NULL);   // stays tagged
+       result = result && (q != NULL && mem_has_vals(q, 1000, 1));
+-      if (result) { memset(q, 2, 32*MI_KiB); }
++      if (result) { memset(q, 2, mid); }
+       uint8_t* const r = (result ? (uint8_t*)mi_heap_realloc(heap, q, huge) : NULL);   // huge and untagged
+-      result = result && (r != NULL && mem_has_vals(r, 32*MI_KiB, 2) && mi_ptr_memtag(r) == 0);
++      result = result && (r != NULL && mem_has_vals(r, mid, 2) && mi_ptr_memtag(r) == 0);
+       if (result) { memset(r, 3, huge); }
+       #if !MI_CHERI && !MI_TRACK_ASAN && !MI_TRACK_VALGRIND && !MI_TRACK_ETW && !defined(__wasi__) && !defined(__EMSCRIPTEN__)
+       result = result && (q == p && mi_addr(r) == mi_addr(p));

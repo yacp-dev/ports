@@ -1,0 +1,41 @@
+HOMEPAGE="https://github.com/laamaa/m8c"
+SRC_URI="https://github.com/laamaa/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Audio"
+SUMMARY="Cross-platform M8 tracker headless client"
+DESCRIPTION="m8c is a remote display client for the Dirtywave M8 Tracker. It
+mirrors the M8's display, enables keyboard/gamepad control, and can route audio
+to your computer. On Cygwin, serial ports cannot be listed: pass the M8's port
+with --dev /dev/ttySN."
+
+LICENSE="MIT AND CC-BY-SA-3.0 AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND CC-BY-SA-3.0 AND Zlib"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libSDL3-devel
+	libserialport-devel
+"
+
+inherit cmake
+
+src_test()
+{
+	# upstream has no tests: check that the program starts. Cygwin cannot
+	# list serial ports, so --list reports that and exits 1
+	cd "${B}"
+	local out status=0
+	out=$(verbose ./${PN}.exe --list 2>&1) || status=$?
+	echo "${out}"
+	[[ ${status} -eq 1 && ${out} == *"sp_list_ports() failed"* ]]
+}
+
+PKG_NAMES="
+	${PN}
+"
+m8c_CONTENTS="
+	etc/postinstall
+	usr/bin/*.exe
+	usr/share
+"
+m8c_SUMMARY="${SUMMARY}"

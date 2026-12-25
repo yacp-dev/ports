@@ -1,12 +1,5 @@
---- origsrc/MQTT-C-1.1.6/CMakeLists.txt	2022-05-25 02:23:33.000000000 +0900
-+++ src/MQTT-C-1.1.6/CMakeLists.txt	2024-09-24 10:33:58.953458600 +0900
-@@ -1,5 +1,5 @@
- cmake_minimum_required(VERSION 3.5)
--project(MQTT-C VERSION 1.1.2 LANGUAGES C)
-+project(MQTT-C VERSION 1.1.6 LANGUAGES C)
- 
- # MQTT-C build options
- option(MQTT_C_OpenSSL_SUPPORT "Build MQTT-C with OpenSSL support?" OFF)
+--- origsrc/MQTT-C-1.1.7/CMakeLists.txt	2026-10-29 22:17:25.000000000 +0000
++++ src/MQTT-C-1.1.7/CMakeLists.txt	2026-12-25 23:41:33.630273400 +0000
 @@ -13,10 +13,13 @@ list (APPEND CMAKE_MODULE_PATH ${CMAKE_C
  set(CMAKE_POSITION_INDEPENDENT_CODE ON)
  
@@ -40,7 +33,7 @@
      target_compile_definitions(mqttc PUBLIC MQTT_USE_MBEDTLS)
  endif()
  
-@@ -139,7 +142,15 @@ endif()
+@@ -139,7 +142,23 @@ endif()
  
  # Install includes and library
  install(TARGETS mqttc 
@@ -51,22 +44,17 @@
  install(DIRECTORY include/
      DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/MQTT-C.pc.in ${CMAKE_BINARY_DIR}/MQTT-C.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/MQTT-C.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/MQTT-C-1.1.6/MQTT-C.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/MQTT-C-1.1.6/MQTT-C.pc.in	2024-09-24 10:33:58.953458600 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mqttc.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
-+Name: MQTT-C
++Name: mqttc
 +Description: Portable MQTT C client
-+Version: @PROJECT_VERSION@
-+Libs: -L${libdir} -lmqttc
-+Cflags: -I${includedir}
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lmqttc
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mqttc.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

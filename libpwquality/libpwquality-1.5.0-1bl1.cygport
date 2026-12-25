@@ -1,7 +1,6 @@
 HOMEPAGE="https://github.com/libpwquality/${PN}"
 SRC_URI="https://github.com/libpwquality/${PN}/releases/download/${P}/${P}.tar.bz2"
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/${PN}/raw/25ca6c50b3b7e529dd99f71d9641f23054d60e6e/f/setuptools.patch
 	libpwquality-1.4.5-setup-py-srcdir.patch
 "
 
@@ -21,6 +20,8 @@ BUILD_REQUIRES="
 	gettext-devel
 	libcrack-devel
 	python3-devel
+	python312-build
+	python312-installer
 	python312-setuptools
 "
 
@@ -65,3 +66,7 @@ libpwquality_SUMMARY="${SUMMARY} (utilities)"
 libpwquality1_SUMMARY="${SUMMARY} (runtime)"
 libpwquality_devel_SUMMARY="${SUMMARY} (development)"
 python312_libpwquality_SUMMARY="${SUMMARY} (python312 binding)"
+
+src_test() {
+	PATH=${B}/src/.libs:${PATH} verbose ${B}/src/pwmake.exe 64
+}

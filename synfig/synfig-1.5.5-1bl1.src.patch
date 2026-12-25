@@ -1,5 +1,5 @@
---- origsrc/synfig-1.5.3/cmake/SynfigFindGit.cmake	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/cmake/SynfigFindGit.cmake	2025-05-04 06:26:32.677466600 +0900
+--- origsrc/synfig-1.5.5/cmake/SynfigFindGit.cmake	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/cmake/SynfigFindGit.cmake	2026-12-25 04:19:23.819729871 +0000
 @@ -7,7 +7,7 @@ for future use.
  
  find_package(Git)
@@ -9,9 +9,18 @@
      execute_process(
          COMMAND ${GIT_EXECUTABLE} show -s --format=%ad --date=format:%Y-%m-%d HEAD
          WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
---- origsrc/synfig-1.5.3/synfig-core/src/synfig/CMakeLists.txt	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-core/src/synfig/CMakeLists.txt	2025-05-04 06:26:32.677466600 +0900
-@@ -5,7 +5,15 @@
+--- origsrc/synfig-1.5.5/synfig-core/src/modules/CMakeLists.txt	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-core/src/modules/CMakeLists.txt	2026-12-25 04:19:30.846974131 +0000
+@@ -83,5 +83,5 @@ file(WRITE ${SYNFIG_BUILD_ROOT}/etc/synf
+ 
+ install(
+     FILES ${SYNFIG_BUILD_ROOT}/etc/synfig_modules.cfg
+-    DESTINATION etc
++    DESTINATION /etc
+ )
+--- origsrc/synfig-1.5.5/synfig-core/src/synfig/CMakeLists.txt	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-core/src/synfig/CMakeLists.txt	2026-12-25 04:19:30.847133255 +0000
+@@ -5,8 +5,17 @@
  ## Main target: libsynfig
  ## TODO: optional static linking?
  add_library(libsynfig SHARED "")
@@ -26,9 +35,11 @@
 +    set_target_properties(libsynfig PROPERTIES SOVERSION "${SOVERSION}")
 +endif()
  
++add_definitions(-DSYSCONFDIR="/etc")
  add_definitions(-DVERSION="${STUDIO_VERSION_MAJOR}.${STUDIO_VERSION_MINOR}.${STUDIO_VERSION_PATCH}")
  
-@@ -146,7 +154,7 @@ install(
+ message(STATUS "MLT DIR: ${MLT_INCLUDE_DIRS}")
+@@ -146,7 +155,7 @@ install(
  install(
      TARGETS libsynfig
      EXPORT libsynfig
@@ -37,8 +48,8 @@
      RUNTIME DESTINATION bin
  )
  
---- origsrc/synfig-1.5.3/synfig-core/src/synfig/module.cpp	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-core/src/synfig/module.cpp	2025-05-04 06:26:32.677466600 +0900
+--- origsrc/synfig-1.5.5/synfig-core/src/synfig/module.cpp	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-core/src/synfig/module.cpp	2026-12-25 04:19:23.820665365 +0000
 @@ -143,7 +143,11 @@ synfig::Module::Register(const String &m
  
  	if(callback)callback->task(strprintf(_("Attempting to register \"%s\""),module_name.c_str()));
@@ -51,8 +62,8 @@
  	if(!module)module=lt_dlopenext(module_name.c_str());
  	Type::initialize_all();
  
---- origsrc/synfig-1.5.3/synfig-studio/CMakeLists.txt	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/CMakeLists.txt	2025-05-04 06:28:16.417834400 +0900
+--- origsrc/synfig-1.5.5/synfig-studio/CMakeLists.txt	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/CMakeLists.txt	2026-12-25 04:19:23.821032946 +0000
 @@ -20,14 +20,14 @@ if (${ENABLE_TESTS})
      add_subdirectory(test)
  endif()
@@ -70,8 +81,8 @@
  )
  
  if(NOT WIN32) # desktop file needs to be build only for nix systems
---- origsrc/synfig-1.5.3/synfig-studio/src/gui/canvasview.cpp	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/src/gui/canvasview.cpp	2025-05-04 06:26:32.677466600 +0900
+--- origsrc/synfig-1.5.5/synfig-studio/src/gui/canvasview.cpp	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/src/gui/canvasview.cpp	2026-12-25 04:19:23.823581929 +0000
 @@ -107,7 +107,7 @@ using namespace studio;
  static Gtk::Image*
  create_image_from_icon(const std::string& icon_name, Gtk::IconSize icon_size)
@@ -81,8 +92,8 @@
  	return new Gtk::Image(icon_name, icon_size);
  #else
  	Gtk::Image* image = new Gtk::Image();
---- origsrc/synfig-1.5.3/synfig-studio/src/gui/docks/dockable.cpp	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/src/gui/docks/dockable.cpp	2025-05-04 06:26:32.677466600 +0900
+--- origsrc/synfig-1.5.5/synfig-studio/src/gui/docks/dockable.cpp	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/src/gui/docks/dockable.cpp	2026-12-25 04:19:23.824093092 +0000
 @@ -298,7 +298,7 @@ Dockable::create_tab_label()
  		// add icon
  		Gtk::IconSize iconsize = Gtk::IconSize::from_name("synfig-small_icon_16x16");
@@ -92,8 +103,8 @@
  		Gtk::Image* icon(manage(new Gtk::Image(icon_name, iconsize)));
  #else
  		Gtk::Image* icon(manage(new Gtk::Image()));
---- origsrc/synfig-1.5.3/synfig-studio/src/gui/docks/dockbook.cpp	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/src/gui/docks/dockbook.cpp	2025-05-04 06:26:32.677466600 +0900
+--- origsrc/synfig-1.5.5/synfig-studio/src/gui/docks/dockbook.cpp	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/src/gui/docks/dockbook.cpp	2026-12-25 04:19:23.824601714 +0000
 @@ -63,7 +63,7 @@ using namespace studio;
  static Gtk::Image*
  create_image_from_icon(const std::string& icon_name, Gtk::IconSize icon_size)
@@ -103,8 +114,8 @@
  	return new Gtk::Image(icon_name, icon_size);
  #else
  	Gtk::Image* image = new Gtk::Image();
---- origsrc/synfig-1.5.3/synfig-studio/src/gui/instance.cpp	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/src/gui/instance.cpp	2025-05-04 06:26:32.693087600 +0900
+--- origsrc/synfig-1.5.5/synfig-studio/src/gui/instance.cpp	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/src/gui/instance.cpp	2026-12-25 04:19:23.826257244 +0000
 @@ -97,7 +97,7 @@ create_image_from_icon(const std::string
  	if (icon_name == "image-missing")
  		return new Gtk::Image();
@@ -114,9 +125,9 @@
  	return new Gtk::Image(icon_name, icon_size);
  #else
  	Gtk::Image* image = new Gtk::Image();
---- origsrc/synfig-1.5.3/synfig-studio/src/gui/states/state_bline.cpp	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/src/gui/states/state_bline.cpp	2025-05-04 06:26:32.693087600 +0900
-@@ -288,7 +288,7 @@ public:
+--- origsrc/synfig-1.5.5/synfig-studio/src/gui/states/state_bline.cpp	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/src/gui/states/state_bline.cpp	2026-12-25 04:19:23.827733318 +0000
+@@ -287,7 +287,7 @@ public:
  static Gtk::Image*
  create_image_from_icon(const std::string& icon_name, Gtk::IconSize icon_size)
  {
@@ -125,8 +136,8 @@
  	return new Gtk::Image(icon_name, icon_size);
  #else
  	Gtk::Image* image = new Gtk::Image();
---- origsrc/synfig-1.5.3/synfig-studio/src/synfigapp/CMakeLists.txt	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/src/synfigapp/CMakeLists.txt	2025-05-04 06:26:32.693087600 +0900
+--- origsrc/synfig-1.5.5/synfig-studio/src/synfigapp/CMakeLists.txt	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/src/synfigapp/CMakeLists.txt	2026-12-25 04:19:23.828165190 +0000
 @@ -24,11 +24,21 @@ target_link_libraries(synfigapp libsynfi
  include(actions/CMakeLists.txt)
  include(vectorizer/CMakeLists.txt)
@@ -149,8 +160,8 @@
  else()
      install(
          TARGETS synfigapp
---- origsrc/synfig-1.5.3/synfig-studio/src/synfigapp/vectorizer/centerlinepolygonizer.cpp	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/src/synfigapp/vectorizer/centerlinepolygonizer.cpp	2025-05-04 06:26:32.693087600 +0900
+--- origsrc/synfig-1.5.5/synfig-studio/src/synfigapp/vectorizer/centerlinepolygonizer.cpp	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/src/synfigapp/vectorizer/centerlinepolygonizer.cpp	2026-12-25 04:19:23.829021768 +0000
 @@ -821,7 +821,7 @@ inline void reduceBorder(RawBorder &bord
      int k;
      for (k = b[j]; k >= 0 && longestArcFrom[k] >= a; --k) 
@@ -160,8 +171,8 @@
        for (int i = a; i <= longestArcFrom[k]; ++i) 
        {
          double newPenalty = penaltyToEnd[i] + penalty(border, k, i);
---- origsrc/synfig-1.5.3/synfig-studio/src/synfigapp/vectorizer/centerlineskeletonizer.cpp	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/src/synfigapp/vectorizer/centerlineskeletonizer.cpp	2025-05-04 06:26:32.693087600 +0900
+--- origsrc/synfig-1.5.5/synfig-studio/src/synfigapp/vectorizer/centerlineskeletonizer.cpp	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/src/synfigapp/vectorizer/centerlineskeletonizer.cpp	2026-12-25 04:19:23.830494091 +0000
 @@ -660,8 +660,8 @@ void Timeline::build(ContourFamily &poly
  
  // Calculates event generated by input node
@@ -173,8 +184,8 @@
      , m_generator(generator)
      , m_type(failure)
      , m_algorithmicTime(context->m_algorithmicTime)
---- origsrc/synfig-1.5.3/synfig-studio/src/synfigapp/vectorizer/centerlinetostrokes.cpp	2024-08-23 12:39:47.000000000 +0900
-+++ src/synfig-1.5.3/synfig-studio/src/synfigapp/vectorizer/centerlinetostrokes.cpp	2025-05-04 06:26:32.693087600 +0900
+--- origsrc/synfig-1.5.5/synfig-studio/src/synfigapp/vectorizer/centerlinetostrokes.cpp	2026-03-15 09:15:23.000000000 +0000
++++ src/synfig-1.5.5/synfig-studio/src/synfigapp/vectorizer/centerlinetostrokes.cpp	2026-12-25 04:19:23.831451543 +0000
 @@ -53,7 +53,7 @@ using namespace studio;
  /* === G L O B A L S ======================================================= */
  const double Polyg_eps_max = 1;     // Sequence simplification max error

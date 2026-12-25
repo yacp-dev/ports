@@ -3,22 +3,58 @@ SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Graphics"
 SUMMARY="Open-source 2D Animation Software"
-DESCRIPTION="Synfig Studio is a free and open-source 2D animation software, designed as
-powerful industrial-strength solution for creating film-quality animation
-using a vector and bitmap artwork. It eliminates the need to create animation
-frame-by frame, allowing you to produce 2D animation of a higher quality with
-fewer people and resources. Synfig Studio is available for Windows, Linux and
-MacOS X."
+DESCRIPTION="Synfig Studio is a free and open-source 2D animation software,
+designed as powerful industrial-strength solution for creating film-quality
+animation using a vector and bitmap artwork. It eliminates the need to create
+animation frame-by frame, allowing you to produce 2D animation of a higher
+quality with fewer people and resources. Synfig Studio is available for
+Windows, Linux and MacOS X."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libMagick-devel libatkmm1.6-devel libavcodec-devel libavformat-devel libavutil-devel libcairo-devel libfftw3-devel libfontconfig-devel libfreetype-devel libfribidi-devel libglib2.0-devel libglibmm2.4-devel libgtk3-devel libgtkmm3.0-devel libharfbuzz-devel libintl-devel libmlt++7-devel libmng-devel libopenexr-devel libpango1.0-devel libpangomm1.4-devel libpng-devel libsigc2.0-devel libswscale-devel libxml++2.6-devel zlib-devel"
+BUILD_REQUIRES="
+	gettext
+	libMagick-devel
+	libatkmm1.6-devel
+	libavcodec-devel
+	libavformat-devel
+	libavutil-devel
+	libcairo-devel
+	libfftw3-devel
+	libfontconfig-devel
+	libfreetype-devel
+	libfribidi-devel
+	libglib2.0-devel
+	libglibmm2.4-devel
+	libgtk3-devel
+	libgtkmm3.0-devel
+	libharfbuzz-devel
+	libintl-devel
+	libmlt++7-devel
+	libmng-devel
+	libopenexr-devel
+	libpango1.0-devel
+	libpangomm1.4-devel
+	libpng-devel
+	libsigc2.0-devel
+	libswscale-devel
+	libxml++2.6-devel
+	zlib-devel
+"
+
+# libcairomm1.0-devel 1.18 ships cairomm-1.16 only; gtkmm-3.0 needs cairomm-1.0.
+YACP_CYGWIN_PINS="libcairomm1.0-devel=1.12.0-1"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DENABLE_TESTS:BOOL=ON
+	-DSOVERSION:STRING=${PV[1]}
+"
 
 src_compile()
 {
@@ -38,10 +74,12 @@ src_compile()
 		cygninja build_images
 }
 
-CYGCMAKE_ARGS="
-	-DMLT_VERSION_MAJOR:STRING=7
-	-DSOVERSION:STRING=${PV[1]}
-"
+src_test()
+{
+	cd ${B}
+	PATH=${B}/synfig-core/src/synfig:${B}/synfig-studio/src/synfigapp:${PATH} \
+		cygtest
+}
 
 DIFF_EXCLUDES="
 	autobuild
@@ -57,7 +95,6 @@ PKG_NAMES="
 synfig_CONTENTS="
 	etc
 	usr/bin/*.exe
-	usr/etc
 	usr/share
 "
 libsynfig1_CONTENTS="

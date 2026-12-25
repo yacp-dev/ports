@@ -1,39 +1,45 @@
 cmigemo
 ------------------------------------------
-C/Migemo is a C interface of Ruby/Migemo, a Japanese incremental search tool
-by Romaji.
+C/Migemo is a C interface of Ruby/Migemo, a Japanese incremental search tool by
+Romaji.
 
 Runtime requirements:
-  cygwin-1.7.8-1
+  cygwin-3.6.12-1
+  libmigemo-devel-1.8.0-1bl1
+  libmigemo1-1.8.0-1bl1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
-  binutils-2.21-1
-  cygport-0.10.4-1
-  gcc4-core-4.5.2-1
-  make-3.81-2
-  nkf-2.1.1-1bl1
+  binutils-2.47-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
+  gcc-core-14.4.0-1
+  libiconv-1.19-2
+  ninja-1.13.2-1
+  perl-5.44.0-1
 
 Canonical website:
-  http://www.kaoriya.net/software/cmigemo
+  https://www.kaoriya.net/software/cmigemo/
 
 Canonical download:
-  http://cmigemo.googlecode.com/files/cmigemo-default-src-20110227.zip
+  https://github.com/koron/cmigemo/archive/refs/tags/v1.8.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  unpack cmigemo-20110227-X-src.tar.bz2
-    if you use setup to install this src package, it will be
-	 unpacked under /usr/src automatically
-  cd /usr/src
-  cygport ./cmigemo-20110227-X.cygport all
+  1. unpack cmigemo-1.8.0-X-src.tar.xz
+  2. if you use setup to install this src package,
+     it will be unpacked under /usr/src automatically
+        % cd /usr/src
+        % cygport ./cmigemo-1.8.0-X.cygport all
 
 This will create:
-  /usr/src/cmigemo-20110227-X-src.tar.bz2
-  /usr/src/cmigemo-20110227-X.tar.bz2
-  /usr/src/libmigemo1-20110227-X.tar.bz2
-  /usr/src/libmigemo-devel-20110227-X.tar.bz2
+  /usr/src/cmigemo-1.8.0-X-src.tar.xz
+  /usr/src/cmigemo-1.8.0-X.tar.xz
+  /usr/src/cmigemo-data-1.8.0-X.tar.xz
+  /usr/src/libmigemo1-1.8.0-X.tar.xz
+  /usr/src/libmigemo-devel-1.8.0-X.tar.xz
 
 -------------------------------------------
 
@@ -42,30 +48,44 @@ Files included in the binary package:
 (cmigemo)
   /usr/bin/cmigemo.exe
   /usr/share/doc/Cygwin/cmigemo.README
-  /usr/share/doc/cmigemo/README.txt
-  /usr/share/doc/migemo/README_j.txt
+  /usr/share/doc/cmigemo/COPYING.GPL-2.0
+  /usr/share/doc/cmigemo/LICENSE
+  /usr/share/doc/cmigemo/LICENSE.migemo-dict-zh
+  /usr/share/doc/cmigemo/README.md
+  /usr/share/doc/cmigemo/README_ja.txt
+
+(cmigemo-data)
+  /usr/share/cmigemo/cp932/han2zen.dat
+  /usr/share/cmigemo/cp932/hira2kata.dat
+  /usr/share/cmigemo/cp932/migemo-dict
+  /usr/share/cmigemo/cp932/roma2hira.dat
+  /usr/share/cmigemo/cp932/zen2han.dat
+  /usr/share/cmigemo/euc-jp/han2zen.dat
+  /usr/share/cmigemo/euc-jp/hira2kata.dat
+  /usr/share/cmigemo/euc-jp/migemo-dict
+  /usr/share/cmigemo/euc-jp/roma2hira.dat
+  /usr/share/cmigemo/euc-jp/zen2han.dat
+  /usr/share/cmigemo/utf-8/han2zen.dat
+  /usr/share/cmigemo/utf-8/hira2kata.dat
+  /usr/share/cmigemo/utf-8/migemo-dict
+  /usr/share/cmigemo/utf-8/migemo-dict-zh
+  /usr/share/cmigemo/utf-8/roma2hira.dat
+  /usr/share/cmigemo/utf-8/zen2han.dat
 
 (libmigemo1)
-  /usr/bin/cygmigemo1.dll
-  /usr/share/migemo/cp932/han2zen.dat
-  /usr/share/migemo/cp932/hira2kata.dat
-  /usr/share/migemo/cp932/migemo-dict
-  /usr/share/migemo/cp932/roma2hira.dat
-  /usr/share/migemo/cp932/zen2han.dat
-  /usr/share/migemo/euc-jp/han2zen.dat
-  /usr/share/migemo/euc-jp/hira2kata.dat
-  /usr/share/migemo/euc-jp/migemo-dict
-  /usr/share/migemo/euc-jp/roma2hira.dat
-  /usr/share/migemo/euc-jp/zen2han.dat
+  /usr/bin/cygmigemo-1.dll
 
 (libmigemo-devel)
   /usr/include/migemo.h
   /usr/lib/libmigemo.dll.a
+  /usr/lib/pkgconfig/migemo.pc
 
 ------------------
 
 Port Notes:
 
+----- version 1.8.0-1bl1 -----
+Version bump.
+
 ----- version 20110227-1bl1 -----
 Initial release for Cygwin-1.7 by fd0 <http://d.hatena.ne.jp/fd0>
-

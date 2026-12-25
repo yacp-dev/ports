@@ -1,0 +1,57 @@
+HOMEPAGE="https://www.kaoriya.net/software/${PN}/"
+SRC_URI="
+	https://github.com/koron/${PN}/archive/refs/tags/v${PV}.tar.gz
+	https://raw.githubusercontent.com/skk-dev/dict/0a164e6b990c5eb5b59eb7d8789f08865dc2f644/SKK-JISYO.L
+	https://raw.githubusercontent.com/spdx/license-list-data/v3.29.0/text/GPL-2.0-or-later.txt#/COPYING.GPL-2.0
+	https://raw.githubusercontent.com/weakish/migemo-dict-zh/ceae5e9d11ac8f458ae0b35c56e0e6d733c8b77f/LICENSE.txt#/LICENSE.migemo-dict-zh
+"
+
+CATEGORY="Text"
+SUMMARY="C interface of Ruby/Migemo Japanese incremental search tool"
+DESCRIPTION="C/Migemo is a C interface of Ruby/Migemo, a Japanese incremental
+search tool by Romaji."
+
+LICENSE="MIT AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND GPL-2.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libiconv
+	perl
+"
+
+inherit cmake
+
+DOCS="
+	COPYING.GPL-2.0
+	LICENSE
+	LICENSE.migemo-dict-zh
+	README.md
+	doc/README_ja.txt
+"
+
+PKG_NAMES="
+	cmigemo
+	cmigemo-data
+	libmigemo1
+	libmigemo-devel
+"
+cmigemo_CONTENTS="
+	usr/bin/*.exe
+	usr/share/doc
+"
+cmigemo_data_CONTENTS="
+	usr/share/cmigemo
+"
+libmigemo1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libmigemo_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+cmigemo_SUMMARY="${SUMMARY} (utilities)"
+cmigemo_data_SUMMARY="${SUMMARY} (data)"
+libmigemo1_SUMMARY="${SUMMARY} (runtime)"
+libmigemo_devel_SUMMARY="${SUMMARY} (development)"
+libmigemo1_REQUIRES="cmigemo-data"

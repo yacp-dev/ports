@@ -1,0 +1,69 @@
+HOMEPAGE="https://github.com/citiususc/veryfasttree"
+SRC_URI="https://github.com/citiususc/veryfasttree/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="Efficient phylogenetic tree inference for massive taxonomic datasets"
+DESCRIPTION="VeryFastTree infers approximately-maximum-likelihood phylogenetic
+trees from nucleotide or protein sequence alignments. It is a highly tuned
+implementation based on FastTree-2 that uses parallelization and vectorization
+to speed up the inference of huge alignments, keeping the same phases, methods,
+heuristics and command line arguments."
+
+LICENSE="GPL-3.0-only AND BSD-3-Clause AND MPL-2.0 AND MIT AND BSL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only AND BSD-3-Clause AND MPL-2.0 AND MIT AND BSL-1.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libbz2-devel
+	libxxhash-devel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DUSE_NATIVE:BOOL=OFF
+	-DUSE_SHARED:BOOL=ON
+"
+
+src_compile()
+{
+	# USE_SHARED drops the bundled libraries, but Cygwin has no robin-map and its
+	# Boost has no parallel_stable_sort
+	local lib
+	for lib in robin-map boost-align boost-core boost-sort; do
+		CXXFLAGS="${CXXFLAGS} -isystem ${S}/libs/${lib}/include"
+	done
+
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	cd ${B}
+	cygcmake
+	cygninja
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./VeryFastTree.exe --help
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	doman ${S}/man/VeryFastTree.1
+
+	# licenses of the bundled libraries compiled into the program
+	insinto /usr/share/doc/${PN}
+	newins ${S}/libs/bxzstr/LICENSE LICENSE.bxzstr
+	newins ${S}/libs/boost-sort/LICENSE_1_0.txt LICENSE.boost
+	newins ${S}/libs/robin-map/LICENSE LICENSE.robin-map
+	sed -n '/^\/\/ From LICENSE:/,/^$/p' ${S}/libs/CLI11/include/CLI11.hpp > ${T}/LICENSE.CLI11
+	doins ${T}/LICENSE.CLI11
+}
+
+DOCS="
+	LICENSE
+	README.md
+"

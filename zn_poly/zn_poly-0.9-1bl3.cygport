@@ -1,0 +1,50 @@
+inherit cmake
+
+HOMEPAGE="https://web.maths.unsw.edu.au/~davidharvey/code/${PN}/"
+SRC_URI="
+	https://web.maths.unsw.edu.au/~davidharvey/code/${PN}/releases/${P}.tar.gz
+	CMakeLists.txt
+"
+PATCH_URI="
+	https://sources.debian.org/data/main/libz/libzn-poly/0.9-3/debian/patches/fix_ulong_redefinition.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Library for polynomial arithmetic"
+DESCRIPTION="zn_poly is a C library for polynomial arithmetic in Z/nZ[x], where
+n is any modulus that fits into an unsigned long."
+
+LICENSE="(GPL-2.0-only OR GPL-3.0-only) AND LGPL-2.1-or-later AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: (GPL-2.0-only OR GPL-3.0-only) AND LGPL-2.1-or-later AND GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgmp-devel
+"
+
+DOCS="
+	gpl-*.txt
+"
+
+# Cygwin's mp_limb_t is unsigned long long while ulong is unsigned long;
+# both are 64-bit, but gcc 14 rejects the pointer mismatch by default.
+CFLAGS+=" -Wno-error=incompatible-pointer-types"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0.9
+	lib${PN}-devel
+"
+zn_poly_CONTENTS="
+	usr/share
+"
+libzn_poly0_9_CONTENTS="
+	usr/bin/cyg*-0.9.dll
+"
+libzn_poly_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+zn_poly_SUMMARY="${SUMMARY} (licensing & readmes)"
+libzn_poly0_9_SUMMARY="${SUMMARY} (runtime)"
+libzn_poly_devel_SUMMARY="${SUMMARY} (development)"

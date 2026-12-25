@@ -9,7 +9,10 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE.md"
 
-BUILD_REQUIRES="roundup"
+BUILD_REQUIRES="
+	roundup
+	util-linux
+"
 
 src_compile()
 {
@@ -19,7 +22,12 @@ src_compile()
 src_test()
 {
 	cd ${S}
-	roundup
+	# spark shows its help only when stdin is a terminal, so give the tests one;
+	# their output goes to a file, which keeps roundup's colors off
+	local status=0
+	script -qec "roundup >${T}/roundup.log 2>&1" /dev/null || status=$?
+	cat ${T}/roundup.log
+	return ${status}
 }
 
 DOCS="

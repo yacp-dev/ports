@@ -12,8 +12,8 @@ Runtime requirements:
   bash-5.2.21-1
   cygwin-3.6.12-1
   libgcc1-14.4.0-1
-  libwolfssl-devel-5.9.4-1bl2
-  libwolfssl46-5.9.4-1bl2
+  libwolfssl-devel-5.9.6-1bl1
+  libwolfssl47-5.9.6-1bl1
   pkg-config-3.0.11-1
 
 Build requirements:
@@ -30,22 +30,22 @@ Canonical website:
   https://www.wolfssl.com/
 
 Canonical download:
-  https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.4-stable.tar.gz
+  https://github.com/wolfSSL/wolfssl/archive/refs/tags/v5.9.6-stable.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack wolfssl-5.9.4-X-src.tar.xz
+  1. unpack wolfssl-5.9.6-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./wolfssl-5.9.4-X.cygport all
+        % cygport ./wolfssl-5.9.6-X.cygport all
 
 This will create:
-  /usr/src/wolfssl-5.9.4-X-src.tar.xz
-  /usr/src/wolfssl-5.9.4-X.tar.xz
-  /usr/src/libwolfssl46-5.9.4-X.tar.xz
-  /usr/src/libwolfssl-devel-5.9.4-X.tar.xz
+  /usr/src/wolfssl-5.9.6-X-src.tar.xz
+  /usr/src/wolfssl-5.9.6-X.tar.xz
+  /usr/src/libwolfssl47-5.9.6-X.tar.xz
+  /usr/src/libwolfssl-devel-5.9.6-X.tar.xz
 
 -------------------------------------------
 
@@ -59,6 +59,7 @@ Files included in the binary package:
   /usr/share/doc/wolfssl/CRA.md
   /usr/share/doc/wolfssl/ChangeLog.md
   /usr/share/doc/wolfssl/LICENSING
+  /usr/share/doc/wolfssl/OPENSSL_OPTION_MAPPING.md
   /usr/share/doc/wolfssl/QUIC.md
   /usr/share/doc/wolfssl/README
   /usr/share/doc/wolfssl/README.md
@@ -66,10 +67,9 @@ Files included in the binary package:
   /usr/share/doc/wolfssl/SBOM.md
   /usr/share/doc/wolfssl/dilithium-to-mldsa-migration.md
   /usr/share/doc/wolfssl/taoCert.txt
-  /usr/share/wolfssl/wnr-example.conf
 
-(libwolfssl46)
-  /usr/bin/cygwolfssl-46.dll
+(libwolfssl47)
+  /usr/bin/cygwolfssl-47.dll
 
 (libwolfssl-devel)
   /usr/bin/wolfssl-config
@@ -172,6 +172,7 @@ Files included in the binary package:
   /usr/include/wolfssl/wolfcrypt/eccsi.h
   /usr/include/wolfssl/wolfcrypt/ed25519.h
   /usr/include/wolfssl/wolfcrypt/ed448.h
+  /usr/include/wolfssl/wolfcrypt/entropy-timers.h
   /usr/include/wolfssl/wolfcrypt/error-crypt.h
   /usr/include/wolfssl/wolfcrypt/falcon.h
   /usr/include/wolfssl/wolfcrypt/fe_448.h
@@ -197,12 +198,28 @@ Files included in the binary package:
   /usr/include/wolfssl/wolfcrypt/pkcs12.h
   /usr/include/wolfssl/wolfcrypt/pkcs7.h
   /usr/include/wolfssl/wolfcrypt/poly1305.h
+  /usr/include/wolfssl/wolfcrypt/port/altera/altera_fcs.h
+  /usr/include/wolfssl/wolfcrypt/port/nordic/cracen_cryptocb.h
+  /usr/include/wolfssl/wolfcrypt/port/nordic/cracen_hw.h
+  /usr/include/wolfssl/wolfcrypt/port/nordic/cracen_regs.h
+  /usr/include/wolfssl/wolfcrypt/port/nordic/cracen_settings.h
+  /usr/include/wolfssl/wolfcrypt/port/nuvoton/nuvoton_cryptocb.h
+  /usr/include/wolfssl/wolfcrypt/port/nuvoton/nuvoton_key.h
+  /usr/include/wolfssl/wolfcrypt/port/nuvoton/nuvoton_settings.h
+  /usr/include/wolfssl/wolfcrypt/port/silabs/silabs_aes.h
+  /usr/include/wolfssl/wolfcrypt/port/silabs/silabs_cryptocb.h
+  /usr/include/wolfssl/wolfcrypt/port/silabs/silabs_ecc.h
+  /usr/include/wolfssl/wolfcrypt/port/silabs/silabs_hash.h
+  /usr/include/wolfssl/wolfcrypt/port/silabs/silabs_random.h
+  /usr/include/wolfssl/wolfcrypt/port/silabs/silabs_settings.h
+  /usr/include/wolfssl/wolfcrypt/port/silabs/silabs_shim.h
   /usr/include/wolfssl/wolfcrypt/puf.h
   /usr/include/wolfssl/wolfcrypt/pwdbased.h
   /usr/include/wolfssl/wolfcrypt/random.h
   /usr/include/wolfssl/wolfcrypt/rc2.h
   /usr/include/wolfssl/wolfcrypt/ripemd.h
   /usr/include/wolfssl/wolfcrypt/rng_bank.h
+  /usr/include/wolfssl/wolfcrypt/rng_noisesrc.h
   /usr/include/wolfssl/wolfcrypt/rsa.h
   /usr/include/wolfssl/wolfcrypt/sakke.h
   /usr/include/wolfssl/wolfcrypt/settings.h
@@ -225,6 +242,7 @@ Files included in the binary package:
   /usr/include/wolfssl/wolfcrypt/wc_encrypt.h
   /usr/include/wolfssl/wolfcrypt/wc_frodokem.h
   /usr/include/wolfssl/wolfcrypt/wc_frodokem_mat.h
+  /usr/include/wolfssl/wolfcrypt/wc_hqc.h
   /usr/include/wolfssl/wolfcrypt/wc_keystore.h
   /usr/include/wolfssl/wolfcrypt/wc_lms.h
   /usr/include/wolfssl/wolfcrypt/wc_mldsa.h
@@ -257,6 +275,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 5.9.6-1bl1 -----
+Version bump.
 
 ----- version 5.9.4-1bl2 -----
 Enable wolfCLU support

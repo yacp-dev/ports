@@ -22,6 +22,11 @@ src_patch_hook()
 	echo ${PV} > .VERSION
 }
 
+# GCC can't realign the stack for 32-byte AVX spills on x86_64 Windows
+# (GCC PR 54412), so vmovdqa to the stack can fault in the code HPCombi's
+# -mavx vectorizes; have the assembler emit unaligned moves instead.
+CXXFLAGS+=" -Wa,-muse-unaligned-vector-move"
+
 CYGCONF_ARGS="
 	--enable-fmt
 	--with-external-fmt

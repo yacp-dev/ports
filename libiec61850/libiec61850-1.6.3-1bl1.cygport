@@ -1,0 +1,46 @@
+HOMEPAGE="https://www.mz-automation.de/iec-61850-protocol-library/"
+SRC_URI="https://github.com/mz-automation/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Open-source library for the IEC 61850 protocols"
+DESCRIPTION="libIEC61850 is an open-source implementation of an IEC 61850
+client and server library implementing the protocols MMS, GOOSE, SV, and
+R-Session."
+
+LICENSE="GPL-3.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	mbedtls-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_EXAMPLES:BOOL=OFF
+	-DCONFIG_IEC61850_L2_GOOSE:BOOL=OFF
+	-DCONFIG_IEC61850_L2_SMV:BOOL=OFF
+	-DCONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB:BOOL=ON
+	-DCONFIG_EXTERNAL_MBEDTLS_INCLUDE_PATH:PATH=/usr/include
+	-DCONFIG_EXTERNAL_MBEDTLS_DYNLIB_PATH:PATH=/usr/lib
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}_${PV}
+	${PN}-devel
+"
+libiec61850_CONTENTS="
+	usr/share
+"
+libiec61850_1_6_3_CONTENTS="
+	usr/bin/cygiec61850-${PV}.dll
+"
+libiec61850_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libiec61850_SUMMARY="${SUMMARY} (licensing & readmes)"
+libiec61850_1_6_3_SUMMARY="${SUMMARY} (runtime)"
+libiec61850_devel_SUMMARY="${SUMMARY} (development)"

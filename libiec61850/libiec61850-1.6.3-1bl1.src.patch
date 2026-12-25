@@ -1,0 +1,230 @@
+--- origsrc/libiec61850-1.6.3/hal/CMakeLists.txt	2026-12-14 18:15:46.000000000 +0000
++++ src/libiec61850-1.6.3/hal/CMakeLists.txt	2026-12-25 20:27:39.670610800 +0000
+@@ -38,7 +38,6 @@ include_directories(
+ 
+ set (libhal_linux_SRCS
+  ${CMAKE_CURRENT_LIST_DIR}/socket/linux/socket_linux.c
+- ${CMAKE_CURRENT_LIST_DIR}/ethernet/linux/ethernet_linux.c
+  ${CMAKE_CURRENT_LIST_DIR}/thread/linux/thread_linux.c
+  ${CMAKE_CURRENT_LIST_DIR}/filesystem/linux/file_provider_linux.c
+  ${CMAKE_CURRENT_LIST_DIR}/time/unix/time.c
+@@ -46,6 +45,10 @@ set (libhal_linux_SRCS
+  ${CMAKE_CURRENT_LIST_DIR}/memory/lib_memory.c
+ )
+ 
++if(NOT CYGWIN)
++    list(APPEND libhal_linux_SRCS ${CMAKE_CURRENT_LIST_DIR}/ethernet/linux/ethernet_linux.c)
++endif()
++
+ set (libhal_windows_SRCS
+  ${CMAKE_CURRENT_LIST_DIR}/socket/win32/socket_win32.c
+  ${CMAKE_CURRENT_LIST_DIR}/thread/win32/thread_win32.c
+@@ -136,7 +139,9 @@ else()
+ file(GLOB tls_SRCS ${CMAKE_CURRENT_LIST_DIR}/../third_party/mbedtls/mbedtls-2.28/library/*.c)
+ endif(CONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB)
+ 
++if(NOT CONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB)
+ add_definitions(-DMBEDTLS_CONFIG_FILE="mbedtls_config.h")
++endif()
+ 
+ set (libhal_SRCS ${libhal_SRCS}
+   ${CMAKE_CURRENT_LIST_DIR}/tls/mbedtls/tls_mbedtls.c
+@@ -163,7 +168,9 @@ else()
+ file(GLOB tls_SRCS ${CMAKE_CURRENT_LIST_DIR}/../third_party/mbedtls/mbedtls-3.6.0/library/*.c)
+ endif(CONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB)
+ 
++if(NOT CONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB)
+ add_definitions(-DMBEDTLS_CONFIG_FILE="mbedtls_config.h")
++endif()
+ 
+ set (libhal_SRCS ${libhal_SRCS}
+   ${CMAKE_CURRENT_LIST_DIR}/tls/mbedtls3/tls_mbedtls.c
+@@ -181,14 +188,11 @@ if(WITH_OPENSSL)
+     list(APPEND libhal_SRCS ${CMAKE_CURRENT_LIST_DIR}/tls/openssl/tls_openssl.c)
+ endif()
+ 
+-add_library (hal STATIC ${libhal_SRCS})
+-
+ add_library (hal-shared STATIC ${libhal_SRCS})
+ 
+ target_compile_definitions(hal-shared PRIVATE EXPORT_FUNCTIONS_FOR_DLL)
+ 
+ if(WITH_OPENSSL)
+-    target_link_libraries(hal OpenSSL::SSL OpenSSL::Crypto)
+     target_link_libraries(hal-shared OpenSSL::SSL OpenSSL::Crypto)
+ endif()
+ 
+@@ -196,45 +200,10 @@ SET_TARGET_PROPERTIES(hal-shared PROPERT
+   COMPILE_FLAGS "-fPIC"
+ )
+ 
+-IF(UNIX)
+-    target_link_libraries (hal
+-        -lpthread
+-        -lrt
+-    )
+-ENDIF(UNIX)
+-
+ IF(CONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB)
+-  target_link_libraries(hal mbedcrypto mbedx509 mbedtls)
++  target_link_libraries(hal-shared mbedcrypto mbedx509 mbedtls)
+ ENDIF(CONFIG_USE_EXTERNAL_MBEDTLS_DYNLIB)
+ 
+-IF(MINGW)
+-  target_link_libraries(hal ws2_32 iphlpapi bcrypt)
+-  message("Building with MinGW")
+-ENDIF(MINGW)
+-
+ IF (MSVC)
+-  target_link_libraries(hal bcrypt)
+   target_link_libraries(hal-shared bcrypt)
+ ENDIF()
+-
+-iF(WITH_WPCAP)
+-target_link_libraries(hal
+-	${CMAKE_CURRENT_SOURCE_DIR}/../third_party/winpcap/Lib/wpcap.lib
+-	${CMAKE_CURRENT_SOURCE_DIR}/../third_party/winpcap/Lib/packet.lib
+-)
+-ENDIF(WITH_WPCAP)
+-
+-set(BINDIR "bin")
+-set(LIBDIR "lib")
+-if(UNIX)
+-    # GNUInstallDirs is required for Debian multiarch
+-    include(GNUInstallDirs)
+-    set(LIBDIR ${CMAKE_INSTALL_LIBDIR})
+-    set(BINDIR ${CMAKE_INSTALL_BINDIR})
+-endif()
+-
+-install (TARGETS hal hal-shared
+-	RUNTIME DESTINATION ${BINDIR} COMPONENT Applications
+-	ARCHIVE DESTINATION ${LIBDIR} COMPONENT Libraries
+-    LIBRARY DESTINATION ${LIBDIR} COMPONENT Libraries
+-)
+--- origsrc/libiec61850-1.6.3/hal/socket/linux/socket_linux.c	2026-12-14 18:15:46.000000000 +0000
++++ src/libiec61850-1.6.3/hal/socket/linux/socket_linux.c	2026-12-25 20:27:39.672620700 +0000
+@@ -11,7 +11,9 @@
+ #include <arpa/inet.h>
+ #include <errno.h>
+ #include <fcntl.h>
++#ifdef __linux__
+ #include <linux/version.h>
++#endif
+ #include <netdb.h>
+ #include <netinet/in.h>
+ #include <netinet/tcp.h> /* required for TCP keepalive */
+@@ -140,7 +142,7 @@ Handleset_waitReady(HandleSet self, unsi
+                 if (sock)
+                 {
+                     self->fds[i].fd = sock->fd;
+-                    self->fds[i].events = POLL_IN;
++                    self->fds[i].events = POLLIN;
+                 }
+             }
+         }
+@@ -307,6 +309,7 @@ TcpServerSocket_create(const char* addre
+         int optionReuseAddr = 1;
+         setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (char*)&optionReuseAddr, sizeof(int));
+ 
++#ifdef __linux__
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)
+         int tcpUserTimeout = 10000;
+         int result = setsockopt(fd, SOL_TCP, TCP_USER_TIMEOUT, &tcpUserTimeout, sizeof(tcpUserTimeout));
+@@ -319,6 +322,7 @@ TcpServerSocket_create(const char* addre
+ #else
+ #warning "TCP_USER_TIMEOUT not supported by linux kernel"
+ #endif
++#endif
+ 
+         if (bind(fd, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) >= 0)
+         {
+@@ -452,6 +456,7 @@ TcpSocket_create()
+             self->fd = sock;
+             self->connectTimeout = 5000;
+ 
++#ifdef __linux__
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)
+             int tcpUserTimeout = 10000;
+             int result = setsockopt(sock, SOL_TCP, TCP_USER_TIMEOUT, &tcpUserTimeout, sizeof(tcpUserTimeout));
+@@ -462,6 +467,7 @@ TcpSocket_create()
+                     printf("SOCKET: failed to set TCP_USER_TIMEOUT (errno=%i)\n", errno);
+             }
+ #endif
++#endif
+         }
+         else
+         {
+--- origsrc/libiec61850-1.6.3/src/CMakeLists.txt	2026-12-14 18:15:46.000000000 +0000
++++ src/libiec61850-1.6.3/src/CMakeLists.txt	2026-12-25 20:27:39.672620700 +0000
+@@ -352,48 +352,15 @@ GENERATE_EXPORT_HEADER(iec61850-shared
+ 			STATIC_DEFINE iec61850-shared_BUILT_AS_STATIC
+ )
+ 
+-add_library (iec61850 STATIC ${library_SRCS})
+-
+-target_link_libraries(iec61850
+-	hal
+-)
+-
+-IF(UNIX)
+-  IF (NOT APPLE)
+-    IF (CONFIG_SYSTEM_HAS_CLOCK_GETTIME)
+-        target_link_libraries (iec61850
+-            -lpthread
+-            -lm
+-            -lrt
+-        )
+-    ELSE ()
+-        target_link_libraries (iec61850
+-            -lpthread
+-            -lm
+-        )
+-    ENDIF (CONFIG_SYSTEM_HAS_CLOCK_GETTIME)
+-  ELSE()
+-        target_link_libraries (iec61850
+-            -lpthread
+-            -lm
+-        )
+-  ENDIF(NOT APPLE)
+-ENDIF(UNIX)
+ IF(MINGW)
+   target_link_libraries(iec61850-shared ws2_32 iphlpapi bcrypt)
+-  target_link_libraries(iec61850 ws2_32 iphlpapi)
+ ENDIF(MINGW)
+ 
+ iF(WITH_WPCAP)
+-target_link_libraries(iec61850
+-   ${CMAKE_CURRENT_SOURCE_DIR}/../third_party/winpcap/lib/wpcap.lib
+-   ${CMAKE_CURRENT_SOURCE_DIR}/../third_party/winpcap/lib/packet.lib
+-)
+ target_link_libraries(iec61850-shared
+    ${CMAKE_CURRENT_SOURCE_DIR}/../third_party/winpcap/lib/wpcap.lib
+    ${CMAKE_CURRENT_SOURCE_DIR}/../third_party/winpcap/lib/packet.lib
+ )
+-
+ ENDIF(WITH_WPCAP)
+ find_package(Doxygen)
+ if(DOXYGEN_FOUND)
+@@ -417,10 +384,10 @@ if(UNIX)
+         ${CMAKE_CURRENT_LIST_DIR}/libiec61850.pc.in
+         ${CMAKE_CURRENT_BINARY_DIR}/libiec61850.pc @ONLY
+     )
+-    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libiec61850.pc" DESTINATION "${CMAKE_INSTALL_PREFIX}/share/pkgconfig")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libiec61850.pc" DESTINATION "${LIBDIR}/pkgconfig")
+ endif()
+ 
+-install (TARGETS iec61850 iec61850-shared
++install (TARGETS iec61850-shared
+ 	RUNTIME DESTINATION ${BINDIR} COMPONENT Applications
+ 	ARCHIVE DESTINATION ${LIBDIR} COMPONENT Libraries
+     LIBRARY DESTINATION ${LIBDIR} COMPONENT Libraries
+--- origsrc/libiec61850-1.6.3/src/mms/iso_mms/asn1c/GeneralizedTime.c	2026-12-14 18:15:46.000000000 +0000
++++ src/libiec61850-1.6.3/src/mms/iso_mms/asn1c/GeneralizedTime.c	2026-12-25 20:27:39.674628600 +0000
+@@ -127,7 +127,6 @@ static long GMTOFF(struct tm a){
+ 	local_time = mktime(lt);
+ 	return (gmt_time - local_time);
+ }
+-#define	_EMULATE_TIMEGM
+ 
+ #endif	/* __CYGWIN__ */
+ 

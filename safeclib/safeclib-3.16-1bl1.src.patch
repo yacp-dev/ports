@@ -1,0 +1,107 @@
+--- origsrc/safeclib-3.16/src/Makefile.am	2026-10-18 10:31:03.000000000 +0000
++++ src/safeclib-3.16/src/Makefile.am	2026-12-25 04:05:32.919067100 +0000
+@@ -386,6 +386,8 @@ libsafecu8_la_SOURCES = $(EXT_U8_FILES)
+ if ENABLE_EXTS
+ libsafecu8_la_SOURCES += extwchar/towctrans.c
+ endif
++libsafecu8_la_LIBADD = libsafec.la
++libsafecu8_la_LDFLAGS = -no-undefined $(LDFLAGS) $(AM_LDFLAGS)
+ endif
+ 
+ libsafec_la_LIBADD = \
+--- origsrc/safeclib-3.16/tests/test_gmtime_s.c	2026-10-18 10:31:03.000000000 +0000
++++ src/safeclib-3.16/tests/test_gmtime_s.c	2026-12-25 04:05:32.921091700 +0000
+@@ -41,6 +41,11 @@ int test_gmtime_s(void) {
+ 
+     timer = 0;
+     tmptr = gmtime_s(&timer, &tm);
++#ifdef __CYGWIN__
++    /* a successful call leaves ENOENT from the time zone lookup */
++    if (errno == ENOENT)
++        errno = 0;
++#endif
+     ERRNO(0);
+     PTRNN(tmptr);
+ #ifdef BSD_OR_DARWIN_LIKE
+--- origsrc/safeclib-3.16/tests/test_localtime_s.c	2026-10-18 10:31:03.000000000 +0000
++++ src/safeclib-3.16/tests/test_localtime_s.c	2026-12-25 04:05:32.921091700 +0000
+@@ -43,6 +43,11 @@ int test_localtime_s(void) {
+ #ifndef BSD_OR_DARWIN_LIKE
+     timer = 12; /* This is timezone sensitive, may lead to <0 if 0 */
+     tmptr = localtime_s(&timer, &tm);
++#ifdef __CYGWIN__
++    /* a successful call leaves ENOENT from the time zone lookup */
++    if (errno == ENOENT)
++        errno = 0;
++#endif
+     ERRNO(0);
+     PTRNN(tmptr);
+     /* leak needs to be supressed, darwin valgrind bug */
+--- origsrc/safeclib-3.16/tests/test_strcpy_s.c	2026-10-18 10:31:03.000000000 +0000
++++ src/safeclib-3.16/tests/test_strcpy_s.c	2026-12-25 04:05:32.921091700 +0000
+@@ -22,6 +22,14 @@ EXTERN errno_t strcpy_s(char *restrict d
+ #endif
+ #include "test_msvcrt.h"
+ 
++#ifdef __CYGWIN__
++/* &ignore_handler_s here is the import thunk, but the DLL hands out the
++   function itself, so compare with the imported address. */
++extern void *__imp_ignore_handler_s;
++#undef sl_default_handler
++#define sl_default_handler ((constraint_handler_t)__imp_ignore_handler_s)
++#endif
++
+ #define MAX (128)
+ #define LEN (128)
+ 
+--- origsrc/safeclib-3.16/tests/test_swprintf_s.c	2026-10-18 10:31:03.000000000 +0000
++++ src/safeclib-3.16/tests/test_swprintf_s.c	2026-12-25 04:05:32.923111200 +0000
+@@ -296,12 +296,22 @@ int main(void) {
+             errno = 0;
+             rc = swprintf_s(str1, LEN, L"%s", "\xff\xfe");
+             ERR(-1);
++#ifdef __CYGWIN__
++            /* newlib reports an encoding error as EOVERFLOW */
++            ERRNO(EOVERFLOW);
++#else
+             ERRNO(EILSEQ);
++#endif
+ 
+             errno = 0;
+             rc = swprintf_s(big, 600, L"%s", "\xff\xfe");
+             ERR(-1);
++#ifdef __CYGWIN__
++            /* newlib reports an encoding error as EOVERFLOW */
++            ERRNO(EOVERFLOW);
++#else
+             ERRNO(EILSEQ);
++#endif
+ 
+             /* dmax 1 cannot tell an encoding error from truncation */
+             rc = swprintf_s(str1, 1, L"%s", "\xff\xfe");
+--- origsrc/safeclib-3.16/tests/test_vswprintf_s.c	2026-10-18 10:31:03.000000000 +0000
++++ src/safeclib-3.16/tests/test_vswprintf_s.c	2026-12-25 04:05:32.923111200 +0000
+@@ -386,13 +386,23 @@ int test_vswprintf_s(void) {
+             errno = 0;
+             rc = vtwprintf_s(str1, LEN, BOS(str1), L"%s", "\xff\xfe");
+             ERR(-1);
++#ifdef __CYGWIN__
++            /* newlib reports an encoding error as EOVERFLOW */
++            ERRNO(EOVERFLOW);
++#else
+             ERRNO(EILSEQ);
++#endif
+             WEXPNULL(str1);
+ 
+             errno = 0;
+             rc = vtwprintf_s(big, 600, BOS(big), L"%s", "\xff\xfe");
+             ERR(-1);
++#ifdef __CYGWIN__
++            /* newlib reports an encoding error as EOVERFLOW */
++            ERRNO(EOVERFLOW);
++#else
+             ERRNO(EILSEQ);
++#endif
+             WEXPNULL(big);
+         }
+         setlocale(LC_CTYPE, saved[0] ? saved : "C");

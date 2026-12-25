@@ -1,0 +1,73 @@
+--- origsrc/cp2k-2026.2/CMakeLists.txt	2026-07-15 09:09:40.097601000 +0000
++++ src/cp2k-2026.2/CMakeLists.txt	2026-12-25 14:00:21.192945800 +0000
+@@ -687,7 +687,16 @@ if(CP2K_USE_ELPA)
+ endif()
+ 
+ if(CP2K_USE_LIBXC)
+-  find_package(Libxc 7 REQUIRED)
++  find_package(Libxc 7 CONFIG QUIET)
++  if(NOT Libxc_FOUND)
++    # libxc built with autotools ships only pkg-config files. pkg-config drops
++    # -I/usr/include, but gfortran needs it to find the .mod files.
++    pkg_check_modules(Libxc REQUIRED IMPORTED_TARGET GLOBAL "libxcf03>=7" "libxc>=7")
++    pkg_get_variable(Libxc_MODULE_DIR libxcf03 includedir)
++    target_include_directories(PkgConfig::Libxc
++                               INTERFACE "${Libxc_MODULE_DIR}")
++    add_library(Libxc::xcf03 ALIAS PkgConfig::Libxc)
++  endif()
+ endif()
+ 
+ if(CP2K_USE_GAUXC)
+--- origsrc/cp2k-2026.2/cmake/cp2kConfig.cmake.in	2026-07-13 14:41:47.815335500 +0000
++++ src/cp2k-2026.2/cmake/cp2kConfig.cmake.in	2026-12-25 14:00:21.190920100 +0000
+@@ -79,7 +79,17 @@ if(NOT TARGET cp2k::cp2k)
+ 
+   set(CP2K_USE_LIBXC @CP2K_USE_LIBXC@)
+   if(CP2K_USE_LIBXC)
+-    find_dependency(Libxc 7 REQUIRED CONFIG)
++    find_package(Libxc 7 CONFIG QUIET)
++    if(NOT Libxc_FOUND AND NOT TARGET Libxc::xcf03)
++      find_dependency(PkgConfig)
++      pkg_check_modules(Libxc REQUIRED IMPORTED_TARGET "libxcf03>=7" "libxc>=7")
++      pkg_get_variable(Libxc_MODULE_DIR libxcf03 includedir)
++      add_library(Libxc::xcf03 INTERFACE IMPORTED)
++      set_target_properties(
++        Libxc::xcf03
++        PROPERTIES INTERFACE_LINK_LIBRARIES PkgConfig::Libxc
++                   INTERFACE_INCLUDE_DIRECTORIES "${Libxc_MODULE_DIR}")
++    endif()
+   endif()
+ 
+   set(CP2K_USE_GAUXC @CP2K_USE_GAUXC@)
+--- origsrc/cp2k-2026.2/cmake/libcp2k.pc.in	2026-04-09 14:20:02.826470400 +0000
++++ src/cp2k-2026.2/cmake/libcp2k.pc.in	2026-12-25 14:00:21.190920100 +0000
+@@ -1,11 +1,11 @@
+-prefix="@CMAKE_INSTALL_PREFIX@"
+-exec_prefix="${prefix}"
+-libdir="${prefix}/@CMAKE_INSTALL_LIBDIR@"
+-includedir="${prefix}/@CMAKE_INSTALL_INCLUDEDIR@"
++prefix=@CMAKE_INSTALL_PREFIX@
++exec_prefix=${prefix}
++libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
++includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+ 
+ Name: @PROJECT_NAME@
+ Description: @CMAKE_PROJECT_DESCRIPTION@
+ URL: @CMAKE_PROJECT_HOMEPAGE_URL@
+ Version: @PROJECT_VERSION@
+-Cflags: -I"${includedir}/cp2k" -I"${includedir}/cp2k/@CMAKE_Fortran_COMPILER_ID@-@CMAKE_Fortran_COMPILER_VERSION@"
+-Libs: -L"${libdir}" -lcp2k
++Cflags: -I${includedir}/cp2k
++Libs: -L${libdir} -lcp2k
+--- origsrc/cp2k-2026.2/src/CMakeLists.txt	2026-07-13 14:41:47.834336500 +0000
++++ src/cp2k-2026.2/src/CMakeLists.txt	2026-12-25 14:00:21.192945800 +0000
+@@ -1725,7 +1725,8 @@ set_target_properties(
+   PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES "CXX"
+              Fortran_MODULE_DIRECTORY mod_files
+              POSITION_INDEPENDENT_CODE ON
+-             VERSION ${cp2k_VERSION})
++             VERSION ${cp2k_VERSION}
++             SOVERSION ${cp2k_VERSION})
+ 
+ if(CP2K_USE_ACCEL MATCHES "CUDA")
+   set_property(TARGET cp2k PROPERTY CUDA_ARCHITECTURES

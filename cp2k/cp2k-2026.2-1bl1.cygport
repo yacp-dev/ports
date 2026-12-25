@@ -1,0 +1,91 @@
+HOMEPAGE="https://github.com/${PN}/${PN}"
+SRC_URI="https://github.com/${PN}/${PN}/releases/download/v${PV}/${P}.tar.bz2"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/cp2k/raw/f83a34676e2d6bf2256844f6243442cb3f08a9ae/f/drop-native.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Quantum chemistry and solid state physics software package"
+DESCRIPTION="CP2K is a quantum chemistry and solid state physics software
+package that can perform atomistic simulations of solid state, liquid,
+molecular, periodic, material, crystal, and biological systems. CP2K provides a
+general framework for different modeling methods such as DFT using the mixed
+Gaussian and plane waves approaches GPW and GAPW. Supported theory levels
+include DFT, MP2, RPA, GW, tight-binding (xTB, DFTB), semi-empirical methods
+(AM1, PM3, PM6, RM1, MNDO, ...), and classical force fields (AMBER, CHARMM,
+...). CP2K can do simulations of molecular dynamics, metadynamics, Monte Carlo,
+Ehrenfest dynamics, vibrational analysis, core level spectroscopy, energy
+minimization, and transition state optimization using NEB or dimer method."
+
+LICENSE="GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	libdbcsr-devel
+	libfftw3-devel
+	liblapack-devel
+	libspglib_f08-devel
+	libsymspg-devel
+	libxc-devel
+	libxcf03-devel
+	python3
+"
+
+# libcp2k-devel is about 290 MiB (the Fortran .mod files), over GitHub's
+# 100 MiB file limit, so nothing is published to dist
+YACP_NO_REDISTRIBUTE=1
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCP2K_USE_FFTW3:BOOL=ON
+	-DCP2K_USE_LIBXC:BOOL=ON
+	-DCP2K_USE_MPI:BOOL=OFF
+	-DCP2K_USE_SPGLIB:BOOL=ON
+	-DCMAKE_INSTALL_Fortran_MODULES:PATH=/usr/include/${PN}
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./bin/cp2k.ssmp.exe --version
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	insinto /usr/share/doc/${PN}
+	newins ${S}/src/grid/LICENSE LICENSE.BSD-3-Clause
+	newins ${S}/src/grpp/LICENSE LICENSE.MIT
+}
+
+PKG_NAMES="
+	cp2k
+	libcp2k2026.2
+	libcp2k-devel
+"
+cp2k_CONTENTS="
+	usr/bin/*.exe
+	usr/bin/cp2k.sopt
+	usr/share
+"
+libcp2k2026_2_CONTENTS="
+	usr/bin/cyg*-2026.2.dll
+"
+libcp2k_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+cp2k_SUMMARY="${SUMMARY} (utilities)"
+libcp2k2026_2_SUMMARY="${SUMMARY} (runtime)"
+libcp2k_devel_SUMMARY="${SUMMARY} (development)"
+libcp2k_devel_REQUIRES="
+	libdbcsr-devel
+	libfftw3-devel
+	liblapack-devel
+	libspglib_f08-devel
+	libxcf03-devel
+"

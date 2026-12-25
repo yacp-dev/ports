@@ -1,5 +1,6 @@
-HOMEPAGE="https://github.com/LiamBindle/${PN}"
-SRC_URI="https://github.com/LiamBindle/${PN}/archive/refs/tags/v${PV}.tar.gz"
+HOMEPAGE="https://github.com/LiamBindle/MQTT-C"
+SRC_URI="https://github.com/LiamBindle/MQTT-C/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="MQTT-C-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Portable MQTT C client"
@@ -18,14 +19,14 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libcmocka-devel libssl-devel mbedtls-devel"
+BUILD_REQUIRES="
+	libcmocka-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DMQTT_C_INSTALL_EXAMPLES:BOOL=ON
-	-DMQTT_C_MbedTLS_SUPPORT:BOOL=ON
-	-DMQTT_C_OpenSSL_SUPPORT:BOOL=ON
 	-DMQTT_C_TESTS:BOOL=ON
 	-DSOVERSION:STRING=${PV[1]}
 "
@@ -36,13 +37,22 @@ src_test()
 	./tests.exe
 }
 
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	verbose mkdir -p ${D}/usr/libexec/mqttc
+	verbose mv ${D}/usr/bin/*.exe ${D}/usr/libexec/mqttc/
+}
+
 PKG_NAMES="
-	MQTT-C
+	mqttc
 	libmqttc1
 	libmqttc-devel
 "
-MQTT_C_CONTENTS="
-	usr/bin/*.exe
+mqttc_CONTENTS="
+	usr/libexec/mqttc
 	usr/share
 "
 libmqttc1_CONTENTS="
@@ -52,6 +62,6 @@ libmqttc_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
-MQTT_C_SUMMARY="${SUMMARY} (utilities)"
+mqttc_SUMMARY="${SUMMARY} (utilities)"
 libmqttc1_SUMMARY="${SUMMARY} (runtime)"
 libmqttc_devel_SUMMARY="${SUMMARY} (development)"

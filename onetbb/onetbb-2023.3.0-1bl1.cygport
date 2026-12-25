@@ -14,8 +14,8 @@ DESCRIPTION="oneAPI Threading Building Blocks (oneTBB) lets you easily write
 parallel C++ programs that take full advantage of multicore performance, that
 are portable, composable and have future-proof scalability."
 
-LICENSE="Apache-2.0"
-LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE="Apache-2.0 AND Apache-2.0 WITH LLVM-exception"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND Apache-2.0 WITH LLVM-exception"
 LICENSE_URI="LICENSE.txt"
 
 BUILD_REQUIRES="
@@ -36,6 +36,9 @@ CYGCMAKE_ARGS="
 src_install() {
 	cd ${B}
 	ninja_install
+
+	cd ${S}
+	newdoc thread_composability_manager/licensing/LICENSE.txt LICENSE.TCM
 
 	verbose rm -rf ${D}/usr/share/doc/TBB
 }

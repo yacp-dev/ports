@@ -1,0 +1,72 @@
+HOMEPAGE="https://www.regressive.org/snobol4/"
+SRC_URI="https://ftp.regressive.org/snobol4/${P}.tar.gz"
+
+CATEGORY="Devel"
+SUMMARY="StriNg Oriented and symBOlic Language"
+DESCRIPTION="SNOBOL4 (StriNg Oriented and symBOlic Language) is a language for
+text processing, pattern matching, and much more, first designed and implemented
+at Bell Telephone Laboratories, Inc. (BTL) in the 1970's."
+
+LICENSE="BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND ISC AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND ISC AND MIT"
+LICENSE_URI="COPYRIGHT"
+
+BUILD_REQUIRES="
+	libbz2-devel
+	libffi-devel
+	liblzma-devel
+	libreadline-devel
+	libsqlite3-devel
+	libssl-devel
+	m4
+	tcl-devel
+	zlib-devel
+"
+
+# test and install the modules with the interpreter under its installed name,
+# which is the name they import its symbols from
+runmake()
+{
+	echo "RUNMAKE=SNOBOL4='../../snobol4-${PV} -N -I../.. -I../../snolib' \$(MAKE)"
+}
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	# libsnobol4.a would otherwise name xsnobol4.exe, and a module would load
+	# that as a second interpreter instead of using the running one
+	printf 'NAME "snobol4-%s.exe"\n' ${PV} > snobol4.def
+	# configure adds -Werror to CFLAGS for its probes, which -Wall would fail;
+	# -Werror=format-security still needs -Wformat
+	CFLAGS="${CFLAGS//-Wall/-Wformat}" ./configure --prefix=/usr --mandir=/usr/share/man \
+		--add-snobol4-ldflags=${B}/snobol4.def
+	cygmake -j1 xsnobol4
+	verbose cp xsnobol4.exe snobol4-${PV}.exe
+	cygmake -j1 "$(runmake)"
+}
+
+src_test()
+{
+	cd ${B}
+	verbose rm -f tested
+	cygmake -j1 "$(runmake)" -f Makefile2 tested 2>&1 | tee test.log
+	# make ignores a failing module test
+	[ ${PIPESTATUS[0]} -eq 0 ] && ! grep ' test failed\.' test.log
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall -j1 INSTALL_BIN_FLAGS= "$(runmake)"
+	verbose rm -f ${D}/usr/lib/snobol4/${PV}/{CHANGES,README}
+	verbose mkdir -p ${D}/usr/share/doc/${PN}
+	verbose mv ${D}/usr/share/doc/${P} ${D}/usr/share/doc/${PN}/html
+}
+
+DOCS="
+	History
+	doc/*.txt
+	syntax.tbl
+	TODO.soon
+"

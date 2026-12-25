@@ -4,12 +4,12 @@ SRC_DIR="oneDNN-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Deep Neural Network Library"
-DESCRIPTION="oneAPI Deep Neural Network Library (oneDNN) is an open-source cross-platform
-performance library of basic building blocks for deep learning applications.
-The library is optimized for Intel Architecture Processors, Intel Processor
-Graphics and Xe architecture-based Graphics. Support for other architectures
-such as Arm* 64-bit Architecture (AArch64) and OpenPOWER* Power ISA (PPC64)
-is experimental."
+DESCRIPTION="oneAPI Deep Neural Network Library (oneDNN) is an open-source
+cross-platform performance library of basic building blocks for deep learning
+applications. The library is optimized for Intel Architecture Processors, Intel
+Processor Graphics and Xe architecture-based Graphics. Support for other
+architectures such as Arm* 64-bit Architecture (AArch64) and OpenPOWER* Power
+ISA (PPC64) is experimental."
 
 LICENSE="Apache-2.0 AND (BSD-3-Clause OR GPL-2.0-only)"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND (BSD-3-Clause OR GPL-2.0-only)"
@@ -36,7 +36,8 @@ src_install()
 	cd ${B}
 	ninja_install
 
-	rm -rf ${D}/usr/share/doc/dnnl
+	sed -i "s/^Version:.*/Version: ${PV}/" ${D}/usr/lib/pkgconfig/onednn.pc
+	verbose rm -rf ${D}/usr/share/doc/dnnl
 }
 
 DOCS="

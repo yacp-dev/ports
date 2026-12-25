@@ -1,0 +1,31 @@
+HOMEPAGE="https://gwsocket.io/"
+SRC_URI="https://tar.gwsocket.io/${P}.tar.gz"
+
+CATEGORY="Net"
+SUMMARY="Fast, standalone, language-agnostic WebSocket server RFC6455 compliant"
+DESCRIPTION="gwsocket is a simple, standalone, language-agnostic, RFC6455
+compliant WebSocket Server, written in C. It sits between your application and
+the client's browser, giving fast bidirectional communication between these two
+with ease and flexibility."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libssl-devel
+"
+
+CYGCONF_ARGS="
+	--with-openssl
+"
+
+src_test()
+{
+	local status=0
+	cd ${B}
+	./${PN}.exe --help > "${T}/help.out" || status=$?
+	# --help exits with EXIT_FAILURE (1) upstream
+	test "${status}" -eq 1
+	grep -q "^Usage: gwsocket" "${T}/help.out"
+}

@@ -1,0 +1,22 @@
+--- origsrc/streamvbyte-3.3.2/CMakeLists.txt	2026-12-23 19:06:01.000000000 +0000
++++ src/streamvbyte-3.3.2/CMakeLists.txt	2026-12-25 04:12:05.882698700 +0000
+@@ -205,3 +205,19 @@ if(STREAMVBYTE_ENABLE_TESTS)
+     add_test(NAME unit COMMAND unit)
+     add_custom_target(check COMMAND ctest --output-on-failure DEPENDS unit)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/streamvbyte.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: streamvbyte
++Description: Fast integer compression in C using the StreamVByte codec
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lstreamvbyte
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/streamvbyte.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

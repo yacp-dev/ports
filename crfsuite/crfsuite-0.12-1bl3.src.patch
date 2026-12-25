@@ -1,0 +1,86 @@
+--- origsrc/crfsuite-0.12/Makefile.am	2011-08-11 03:02:41.000000000 +0000
++++ src/crfsuite-0.12/Makefile.am	2026-12-25 10:57:48.192859000 +0000
+@@ -5,6 +5,9 @@ SUBDIRS = include lib/cqdb lib/crf front
+ docdir = $(prefix)/share/doc/@PACKAGE@
+ doc_DATA = README INSTALL COPYING AUTHORS ChangeLog
+ 
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = crfsuite.pc
++
+ EXTRA_DIST = \
+ 	crfsuite.sln \
+ 	autogen.sh \
+--- origsrc/crfsuite-0.12/configure.in	2011-08-11 03:02:41.000000000 +0000
++++ src/crfsuite-0.12/configure.in	2026-12-25 10:57:48.190850300 +0000
+@@ -30,7 +30,6 @@ dnl ------------------------------------
+ AM_INIT_AUTOMAKE(crfsuite, 0.12)
+ AC_CONFIG_HEADERS(config.h)
+ AM_MAINTAINER_MODE
+-AM_C_PROTOTYPES
+ 
+ 
+ dnl ------------------------------------------------------------------
+@@ -126,12 +125,7 @@ AC_CHECK_FUNCS(strdup strerror strtol st
+ dnl Check for math library
+ AC_CHECK_LIB(m, rand)
+ 
+-AC_ARG_WITH(
+-	liblbfgs,
+-	[AS_HELP_STRING([--with-liblbfgs=DIR],[liblbfgs directory])],
+-	[INCLUDES="${INCLUDES} -I${withval}/include"; LDFLAGS="${LDFLAGS} -L${withval}/lib"]
+-)
+-AC_CHECK_LIB(lbfgs, lbfgs)
++PKG_CHECK_MODULES([LIBLBFGS], [liblbfgs])
+ 
+ dnl ------------------------------------------------------------------
+ dnl Export variables
+@@ -145,5 +139,5 @@ AC_SUBST(libdir)
+ dnl ------------------------------------------------------------------
+ dnl Output the configure results.
+ dnl ------------------------------------------------------------------
+-AC_CONFIG_FILES(Makefile genbinary.sh include/Makefile lib/cqdb/Makefile lib/crf/Makefile frontend/Makefile swig/Makefile)
++AC_CONFIG_FILES(Makefile crfsuite.pc genbinary.sh include/Makefile lib/cqdb/Makefile lib/crf/Makefile frontend/Makefile swig/Makefile)
+ AC_OUTPUT
+--- origsrc/crfsuite-0.12/crfsuite.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/crfsuite-0.12/crfsuite.pc.in	2026-12-25 10:57:48.190850300 +0000
+@@ -0,0 +1,11 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: crfsuite
++Description: Fast implementation of Conditional Random Fields
++Version: @VERSION@
++Requires.private: liblbfgs
++Libs: -L${libdir} -lcrfsuite
++Cflags: -I${includedir}
+--- origsrc/crfsuite-0.12/lib/cqdb/Makefile.am	2011-08-11 03:02:41.000000000 +0000
++++ src/crfsuite-0.12/lib/cqdb/Makefile.am	2026-12-25 10:57:48.190850300 +0000
+@@ -15,7 +15,7 @@ libcqdb_la_LDFLAGS = \
+ 	-no-undefined \
+ 	-release @VERSION@
+ 
+-libcqdb_la_CFLAGS = -I./include
++libcqdb_la_CFLAGS = -I$(srcdir)/include
+ 
+ AM_CFLAGS = @CFLAGS@
+ INCLUDES = @INCLUDES@
+--- origsrc/crfsuite-0.12/lib/crf/Makefile.am	2011-08-11 03:02:41.000000000 +0000
++++ src/crfsuite-0.12/lib/crf/Makefile.am	2026-12-25 10:57:48.192859000 +0000
+@@ -33,13 +33,13 @@ libcrfsuite_la_SOURCES = \
+ 	src/crfsuite_train.c \
+ 	src/crfsuite.c
+ 
+-libcrfsuite_la_CFLAGS = -I$(top_builddir)/lib/cqdb/include
++libcrfsuite_la_CFLAGS = -I$(top_srcdir)/lib/cqdb/include
+ 
+ libcrfsuite_la_LDFLAGS = \
+ 	-no-undefined \
+ 	-release @VERSION@
+ 
+-libcrfsuite_la_LIBADD = \
++libcrfsuite_la_LIBADD = $(LIBLBFGS_LIBS) \
+ 	$(top_builddir)/lib/cqdb/libcqdb.la
+ 
+ AM_CFLAGS = @CFLAGS@

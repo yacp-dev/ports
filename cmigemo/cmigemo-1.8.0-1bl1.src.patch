@@ -1,0 +1,102 @@
+--- origsrc/cmigemo-1.8.0/dict/CMakeLists.txt	2026-08-29 06:32:21.000000000 +0000
++++ src/cmigemo-1.8.0/dict/CMakeLists.txt	2026-12-25 11:33:29.706218600 +0000
+@@ -1,13 +1,10 @@
+ find_package(Perl REQUIRED)
+ 
+ #------------------------------------------------------------------------------
+-# Detect required commands: curl, iconv, gzip
+-find_program(CURL_EXECUTABLE curl REQUIRED)
++# Detect required commands: iconv
+ find_program(ICONV_EXECUTABLE iconv REQUIRED)
+-find_program(GZIP_EXECUTABLE gzip REQUIRED)
+ 
+ #------------------------------------------------------------------------------
+-set(SKKDICT_BASEURL "https://skk-dev.github.io/dict")
+ set(SKKDICT_FILE "SKK-JISYO.L")
+ set(SKKDICT_UTF8_FILE "SKK-JISYO.L.utf-8")
+ set(DICT_FILE "migemo-dict")
+@@ -21,18 +18,18 @@ set_property(
+   DIRECTORY
+   APPEND
+   PROPERTY
+-    ADDITIONAL_CLEAN_FILES "${SKKDICT_PATH}.gz" "${SKKDICT_PATH}"
++    ADDITIONAL_CLEAN_FILES "${SKKDICT_PATH}"
+     "${SKKDICT_UTF8_PATH}" "${BASE_DICT_PATH}")
+ 
+ #------------------------------------------------------------------------------
+ 
+-# Download SKK-JISYO.L
++# Take SKK-JISYO.L from the source directory
+ add_custom_command(
+   OUTPUT ${SKKDICT_PATH}
+-  COMMAND ${CURL_EXECUTABLE} -fsSLO "${SKKDICT_BASEURL}/${SKKDICT_FILE}.gz"
+-  COMMAND ${GZIP_EXECUTABLE} -d "${SKKDICT_FILE}.gz"
+-  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+-  COMMENT "Downloading and extracting ${SKKDICT_FILE}")
++  COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_SOURCE_DIR}/${SKKDICT_FILE}
++          ${SKKDICT_PATH}
++  DEPENDS ${PROJECT_SOURCE_DIR}/${SKKDICT_FILE}
++  COMMENT "Copying ${SKKDICT_FILE}")
+ 
+ # Convert SKK-JISYO.L (EUC-JP) to SKK-JISYO.L.utf-8 (UTF-8)
+ add_custom_command(
+--- origsrc/cmigemo-1.8.0/dict/optimize-dict.pl	2026-08-29 06:32:21.000000000 +0000
++++ src/cmigemo-1.8.0/dict/optimize-dict.pl	2026-12-25 11:33:29.707010700 +0000
+@@ -13,6 +13,7 @@ binmode STDIN,  ':utf8';
+ 
+ my %migemo;
+ my @migemo;
++my @header;
+ 
+ # Extract the midpoint from a sorted array using DFS and rearrange the
+ # elements.
+@@ -40,7 +41,11 @@ sub balance_array {
+ while (<>)
+ {
+     chomp;
+-    next if /^;/;
++    if (/^;/) {
++        # Keep the copyright and license notice at the top of SKK-JISYO.
++        push @header, $_ unless @migemo or /-\*-|okuri-ari entries/;
++        next;
++    }
+     my ($label, @word) = split /\t/;
+     $label = lc($label); # Key must be lower case
+     push @migemo, $label;
+@@ -50,6 +55,10 @@ while (<>)
+ @migemo = balance_array(sort {$a cmp $b} @migemo);
+ 
+ # Write migemo-dict file.
++if (@header) {
++    print ";; Converted from SKK-JISYO.L into migemo-dict for C/Migemo.\n";
++    print "$_\n" for @header;
++}
+ my $i;
+ for ($i = 0; $i < @migemo; ++$i)
+ {
+--- origsrc/cmigemo-1.8.0/src/CMakeLists.txt	2026-08-29 06:32:21.000000000 +0000
++++ src/cmigemo-1.8.0/src/CMakeLists.txt	2026-12-25 11:33:29.708228700 +0000
+@@ -74,3 +74,23 @@ install(
+   FILES ${CMAKE_CURRENT_BINARY_DIR}/include/migemo.h
+   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+   COMPONENT core)
++
++#------------------------------------------------------------------------------
++
++file(
++  WRITE "${CMAKE_CURRENT_BINARY_DIR}/migemo.pc"
++  "prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: migemo
++Description: ${PROJECT_DESCRIPTION}
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lmigemo
++Cflags: -I\${includedir}
++")
++install(
++  FILES "${CMAKE_CURRENT_BINARY_DIR}/migemo.pc"
++  DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
++  COMPONENT core)

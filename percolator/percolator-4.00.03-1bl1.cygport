@@ -1,0 +1,33 @@
+HOMEPAGE="https://github.com/${PN}/${PN}"
+SRC_URI="https://github.com/${PN}/${PN}/archive/rel-${PV//./-}.tar.gz"
+SRC_DIR="${PN}-rel-${PV//./-}"
+
+CATEGORY="Science"
+SUMMARY="Semi-supervised learning for peptide identification from shotgun proteomics data"
+DESCRIPTION="Semi-supervised learning for peptide identification from shotgun
+proteomics datasets"
+
+LICENSE="Apache-2.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND MIT"
+LICENSE_URI="license.txt"
+
+BUILD_REQUIRES="
+	libgtest-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+DOCS="
+	ReadMe.*
+	license.txt
+"
+
+PKG_IGNORE="
+	usr/bin/gtest_unit.exe
+"
+PKG_CONTENTS="
+	usr/bin/[pq]*.exe
+	usr/share
+"

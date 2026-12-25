@@ -6,23 +6,23 @@ analog to LAPACK, and aims to implement a wide array of machine learning
 methods and functions as a 'swiss army knife' for machine learning researchers.
 
 Runtime requirements:
-  cygwin-3.6.11-1
-  libarmadillo-devel-15.6.1-1bl1
-  libarmadillo15-15.6.1-1bl1
+  cygwin-3.6.12-1
+  libarmadillo-devel-15.8.1-1bl1
+  libarmadillo15-15.8.1-1bl1
   libgcc1-14.4.0-1
   libgomp1-14.4.0-1
   libstdc++6-14.4.0-1
-  pkg-config-3.0.9-1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
   binutils-2.47-1
   cereal-1.3.2-1bl3
-  cmake-4.4.4-1
-  cygport-0.37.10-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
   ensmallen-3.11.1-1bl1
-  gcc-core-14.4.0-1
-  libarmadillo-devel-15.6.1-1bl1
+  gcc-g++-14.4.0-1
+  libarmadillo-devel-15.8.1-1bl1
   ninja-1.13.2-1
   txt2man-1.7.1-1bl2
 
@@ -30,20 +30,20 @@ Canonical website:
   https://github.com/mlpack/mlpack
 
 Canonical download:
-  https://github.com/mlpack/mlpack/archive/refs/tags/4.8.0.tar.gz
+  https://github.com/mlpack/mlpack/archive/refs/tags/4.9.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack mlpack-4.8.0-X-src.tar.xz
+  1. unpack mlpack-4.9.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./mlpack-4.8.0-X.cygport all
+        % cygport ./mlpack-4.9.0-X.cygport all
 
 This will create:
-  /usr/src/mlpack-4.8.0-X-src.tar.xz
-  /usr/src/mlpack-4.8.0-X.tar.xz
+  /usr/src/mlpack-4.9.0-X-src.tar.xz
+  /usr/src/mlpack-4.9.0-X.tar.xz
 
 -------------------------------------------
 
@@ -153,6 +153,8 @@ Files included in the binary package:
   /usr/include/mlpack/core/data/data_options.hpp
   /usr/include/mlpack/core/data/dataset_mapper.hpp
   /usr/include/mlpack/core/data/dataset_mapper_impl.hpp
+  /usr/include/mlpack/core/data/decompress_gz.hpp
+  /usr/include/mlpack/core/data/decompress_gz_impl.hpp
   /usr/include/mlpack/core/data/download_file.hpp
   /usr/include/mlpack/core/data/download_file_impl.hpp
   /usr/include/mlpack/core/data/extension.hpp
@@ -348,6 +350,8 @@ Files included in the binary package:
   /usr/include/mlpack/core/tree/cover_tree/dual_tree_traverser.hpp
   /usr/include/mlpack/core/tree/cover_tree/dual_tree_traverser_impl.hpp
   /usr/include/mlpack/core/tree/cover_tree/first_point_is_root.hpp
+  /usr/include/mlpack/core/tree/cover_tree/recursion_sets.hpp
+  /usr/include/mlpack/core/tree/cover_tree/recursion_sets_impl.hpp
   /usr/include/mlpack/core/tree/cover_tree/single_tree_traverser.hpp
   /usr/include/mlpack/core/tree/cover_tree/single_tree_traverser_impl.hpp
   /usr/include/mlpack/core/tree/cover_tree/traits.hpp
@@ -433,6 +437,7 @@ Files included in the binary package:
   /usr/include/mlpack/core/tree/statistic.hpp
   /usr/include/mlpack/core/tree/traversal_info.hpp
   /usr/include/mlpack/core/tree/tree.hpp
+  /usr/include/mlpack/core/tree/tree_search_strategy.hpp
   /usr/include/mlpack/core/tree/tree_traits.hpp
   /usr/include/mlpack/core/util/arma_traits.hpp
   /usr/include/mlpack/core/util/backtrace.hpp
@@ -721,6 +726,8 @@ Files included in the binary package:
   /usr/include/mlpack/methods/ann/layer/relu6_impl.hpp
   /usr/include/mlpack/methods/ann/layer/repeat.hpp
   /usr/include/mlpack/methods/ann/layer/repeat_impl.hpp
+  /usr/include/mlpack/methods/ann/layer/scale.hpp
+  /usr/include/mlpack/methods/ann/layer/scale_impl.hpp
   /usr/include/mlpack/methods/ann/layer/serialization.hpp
   /usr/include/mlpack/methods/ann/layer/softmax.hpp
   /usr/include/mlpack/methods/ann/layer/softmax_impl.hpp
@@ -959,10 +966,13 @@ Files included in the binary package:
   /usr/include/mlpack/methods/hoeffding_trees/hoeffding_numeric_split.hpp
   /usr/include/mlpack/methods/hoeffding_trees/hoeffding_numeric_split_impl.hpp
   /usr/include/mlpack/methods/hoeffding_trees/hoeffding_tree.hpp
+  /usr/include/mlpack/methods/hoeffding_trees/hoeffding_tree_classify_main.cpp
   /usr/include/mlpack/methods/hoeffding_trees/hoeffding_tree_impl.hpp
   /usr/include/mlpack/methods/hoeffding_trees/hoeffding_tree_main.cpp
   /usr/include/mlpack/methods/hoeffding_trees/hoeffding_tree_model.hpp
   /usr/include/mlpack/methods/hoeffding_trees/hoeffding_tree_model_impl.hpp
+  /usr/include/mlpack/methods/hoeffding_trees/hoeffding_tree_probabilities_main.cpp
+  /usr/include/mlpack/methods/hoeffding_trees/hoeffding_tree_train_main.cpp
   /usr/include/mlpack/methods/hoeffding_trees/hoeffding_trees.hpp
   /usr/include/mlpack/methods/hoeffding_trees/information_gain.hpp
   /usr/include/mlpack/methods/hoeffding_trees/numeric_split_info.hpp
@@ -1025,10 +1035,14 @@ Files included in the binary package:
   /usr/include/mlpack/methods/linear_regression/linear_regression_train_main.cpp
   /usr/include/mlpack/methods/linear_svm.hpp
   /usr/include/mlpack/methods/linear_svm/linear_svm.hpp
+  /usr/include/mlpack/methods/linear_svm/linear_svm_classify_main.cpp
   /usr/include/mlpack/methods/linear_svm/linear_svm_function.hpp
   /usr/include/mlpack/methods/linear_svm/linear_svm_function_impl.hpp
   /usr/include/mlpack/methods/linear_svm/linear_svm_impl.hpp
   /usr/include/mlpack/methods/linear_svm/linear_svm_main.cpp
+  /usr/include/mlpack/methods/linear_svm/linear_svm_model.hpp
+  /usr/include/mlpack/methods/linear_svm/linear_svm_scores_main.cpp
+  /usr/include/mlpack/methods/linear_svm/linear_svm_train_main.cpp
   /usr/include/mlpack/methods/lmnn.hpp
   /usr/include/mlpack/methods/lmnn/constraints.hpp
   /usr/include/mlpack/methods/lmnn/constraints_impl.hpp
@@ -1067,7 +1081,11 @@ Files included in the binary package:
   /usr/include/mlpack/methods/naive_bayes/naive_bayes.hpp
   /usr/include/mlpack/methods/naive_bayes/naive_bayes_classifier.hpp
   /usr/include/mlpack/methods/naive_bayes/naive_bayes_classifier_impl.hpp
+  /usr/include/mlpack/methods/naive_bayes/naive_bayes_model.hpp
+  /usr/include/mlpack/methods/naive_bayes/nbc_classify_main.cpp
   /usr/include/mlpack/methods/naive_bayes/nbc_main.cpp
+  /usr/include/mlpack/methods/naive_bayes/nbc_probabilities_main.cpp
+  /usr/include/mlpack/methods/naive_bayes/nbc_train_main.cpp
   /usr/include/mlpack/methods/nca.hpp
   /usr/include/mlpack/methods/nca/nca.hpp
   /usr/include/mlpack/methods/nca/nca_impl.hpp
@@ -1116,8 +1134,11 @@ Files included in the binary package:
   /usr/include/mlpack/methods/perceptron/learning_policies/learning_policies.hpp
   /usr/include/mlpack/methods/perceptron/learning_policies/simple_weight_update.hpp
   /usr/include/mlpack/methods/perceptron/perceptron.hpp
+  /usr/include/mlpack/methods/perceptron/perceptron_classify_main.cpp
   /usr/include/mlpack/methods/perceptron/perceptron_impl.hpp
   /usr/include/mlpack/methods/perceptron/perceptron_main.cpp
+  /usr/include/mlpack/methods/perceptron/perceptron_model.hpp
+  /usr/include/mlpack/methods/perceptron/perceptron_train_main.cpp
   /usr/include/mlpack/methods/preprocess.hpp
   /usr/include/mlpack/methods/preprocess/image_converter_main.cpp
   /usr/include/mlpack/methods/preprocess/preprocess.hpp
@@ -1220,10 +1241,15 @@ Files included in the binary package:
   /usr/include/mlpack/methods/reinforcement_learning/worker/worker.hpp
   /usr/include/mlpack/methods/softmax_regression.hpp
   /usr/include/mlpack/methods/softmax_regression/softmax_regression.hpp
+  /usr/include/mlpack/methods/softmax_regression/softmax_regression_classify_main.cpp
   /usr/include/mlpack/methods/softmax_regression/softmax_regression_function.hpp
   /usr/include/mlpack/methods/softmax_regression/softmax_regression_function_impl.hpp
   /usr/include/mlpack/methods/softmax_regression/softmax_regression_impl.hpp
   /usr/include/mlpack/methods/softmax_regression/softmax_regression_main.cpp
+  /usr/include/mlpack/methods/softmax_regression/softmax_regression_probabilities_main.cpp
+  /usr/include/mlpack/methods/softmax_regression/softmax_regression_train_main.cpp
+  /usr/include/mlpack/methods/softmax_regression/softmax_regression_utils.hpp
+  /usr/include/mlpack/methods/softmax_regression/softmax_regression_utils_impl.hpp
   /usr/include/mlpack/methods/sparse_autoencoder.hpp
   /usr/include/mlpack/methods/sparse_autoencoder/maximal_inputs.hpp
   /usr/include/mlpack/methods/sparse_autoencoder/maximal_inputs_impl.hpp
@@ -1307,6 +1333,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 4.9.0-1bl1 -----
+Version bump.
 
 ----- version 4.8.0-1bl1 -----
 Version bump.

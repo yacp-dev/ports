@@ -24,12 +24,11 @@ CYGCMAKE_ARGS="
 	-DVERSION:STRING=${PV}
 "
 
-# ctest takes ~27 minutes on CI runners
-YACP_CHECK_TIMEOUT_MINUTES=35
-
 src_test()
 {
 	cd ${B}
+	# the system crypto policy rejects the SHA-1 signatures that tests use
+	export OPENSSL_ENABLE_SHA1_SIGNATURES=1
 	ninja_test
 }
 

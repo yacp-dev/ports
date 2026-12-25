@@ -1,0 +1,196 @@
+--- origsrc/s2n-tls/CMakeLists.txt	2026-12-25 05:05:45.000000000 +0000
++++ src/s2n-tls/CMakeLists.txt	2026-12-25 05:06:03.427953600 +0000
+@@ -153,9 +153,6 @@ target_compile_options(${PROJECT_NAME} P
+     -Wunused
+     -Wwrite-strings
+     
+-    # Assembler Options
+-    -Wa,--noexecstack
+-
+     # Suppressed Warnings
+     -Wno-deprecated-declarations
+     # GCC 4 fails to parse our macros with a "missing-braces" error
+@@ -164,6 +161,10 @@ target_compile_options(${PROJECT_NAME} P
+     -Wno-unknown-pragmas
+ )
+ 
++if (NOT CYGWIN)
++    target_compile_options(${PROJECT_NAME} PRIVATE -Wa,--noexecstack)
++endif()
++
+ if (S2N_WERROR_ALL)
+     target_compile_options(${PROJECT_NAME} PUBLIC -Werror)
+ elseif (UNSAFE_TREAT_WARNINGS_AS_ERRORS)
+@@ -184,7 +185,7 @@ if(S2N_LTO)
+     endif()
+ endif()
+ 
+-if(NOT APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "AIX")
++if(NOT APPLE AND NOT CYGWIN AND NOT CMAKE_SYSTEM_NAME STREQUAL "AIX")
+     set(CMAKE_SHARED_LINKER_FLAGS -Wl,-z,noexecstack,-z,relro,-z,now)
+ endif()
+ 
+@@ -869,14 +870,29 @@ else()
+ endif()
+ 
+ install(EXPORT "${PROJECT_NAME}-targets"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/${PROJECT_NAME}/cmake/${TARGET_DIR}"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         NAMESPACE AWS::
+         COMPONENT Development)
+ 
+ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-config.cmake"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/${PROJECT_NAME}/cmake/"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+         COMPONENT Development)
+ 
+ install(FILES "cmake/modules/Findcrypto.cmake"
+-        DESTINATION "${CMAKE_INSTALL_LIBDIR}/${PROJECT_NAME}/cmake/modules/"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}/modules"
+         COMPONENT Development)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/s2n.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
++
++Name: s2n
++Description: Implementation of the TLS/SSL protocols
++Version: ${VERSION}
++Requires.private: libcrypto
++Libs: -L\${libdir} -ls2n
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/s2n.pc" DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/s2n-tls/cmake/modules/Findcrypto.cmake	2026-12-25 05:05:45.000000000 +0000
++++ src/s2n-tls/cmake/modules/Findcrypto.cmake	2026-12-25 05:06:03.426199900 +0000
+@@ -78,7 +78,7 @@ else()
+         )
+ 
+         find_library(crypto_SHARED_LIBRARY
+-            NAMES libcrypto.so libcrypto.dylib
++            NAMES libcrypto.dll.a libcrypto.so libcrypto.dylib
+             HINTS
+             "${CMAKE_PREFIX_PATH}"
+             "${CMAKE_INSTALL_PREFIX}"
+--- origsrc/s2n-tls/cmake/s2n-config.cmake	2026-12-25 05:05:45.000000000 +0000
++++ src/s2n-tls/cmake/s2n-config.cmake	2026-12-25 05:06:03.426973900 +0000
+@@ -8,19 +8,4 @@ endif()
+ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/modules")
+ find_dependency(crypto)
+ 
+-# Allow static or shared lib to be used.
+-# If both are installed, choose based on BUILD_SHARED_LIBS.
+-if (BUILD_SHARED_LIBS)
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/shared")
+-        include(${CMAKE_CURRENT_LIST_DIR}/shared/@PROJECT_NAME@-targets.cmake)
+-    else()
+-        include(${CMAKE_CURRENT_LIST_DIR}/static/@PROJECT_NAME@-targets.cmake)
+-    endif()
+-else()
+-    if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/static")
+-        include(${CMAKE_CURRENT_LIST_DIR}/static/@PROJECT_NAME@-targets.cmake)
+-    else()
+-        include(${CMAKE_CURRENT_LIST_DIR}/shared/@PROJECT_NAME@-targets.cmake)
+-    endif()
+-endif()
+-
++include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake)
+--- origsrc/s2n-tls/tests/unit/s2n_connection_test.c	2026-12-25 05:05:48.000000000 +0000
++++ src/s2n-tls/tests/unit/s2n_connection_test.c	2026-12-25 05:06:03.427953600 +0000
+@@ -682,7 +682,12 @@ int main(int argc, char **argv)
+ 
+             struct s2n_socket_read_io_context *recv_ctx = conn->recv_io_context;
+             EXPECT_NOT_NULL(recv_ctx);
++#ifdef __CYGWIN__
++            /* s2n_socket_read_snapshot() leaves SO_RCVLOWAT alone on Cygwin */
++            EXPECT_FALSE(recv_ctx->original_rcvlowat_is_set);
++#else
+             EXPECT_TRUE(recv_ctx->original_rcvlowat_is_set);
++#endif
+ 
+             EXPECT_SUCCESS(s2n_connection_wipe(conn));
+             EXPECT_NULL(conn->recv_io_context);
+--- origsrc/s2n-tls/tests/unit/s2n_io_test.c	2026-12-25 05:05:48.000000000 +0000
++++ src/s2n-tls/tests/unit/s2n_io_test.c	2026-12-25 05:06:03.429963000 +0000
+@@ -110,7 +110,14 @@ int main(int argc, char **argv)
+             /* Keep sending the signal until the process exits */
+             int status = 0;
+             while (waitpid(pid, &status, WNOHANG) == 0) {
++#ifdef __CYGWIN__
++                /* kill() on a child that is exiting can fail on Cygwin */
++                if (kill(pid, S2N_TEST_SIGNAL) != 0) {
++                    EXPECT_TRUE(errno == ESRCH || errno == EPIPE);
++                }
++#else
+                 EXPECT_EQUAL(kill(pid, S2N_TEST_SIGNAL), 0);
++#endif
+             }
+             EXPECT_EQUAL(status, EXIT_SUCCESS);
+         };
+--- origsrc/s2n-tls/tests/unit/s2n_renegotiate_test.c	2026-12-25 05:05:48.000000000 +0000
++++ src/s2n-tls/tests/unit/s2n_renegotiate_test.c	2026-12-25 05:06:03.429963000 +0000
+@@ -106,9 +106,19 @@ int main(int argc, char *argv[])
+             EXPECT_SUCCESS(s2n_connection_set_io_pair(client_conn, &io_pair));
+             EXPECT_SUCCESS(s2n_connection_set_io_pair(server_conn, &io_pair));
+ #ifndef _WIN32
++    #ifdef __CYGWIN__
++            /* Outside the DLL, a function's address is that of its import thunk */
++            extern void *__imp_s2n_socket_write, *__imp_s2n_socket_read;
++            EXPECT_EQUAL((void *) client_conn->send, __imp_s2n_socket_write);
++    #else
+             EXPECT_EQUAL(client_conn->send, s2n_socket_write);
++    #endif
+             EXPECT_TRUE(client_conn->managed_send_io);
++    #ifdef __CYGWIN__
++            EXPECT_EQUAL((void *) client_conn->recv, __imp_s2n_socket_read);
++    #else
+             EXPECT_EQUAL(client_conn->recv, s2n_socket_read);
++    #endif
+             EXPECT_TRUE(client_conn->managed_recv_io);
+ #endif
+ 
+--- origsrc/s2n-tls/tests/unit/s2n_self_talk_broken_pipe_test.c	2026-12-25 05:05:48.000000000 +0000
++++ src/s2n-tls/tests/unit/s2n_self_talk_broken_pipe_test.c	2026-12-25 05:06:03.429963000 +0000
+@@ -99,7 +99,7 @@ void mock_client(struct s2n_test_io_pair
+         exit(1);
+     }
+ 
+-#if defined(__FreeBSD__) || defined(__APPLE__) || defined(__OpenBSD__)
++#if defined(__FreeBSD__) || defined(__APPLE__) || defined(__OpenBSD__) || defined(__CYGWIN__)
+     /* On FreeBSD shutdown from one end of the socket pair does not give EPIPE. Must use close. */
+     s2n_io_pair_close_one_end(io_pair, S2N_CLIENT);
+ #else
+@@ -193,6 +193,11 @@ int main(int argc, char **argv)
+         /* wait: client should close its read pipe */
+         wait_client_signal(&sync);
+         char buffer[1];
++#ifdef __CYGWIN__
++        /* The first write to a closed peer still succeeds on Cygwin */
++        EXPECT_EQUAL(s2n_send(conn, buffer, 1, &blocked), 1);
++        sleep(1);
++#endif
+         /* Fist flush on half closed pipe should get EPIPE */
+         ssize_t w = s2n_send(conn, buffer, 1, &blocked);
+         EXPECT_EQUAL(w, -1);
+--- origsrc/s2n-tls/utils/s2n_socket.c	2026-12-25 05:05:48.000000000 +0000
++++ src/s2n-tls/utils/s2n_socket.c	2026-12-25 05:06:03.431972100 +0000
+@@ -84,7 +84,7 @@ int s2n_socket_write_snapshot(struct s2n
+ 
+ int s2n_socket_read_snapshot(struct s2n_connection *conn)
+ {
+-    #ifdef SO_RCVLOWAT
++    #if defined(SO_RCVLOWAT) && !defined(__CYGWIN__)
+     socklen_t watlen = sizeof(int);
+     POSIX_ENSURE_REF(conn);
+     struct s2n_socket_read_io_context *r_io_ctx = (struct s2n_socket_read_io_context *) conn->recv_io_context;
+@@ -117,7 +117,7 @@ int s2n_socket_write_restore(struct s2n_
+ 
+ int s2n_socket_read_restore(struct s2n_connection *conn)
+ {
+-    #ifdef SO_RCVLOWAT
++    #if defined(SO_RCVLOWAT) && !defined(__CYGWIN__)
+     POSIX_ENSURE_REF(conn);
+     struct s2n_socket_read_io_context *r_io_ctx = (struct s2n_socket_read_io_context *) conn->recv_io_context;
+     POSIX_ENSURE_REF(r_io_ctx);

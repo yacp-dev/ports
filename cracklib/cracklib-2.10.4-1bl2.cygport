@@ -22,6 +22,25 @@ CYGCONF_ARGS="
 	--with-python
 "
 
+src_install() {
+	cd ${B}
+	cyginstall
+
+	# The library needs a dictionary at its default location.  Build one from
+	# the bundled word list, but keep a dictionary that is already there: it
+	# may have been built from other word lists.
+	dodir /etc/postinstall
+	cat > ${D}/etc/postinstall/${PN}.sh <<-'EOF'
+		#!/bin/sh
+		PATH=/usr/sbin:/usr/bin:${PATH}
+		if [ ! -f /usr/share/cracklib/pw_dict.pwd.gz ] && [ ! -f /usr/share/cracklib/pw_dict.pwd ]
+		then
+			create-cracklib-dict /usr/share/cracklib/cracklib-small
+		fi
+	EOF
+	chmod 0755 ${D}/etc/postinstall/${PN}.sh
+}
+
 DOCS="
 	COPYING.LIB
 	README-DAWG
@@ -36,6 +55,7 @@ PKG_NAMES="
 	python312-${PN}
 "
 cracklib_CONTENTS="
+	etc/postinstall
 	usr/sbin
 	usr/share/cracklib
 	usr/share/doc
@@ -58,3 +78,5 @@ cracklib_SUMMARY="${SUMMARY} (utilities)"
 libcrack2_SUMMARY="${SUMMARY} (runtime)"
 libcrack_devel_SUMMARY="${SUMMARY} (development)"
 python312_cracklib_SUMMARY="${SUMMARY} (python312 binding)"
+
+libcrack2_REQUIRES="cracklib"

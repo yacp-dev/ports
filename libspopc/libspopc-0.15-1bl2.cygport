@@ -1,0 +1,74 @@
+HOMEPAGE="http://brouits.free.fr/${PN}/"
+SRC_URI="
+	http://brouits.free.fr/${PN}/releases/${P}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Mail"
+SUMMARY="Simple pop3 mail client library"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING.LIB"
+
+BUILD_REQUIRES="
+	libssl-devel
+"
+
+inherit cmake
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+DOCS="
+	doc/manual.txt
+	doc/rfc/*
+"
+
+DIFF_EXCLUDES="
+	Makefile
+"
+
+src_test()
+{
+	cd ${B}
+	cat <<'EOF' > smoke.c
+#include <assert.h>
+#include "libspopc.h"
+
+int main(void)
+{
+	char ok[] = "+OK 3 1234\r\n";
+	char err[] = "-ERR failed\r\n";
+
+	assert(libspopc_init() == 0);
+	assert(pop3_error(ok) == 0);
+	assert(pop3_error(err) == 1);
+	assert(stat2num(ok) == 3);
+	assert(libspopc_clean() == 0);
+	return 0;
+}
+EOF
+	verbose ${CC} ${CFLAGS} -I${S} smoke.c -o smoke.exe -L${B} -lspopc ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}:${PATH}" verbose ./smoke.exe
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libspopc_CONTENTS="
+	usr/share
+"
+libspopc0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libspopc_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libspopc_SUMMARY="${SUMMARY} (licensing & readmes)"
+libspopc0_SUMMARY="${SUMMARY} (runtime)"
+libspopc_devel_SUMMARY="${SUMMARY} (development)"

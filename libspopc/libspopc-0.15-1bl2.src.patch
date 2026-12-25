@@ -1,0 +1,12 @@
+--- origsrc/libspopc-0.15/session.c	2023-05-18 14:42:33.000000000 +0000
++++ src/libspopc-0.15/session.c	2026-12-25 23:21:49.821360900 +0000
+@@ -42,7 +42,9 @@
+ #include "libspopc.h"
+ #include "mutex.h"
+ 
++#if !defined(__CYGWIN__)
+ #define socklen_t int /* actually true on most systems */
++#endif
+ 
+ /* needs from queries.c */
+ extern int pop3_recv (pop3sock_t sock, char* buf, int len);

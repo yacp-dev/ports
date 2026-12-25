@@ -1,0 +1,53 @@
+HOMEPAGE="https://github.com/pypa/installer"
+
+PYTHON_WHEEL_VERSIONS="3.12"
+inherit python-wheel
+
+SRC_URI="https://pypi.org/packages/source/i/installer/installer-${PV}.tar.gz"
+SRC_DIR="installer-${PV}"
+
+CATEGORY="Python"
+SUMMARY="Library for installing Python wheels"
+DESCRIPTION="installer is a low-level library for installing a Python package
+from a wheel distribution. It provides the logic for unpacking a wheel,
+extensible implementations of the parts of that process, and a command line
+interface (python -m installer). It does not resolve dependencies."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	python312-flit-core
+	python312-pip
+	python312-pytest
+	python312-wheel
+"
+
+src_test()
+{
+	cd ${S}
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=${S}/src verbose python3.12 -m pytest -p no:cacheprovider tests
+}
+
+src_install()
+{
+	cd ${B}
+	python_wheel_install
+
+	# prebuilt Windows launchers, read only for --script-kind win-*
+	verbose rm -f ${D}/usr/lib/python3.12/site-packages/installer/_scripts/*.exe
+
+	insinto /usr/share/doc/Cygwin
+	newins ${C}/README ${PN}.README
+}
+
+DOCS="
+	LICENSE
+	README.md
+"
+
+python312_installer_CONTENTS+="
+	usr/share/doc/Cygwin
+"
+PKG_NAMES=${PKG_NAMES//python3-installer/}

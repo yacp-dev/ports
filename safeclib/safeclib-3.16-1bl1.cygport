@@ -5,8 +5,8 @@ CATEGORY="Libs"
 SUMMARY="Safe C Library"
 DESCRIPTION="Safec libc extension with all C11 Annex K functions"
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="MIT AND ISC AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND ISC AND Zlib"
 LICENSE_URI="COPYING"
 
 CYGPORT_USE_UNSTABLE_API=1
@@ -18,10 +18,6 @@ src_patch_hook()
 
 CYGCONF_ARGS="
 	--disable-doc
-"
-
-DOCS="
-	CHANGELOG.md
 "
 
 src_install()
@@ -42,6 +38,7 @@ PKG_NAMES="
 	${PN}
 	libsafec3
 	libsafec-devel
+	libsafecu8_0
 "
 safeclib_CONTENTS="
 	usr/share
@@ -54,6 +51,10 @@ libsafec_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
+libsafecu8_0_CONTENTS="
+	usr/bin/cyg*u8-0.dll
+"
 safeclib_SUMMARY="${SUMMARY} (licensing & readmes)"
 libsafec3_SUMMARY="${SUMMARY} (runtime)"
 libsafec_devel_SUMMARY="${SUMMARY} (development)"
+libsafecu8_0_SUMMARY="${SUMMARY} (runtime / UTF-8)"

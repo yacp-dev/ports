@@ -1,5 +1,5 @@
---- origsrc/darkice-1.6/darkice/trunk/configure.in	2025-10-16 04:19:55.000000000 +0900
-+++ src/darkice-1.6/darkice/trunk/configure.in	2026-08-03 22:10:02.807085700 +0900
+--- origsrc/darkice-1.7/darkice/configure.in	2026-12-23 22:04:14.000000000 +0000
++++ src/darkice-1.7/darkice/configure.in	2026-12-25 10:55:04.635832200 +0000
 @@ -58,7 +58,7 @@ AC_ARG_WITH(lame-prefix,
  
  if test "x$with_lame" != xno ; then
@@ -18,8 +18,8 @@
                     ${CONFIG_FAAC_PREFIX})
      if test "x${FAAC_LIB_LOC}" != "x" ; then
          AC_DEFINE( HAVE_FAAC_LIB, 1, [build with faac library] )
---- origsrc/darkice-1.6/darkice/trunk/darkice.cfg	2025-10-16 04:19:55.000000000 +0900
-+++ src/darkice-1.6/darkice/trunk/darkice.cfg	2026-08-03 22:11:37.966186900 +0900
+--- origsrc/darkice-1.7/darkice/darkice.cfg	2026-12-23 22:04:14.000000000 +0000
++++ src/darkice-1.7/darkice/darkice.cfg	2026-12-25 10:55:04.637840400 +0000
 @@ -23,7 +23,7 @@ channel         = 2         # channels.
  bitrateMode     = abr       # average bit rate
  format          = vorbis    # format of the stream: ogg vorbis
@@ -80,14 +80,3 @@
                              # IRC info related to the stream
  aim             = aim here  # AIM info related to the stream
  icq             = I see you too
---- origsrc/darkice-1.6/darkice/trunk/src/FaacEncoder.cpp	2025-10-16 04:19:55.000000000 +0900
-+++ src/darkice-1.6/darkice/trunk/src/FaacEncoder.cpp	2026-08-03 22:12:10.796617000 +0900
-@@ -36,7 +36,7 @@
- // compile the whole file only if faac support configured in
- #ifdef HAVE_FAAC_LIB
- 
--
-+#include <cstring>
- 
- #include "Exception.h"
- #include "Util.h"

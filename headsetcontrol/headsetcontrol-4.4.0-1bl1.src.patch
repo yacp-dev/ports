@@ -1,5 +1,5 @@
---- origsrc/HeadsetControl-4.3.0/CMakeLists.txt	2026-11-13 15:59:22.000000000 +0000
-+++ src/HeadsetControl-4.3.0/CMakeLists.txt	2026-12-09 13:40:44.325343500 +0000
+--- origsrc/HeadsetControl-4.4.0/CMakeLists.txt	2026-12-13 16:02:40.000000000 +0000
++++ src/HeadsetControl-4.4.0/CMakeLists.txt	2026-12-25 11:45:34.040548400 +0000
 @@ -241,7 +241,12 @@ endif()
  option(BUILD_SHARED_LIBRARY "Build shared library for FFI bindings (Python, etc.)" OFF)
  
@@ -13,7 +13,7 @@
  
  # Set library properties
  # On MSVC, use different name to avoid conflict with DLL import library
-@@ -348,7 +353,7 @@ if(PROJECT_IS_TOP_LEVEL)
+@@ -353,7 +358,7 @@ if(PROJECT_IS_TOP_LEVEL)
      # ------------------------------------------------------------------------------
  
      install(TARGETS headsetcontrol DESTINATION bin)
@@ -22,17 +22,33 @@
  
      # Install shared library if built
      if(BUILD_SHARED_LIBRARY)
-@@ -365,7 +370,7 @@ if(PROJECT_IS_TOP_LEVEL)
+@@ -369,8 +374,23 @@ if(PROJECT_IS_TOP_LEVEL)
+         DESTINATION include/headsetcontrol
      )
  
++    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/headsetcontrol.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
++
++Name: headsetcontrol
++Description: Tool to control certain aspects of USB-connected headsets
++Version: ${GIT_VERSION}
++Requires: hidapi-libusb
++Libs: -L\${libdir} -lheadsetcontrol
++Cflags: -I\${includedir}/headsetcontrol
++")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/headsetcontrol.pc" DESTINATION lib/pkgconfig)
++
      # install udev files on linux
 -    if(UNIX AND NOT APPLE AND NOT ${CMAKE_HOST_SYSTEM_NAME} MATCHES "FreeBSD")
 +    if(UNIX AND NOT APPLE AND NOT CYGWIN AND NOT ${CMAKE_HOST_SYSTEM_NAME} MATCHES "FreeBSD")
          set(rules_file 70-headsets.rules)
          set(udev_rules_dir lib/udev/rules.d/
              CACHE PATH "Path to the directory where udev rules should be installed")
---- origsrc/HeadsetControl-4.3.0/cmake_modules/Findhidapi.cmake	2026-11-13 15:59:22.000000000 +0000
-+++ src/HeadsetControl-4.3.0/cmake_modules/Findhidapi.cmake	2026-12-09 13:40:44.327356000 +0000
+--- origsrc/HeadsetControl-4.4.0/cmake_modules/Findhidapi.cmake	2026-12-13 16:02:40.000000000 +0000
++++ src/HeadsetControl-4.4.0/cmake_modules/Findhidapi.cmake	2026-12-25 11:45:34.038525500 +0000
 @@ -67,7 +67,7 @@ ELSEIF(APPLE)
  	endif()
  ELSE()

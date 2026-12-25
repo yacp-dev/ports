@@ -1,0 +1,48 @@
+HOMEPAGE="https://www.mz-automation.de/iec60870-5-101-iec-104-c-code-library/"
+SRC_URI="https://github.com/mz-automation/lib60870/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="IEC 60870-5-101/104 master/slave library"
+DESCRIPTION="lib60870 is a C implementation of the IEC 60870-5-101 and IEC
+60870-5-104 protocols for master/client and slave/server applications."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+inherit cmake
+
+src_compile()
+{
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	CYGCMAKE_SOURCE="${S}/lib60870-C"
+	cygcmake
+	cygninja
+}
+
+src_test()
+{
+	cd ${B}/tests
+	PATH="${B}/src:${PATH}" ./tests
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}_${PV}
+	${PN}-devel
+"
+lib60870_CONTENTS="
+	usr/share/doc
+"
+lib60870_2_4_1_CONTENTS="
+	usr/bin/cyg*-2.4.1.dll
+"
+lib60870_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/pkgconfig
+"
+lib60870_SUMMARY="${SUMMARY} (licensing & readmes)"
+lib60870_2_4_1_SUMMARY="${SUMMARY} (runtime)"
+lib60870_devel_SUMMARY="${SUMMARY} (development)"

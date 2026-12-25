@@ -1,0 +1,77 @@
+--- origsrc/lib60870-2.4.1/lib60870-C/src/CMakeLists.txt	2026-07-15 18:03:51.000000000 +0000
++++ src/lib60870-2.4.1/lib60870-C/src/CMakeLists.txt	2026-12-25 20:29:31.185421300 +0000
+@@ -154,10 +154,10 @@ GENERATE_EXPORT_HEADER(lib60870-shared
+ 			STATIC_DEFINE lib60870-shared_BUILT_AS_STATIC
+ )
+ 
+-add_library (lib60870 STATIC ${library_SRCS})
++add_library (lib60870 ALIAS lib60870-shared)
+ 
+ IF(UNIX)
+-    target_link_libraries (lib60870
++    target_link_libraries (lib60870-shared
+         -lpthread
+         -lm
+         -lrt
+@@ -178,7 +178,7 @@ IF(MSVC)
+   target_link_libraries(lib60870 ws2_32 iphlpapi bcrypt)
+ ENDIF(MSVC)
+ 
+-install (TARGETS lib60870 lib60870-shared
++install (TARGETS lib60870-shared
+ 	RUNTIME DESTINATION bin COMPONENT Applications
+ 	ARCHIVE DESTINATION lib COMPONENT Libraries
+     LIBRARY DESTINATION lib COMPONENT Libraries
+--- origsrc/lib60870-2.4.1/lib60870-C/src/hal/socket/linux/socket_linux.c	2026-07-15 18:03:51.000000000 +0000
++++ src/lib60870-2.4.1/lib60870-C/src/hal/socket/linux/socket_linux.c	2026-12-25 20:29:31.185421300 +0000
+@@ -11,7 +11,9 @@
+ #include <arpa/inet.h>
+ #include <errno.h>
+ #include <fcntl.h>
++#ifdef __linux__
+ #include <linux/version.h>
++#endif
+ #include <netdb.h>
+ #include <netinet/in.h>
+ #include <netinet/tcp.h> /* required for TCP keepalive */
+@@ -140,7 +142,7 @@ Handleset_waitReady(HandleSet self, unsi
+                 if (sock)
+                 {
+                     self->fds[i].fd = sock->fd;
+-                    self->fds[i].events = POLL_IN;
++                    self->fds[i].events = POLLIN;
+                 }
+             }
+         }
+@@ -307,6 +309,7 @@ TcpServerSocket_create(const char* addre
+         int optionReuseAddr = 1;
+         setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (char*)&optionReuseAddr, sizeof(int));
+ 
++#ifdef __linux__
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)
+         int tcpUserTimeout = 10000;
+         int result = setsockopt(fd, SOL_TCP, TCP_USER_TIMEOUT, &tcpUserTimeout, sizeof(tcpUserTimeout));
+@@ -319,6 +322,7 @@ TcpServerSocket_create(const char* addre
+ #else
+ #warning "TCP_USER_TIMEOUT not supported by linux kernel"
+ #endif
++#endif
+ 
+         if (bind(fd, (struct sockaddr*)&serverAddress, sizeof(serverAddress)) >= 0)
+         {
+@@ -452,6 +456,7 @@ TcpSocket_create()
+             self->fd = sock;
+             self->connectTimeout = 5000;
+ 
++#ifdef __linux__
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(2, 6, 37)
+             int tcpUserTimeout = 10000;
+             int result = setsockopt(sock, SOL_TCP, TCP_USER_TIMEOUT, &tcpUserTimeout, sizeof(tcpUserTimeout));
+@@ -462,6 +467,7 @@ TcpSocket_create()
+                     printf("SOCKET: failed to set TCP_USER_TIMEOUT (errno=%i)\n", errno);
+             }
+ #endif
++#endif
+         }
+         else
+         {

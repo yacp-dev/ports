@@ -1,0 +1,42 @@
+--- origsrc/linsmith-0.99.33/src/element.c	2012-03-14 15:40:30.000000000 +0000
++++ src/linsmith-0.99.33/src/element.c	2026-12-25 21:36:27.113354200 +0000
+@@ -307,6 +307,7 @@ clear_element_ptlist(chart_ptlist *ptlst
+ }
+ 
+ 
++void
+ clear_element_lnlist(chart_lnlist *lnlst)
+ {
+   GList *l;
+--- origsrc/linsmith-0.99.33/src/element.h	2011-06-22 14:26:26.000000000 +0000
++++ src/linsmith-0.99.33/src/element.h	2026-12-25 21:36:27.114327400 +0000
+@@ -78,6 +78,8 @@ complex	calc_line_impedance(complex zl,
+ complex	calc_el_impedance(el_definition *el, double f);
+ void	set_discr_mode(int mode);
+ void	clear_element_ptlist(chart_ptlist *lst);
++void	clear_element_lnlist(chart_lnlist *lnlst);
++void	enable_circ_buttons(int action);
+ void    circ_treeview_cursor_changed(GtkTreeView *treeview);
+ void    comp_stub_selcable_btn_clicked(void);
+ void    comp_line_selcable_btn_clicked(void);
+--- origsrc/linsmith-0.99.33/src/misc.h	2012-03-14 15:58:29.000000000 +0000
++++ src/linsmith-0.99.33/src/misc.h	2026-12-25 21:36:27.114327400 +0000
+@@ -36,6 +36,7 @@ gboolean	run_filedialog(char *title, cha
+ 
+ void		initialize_MainWindow(void);
+ int		xml_file_open(xmlDocPtr *doc, const char *fname, char *title);
++int		xml_file_loaded(xmlDocPtr *doc, const char *fname, char *title);
+ 
+ void		set_element_conn(int val);
+ void		set_element_type(int val);
+--- origsrc/linsmith-0.99.33/src/remote.c	2015-11-26 14:52:40.000000000 +0000
++++ src/linsmith-0.99.33/src/remote.c	2026-12-25 21:36:27.115362000 +0000
+@@ -37,7 +37,7 @@ int
+ remove_fifos(gpointer data)
+ {
+   // if not even enabled manually, just go away
+-  if (pref.rem_mode != REMOTE_SOCK) return;
++  if (pref.rem_mode != REMOTE_SOCK) return 0;
+   
+ printf("Removing the remote pipes\n");
+   close(pref.inpipe);

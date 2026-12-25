@@ -5,13 +5,20 @@ CATEGORY="Libs"
 SUMMARY="Library to convert Blizzard GRP images to common image formats"
 DESCRIPTION="${SUMMARY}"
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="LGPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-only"
+LICENSE_URI="https://spdx.org/licenses/LGPL-2.0-only.html"
+
+BUILD_REQUIRES="
+	libMagick-devel
+	libSDL-devel
+	libboost-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSAMPLECODE:BOOL=ON
 	-DUNITTESTS:BOOL=ON
 "
@@ -34,3 +41,9 @@ libgrp_devel_CONTENTS="
 libgrp_SUMMARY="${SUMMARY} (licensing & readmes)"
 libgrp1_0_3_SUMMARY="${SUMMARY} (runtime)"
 libgrp_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	mkdir -p ${S}/_test
+	cd ${S}/_test
+	PATH="${B}:${PATH}" verbose ${B}/libgrpUnitTests.exe
+}

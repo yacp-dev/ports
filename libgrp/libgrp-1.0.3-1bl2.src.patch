@@ -1,0 +1,77 @@
+--- origsrc/libgrp-1.0.3/CMakeLists.txt	2014-06-02 05:50:16.000000000 +0000
++++ src/libgrp-1.0.3/CMakeLists.txt	2026-12-25 23:38:42.014040400 +0000
+@@ -31,13 +31,12 @@ set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SO
+                       ${CMAKE_MODULE_PATH})
+ 
+ #Find optional libraries
+-find_package(Magick++)
++find_package(PkgConfig)
++pkg_check_modules(Magick++ Magick++)
+ 
+ if(Magick++_FOUND)
+ include_directories(${Magick++_INCLUDE_DIRS})
+-add_definitions(-DMAGICKPP_FOUND=1)
+-add_definitions(-DMAGICKCORE_HDRI_ENABLE=0)
+-add_definitions(-DMAGICKCORE_QUANTUM_DEPTH=16)
++add_definitions(-DMAGICKPP_FOUND=1 ${Magick++_CFLAGS_OTHER})
+ endif()
+ 
+ #Source directory variables
+@@ -147,7 +146,7 @@ ENDIF("${isSystemDir}" STREQUAL "-1")
+ endif()
+ 
+ add_library(grp SHARED ${LIBGRP_SOURCE} ${GRPIMAGE_SOURCE} ${COLORPALETTE_SOURCE} ${GRPFRAME_SOURCE})
+-target_link_libraries(grp ${Magick++_LIBRARIES})
++target_link_libraries(grp ${Magick++_LINK_LIBRARIES})
+ 
+ include_directories("/usr/include/ImageMagick")
+ include_directories("/usr/local/include/ImageMagick")
+@@ -220,8 +219,8 @@ include(cmake/InstallPkgConfigFile.cmake
+ install_pkg_config_file(libgrp
+ 	DESCRIPTION "A library to convert Blizzard GRP images to common image formats"
+     CFLAGS
+-    LIBS ${Magick++_LIBRARIES}
+-    REQUIRES
++    LIBS -lgrp
++    REQUIRES Magick++
+     VERSION ${LIBGRP_MAJOR_VERSION}.${LIBGRP_MINOR_VERSION}.${LIBGRP_PATCH_VERSION})
+ 
+ # uninstall target
+@@ -235,7 +234,7 @@ add_custom_target(uninstall
+ 
+ install(DIRECTORY Source/ DESTINATION include/libgrp
+           FILES_MATCHING PATTERN "*.hpp")
+-install(TARGETS grp LIBRARY DESTINATION lib ARCHIVE DESTINATION lib FRAMEWORK DESTINATION /Library/Frameworks)
++install(TARGETS grp RUNTIME DESTINATION bin ARCHIVE DESTINATION lib FRAMEWORK DESTINATION /Library/Frameworks)
+ 
+ #Tell the developer the current build options
+ message("\n\nlibgrp Compile Options\n Unit Tests: ${UNITTESTS} [-DUNITESTS=(off-on)]")
+@@ -243,4 +242,4 @@ message(" Verbose Level: ${VERBOSE} [-DV
+ if(APPLE)
+ message(" Compile Framework: ${MAKEFRAMEWORK} [-DMAKEFRAMEWORK=(off-on)")
+ endif()
+-message(" Sample Code: ${SAMPLECODE} [-DSAMPLECODE=(off-on)\n")
+\ No newline at end of file
++message(" Sample Code: ${SAMPLECODE} [-DSAMPLECODE=(off-on)\n")
+--- origsrc/libgrp-1.0.3/UnitTests/ColorPaletteTests/ColorPaletteTests.hpp	2014-06-02 05:50:16.000000000 +0000
++++ src/libgrp-1.0.3/UnitTests/ColorPaletteTests/ColorPaletteTests.hpp	2026-12-25 23:38:42.014040400 +0000
+@@ -12,7 +12,7 @@
+ #else
+ 
+ #define PALLETTEFILEPATH "../Documentation/SampleContent/SamplePalette.pal"
+-#define CURRUPTPALLETTEFILEPATH "../Documentation/SampleContent/CurruptsamplePalette.pal"
++#define CURRUPTPALLETTEFILEPATH "../Documentation/SampleContent/CurruptSamplePalette.pal"
+ #define BADPALLETTEFILEPATH "/lksmdalksmdlkamsda.pal"
+ #endif
+ 
+--- origsrc/libgrp-1.0.3/UnitTests/GRPImageTests/GRPImageTests.hpp	2014-06-02 05:50:16.000000000 +0000
++++ src/libgrp-1.0.3/UnitTests/GRPImageTests/GRPImageTests.hpp	2026-12-25 23:38:42.016054000 +0000
+@@ -12,7 +12,7 @@
+ #else
+ 
+ #define PALETTEFILEPATH "../Documentation/SampleContent/SamplePalette.pal"
+-#define GRPIMAGEFILEPATH "../../Documentation/SampleContent/SampleImage.grp"
++#define GRPIMAGEFILEPATH "../Documentation/SampleContent/SampleImage.grp"
+ #endif
+ 
+ void LoadFileToVectorImageGRP(std::string filePath, std::vector<char> *destinationVector);

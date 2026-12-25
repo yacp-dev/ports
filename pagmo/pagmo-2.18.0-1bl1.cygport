@@ -1,0 +1,69 @@
+HOMEPAGE="https://github.com/esa/pagmo2"
+SRC_URI="https://github.com/esa/pagmo2/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="pagmo2-${PV}"
+
+CATEGORY="Devel"
+SUMMARY="Scientific library for massively parallel optimization"
+DESCRIPTION="pagmo is a C++ scientific library for massively parallel
+optimization. It is built around the idea of providing a unified interface to
+optimization algorithms and to optimization problems and to make their
+deployment in massively parallel environments easy."
+
+LICENSE="LGPL-3.0-or-later OR GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later OR GPL-3.0-or-later"
+LICENSE_URI="COPYING.lgpl3"
+
+BUILD_REQUIRES="
+	eigen3
+	libboost-devel
+	libnlopt-devel
+	libtbb-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DPAGMO_BUILD_TESTS:BOOL=ON
+	-DPAGMO_WITH_EIGEN3:BOOL=ON
+	-DPAGMO_WITH_NLOPT:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} ninja_test
+}
+
+DOCS="
+	COPYING.gpl3
+	COPYING.lgpl3
+	README.md
+"
+
+DIFF_EXCLUDES="
+	Doxyfile
+	conf.py
+"
+
+PKG_NAMES="
+	pagmo
+	libpagmo8
+	libpagmo-devel
+"
+pagmo_CONTENTS="
+	usr/share
+"
+libpagmo8_CONTENTS="
+	usr/bin/cyg*-8.dll
+"
+libpagmo_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+pagmo_SUMMARY="${SUMMARY} (licensing & readmes)"
+libpagmo8_SUMMARY="${SUMMARY} (runtime)"
+libpagmo_devel_SUMMARY="${SUMMARY} (development)"
+
+libpagmo_devel_REQUIRES="eigen3 libboost-devel libnlopt-devel"

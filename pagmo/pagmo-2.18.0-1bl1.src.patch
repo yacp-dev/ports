@@ -1,0 +1,127 @@
+--- origsrc/pagmo2-2.18.0/CMakeLists.txt	2021-08-03 07:25:14.000000000 +0000
++++ src/pagmo2-2.18.0/CMakeLists.txt	2026-12-25 01:27:49.332268100 +0000
+@@ -470,6 +470,24 @@ else()
+ endif()
+ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/pagmo-config-version.cmake" DESTINATION "${PAGMO_INSTALL_LIBDIR}/cmake/pagmo")
+ 
++# pkg-config file.
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/pagmo.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: pagmo
++Description: Scientific library for massively parallel optimization
++Version: ${PROJECT_VERSION}
++Requires: eigen3 nlopt
++Libs: -L\${libdir} -lpagmo -lboost_serialization
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/pagmo.pc"
++    DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+ # Uninstall target
+ if(NOT TARGET uninstall)
+     configure_file(
+--- origsrc/pagmo2-2.18.0/include/pagmo/algorithm.hpp	2021-08-03 07:25:14.000000000 +0000
++++ src/pagmo2-2.18.0/include/pagmo/algorithm.hpp	2026-12-25 01:27:49.334048600 +0000
+@@ -201,7 +201,7 @@ private:
+ };
+ 
+ template <typename T>
+-struct PAGMO_DLL_PUBLIC_INLINE_CLASS algo_inner final : algo_inner_base {
++struct PAGMO_DLL_PUBLIC_INLINE_CLASS algo_inner : algo_inner_base {
+     // We just need the def ctor, delete everything else.
+     algo_inner() = default;
+     algo_inner(const algo_inner &) = delete;
+--- origsrc/pagmo2-2.18.0/include/pagmo/bfe.hpp	2021-08-03 07:25:14.000000000 +0000
++++ src/pagmo2-2.18.0/include/pagmo/bfe.hpp	2026-12-25 01:27:49.334048600 +0000
+@@ -133,7 +133,7 @@ private:
+ };
+ 
+ template <typename T>
+-struct PAGMO_DLL_PUBLIC_INLINE_CLASS bfe_inner final : bfe_inner_base {
++struct PAGMO_DLL_PUBLIC_INLINE_CLASS bfe_inner : bfe_inner_base {
+     // We just need the def ctor, delete everything else.
+     bfe_inner() = default;
+     bfe_inner(const bfe_inner &) = delete;
+--- origsrc/pagmo2-2.18.0/include/pagmo/island.hpp	2021-08-03 07:25:14.000000000 +0000
++++ src/pagmo2-2.18.0/include/pagmo/island.hpp	2026-12-25 01:27:49.336075400 +0000
+@@ -162,7 +162,7 @@ private:
+ };
+ 
+ template <typename T>
+-struct PAGMO_DLL_PUBLIC_INLINE_CLASS isl_inner final : isl_inner_base {
++struct PAGMO_DLL_PUBLIC_INLINE_CLASS isl_inner : isl_inner_base {
+     // We just need the def ctor, delete everything else.
+     isl_inner() = default;
+     isl_inner(const isl_inner &) = delete;
+--- origsrc/pagmo2-2.18.0/include/pagmo/problem.hpp	2021-08-03 07:25:14.000000000 +0000
++++ src/pagmo2-2.18.0/include/pagmo/problem.hpp	2026-12-25 01:27:49.336075400 +0000
+@@ -504,7 +504,7 @@ private:
+ };
+ 
+ template <typename T>
+-struct PAGMO_DLL_PUBLIC_INLINE_CLASS prob_inner final : prob_inner_base {
++struct PAGMO_DLL_PUBLIC_INLINE_CLASS prob_inner : prob_inner_base {
+     // We just need the def ctor, delete everything else.
+     prob_inner() = default;
+     prob_inner(const prob_inner &) = delete;
+--- origsrc/pagmo2-2.18.0/include/pagmo/r_policy.hpp	2021-08-03 07:25:14.000000000 +0000
++++ src/pagmo2-2.18.0/include/pagmo/r_policy.hpp	2026-12-25 01:27:49.338102600 +0000
+@@ -137,7 +137,7 @@ private:
+ };
+ 
+ template <typename T>
+-struct PAGMO_DLL_PUBLIC_INLINE_CLASS r_pol_inner final : r_pol_inner_base {
++struct PAGMO_DLL_PUBLIC_INLINE_CLASS r_pol_inner : r_pol_inner_base {
+     // We just need the def ctor, delete everything else.
+     r_pol_inner() = default;
+     r_pol_inner(const r_pol_inner &) = delete;
+--- origsrc/pagmo2-2.18.0/include/pagmo/s_policy.hpp	2021-08-03 07:25:14.000000000 +0000
++++ src/pagmo2-2.18.0/include/pagmo/s_policy.hpp	2026-12-25 01:27:49.338102600 +0000
+@@ -137,7 +137,7 @@ private:
+ };
+ 
+ template <typename T>
+-struct PAGMO_DLL_PUBLIC_INLINE_CLASS s_pol_inner final : s_pol_inner_base {
++struct PAGMO_DLL_PUBLIC_INLINE_CLASS s_pol_inner : s_pol_inner_base {
+     // We just need the def ctor, delete everything else.
+     s_pol_inner() = default;
+     s_pol_inner(const s_pol_inner &) = delete;
+--- origsrc/pagmo2-2.18.0/include/pagmo/topology.hpp	2021-08-03 07:25:14.000000000 +0000
++++ src/pagmo2-2.18.0/include/pagmo/topology.hpp	2026-12-25 01:27:49.340129400 +0000
+@@ -186,7 +186,7 @@ private:
+ };
+ 
+ template <typename T>
+-struct PAGMO_DLL_PUBLIC_INLINE_CLASS topo_inner final : topo_inner_base {
++struct PAGMO_DLL_PUBLIC_INLINE_CLASS topo_inner : topo_inner_base {
+     // We just need the def ctor, delete everything else.
+     topo_inner() = default;
+     topo_inner(const topo_inner &) = delete;
+--- origsrc/pagmo2-2.18.0/src/islands/fork_island.cpp	2021-08-03 07:25:14.000000000 +0000
++++ src/pagmo2-2.18.0/src/islands/fork_island.cpp	2026-12-25 01:27:49.340129400 +0000
+@@ -173,6 +173,10 @@ void fork_island::run_evolve(island &isl
+     message_t m;
+     // The pipe.
+     detail::pipe_t p;
++    // Copy the algorithm and the population before forking: isl may live on
++    // the stack of another thread, which Cygwin's fork() does not copy.
++    auto algo = isl.get_algorithm();
++    auto pop = isl.get_population();
+     // Try to fork now.
+     auto child_pid = fork();
+     // LCOV_EXCL_START
+@@ -297,8 +301,7 @@ void fork_island::run_evolve(island &isl
+             // Close the read descriptor, we don't need to read anything from the parent.
+             p.close_r();
+             // Run the evolution.
+-            auto algo = isl.get_algorithm();
+-            auto new_pop = algo.evolve(isl.get_population());
++            auto new_pop = algo.evolve(pop);
+             // Pack in m and serialize the result of the evolution.
+             // NOTE: m was def cted, which, for tuples, value-inits all members.
+             // So the status flag is already zero and the error message empty.

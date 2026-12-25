@@ -1,0 +1,51 @@
+--- origsrc/cpp-hocon-0.3.0/lib/CMakeLists.txt	2020-06-22 13:08:22.000000000 +0000
++++ src/cpp-hocon-0.3.0/lib/CMakeLists.txt	2026-12-25 21:12:46.704586300 +0000
+@@ -75,9 +75,16 @@ set(PROJECT_SOURCES
+ ## Without the intermediate target, unexported symbols can't be tested.
+ add_library(libprojectsrc OBJECT ${PROJECT_SOURCES})
+ set_target_properties(libprojectsrc PROPERTIES POSITION_INDEPENDENT_CODE true)
++target_compile_definitions(libprojectsrc PRIVATE libcpp_hocon_EXPORTS)
+ 
+ add_library(lib${PROJECT_NAME} $<TARGET_OBJECTS:libprojectsrc>)
+ set_target_properties(lib${PROJECT_NAME} PROPERTIES VERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}")
++if(CYGWIN)
++    set_target_properties(lib${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${PROJECT_NAME}")
++endif()
++if(DEFINED SOVERSION)
++    set_target_properties(lib${PROJECT_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ target_link_libraries(lib${PROJECT_NAME}
+     ${LEATHERMAN_LIBRARIES}
+     ${Boost_LIBRARIES}
+@@ -91,4 +98,21 @@ symbol_exports(lib${PROJECT_NAME} "${CMA
+ leatherman_install(lib${PROJECT_NAME})
+ install(DIRECTORY inc/hocon DESTINATION include)
+ 
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cpp-hocon.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: cpp-hocon
++Description: A C++ port of the Typesafe Config library.
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lcpp-hocon
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cpp-hocon.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
++
+ add_subdirectory(tests)
+--- origsrc/cpp-hocon-0.3.0/lib/tests/CMakeLists.txt	2020-06-22 13:08:22.000000000 +0000
++++ src/cpp-hocon-0.3.0/lib/tests/CMakeLists.txt	2026-12-25 21:12:46.704586300 +0000
+@@ -19,6 +19,7 @@ set(TEST_CASES
+ )
+ 
+ add_executable(lib${PROJECT_NAME}_test $<TARGET_OBJECTS:libprojectsrc> ${TEST_CASES} main.cc)
++target_compile_definitions(lib${PROJECT_NAME}_test PRIVATE libcpp_hocon_EXPORTS)
+ 
+ if (${CMAKE_SYSTEM_NAME} MATCHES "Linux" OR ${CMAKE_SYSTEM_NAME} MATCHES "SunOS")
+     target_link_libraries(lib${PROJECT_NAME}_test rt)

@@ -1,0 +1,60 @@
+HOMEPAGE="https://github.com/puppetlabs/${PN}"
+SRC_URI="https://github.com/puppetlabs/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="A C++ port of the Typesafe Config library."
+DESCRIPTION="This is a port of the TypesafeConfig library to C++. The library
+provides C++ support for the HOCON configuration file format."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gettext
+	libboost-devel
+	libleatherman-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE -I/usr/include/leatherman/vendor"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DENABLE_CXX_WERROR:BOOL=OFF
+	-DSOVERSION:STRING=${PV[1]}
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+DIFF_EXCLUDES="
+	Doxyfile
+	export.h
+	fixtures.hpp
+	namespaces.dox
+	version.h
+	*.pot
+"
+
+PKG_NAMES="
+	cpp-hocon
+	libcpp-hocon${PV[1]}
+	libcpp-hocon-devel
+"
+cpp_hocon_CONTENTS="
+	usr/share
+"
+libcpp_hocon0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libcpp_hocon_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+cpp_hocon_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcpp_hocon0_SUMMARY="${SUMMARY} (runtime)"
+libcpp_hocon_devel_SUMMARY="${SUMMARY} (development)"
+libcpp_hocon_devel_REQUIRES="
+	libboost-devel
+	libleatherman-devel
+"

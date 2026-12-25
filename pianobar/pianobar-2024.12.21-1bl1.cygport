@@ -1,8 +1,9 @@
-HOMEPAGE="https://6xq.net/pianobar/"
+HOMEPAGE="https://codeberg.org/purplesym/pianobar"
 SRC_URI="
-	https://6xq.net/pianobar/pianobar-${PV}.tar.bz2
+	https://codeberg.org/purplesym/pianobar/archive/${PV}.tar.gz
 	CMakeLists.txt
 "
+SRC_DIR="pianobar"
 
 CATEGORY="Audio"
 SUMMARY="Console-based client for the personalized online radio Pandora"
@@ -33,6 +34,12 @@ inherit cmake
 CYGCMAKE_ARGS="
 	-DVERSION:STRING=${PV}
 "
+
+src_test()
+{
+	cd ${B}
+	printf '\n' | PATH=${B}:${PATH} XDG_CONFIG_HOME=${T} verbose ./${PN}.exe
+}
 
 DOCS="
 	ChangeLog

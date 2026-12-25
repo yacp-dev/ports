@@ -1,5 +1,5 @@
---- origsrc/cabocha-0.69/Makefile.am	2015-01-23 01:05:45.000000000 +0900
-+++ src/cabocha-0.69/Makefile.am	2024-05-03 18:56:00.136957200 +0900
+--- origsrc/cabocha-0.69/Makefile.am	2015-01-22 16:05:45.000000000 +0000
++++ src/cabocha-0.69/Makefile.am	2026-12-25 23:23:55.184500700 +0000
 @@ -63,3 +63,6 @@ dist-all-package:
  export-package:
  	python googlecode_upload.py -p cabocha -s cabocha      -u taku.ku@gmail.com -w `cat ~/.googlecode_upload_password` cabocha-@VERSION@.tar.bz2
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/cabocha-0.69/cabocha.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/cabocha-0.69/cabocha.pc.in	2024-05-03 18:56:00.136957200 +0900
+--- origsrc/cabocha-0.69/cabocha.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/cabocha-0.69/cabocha.pc.in	2026-12-25 23:23:55.186525100 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -20,8 +20,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lcabocha
 +Cflags: -I${includedir}
---- origsrc/cabocha-0.69/configure.in	2015-01-22 23:13:11.000000000 +0900
-+++ src/cabocha-0.69/configure.in	2024-05-03 18:56:00.136957200 +0900
+--- origsrc/cabocha-0.69/configure.in	2015-01-22 14:13:11.000000000 +0000
++++ src/cabocha-0.69/configure.in	2026-12-25 23:23:55.186525100 +0000
 @@ -1,8 +1,8 @@
 -AC_INIT(src/cabocha.cpp)
 +AC_INIT([cabocha], [0.69])
@@ -71,16 +71,16 @@
            src/Makefile
  	  src/Makefile.msvc
  	  model/Makefile
---- origsrc/cabocha-0.69/model/Makefile.am	2012-09-30 01:43:41.000000000 +0900
-+++ src/cabocha-0.69/model/Makefile.am	2024-05-03 18:56:00.152579800 +0900
+--- origsrc/cabocha-0.69/model/Makefile.am	2012-09-29 16:43:41.000000000 +0000
++++ src/cabocha-0.69/model/Makefile.am	2026-12-25 23:23:55.186525100 +0000
 @@ -6,4 +6,4 @@ SUFFIXES = .txt .model
  CHARSET = @CHARSET@
  
  @CABOCHA_MODEL_LIST@:
 -	../src/cabocha-model-index -f UTF8 -t $(CHARSET) $*.txt $@
 +	../src/cabocha-model-index -f UTF8 -t $(CHARSET) $(srcdir)/$*.txt $@
---- origsrc/cabocha-0.69/src/Makefile.am	2012-09-30 01:42:42.000000000 +0900
-+++ src/cabocha-0.69/src/Makefile.am	2024-05-03 18:56:00.152579800 +0900
+--- origsrc/cabocha-0.69/src/Makefile.am	2012-09-29 16:42:42.000000000 +0000
++++ src/cabocha-0.69/src/Makefile.am	2026-12-25 23:23:55.188291900 +0000
 @@ -2,7 +2,7 @@ AUTOMAKE_OPTIONS = no-dependencies
  lib_LTLIBRARIES = libcabocha.la
  EXTRA_DIST = Makefile.msvc.in make.bat normalizer.rule normalizer_rule.sh
@@ -90,8 +90,8 @@
  libcabocha_la_LDFLAGS = -no-undefined -version-info $(LTVERSION)
  libcabocha_la_SOURCES = analyzer.h cabocha.h char_category.h chunk_learner.cpp chunker.cpp chunker.h \
  	common.h darts.h dep.cpp dep.h dep_learner.cpp eval.cpp freelist.h \
---- origsrc/cabocha-0.69/src/winmain.h	2012-09-30 01:42:42.000000000 +0900
-+++ src/cabocha-0.69/src/winmain.h	2024-05-03 18:56:00.152579800 +0900
+--- origsrc/cabocha-0.69/src/winmain.h	2012-09-29 16:42:42.000000000 +0000
++++ src/cabocha-0.69/src/winmain.h	2026-12-25 23:23:55.188291900 +0000
 @@ -3,7 +3,7 @@
  //  $Id: libcabocha.cpp 50 2009-05-03 08:25:36Z taku-ku $;
  //

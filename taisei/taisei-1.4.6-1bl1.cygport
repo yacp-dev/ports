@@ -1,0 +1,49 @@
+HOMEPAGE="https://taisei-project.org/"
+SRC_URI="https://github.com/taisei-project/${PN}/releases/download/v${PV}/${P}.tar.xz"
+
+CATEGORY="Games"
+SUMMARY="Clone of Touhou Project shoot-em-up games"
+DESCRIPTION="Taisei is an open clone of the Touhou Project series. Touhou is a
+one-man project of shoot-em-up games set in an isolated world full of Japanese
+folklore."
+
+# LICENSE is not set yet: the bundled font immortal.ttf carries only a
+# copyright notice, with no license that has an SPDX identifier.
+
+# Not published on dist.yacp.dev: the source and x86_64 packages exceed
+# GitHub's 100 MiB file limit (the upstream release tarball alone is
+# 292.9 MiB).
+YACP_NO_REDISTRIBUTE=1
+
+BUILD_REQUIRES="
+	SPIRV-Cross-devel
+	SPIRV-Tools-devel
+	cmake
+	gettext
+	glslang
+	glslang-devel
+	libSDL3-devel
+	libcglm-devel
+	libfreetype-devel
+	libmimalloc-devel
+	libopusfile-devel
+	libpng-devel
+	libssl-devel
+	libunibreak-devel
+	libwebp-devel
+	libzstd-devel
+	zlib-devel
+"
+
+CYGMESON_ARGS="
+	-Ddocs=disabled
+	-Dgamemode=disabled
+	-Dinstall_macos_bundle=disabled
+	-Dinstall_relocatable=disabled
+	-Dpackage_data=disabled
+	-Dshader_transpiler_dxbc=disabled
+	-Dstrip=false
+	-Dvalidate_glsl=disabled
+"
+
+inherit meson

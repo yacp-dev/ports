@@ -1,6 +1,6 @@
---- origsrc/snapraid-15.2/Makefile.am	2026-11-11 20:58:59.000000000 +0000
-+++ src/snapraid-15.2/Makefile.am	2026-11-24 23:31:09.643940600 +0000
-@@ -1005,7 +1005,8 @@ endif # HAVE_POSIX
+--- origsrc/snapraid-15.3/Makefile.am	2026-12-20 11:15:39.000000000 +0000
++++ src/snapraid-15.3/Makefile.am	2026-12-25 03:39:24.684592300 +0000
+@@ -1009,7 +1009,8 @@ endif # HAVE_POSIX
  	echo RUN > bench/disk1/RUN-CHMOD
  if HAVE_POSIX
  # Doesn't run this test as root because the root user override permissions
@@ -10,7 +10,7 @@
  		$(FAILENV) $(SNAPRAID) $(CHECKFLAGS) -c $(CONF) --test-run "chmod a-r bench/disk1/RUN-CHMOD" --test-expect-failure sync; \
  	fi
  endif # HAVE_POSIX
-@@ -1025,7 +1026,8 @@ endif # HAVE_POSIX
+@@ -1029,7 +1030,8 @@ endif # HAVE_POSIX
  	echo HASH > bench/disk1/HASH-CHMOD
  if HAVE_POSIX
  # Doesn't run this test as root because the root user override permissions
@@ -20,8 +20,8 @@
  		$(FAILENV) $(SNAPRAID) $(CHECKFLAGS) -c $(CONF) --test-run "chmod a-r bench/disk1/HASH-CHMOD" --test-expect-failure -h sync; \
  	fi
  endif # HAVE_POSIX
---- origsrc/snapraid-15.2/cmdline/main.c	2026-11-11 20:58:59.000000000 +0000
-+++ src/snapraid-15.2/cmdline/main.c	2026-11-24 23:31:09.640178500 +0000
+--- origsrc/snapraid-15.3/cmdline/main.c	2026-12-20 11:15:39.000000000 +0000
++++ src/snapraid-15.3/cmdline/main.c	2026-12-25 03:39:24.684592300 +0000
 @@ -488,12 +488,17 @@ int main(int argc, char* argv[])
  			 * child_pid before the final waitpid() reap so the signal forwarder
  			 * never sends signals to a recycled PID.
@@ -40,8 +40,8 @@
  
  			if (wret == -1) {
  				/* LCOV_EXCL_START */
---- origsrc/snapraid-15.2/cmdline/mkstream.c	2026-11-11 20:58:59.000000000 +0000
-+++ src/snapraid-15.2/cmdline/mkstream.c	2026-11-24 23:31:09.642188200 +0000
+--- origsrc/snapraid-15.3/cmdline/mkstream.c	2026-12-20 11:15:39.000000000 +0000
++++ src/snapraid-15.3/cmdline/mkstream.c	2026-12-25 03:39:24.684592300 +0000
 @@ -6,6 +6,9 @@
  #include "stream.h"
  #include "support.h"
@@ -52,8 +52,8 @@
  #define STREAM_MAX 8
  #define BUFFER_MAX 64
  #define STR_MAX 128
---- origsrc/snapraid-15.2/cmdline/snapraid.c	2026-11-11 20:58:59.000000000 +0000
-+++ src/snapraid-15.2/cmdline/snapraid.c	2026-11-24 23:31:09.642188200 +0000
+--- origsrc/snapraid-15.3/cmdline/snapraid.c	2026-12-20 11:15:39.000000000 +0000
++++ src/snapraid-15.3/cmdline/snapraid.c	2026-12-25 03:39:24.686608600 +0000
 @@ -118,12 +118,21 @@ void log_open(const char* file)
  	}
  
@@ -76,8 +76,8 @@
  			++file;
  		}
  
---- origsrc/snapraid-15.2/configure.ac	2026-11-11 20:58:59.000000000 +0000
-+++ src/snapraid-15.2/configure.ac	2026-11-24 23:31:09.643940600 +0000
+--- origsrc/snapraid-15.3/configure.ac	2026-12-20 11:15:39.000000000 +0000
++++ src/snapraid-15.3/configure.ac	2026-12-25 03:39:24.686608600 +0000
 @@ -42,7 +42,7 @@ AC_COMPILE_IFELSE([
  
  # Check if we are targeting Windows
@@ -87,8 +87,8 @@
  AM_CONDITIONAL([HOST_WINDOWS], [test "x$is_windows" = "xyes"])
  
  # Check for Windows-specific tools only if on Windows
---- origsrc/snapraid-15.2/os/unix.c	2026-11-11 20:58:59.000000000 +0000
-+++ src/snapraid-15.2/os/unix.c	2026-11-24 23:31:09.645948500 +0000
+--- origsrc/snapraid-15.3/os/unix.c	2026-12-20 11:15:39.000000000 +0000
++++ src/snapraid-15.3/os/unix.c	2026-12-25 03:39:24.688626500 +0000
 @@ -930,6 +930,97 @@ static void exec_unlock(void)
  	pthread_mutex_unlock(&exec_mutex);
  }
@@ -187,8 +187,8 @@
  /**
   * Forcibly terminate the specified raw process reference.
   */
---- origsrc/snapraid-15.2/os/unix.h	2026-11-11 20:58:59.000000000 +0000
-+++ src/snapraid-15.2/os/unix.h	2026-11-24 23:31:09.645948500 +0000
+--- origsrc/snapraid-15.3/os/unix.h	2026-12-20 11:15:39.000000000 +0000
++++ src/snapraid-15.3/os/unix.h	2026-12-25 03:39:24.688626500 +0000
 @@ -58,7 +58,9 @@ static inline int close_range_impl(unsig
  #define FOPEN_TEXT ""
  #define FOPEN_BINARY ""

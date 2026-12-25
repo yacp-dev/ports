@@ -1,0 +1,98 @@
+--- origsrc/mlt-7.42.0/src/modules/gdk/CMakeLists.txt	2026-10-03 18:13:47.000000000 +0000
++++ src/mlt-7.42.0/src/modules/gdk/CMakeLists.txt	2026-12-25 09:14:14.177912400 +0000
+@@ -32,7 +32,7 @@ endif()
+ if(TARGET PkgConfig::pango AND TARGET PkgConfig::fontconfig)
+   target_sources(mltgdk PRIVATE producer_pango.c)
+   target_link_libraries(mltgdk PRIVATE PkgConfig::pango PkgConfig::fontconfig PkgConfig::pangoft2)
+-  if(APPLE OR MINGW)
++  if(APPLE OR MINGW OR CYGWIN)
+     target_link_libraries(mltgdk PRIVATE iconv)
+   endif()
+   target_compile_definitions(mltgdk PRIVATE USE_PANGO)
+--- origsrc/mlt-7.42.0/src/modules/opencv/filter_opencv_tracker.cpp	2026-10-03 18:13:47.000000000 +0000
++++ src/mlt-7.42.0/src/modules/opencv/filter_opencv_tracker.cpp	2026-12-25 09:14:14.177912400 +0000
+@@ -147,7 +147,11 @@ static void analyze(mlt_filter filter,
+     // Create tracker and initialize it
+     if (!data->initialized) {
+         // Build tracker
++#if CV_VERSION_MAJOR > 3
+         data->tracker.reset();
++#else
++        data->tracker = cv::Ptr<cv::Tracker>();
++#endif
+ #if CV_VERSION_INT > 0x040502
+         data->legacyTracker.reset();
+ #endif
+@@ -446,7 +450,7 @@ static int filter_get_image(mlt_frame fr
+                 data->producer_in + data->producer_length);
+     }
+ 
+-    cv::Rect clippedBox = data->boundingBox & cv::Rect(0, 0, *width, *height);
++    cv::Rect clippedBox = cv::Rect(data->boundingBox) & cv::Rect(0, 0, *width, *height);
+     if (blur > 0 && clippedBox.width > 1 && clippedBox.height > 1) {
+         cv::Mat roi = cvFrame(clippedBox);
+         cv::Mat blurredRoi;
+--- origsrc/mlt-7.42.0/src/modules/openfx/factory.c	2026-10-03 18:13:47.000000000 +0000
++++ src/mlt-7.42.0/src/modules/openfx/factory.c	2026-12-25 09:14:14.179940800 +0000
+@@ -26,7 +26,7 @@ extern OfxHost MltOfxHost;
+ mlt_properties mltofx_context;
+ mlt_properties mltofx_dl;
+ 
+-#if defined(__linux__) || defined(__FreeBSD__)
++#if defined(__linux__) || defined(__FreeBSD__) || defined(__CYGWIN__)
+ 
+ #define OFX_DIRLIST_SEP_CHARS ":;"
+ #define OFX_DIRSEP "/"
+@@ -43,6 +43,8 @@ static const char *getArchStr()
+     } else {
+ #if defined(__linux__)
+         return "Linux-x86-64";
++#elif defined(__CYGWIN__)
++        return "Cygwin-x86-64";
+ #else
+         return "FreeBSD-x86-64";
+ #endif
+@@ -380,7 +382,7 @@ MLT_REPOSITORY
+     int dli = 0;
+ 
+     // Scan standard platform default paths per the OpenFX specification
+-#if defined(__linux__) || defined(__FreeBSD__)
++#if defined(__linux__) || defined(__FreeBSD__) || defined(__CYGWIN__)
+     scan_ofx_dir(repository, "/usr/OFX/Plugins", &dli, 0);
+     scan_ofx_dir(repository, "/usr/local/OFX/Plugins", &dli, 0);
+ #elif defined(__APPLE__)
+--- origsrc/mlt-7.42.0/src/modules/plusgpl/CMakeLists.txt	2026-10-03 18:13:47.000000000 +0000
++++ src/mlt-7.42.0/src/modules/plusgpl/CMakeLists.txt	2026-12-25 09:14:14.179940800 +0000
+@@ -1,5 +1,4 @@
+ add_library(mltplusgpl MODULE
+-  cJSON.c cJSON.h
+   consumer_cbrts.c
+   factory.c
+   filter_burn.c
+@@ -19,7 +18,7 @@ include(GenerateExportHeader)
+ generate_export_header(mltplusgpl)
+ target_compile_options(mltplusgpl PRIVATE ${MLT_COMPILE_OPTIONS})
+ target_include_directories(mltplusgpl PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+-target_link_libraries(mltplusgpl PRIVATE mlt mlt++ Threads::Threads)
++target_link_libraries(mltplusgpl PRIVATE mlt mlt++ Threads::Threads cjson)
+ if(MSVC)
+   target_link_libraries(mltplusgpl PRIVATE PThreads4W::PThreads4W)
+ else()
+--- origsrc/mlt-7.42.0/src/modules/plusgpl/consumer_cbrts.c	2026-10-03 18:13:47.000000000 +0000
++++ src/mlt-7.42.0/src/modules/plusgpl/consumer_cbrts.c	2026-12-25 09:14:14.181967900 +0000
+@@ -36,6 +36,7 @@
+ #include <sys/types.h>
+ 
+ // includes for socket IO
++#if !defined(__CYGWIN__)
+ #if (_POSIX_C_SOURCE >= 1 || _XOPEN_SOURCE || _POSIX_SOURCE) && (_POSIX_TIMERS > 0)
+ #if !(defined(__FreeBSD_kernel__) && defined(__GLIBC__))
+ #define CBRTS_BSD_SOCKETS 1
+@@ -46,6 +47,7 @@
+ #include <sys/types.h>
+ #endif
+ #endif
++#endif
+ #include <time.h>
+ 
+ #ifdef _MSC_VER

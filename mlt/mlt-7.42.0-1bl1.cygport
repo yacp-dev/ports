@@ -1,13 +1,17 @@
 HOMEPAGE="https://www.mltframework.org/"
 SRC_URI="https://github.com/mltframework/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/77327d7dae5da4badfb1d786e73ab629a7c1590e/media-libs/mlt/files/mlt-7.0.1-cmake-symlink.patch
+"
 
 CATEGORY="Video"
 SUMMARY="MLT Multimedia Framework"
-DESCRIPTION="MLT is a LGPL multimedia framework designed for television broadcasting, and
-melted is a GPL multi-unit video playout server with realtime effects."
+DESCRIPTION="MLT is a LGPL multimedia framework designed for television
+broadcasting, and melted is a GPL multi-unit video playout server with realtime
+effects."
 
-LICENSE="LGPL-2.1-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE="LGPL-2.1-or-later AND GPL-2.0-or-later AND GPL-3.0-or-later AND MIT AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND GPL-2.0-or-later AND GPL-3.0-or-later AND MIT AND ISC"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
@@ -42,6 +46,10 @@ BUILD_REQUIRES="
 	libvorbis-devel
 	libX11-devel
 	libxml2-devel
+	librnnoise-devel
+	libplacebo-devel
+	ladspa-sdk
+	vulkan-headers
 "
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
@@ -50,7 +58,6 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DMOD_OPENCV:BOOL=ON
-	-DMOD_QT5:BOOL=ON
 	-DMOD_QT6:BOOL=OFF
 "
 
@@ -67,6 +74,12 @@ src_test()
 	cd ${B}
 	verbose ./out/bin/melt.exe -version
 }
+
+DOCS="
+	GPL
+	GPLv3
+	src/modules/rtaudio/LICENSE
+"
 
 PKG_NAMES="
 	mlt
@@ -102,3 +115,4 @@ libmlt7_7_SUMMARY="${SUMMARY} (runtime)"
 libmlt7_devel_SUMMARY="${SUMMARY} (development)"
 libmlt__7_7_SUMMARY="${SUMMARY} (runtime / c++)"
 libmlt__7_devel_SUMMARY="${SUMMARY} (development / c++)"
+libmlt7_devel_REQUIRES="libmlt++${PV[1]}-devel"

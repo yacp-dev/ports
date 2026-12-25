@@ -3,18 +3,22 @@ SRC_URI="https://github.com/chokkan/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Science"
 SUMMARY="Fast implementation of Conditional Random Fields"
-DESCRIPTION="CRFSuite is an implementation of Conditional Random Fields (CRFs) for labeling
-sequential data."
+DESCRIPTION="CRFSuite is an implementation of Conditional Random Fields (CRFs)
+for labeling sequential data."
 
-LICENSE="BSD-3-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE="BSD-3-Clause AND LicenseRef-rumavl"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND LicenseRef-rumavl"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="liblbfgs-devel"
-
-CYGCONF_ARGS="
-	--enable-maintainer-mode
+BUILD_REQUIRES="
+	liblbfgs-devel
 "
+
+src_test()
+{
+	cd ${B}/frontend
+	PATH=${B}/lib/crf/.libs:${B}/lib/cqdb/.libs:${PATH} verbose ./${PN}.exe --help
+}
 
 PKG_NAMES="
 	${PN}

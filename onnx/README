@@ -8,17 +8,21 @@ built-in operators and standard data types. Currently we focus on the
 capabilities needed for inferencing (scoring).
 
 Runtime requirements:
-  cygwin-3.6.11-1
+  cygwin-3.6.12-1
   libgcc1-14.4.0-1
-  libonnx1-1.23.2-1bl1
+  libintl8-0.26-2
+  libonnx-devel-1.24.0-1bl1
+  libonnx1-1.24.0-1bl1
+  libprotobuf-devel-21.12-2
   libprotobuf32-21.12-2
   libstdc++6-14.4.0-1
+  pkg-config-3.0.11-1
 
 Build requirements:
 (besides corresponding -devel packages)
   binutils-2.47-1
-  cmake-4.4.4-1
-  cygport-0.37.11-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
   gcc-g++-14.4.0-1
   libgtest-devel-1.18.0-1bl1
   libprotobuf-devel-21.12-2
@@ -28,22 +32,22 @@ Canonical website:
   https://github.com/onnx/onnx
 
 Canonical download:
-  https://github.com/onnx/onnx/archive/refs/tags/v1.23.2.tar.gz
+  https://github.com/onnx/onnx/archive/refs/tags/v1.24.0.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack onnx-1.23.2-X-src.tar.xz
+  1. unpack onnx-1.24.0-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./onnx-1.23.2-X.cygport all
+        % cygport ./onnx-1.24.0-X.cygport all
 
 This will create:
-  /usr/src/onnx-1.23.2-X-src.tar.xz
-  /usr/src/onnx-1.23.2-X.tar.xz
-  /usr/src/libonnx1-1.23.2-X.tar.xz
-  /usr/src/libonnx-devel-1.23.2-X.tar.xz
+  /usr/src/onnx-1.24.0-X-src.tar.xz
+  /usr/src/onnx-1.24.0-X.tar.xz
+  /usr/src/libonnx1-1.24.0-X.tar.xz
+  /usr/src/libonnx-devel-1.24.0-X.tar.xz
 
 -------------------------------------------
 
@@ -133,14 +137,21 @@ Files included in the binary package:
   /usr/include/onnx/version_converter/adapters/compatible.h
   /usr/include/onnx/version_converter/adapters/dropout_11_12.h
   /usr/include/onnx/version_converter/adapters/extend_supported_types.h
+  /usr/include/onnx/version_converter/adapters/gemm_29_28.h
   /usr/include/onnx/version_converter/adapters/gemm_6_7.h
   /usr/include/onnx/version_converter/adapters/gemm_7_6.h
   /usr/include/onnx/version_converter/adapters/gridsample_19_20.h
   /usr/include/onnx/version_converter/adapters/group_normalization_20_21.h
+  /usr/include/onnx/version_converter/adapters/group_normalization_21_20.h
+  /usr/include/onnx/version_converter/adapters/hamming_window.h
   /usr/include/onnx/version_converter/adapters/maxpool_8_7.h
+  /usr/include/onnx/version_converter/adapters/mean_variance_normalization_29_28.h
+  /usr/include/onnx/version_converter/adapters/nd_indices_29_28.h
   /usr/include/onnx/version_converter/adapters/no_previous_version.h
   /usr/include/onnx/version_converter/adapters/optional_ops.h
   /usr/include/onnx/version_converter/adapters/pad_10_11.h
+  /usr/include/onnx/version_converter/adapters/pad_18_17.h
+  /usr/include/onnx/version_converter/adapters/pad_19_18.h
   /usr/include/onnx/version_converter/adapters/q_dq_21_20.h
   /usr/include/onnx/version_converter/adapters/quantize_linear_28_27.h
   /usr/include/onnx/version_converter/adapters/range_27_26.h
@@ -149,6 +160,7 @@ Files included in the binary package:
   /usr/include/onnx/version_converter/adapters/reshape_4_5.h
   /usr/include/onnx/version_converter/adapters/reshape_5_4.h
   /usr/include/onnx/version_converter/adapters/resize_10_11.h
+  /usr/include/onnx/version_converter/adapters/resize_12_13.h
   /usr/include/onnx/version_converter/adapters/resize_18_17.h
   /usr/include/onnx/version_converter/adapters/scan_8_9.h
   /usr/include/onnx/version_converter/adapters/scan_9_8.h
@@ -177,10 +189,14 @@ Files included in the binary package:
   /usr/lib/cmake/ONNX/ONNXTargets.cmake
   /usr/lib/libonnx.dll.a
   /usr/lib/libonnx_proto.dll.a
+  /usr/lib/pkgconfig/onnx.pc
 
 ------------------
 
 Port Notes:
+
+----- version 1.24.0-1bl1 -----
+Version bump.
 
 ----- version 1.23.2-1bl1 -----
 Version bump.

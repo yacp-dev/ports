@@ -1,0 +1,19 @@
+--- origsrc/zvbi-0.2.47/src/Makefile.am	2026-12-23 19:05:39.000000000 +0000
++++ src/zvbi-0.2.47/src/Makefile.am	2026-12-25 07:24:35.616887900 +0000
+@@ -129,7 +129,7 @@ libzvbi_la_LIBADD = \
+ 	$(LIBS) \
+ 	$(UNICODE_LIBS)
+ 
+-libzvbi_la_LDFLAGS = -version-info $(LIBZVBI_SO_VERSION)
++libzvbi_la_LDFLAGS = -no-undefined -version-info $(LIBZVBI_SO_VERSION)
+ 
+ libzvbi_chains_la_SOURCES = \
+ 	chains.c \
+@@ -137,6 +137,7 @@ libzvbi_chains_la_SOURCES = \
+ 	misc.c \
+ 	proxy-client.c \
+ 	proxy-msg.c
++libzvbi_chains_la_LDFLAGS = -no-undefined
+ 
+ # The font images are generated from their glyph files by a program which
+ # is run during the build, with the build machine's compiler.

@@ -38,10 +38,11 @@ src_test() {
 	cd ${B}/xbyak-test/test
 	make detect_x32.exe normalize_prefix.exe bad_address.exe misc.exe \
 		k0_mask.exe cvt_test.exe noexception.exe apx.exe avx10_test.exe \
-		mmap_allocator.exe ace_1.exe jmp64.exe address64.exe || exit 1
+		mmap_allocator.exe ace_1.exe ace_2.exe jmp64.exe \
+		address64.exe || exit 1
 	local t failed=0
 	for t in bad_address misc k0_mask cvt_test noexception apx avx10_test \
-		mmap_allocator ace_1 jmp64
+		mmap_allocator ace_1 ace_2 jmp64
 	do
 		./${t}.exe || { echo "FAILED: ${t}.exe"; failed=1; }
 	done

@@ -3,18 +3,25 @@ SRC_URI="https://github.com/kiwix/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Utils"
 SUMMARY="Command line Kiwix tools"
-DESCRIPTION="The Kiwix tools is a collection of Kiwix related command line tools."
+DESCRIPTION="The Kiwix tools is a collection of Kiwix related command line
+tools."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
-    libdocopt-devel
-    libkiwix-devel
-    libzim-devel
+	libdocopt-devel
+	libkiwix-devel
+	libzim-devel
 "
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit meson
+
+src_test()
+{
+	cd "${S}/_build.${CHOST}"
+	verbose ./src/server/kiwix-serve.exe --version
+}

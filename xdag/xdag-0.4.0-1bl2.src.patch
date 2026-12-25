@@ -1,5 +1,5 @@
---- origsrc/xdag-0.4.0/CMakeLists.txt	2021-02-16 01:16:35.000000000 +0900
-+++ src/xdag-0.4.0/CMakeLists.txt	2024-09-23 23:11:07.370297800 +0900
+--- origsrc/xdag-0.4.0/CMakeLists.txt	2021-02-15 16:16:35.000000000 +0000
++++ src/xdag-0.4.0/CMakeLists.txt	2026-12-25 23:32:53.619176900 +0000
 @@ -33,6 +33,9 @@ endif()
  set(RANDOMX_LIBDIR "/usr/lib" "/usr/local/lib")
  set(RANDOMX_LIBRARIES "randomx")
@@ -57,8 +57,8 @@
  )
  
  add_executable(
---- origsrc/xdag-0.4.0/client/algorithms/sha256-mb-x86_64.s	2021-02-16 01:16:35.000000000 +0900
-+++ src/xdag-0.4.0/client/algorithms/sha256-mb-x86_64.s	2024-09-23 22:54:48.546017300 +0900
+--- origsrc/xdag-0.4.0/client/algorithms/sha256-mb-x86_64.s	2021-02-15 16:16:35.000000000 +0000
++++ src/xdag-0.4.0/client/algorithms/sha256-mb-x86_64.s	2026-12-25 23:32:53.621192000 +0000
 @@ -3,7 +3,7 @@
  
  
@@ -110,8 +110,37 @@
  .align	256
  K256:
  .long	1116352408,1116352408,1116352408,1116352408
---- origsrc/xdag-0.4.0/client/x86_64cpuid.s	2021-02-16 01:16:35.000000000 +0900
-+++ src/xdag-0.4.0/client/x86_64cpuid.s	2024-09-23 17:57:41.461744300 +0900
+--- origsrc/xdag-0.4.0/client/init.c	2021-02-15 16:16:35.000000000 +0000
++++ src/xdag-0.4.0/client/init.c	2026-12-25 23:32:53.621948300 +0000
+@@ -10,6 +10,7 @@
+ #include <errno.h>
+ #ifndef _WIN32
+ #include <signal.h>
++#include <sys/wait.h>
+ #endif
+ #include "system.h"
+ #include "address.h"
+--- origsrc/xdag-0.4.0/client/websocket/wslay/wslay_net.h	2021-02-15 16:16:35.000000000 +0000
++++ src/xdag-0.4.0/client/websocket/wslay/wslay_net.h	2026-12-25 23:32:53.623206900 +0000
+@@ -31,12 +31,12 @@
+ 
+ #include "wslay.h"
+ 
+-#ifdef HAVE_ARPA_INET_H
++#if defined(HAVE_ARPA_INET_H) || defined(__CYGWIN__)
+ #  include <arpa/inet.h>
+-#endif /* HAVE_ARPA_INET_H */
+-#ifdef HAVE_NETINET_IN_H
++#endif /* HAVE_ARPA_INET_H || __CYGWIN__ */
++#if defined(HAVE_NETINET_IN_H) || defined(__CYGWIN__)
+ #  include <netinet/in.h>
+-#endif /* HAVE_NETINET_IN_H */
++#endif /* HAVE_NETINET_IN_H || __CYGWIN__ */
+ /* For Mingw build */
+ #ifdef HAVE_WINSOCK2_H
+ #  include <winsock2.h>
+--- origsrc/xdag-0.4.0/client/x86_64cpuid.s	2021-02-15 16:16:35.000000000 +0000
++++ src/xdag-0.4.0/client/x86_64cpuid.s	2026-12-25 23:32:53.623964500 +0000
 @@ -1,11 +1,11 @@
  
 -.hidden	xOPENSSL_ia32cap_P

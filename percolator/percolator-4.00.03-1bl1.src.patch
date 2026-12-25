@@ -1,0 +1,17 @@
+--- origsrc/percolator-rel-4-00-03/src/BaseSpline.cpp	2026-12-21 20:58:13.000000000 +0000
++++ src/percolator-rel-4-00-03/src/BaseSpline.cpp	2026-12-25 01:52:06.711564800 +0000
+@@ -121,7 +121,14 @@ inline DD operator-(const DD& a, const D
+ 
+ inline DD operator*(const DD& a, const DD& b) {
+   double p = a.hi * b.hi;
++#ifdef __CYGWIN__
++  // Cygwin's fma() is not fused: take the error from Dekker's two-product
++  double ta = 134217729.0 * a.hi, ah = ta - (ta - a.hi), al = a.hi - ah;
++  double tb = 134217729.0 * b.hi, bh = tb - (tb - b.hi), bl = b.hi - bh;
++  double e = ((ah * bh - p) + ah * bl + al * bh) + al * bl;
++#else
+   double e = std::fma(a.hi, b.hi, -p);
++#endif
+   e += a.hi * b.lo + a.lo * b.hi;
+   return fastTwoSum(p, e);
+ }

@@ -1,0 +1,57 @@
+HOMEPAGE="https://gitlab.com/cubocore/${PN}"
+SRC_URI="https://gitlab.com/cubocore/${PN}/-/archive/v${PV}/${PN}-v${PV}.tar.bz2"
+SRC_DIR="${PN}-v${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Library for bookmarking, saving recent activites, managing settings of CoreApps"
+DESCRIPTION="Library for bookmarking, saving recent activites, managing settings
+for CuboCore Application Suite."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libQt5Core-devel
+	libQt5Gui-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+# CMakeLists.txt doesn't define the macro that switches the headers to dllexport
+export CXXFLAGS="${CXXFLAGS} -DLIBCPRIME_LIBRARY"
+# CApplication and the like carry no export macro
+export LDFLAGS="${LDFLAGS} -Wl,--export-all-symbols"
+
+PKG_NAMES="
+	libcprime
+	libcprime-core4
+	libcprime-gui4
+	libcprime-widgets4
+	libcprime-devel
+"
+libcprime_CONTENTS="
+	usr/share
+"
+libcprime_core4_CONTENTS="
+	usr/bin/cygcprime-core-4.dll
+"
+libcprime_gui4_CONTENTS="
+	usr/bin/cygcprime-gui-4.dll
+"
+libcprime_widgets4_CONTENTS="
+	usr/bin/cygcprime-widgets-4.dll
+"
+libcprime_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libcprime_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcprime_core4_SUMMARY="${SUMMARY} (runtime / core)"
+libcprime_gui4_SUMMARY="${SUMMARY} (runtime / GUI)"
+libcprime_widgets4_SUMMARY="${SUMMARY} (runtime / widgets)"
+libcprime_devel_SUMMARY="${SUMMARY} (development)"

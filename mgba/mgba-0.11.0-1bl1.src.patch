@@ -1,0 +1,166 @@
+--- origsrc/mgba-0.11.0/CMakeLists.txt	2026-12-25 00:34:07.851849300 +0000
++++ src/mgba-0.11.0/CMakeLists.txt	2026-12-25 00:34:10.630272000 +0000
+@@ -109,7 +109,7 @@ else()
+ 	endif()
+ endif()
+ 
+-file(GLOB THIRD_PARTY_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/third-party/inih/*.c)
++list(APPEND OS_LIB inih)
+ set(CORE_VFS_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/util/vfs/vfs-mem.c ${CMAKE_CURRENT_SOURCE_DIR}/src/util/vfs/vfs-fifo.c)
+ set(VFS_SRC)
+ include_directories(BEFORE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR}/include)
+@@ -786,10 +786,13 @@ if (USE_FREETYPE)
+ endif()
+ 
+ if (USE_DISCORD_RPC)
+-	set(CMAKE_OSX_DEPLOYMENT_TARGET "10.7")
+-	add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/src/third-party/discord-rpc discord-rpc EXCLUDE_FROM_ALL)
++	pkg_check_modules(DISCORD_RPC DiscordRPC)
++	if(NOT DISCORD_RPC_FOUND)
++		set(CMAKE_OSX_DEPLOYMENT_TARGET "10.7")
++		add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/src/third-party/discord-rpc discord-rpc EXCLUDE_FROM_ALL)
++		include_directories(AFTER ${CMAKE_CURRENT_SOURCE_DIR}/src/third-party/discord-rpc/include)
++	endif()
+ 	list(APPEND FEATURES DISCORD_RPC)
+-	include_directories(AFTER ${CMAKE_CURRENT_SOURCE_DIR}/src/third-party/discord-rpc/include)
+ endif()
+ 
+ if(ENABLE_SCRIPTING)
+@@ -992,11 +995,8 @@ if(NOT SKIP_LIBRARY)
+ 		list(REVERSE DEPENDENCY_LIB)
+ 	endif()
+ 
+-	target_link_libraries(${BINARY_NAME} ${DEBUGGER_LIB} ${DEPENDENCY_LIB} ${OS_LIB})
+-	install(TARGETS ${BINARY_NAME} LIBRARY DESTINATION ${LIBDIR} COMPONENT lib${BINARY_NAME} NAMELINK_SKIP ARCHIVE DESTINATION ${LIBDIR} RUNTIME DESTINATION ${LIBDIR} COMPONENT lib${BINARY_NAME})
+-	if(BUILD_SHARED)
+-		install(TARGETS ${BINARY_NAME} LIBRARY DESTINATION ${LIBDIR} COMPONENT ${BINARY_NAME}-dev NAMELINK_ONLY)
+-	endif()
++	target_link_libraries(${BINARY_NAME} ${DEBUGGER_LIB} ${DEPENDENCY_LIB} ${BLIP_BUF_LIBRARIES} ${DISCORD_RPC_LIBRARIES} ${OS_LIB})
++	install(TARGETS ${BINARY_NAME} LIBRARY DESTINATION ${LIBDIR} COMPONENT lib${BINARY_NAME} NAMELINK_SKIP ARCHIVE DESTINATION ${LIBDIR} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT lib${BINARY_NAME})
+ 	if(UNIX AND NOT APPLE AND NOT HAIKU)
+ 		install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/res/mgba-16.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/16x16/apps RENAME io.mgba.${PROJECT_NAME}.png COMPONENT ${BINARY_NAME})
+ 		install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/res/mgba-24.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/24x24/apps RENAME io.mgba.${PROJECT_NAME}.png COMPONENT ${BINARY_NAME})
+@@ -1122,7 +1122,6 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR
+ 
+ # Packaging
+ install(FILES DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses COMPONENT ${BINARY_NAME})
+-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/res/licenses/inih.txt DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses COMPONENT ${BINARY_NAME})
+ if(USE_DISCORD_RPC)
+ 	install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/res/licenses/discord-rpc.txt DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses COMPONENT ${BINARY_NAME})
+ 	if(WIN32)
+@@ -1397,3 +1396,17 @@ if(NOT QUIET AND NOT LIBMGBA_ONLY)
+ 	message(STATUS "	Static: ${BUILD_STATIC}")
+ 	message(STATUS "	Shared: ${BUILD_SHARED}")
+ endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mgba.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: mgba
++Description: Game Boy Advance Emulator
++Version: ${LIB_VERSION_STRING}
++Libs: -L\${libdir} -lmgba
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mgba.pc" DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/mgba-0.11.0/src/platform/qt/CMakeLists.txt	2026-12-24 04:13:56.000000000 +0000
++++ src/mgba-0.11.0/src/platform/qt/CMakeLists.txt	2026-12-25 00:34:10.632280400 +0000
+@@ -394,9 +394,9 @@ endif()
+ install(FILES ${PROJECT_SOURCE_DIR}/res/nointro.dat DESTINATION ${DATADIR} COMPONENT ${BINARY_NAME}-qt)
+ if(NOT WIN32 AND NOT APPLE)
+ 	if(DATADIR MATCHES "^\\.[.\\]")
+-		list(APPEND QT_DEFINES DATADIR="${DATADIR}")
++		list(APPEND QT_DEFINES MGBA_DATADIR="${DATADIR}")
+ 	else()
+-		list(APPEND QT_DEFINES DATADIR="${CMAKE_INSTALL_PREFIX}/${DATADIR}")
++		list(APPEND QT_DEFINES MGBA_DATADIR="${CMAKE_INSTALL_PREFIX}/${DATADIR}")
+ 	endif()
+ endif()
+ 
+--- origsrc/mgba-0.11.0/src/platform/qt/GBAApp.cpp	2026-12-24 04:13:56.000000000 +0000
++++ src/mgba-0.11.0/src/platform/qt/GBAApp.cpp	2026-12-25 00:34:10.632280400 +0000
+@@ -232,8 +232,8 @@ QString GBAApp::getOpenDirectoryName(QWi
+ }
+ 
+ QString GBAApp::dataDir() {
+-#ifdef DATADIR
+-	QString path = QString::fromUtf8(DATADIR);
++#ifdef MGBA_DATADIR
++	QString path = QString::fromUtf8(MGBA_DATADIR);
+ 	if (path.startsWith("./") || path.startsWith("../")) {
+ 		path = QCoreApplication::applicationDirPath() + "/" + path;
+ 	}
+--- origsrc/mgba-0.11.0/src/platform/qt/test/autoscript.cpp	2026-12-24 04:13:56.000000000 +0000
++++ src/mgba-0.11.0/src/platform/qt/test/autoscript.cpp	2026-12-25 00:34:10.632280400 +0000
+@@ -13,6 +13,8 @@
+ #include <QSignalSpy>
+ #include <QTest>
+ 
++#include "compat.h"
++
+ using namespace QGBA;
+ 
+ class AutorunScriptModelTest : public QObject {
+--- origsrc/mgba-0.11.0/src/platform/qt/test/compat.h	1970-01-01 00:00:00.000000000 +0000
++++ src/mgba-0.11.0/src/platform/qt/test/compat.h	2026-12-25 00:34:10.632280400 +0000
+@@ -0,0 +1,13 @@
++#pragma once
++
++#include <QTest>
++
++#if QT_VERSION < QT_VERSION_CHECK(5, 10, 0)
++// Qt 5.9 declares, but doesn't define, QCOMPARE() of two different types
++namespace QTest {
++template <typename T1, typename T2>
++bool qCompare(T1 const& actualValue, T2 const& expectedValue, const char* actual, const char* expected, const char* file, int line) {
++	return qCompare(actualValue, static_cast<T1>(expectedValue), actual, expected, file, line);
++}
++}
++#endif
+--- origsrc/mgba-0.11.0/src/platform/qt/test/library.cpp	2026-12-24 04:13:56.000000000 +0000
++++ src/mgba-0.11.0/src/platform/qt/test/library.cpp	2026-12-25 00:34:10.634287200 +0000
+@@ -12,6 +12,8 @@
+ #include <QSignalSpy>
+ #include <QTest>
+ 
++#include "compat.h"
++
+ #define FIND_GBA_ROW(gba, gb) \
+ 	int gba = findGBARow(); \
+ 	if (gba < 0) QFAIL("Could not find gba row"); \
+@@ -81,7 +83,7 @@ private:
+ 		model->updateEntries({ game });
+ 		QModelIndex idx = find("Another");
+ 		QVERIFY2(idx.isValid(), "game not found");
+-		QCOMPARE(idx.siblingAtColumn(LibraryModel::COL_CRC32).data(Qt::EditRole).toInt(), 0x68888888);
++		QCOMPARE(idx.sibling(idx.row(), LibraryModel::COL_CRC32).data(Qt::EditRole).toInt(), 0x68888888);
+ 	}
+ 
+ 	void removeGames1() {
+--- origsrc/mgba-0.11.0/src/platform/sdl/CMakeLists.txt	2026-12-24 04:13:56.000000000 +0000
++++ src/mgba-0.11.0/src/platform/sdl/CMakeLists.txt	2026-12-25 00:34:10.634287200 +0000
+@@ -104,7 +104,9 @@ endif()
+ if(BUILD_GLES2)
+ 	list(APPEND MAIN_SRC ${CMAKE_CURRENT_SOURCE_DIR}/gles2-sdl.c)
+ 	list(APPEND PLATFORM_SRC ${CMAKE_CURRENT_SOURCE_DIR}/gl-common.c)
+-	include_directories(${OPENGLES2_INCLUDE_DIR})
++	if(OPENGLES2_INCLUDE_DIR)
++		include_directories(${OPENGLES2_INCLUDE_DIR})
++	endif()
+ endif()
+ if(SDL_VERSION VERSION_LESS "2")
+ 	list(APPEND MAIN_SRC ${CMAKE_CURRENT_SOURCE_DIR}/sw-sdl1.c)
+--- origsrc/mgba-0.11.0/src/util/configuration.c	2026-12-24 04:13:56.000000000 +0000
++++ src/mgba-0.11.0/src/util/configuration.c	2026-12-25 00:34:10.634287200 +0000
+@@ -9,7 +9,7 @@
+ #include <mgba-util/string.h>
+ #include <mgba-util/vfs.h>
+ 
+-#include "third-party/inih/ini.h"
++#include <ini.h>
+ 
+ #include <float.h>
+ 

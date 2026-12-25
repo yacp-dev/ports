@@ -3,9 +3,9 @@ SRC_URI="https://github.com/intel/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Intel(R) Processor Trace decoder library"
-DESCRIPTION="The Intel Processor Trace (Intel PT) Decoder Library is Intel's reference
-implementation for decoding Intel PT. It can be used as a standalone library
-or it can be partially or fully integrated into your tool."
+DESCRIPTION="The Intel Processor Trace (Intel PT) Decoder Library is Intel's
+reference implementation for decoding Intel PT. It can be used as a standalone
+library or it can be partially or fully integrated into your tool."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
@@ -31,6 +31,10 @@ src_install()
 	dobin bin/ptdump.exe bin/ptseg.exe bin/pttc.exe
 }
 
+DOCS="
+	SECURITY.md
+"
+
 PKG_NAMES="
 	${PN}
 	${PN}2
@@ -48,6 +52,7 @@ libipt2_CONTENTS="
 libipt_devel_CONTENTS="
 	usr/include/intel-pt.h
 	usr/lib/libipt.dll.a
+	usr/lib/pkgconfig/libipt.pc
 "
 libipt_sb2_CONTENTS="
 	usr/bin/cygipt-sb-2.dll
@@ -55,6 +60,7 @@ libipt_sb2_CONTENTS="
 libipt_sb_devel_CONTENTS="
 	usr/include/libipt-sb.h
 	usr/lib/libipt-sb.dll.a
+	usr/lib/pkgconfig/libipt-sb.pc
 "
 libipt_SUMMARY="${SUMMARY} (utilities)"
 libipt2_SUMMARY="${SUMMARY} (runtime)"

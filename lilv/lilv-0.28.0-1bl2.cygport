@@ -3,8 +3,8 @@ SRC_URI="https://github.com/lv2/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="LV2 host library"
-DESCRIPTION="Lilv is a C library to make the use of LV2 plugins as simple as possible for
-applications."
+DESCRIPTION="Lilv is a C library to make the use of LV2 plugins as simple as
+possible for applications."
 
 LICENSE="ISC"
 LICENSE_SPDX="SPDX-License-Identifier: ISC"
@@ -12,11 +12,12 @@ LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
 	libserd0-devel
+	libsndfile-devel
 	libsord0-devel
 	libsratom0-devel
 	libzix0-devel
 	lv2-devel
-	python39-devel
+	python3-devel
 "
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
@@ -31,7 +32,7 @@ PKG_NAMES="
 	lilv
 	liblilv0_0
 	liblilv0-devel
-	python39-lilv
+	python312-lilv
 "
 lilv_CONTENTS="
 	etc
@@ -46,10 +47,10 @@ liblilv0_devel_CONTENTS="
 	usr/lib/lib*.dll.a
 	usr/lib/pkgconfig
 "
-python39_lilv_CONTENTS="
-	usr/lib/python3.9
+python312_lilv_CONTENTS="
+	usr/lib/python3.12
 "
 lilv_SUMMARY="${SUMMARY} (licensing & readmes)"
 liblilv0_0_SUMMARY="${SUMMARY} (runtime)"
 liblilv0_devel_SUMMARY="${SUMMARY} (development)"
-python39_lilv_SUMMARY="${SUMMARY} (python39 bindings)"
+python312_lilv_SUMMARY="${SUMMARY} (python312 bindings)"

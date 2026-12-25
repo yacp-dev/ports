@@ -1,0 +1,27 @@
+--- origsrc/lilv-0.28.0/bindings/python/lilv.py	2026-06-08 22:26:12.000000000 +0000
++++ src/lilv-0.28.0/bindings/python/lilv.py	2026-12-25 08:09:51.646792300 +0000
+@@ -34,6 +34,8 @@ class _LilvLib:
+             self.lib = CDLL("liblilv-0.dylib")
+         elif sys.platform == "win32":
+             self.lib = CDLL("lilv-0.dll")
++        elif sys.platform == "cygwin":
++            self.lib = CDLL("cyglilv-0-0.dll")
+         else:
+             self.lib = CDLL("liblilv-0.so")
+ 
+--- origsrc/lilv-0.28.0/tools/lv2bench.c	2026-06-08 22:26:12.000000000 +0000
++++ src/lilv-0.28.0/tools/lv2bench.c	2026-12-25 08:09:51.648803700 +0000
+@@ -228,11 +228,13 @@ bench(const LilvPlugin* const p, const O
+   }
+ 
+   if (!skip_plugin) {
++#if defined(MCL_CURRENT)
+     if (options.lock_memory) {
+       if (mlockall(MCL_CURRENT) != 0) {
+         fprintf(stderr, "Failed to lock memory: %s\n", strerror(errno));
+       }
+     }
++#endif
+ 
+     lilv_instance_activate(instance);
+ 

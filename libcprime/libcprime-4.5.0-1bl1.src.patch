@@ -1,0 +1,75 @@
+--- origsrc/libcprime-v4.5.0/CMakeLists.txt	2023-08-27 16:25:34.000000000 +0000
++++ src/libcprime-v4.5.0/CMakeLists.txt	2026-12-25 12:23:58.158543400 +0000
+@@ -161,5 +161,5 @@ install(
+ 		${CMAKE_CURRENT_BINARY_DIR}/cprime-gui.pc
+ 		${CMAKE_CURRENT_BINARY_DIR}/cprime-widgets.pc
+ 	DESTINATION
+-		share/pkgconfig
++		lib/pkgconfig
+ )
+--- origsrc/libcprime-v4.5.0/cprime/desktopfile.cpp	2023-08-27 16:25:34.000000000 +0000
++++ src/libcprime-v4.5.0/cprime/desktopfile.cpp	2026-12-25 12:23:58.160555600 +0000
+@@ -68,11 +68,11 @@ DesktopFile::DesktopFile(const QString&
+ 	mGenericName = s.value("GenericName", mName).toString();
+ 	mDescription = s.value("Description", "").toString();
+ 	mCommand     = s.value("Exec").toString();
+-	mExec        = s.value("TryExec", mCommand.split(" ", Qt::SkipEmptyParts).value(0)).toString();
++	mExec        = s.value("TryExec", mCommand.split(" ", QString::SkipEmptyParts).value(0)).toString();
+ 
+ 	if (not CPrime::FileUtils::exists(mExec))
+ 	{
+-		Q_FOREACH (const QString& path, QString::fromLocal8Bit(qgetenv("PATH")).split(":", Qt::SkipEmptyParts))
++		Q_FOREACH (const QString& path, QString::fromLocal8Bit(qgetenv("PATH")).split(":", QString::SkipEmptyParts))
+ 		{
+ 			if (CPrime::FileUtils::exists(path + "/" + mCommand))
+ 			{
+@@ -137,12 +137,12 @@ DesktopFile::DesktopFile(const QString&
+ 	{
+ 		if (line.startsWith("MimeType="))
+ 		{
+-			mMimeTypes = line.replace("MimeType=", "").split(";", Qt::SkipEmptyParts);
++			mMimeTypes = line.replace("MimeType=", "").split(";", QString::SkipEmptyParts);
+ 		}
+ 
+ 		if (line.startsWith("Categories="))
+ 		{
+-			mCategories = line.replace("Categories=", "").split(";", Qt::SkipEmptyParts);
++			mCategories = line.replace("Categories=", "").split(";", QString::SkipEmptyParts);
+ 
+ 			for (QString& category : mCategories)
+ 			{
+--- origsrc/libcprime-v4.5.0/cprime/systemxdg.cpp	2023-08-27 16:25:34.000000000 +0000
++++ src/libcprime-v4.5.0/cprime/systemxdg.cpp	2026-12-25 12:23:58.160555600 +0000
+@@ -154,7 +154,7 @@ QStringList SystemXdg::systemDirs(System
+ //			   return dirs.split(":", Qt::SkipEmptyParts);
+ //		   }
+ 
+-           return QString(userDir(SystemXdg::XDG_DATA_HOME) + ":" +QDir::root().filePath("usr/local/share/") + ":" + QDir::root().filePath("usr/share/")).split(":", Qt::SkipEmptyParts);
++           return QString(userDir(SystemXdg::XDG_DATA_HOME) + ":" +QDir::root().filePath("usr/local/share/") + ":" + QDir::root().filePath("usr/share/")).split(":", QString::SkipEmptyParts);
+ 	   }
+ 
+ 	case SystemXdg::XdgSystemDirs::XDG_CONFIG_DIRS:
+@@ -165,7 +165,7 @@ QStringList SystemXdg::systemDirs(System
+ //			   return dirs.split(":", Qt::SkipEmptyParts);
+ //		   }
+ 
+-           return QString(userDir(SystemXdg::XDG_CONFIG_HOME) + ":" +QDir::root().filePath("etc/xdg/")).split(":", Qt::SkipEmptyParts);
++           return QString(userDir(SystemXdg::XDG_CONFIG_HOME) + ":" +QDir::root().filePath("etc/xdg/")).split(":", QString::SkipEmptyParts);
+ 	   }
+ 	}
+ 
+@@ -185,12 +185,12 @@ AppsList SystemXdgMime::appsForMimeType(
+ {
+ 	AppsList      appsForMimeList;
+ 	QStringList   mimeList = QStringList() << mimeType.name() << mimeType.allAncestors();
+-	QSet<QString> mimeSet(mimeList.begin(), mimeList.end());
++	QSet<QString> mimeSet = mimeList.toSet();
+ 
+ 	Q_FOREACH (const DesktopFile& app, appsList)
+ 	{
+ 		QStringList   mmTypes = app.mimeTypes();
+-		QSet<QString> temp(mmTypes.begin(), mmTypes.end());
++		QSet<QString> temp = mmTypes.toSet();
+ 		QSet<QString> intersected = temp.intersect(mimeSet);
+ 		if (intersected.count())
+ 		{

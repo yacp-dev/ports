@@ -1,0 +1,61 @@
+HOMEPAGE="https://github.com/frealgagu/PCSX-Reloaded/"
+SRC_URI="https://github.com/frealgagu/PCSX-Reloaded/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://aur.archlinux.org/cgit/aur.git/plain/pcsxr-desktop.patch?h=pcsxr&id=e49f63b4745bc63e06411af677195ef5daaf9fc1
+	https://aur.archlinux.org/cgit/aur.git/plain/pcsxr-fix-undefined-operations.patch?h=pcsxr&id=e49f63b4745bc63e06411af677195ef5daaf9fc1
+	https://aur.archlinux.org/cgit/aur.git/plain/pcsxr-fix-uncompress2.patch?h=pcsxr&id=e49f63b4745bc63e06411af677195ef5daaf9fc1
+	https://sources.debian.org/data/main/p/pcsxr/1.9.94-8/debian/patches/07_non-linux-ip-addr.patch
+	https://sources.debian.org/data/main/p/pcsxr/1.9.94-8/debian/patches/11_implicit-function-declaration.patch
+"
+SRC_DIR="PCSX-Reloaded-${PV}/pcsxr"
+
+CATEGORY="Games"
+SUMMARY="PlayStation Emulator based on PCSX-df 1.9"
+DESCRIPTION="PCSX-Reloaded is a PlayStation Emulator based on PCSX-df 1.9."
+
+LICENSE="GPL-2.0-or-later AND GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext-devel
+	intltool
+	libarchive-devel
+	libcdio-devel
+	libGL-devel
+	libglib2.0-devel
+	libgtk3-devel
+	libSDL2-devel
+	libX11-devel
+	libXext-devel
+	libXtst-devel
+	libXv-devel
+	libXxf86vm-devel
+	zlib-devel
+"
+
+# The sources declare functions with empty parentheses (C17 meaning) and
+# define globals in headers.
+export CFLAGS="${CFLAGS} -std=gnu17 -fcommon"
+
+# The x86_64 dynarec passes arguments by the System V ABI, not the Windows one.
+CYGCONF_ARGS="
+	--enable-libcdio
+	--enable-opengl
+	--enable-dynarec=no
+"
+
+src_compile()
+{
+	# AC_CONFIG_HEADERS writes into include/, which the tarball lacks.
+	mkdir -p ${S}/include
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	cygconf
+	cygmake
+}
+
+DOCS="
+	doc/*.txt
+"

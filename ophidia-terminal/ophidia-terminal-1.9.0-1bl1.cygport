@@ -1,0 +1,36 @@
+HOMEPAGE="https://github.com/OphidiaBigData/${PN}"
+SRC_URI="https://github.com/OphidiaBigData/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Advanced bash-like interpreter"
+DESCRIPTION="The Ophidia Terminal is an advanced bash-like interpreter through
+which it is possible to submit arbitrary requests to an Ophidia Server."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libcurl-devel
+	libgdk_pixbuf2.0-devel
+	libglib2.0-devel
+	libgtk2.0-devel
+	libgvc-devel
+	libjansson-devel
+	libreadline-devel
+	libssl-devel
+	libxml2-devel
+"
+
+DOCS="
+	*.md
+"
+
+src_test() {
+	cd ${B}
+	local out rc=0
+	out=$(verbose ./src/oph_term.exe -v) || rc=$?
+	echo "${out}"
+	[ "${rc}" -eq 1 ] || error "oph_term -v exited with ${rc} (expected 1)"
+	echo "${out}" | grep -q "Oph_Term - the Ophidia shell, version ${PV}" || error "unexpected oph_term -v output"
+}

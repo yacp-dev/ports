@@ -6,19 +6,23 @@ CATEGORY="Libs"
 SUMMARY="Bitcoin library in C, SPV wallet & more"
 DESCRIPTION="Tiny bitcoin library, with lightweight client and utils."
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="Apache-2.0 AND BSD-3-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libargp-devel libevent-devel libjansson-devel libssl-devel"
+BUILD_REQUIRES="
+	libargp-devel
+	libevent-devel
+	libgmp-devel
+	libjansson-devel
+	libssl-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -Doff64_t=_off64_t -Dlseek64=lseek"
+# lib/crypto/sha2.c casts uint8_t buffer/digest pointers to uint32_t*/uint64_t*
+CFLAGS+=" -fno-strict-aliasing"
 
 inherit git
-
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
 
 PKG_NAMES="
 	picocoin

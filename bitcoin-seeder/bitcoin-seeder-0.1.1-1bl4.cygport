@@ -1,0 +1,39 @@
+HOMEPAGE="https://github.com/sipa/${PN}"
+SRC_URI="https://github.com/sipa/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Security"
+SUMMARY="Crawler for the Bitcoin network"
+DESCRIPTION="Bitcoin-seeder is a crawler for the Bitcoin network, which
+exposes a list of reliable nodes via a built-in DNS server."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="https://spdx.org/licenses/MIT.txt"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libssl-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	local out rc=0
+	out=$(./dnsseed.exe --help 2>&1) || rc=$?
+	printf '%s\n' "${out}"
+	test "${rc}" -eq 1 || error "expected exit code 1, got ${rc}"
+	printf '%s\n' "${out}" | grep -q "Usage:" || error "missing usage output"
+}
+
+src_install()
+{
+	cd ${B}
+	dobin dnsseed.exe
+}

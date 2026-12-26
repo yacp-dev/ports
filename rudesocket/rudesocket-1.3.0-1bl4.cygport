@@ -1,0 +1,63 @@
+HOMEPAGE="http://rudeserver.com/socket/"
+SRC_URI="http://archives.fedoraproject.org/pub/archive/fedora/linux/releases/14/Everything/source/SRPMS/${P}-6.fc12.src.rpm"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/rudesocket/raw/a69b9f89ab09b54ed865e1ea4d2adfa936282674/f/rudesocket-1.3.0-leak-connection.patch
+	https://src.fedoraproject.org/rpms/rudesocket/raw/a69b9f89ab09b54ed865e1ea4d2adfa936282674/f/rudesocket-1.3.0-timeout.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Open Source C++ Socket Library"
+DESCRIPTION="The RudeSocket Open Source C++ Socket Library provides a simple to
+use interface for creating and using client sockets."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	cpio
+	libssl-devel
+	rpm
+"
+
+CYGCONF_ARGS="
+	--with-openssl
+"
+
+src_test()
+{
+	cd ${B}
+	cat > smoke.cpp <<'EOF'
+#include <socket.h>
+int main()
+{
+	rude::Socket s;
+	s.setTimeout(1, 0);
+	if (s.close())
+		return 1;
+	return s.getError() ? 0 : 1;
+}
+EOF
+	verbose ./libtool --tag=CXX --mode=link ${CXX} ${CXXFLAGS} -I${S}/src smoke.cpp -o smoke.exe librudesocket.la || error "cannot link smoke test"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+rudesocket_CONTENTS="
+	usr/share/doc
+"
+librudesocket1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+librudesocket_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man3
+"
+rudesocket_SUMMARY="${SUMMARY} (licensing & readmes)"
+librudesocket1_SUMMARY="${SUMMARY} (runtime)"
+librudesocket_devel_SUMMARY="${SUMMARY} (development)"

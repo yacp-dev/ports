@@ -1,0 +1,79 @@
+--- origsrc/libottery/test/test_egd.py	2026-12-26 10:54:39.000000000 +0000
++++ src/libottery/test/test_egd.py	2026-12-26 10:54:40.261450100 +0000
+@@ -79,18 +79,18 @@ class EGDTests(unittest.TestCase):
+ 
+     def test_succeed_16(self):
+         d = run_egd(["16", SOCKNAME], [SOCKNAME])
+-        self.assertEquals(d['FLAGS'], '80401')
+-        self.assertEquals(d['BYTES'], b2a_hex(o_fortuna[:16]).decode())
++        self.assertEqual(d['FLAGS'], '80401')
++        self.assertEqual(d['BYTES'], b2a_hex(o_fortuna[:16]).decode())
+ 
+     def test_succeed_0(self):
+         d = run_egd(["0", SOCKNAME], [SOCKNAME])
+-        self.assertEquals(d['FLAGS'], '80401')
+-        self.assertEquals(d['BYTES'], b2a_hex(o_fortuna[:0]).decode())
++        self.assertEqual(d['FLAGS'], '80401')
++        self.assertEqual(d['BYTES'], b2a_hex(o_fortuna[:0]).decode())
+ 
+     def test_succeed_255(self):
+         d = run_egd(["255", SOCKNAME], [SOCKNAME])
+-        self.assertEquals(d['FLAGS'], '80401')
+-        self.assertEquals(d['BYTES'], b2a_hex(o_fortuna[:255]).decode())
++        self.assertEqual(d['FLAGS'], '80401')
++        self.assertEqual(d['BYTES'], b2a_hex(o_fortuna[:255]).decode())
+ 
+     def test_fail_noegd(self):
+         cleanup()
+@@ -98,7 +98,7 @@ class EGDTests(unittest.TestCase):
+         o = p.stdout.read()
+         p.wait()
+         d = parse_output(o)
+-        self.assertEquals(d['ERR'], '3') #init_strong_rng
++        self.assertEqual(d['ERR'], '3') #init_strong_rng
+ 
+     def test_fail_badaddr(self):
+         cleanup()
+@@ -107,7 +107,7 @@ class EGDTests(unittest.TestCase):
+         o = p.stdout.read()
+         p.wait()
+         d = parse_output(o)
+-        self.assertEquals(d['ERR'], '3') #init_strong_rng
++        self.assertEqual(d['ERR'], '3') #init_strong_rng
+ 
+     def test_fail_toolong_256(self):
+         cleanup()
+@@ -116,27 +116,27 @@ class EGDTests(unittest.TestCase):
+         o = p.stdout.read()
+         p.wait()
+         d = parse_output(o)
+-        self.assertEquals(d['ERR'], '4') #access_strong_rng
++        self.assertEqual(d['ERR'], '4') #access_strong_rng
+ 
+     def test_fail_short(self):
+         d = run_egd(["16", SOCKNAME], [SOCKNAME, "--short-output"])
+-        self.assertEquals(d['ERR'], '4') #access_strong_rng
++        self.assertEqual(d['ERR'], '4') #access_strong_rng
+ 
+     def test_fail_no_out(self):
+         d = run_egd(["16", SOCKNAME], [SOCKNAME, "--no-output"])
+-        self.assertEquals(d['ERR'], '4') #access_strong_rng
++        self.assertEqual(d['ERR'], '4') #access_strong_rng
+ 
+     def test_fail_truncated(self):
+         d = run_egd(["16", SOCKNAME], [SOCKNAME, "--truncate-output"])
+-        self.assertEquals(d['ERR'], '4') #access_strong_rng
++        self.assertEqual(d['ERR'], '4') #access_strong_rng
+ 
+     def test_fail_close_early(self):
+         d = run_egd(["16", SOCKNAME], [SOCKNAME, "--close-before-read"])
+-        self.assertEquals(d['ERR'], '4') #access_strong_rng
++        self.assertEqual(d['ERR'], '4') #access_strong_rng
+ 
+     def test_fail_close_early(self):
+         d = run_egd(["16", SOCKNAME], [SOCKNAME, "--close-after-read"])
+-        self.assertEquals(d['ERR'], '4') #access_strong_rng
++        self.assertEqual(d['ERR'], '4') #access_strong_rng
+ 
+ 
+ 

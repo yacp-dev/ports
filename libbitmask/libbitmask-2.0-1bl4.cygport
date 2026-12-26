@@ -4,10 +4,11 @@ SRC_DIR="${PN}"
 
 CATEGORY="Libs"
 SUMMARY="Multi-word Bitmask Library"
-DESCRIPTION="This Bitmask library supports multi-word bitmask operations for applications
-programmed in 'C'. It works in conjunction with recent Linux kernel support
-for processor and memory placement on multiprocessor SMP and NUMA systems. The
-cpuset library, being developed in parallel, depends on this bitmask library."
+DESCRIPTION="This Bitmask library supports multi-word bitmask operations for
+applications programmed in 'C'. It works in conjunction with recent Linux kernel
+support for processor and memory placement on multiprocessor SMP and NUMA
+systems. The cpuset library, being developed in parallel, depends on this
+bitmask library."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
@@ -19,6 +20,29 @@ src_patch_hook()
 	cd ${origsrcdir}/${SRC_DIR}
 	chmod -R u+w *
 	rm -f aclocal.m4
+}
+
+src_test()
+{
+	cd ${B}
+	cat <<-'EOF' > smoke_test.c
+	#include <assert.h>
+	#include <stddef.h>
+	#include "bitmask.h"
+
+	int main(void) {
+		struct bitmask *bmp = bitmask_alloc(64);
+		assert(bmp != NULL);
+		bitmask_setbit(bmp, 3);
+		assert(bitmask_isbitset(bmp, 3));
+		assert(bitmask_isbitclear(bmp, 0));
+		assert(bitmask_weight(bmp) == 1);
+		bitmask_free(bmp);
+		return 0;
+	}
+	EOF
+	verbose ${CC} -I${S} smoke_test.c -o smoke_test.exe -L${B}/.libs -lbitmask
+	PATH="${B}/.libs:${PATH}" verbose ./smoke_test.exe
 }
 
 PKG_NAMES="

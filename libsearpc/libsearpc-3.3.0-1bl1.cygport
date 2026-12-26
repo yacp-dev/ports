@@ -1,0 +1,68 @@
+HOMEPAGE="https://github.com/haiwen/${PN}"
+SRC_URI="https://github.com/haiwen/${PN}/archive/refs/tags/v3.3-latest.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libs/libsearpc/3.3.0+really3.3+git20260612.23d5df6-1/debian/patches/0003-Use-argparse-in-searpc-codegen-for-basic-help.patch
+	https://raw.githubusercontent.com/pld-linux/libsearpc/2cf2b56196958943285fe6415939ca3ea95b69a2/libsearpc-python3-shebang.patch
+"
+SRC_DIR="${PN}-3.3-latest"
+
+CATEGORY="Libs"
+SUMMARY="Simple and easy-to-use C language RPC framework"
+DESCRIPTION="Searpc is a simple C language RPC framework based on GObject
+system. Searpc handles the serialization/deserialization part of RPC, the
+transport part is left to users."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE.txt"
+
+BUILD_REQUIRES="
+	libglib2.0-devel
+	libjansson-devel
+	python3-devel
+"
+
+export PYTHON=python3
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i "s/3\.1\.0/${PV}/" configure.ac
+}
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/lib/.libs:${PATH} cygtest
+}
+
+DOCS="
+	README.markdown
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+	python312-${PN}
+"
+libsearpc_CONTENTS="
+	usr/share
+"
+libsearpc1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libsearpc_devel_CONTENTS="
+	usr/include
+	usr/lib/${PN}*
+	usr/lib/pkgconfig
+"
+python312_libsearpc_CONTENTS="
+	usr/bin/*.py
+	usr/lib/python3.12
+"
+libsearpc_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsearpc1_SUMMARY="${SUMMARY} (runtime)"
+libsearpc_devel_SUMMARY="${SUMMARY} (development)"
+python312_libsearpc_SUMMARY="${SUMMARY} (python312 bindings)"

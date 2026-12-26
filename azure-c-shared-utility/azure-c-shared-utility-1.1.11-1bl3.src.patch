@@ -1,5 +1,14 @@
---- origsrc/azure-c-shared-utility-1.1.11/CMakeLists.txt	2018-11-21 05:55:57.000000000 +0900
-+++ src/azure-c-shared-utility-1.1.11/CMakeLists.txt	2024-10-06 14:54:11.120300100 +0900
+--- origsrc/azure-c-shared-utility-1.1.11/CMakeLists.txt	2018-11-20 20:55:57.000000000 +0000
++++ src/azure-c-shared-utility-1.1.11/CMakeLists.txt	2026-12-26 00:06:00.051399100 +0000
+@@ -135,7 +135,7 @@ if(MSVC)
+         endif()
+ 
+     endif()
+-elseif(LINUX) #LINUX OR APPLE
++elseif(LINUX OR CYGWIN) #LINUX OR APPLE
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wformat=2 -Wformat-security")
+     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -Wformat=2 -Wformat-security")
+     if(${use_openssl})
 @@ -387,6 +387,10 @@ SOURCE_GROUP(devdoc FILES ${aziotsharedu
  add_library(aziotsharedutil ${source_c_files} ${source_h_files} ${aziotsharedutil_md_files})
  setTargetBuildProperties(aziotsharedutil)
@@ -29,19 +38,28 @@
  
      if(${build_as_dynamic})
          set(targets aziotsharedutil aziotsharedutil_dll)
-@@ -634,3 +638,10 @@ else()
+@@ -634,3 +638,19 @@ else()
  endif()
  
  compileTargetAsC99(aziotsharedutil)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/azure-c-shared-utility.pc.in ${CMAKE_BINARY_DIR}/azure-c-shared-utility.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/azure-c-shared-utility.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/azure-c-shared-utility-1.1.11/adapters/socketio_berkeley.c	2018-11-21 05:55:57.000000000 +0900
-+++ src/azure-c-shared-utility-1.1.11/adapters/socketio_berkeley.c	2024-10-06 14:13:03.291418600 +0900
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/azure-c-shared-utility.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: azure-c-shared-utility
++Description: Azure C SDKs common code
++Version: ${C_SHARED_VERSION}
++Libs: -L\${libdir} -laziotsharedutil
++Cflags: -I\${includedir}/azureiot
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/azure-c-shared-utility.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/azure-c-shared-utility-1.1.11/adapters/socketio_berkeley.c	2018-11-20 20:55:57.000000000 +0000
++++ src/azure-c-shared-utility-1.1.11/adapters/socketio_berkeley.c	2026-12-26 00:06:00.053409600 +0000
 @@ -597,11 +597,13 @@ static int set_target_network_interface(
              LogError("Did not find a network interface matching MAC ADDRESS");
              result = __FAILURE__;
@@ -56,8 +74,8 @@
          else
          {
              result = 0;
---- origsrc/azure-c-shared-utility-1.1.11/adapters/x509_openssl.c	2018-11-21 05:55:57.000000000 +0900
-+++ src/azure-c-shared-utility-1.1.11/adapters/x509_openssl.c	2024-10-06 14:15:07.128810900 +0900
+--- origsrc/azure-c-shared-utility-1.1.11/adapters/x509_openssl.c	2018-11-20 20:55:57.000000000 +0000
++++ src/azure-c-shared-utility-1.1.11/adapters/x509_openssl.c	2026-12-26 00:06:00.053409600 +0000
 @@ -73,7 +73,7 @@ static int load_certificate_chain(SSL_CT
                  // certificates.
  
@@ -67,21 +85,8 @@
                  SSL_CTX_clear_extra_chain_certs(ssl_ctx);
  #else
                  if (ssl_ctx->extra_certs != NULL)
---- origsrc/azure-c-shared-utility-1.1.11/azure-c-shared-utility.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/azure-c-shared-utility-1.1.11/azure-c-shared-utility.pc.in	2024-10-06 14:57:21.757945800 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
-+
-+Name: azure-c-shared-utility
-+Description: Azure C SDKs common code
-+Version: @C_SHARED_VERSION@
-+Libs: -L${libdir} -laziotsharedutil
-+Cflags: -I${includedir}/azureiot
---- origsrc/azure-c-shared-utility-1.1.11/configs/azure_c_shared_utilityFunctions.cmake	2018-11-21 05:55:57.000000000 +0900
-+++ src/azure-c-shared-utility-1.1.11/configs/azure_c_shared_utilityFunctions.cmake	2024-10-06 14:13:03.307038900 +0900
+--- origsrc/azure-c-shared-utility-1.1.11/configs/azure_c_shared_utilityFunctions.cmake	2018-11-20 20:55:57.000000000 +0000
++++ src/azure-c-shared-utility-1.1.11/configs/azure_c_shared_utilityFunctions.cmake	2026-12-26 00:06:00.055419100 +0000
 @@ -175,7 +175,7 @@ function(linux_unittests_add_exe whatIsB
                  set(VALGRIND_SUPPRESSIONS_FILE_EXTRA_PARAMETER "--suppressions=${f}")
              endif()
@@ -91,8 +96,8 @@
      endforeach()
  
      target_link_libraries(${whatIsBuilding}_exe micromock_ctest umock_c ctest)
---- origsrc/azure-c-shared-utility-1.1.11/configs/azure_iot_build_rules.cmake	2018-11-21 05:55:57.000000000 +0900
-+++ src/azure-c-shared-utility-1.1.11/configs/azure_iot_build_rules.cmake	2024-10-06 14:13:03.307038900 +0900
+--- origsrc/azure-c-shared-utility-1.1.11/configs/azure_iot_build_rules.cmake	2018-11-20 20:55:57.000000000 +0000
++++ src/azure-c-shared-utility-1.1.11/configs/azure_iot_build_rules.cmake	2026-12-26 00:06:00.056428700 +0000
 @@ -77,8 +77,6 @@ if(MSVC)
          set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} /W4")
      endif()

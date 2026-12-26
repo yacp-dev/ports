@@ -3,23 +3,35 @@ SRC_URI="https://ftp.gromacs.org/pub/contrib/${P}.tar.gz"
 
 CATEGORY="Science"
 SUMMARY="Library to read gromacs trajectory and topology files"
-DESCRIPTION="This library allows to read GROMACS trr and xtc files and also to convert from
-one format to another."
+DESCRIPTION="This library allows to read GROMACS trr and xtc files and also to
+convert from one format to another."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause" 
 LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gcc-fortran
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -fr aclocal.m4 autom4te.cache config
+	sed -i "s/^AC_INIT(xdrfile, [^,]*,/AC_INIT(xdrfile, ${PV},/" configure.ac
 }
 
 CYGCONF_ARGS="
 	--enable-fortran
 "
+
+src_test()
+{
+	cd ${B}/src
+	cygmake xdrfile_c_test.exe
+	PATH="${B}/src/.libs:${PATH}" verbose ./xdrfile_c_test.exe
+}
 
 PKG_NAMES="
 	${PN}

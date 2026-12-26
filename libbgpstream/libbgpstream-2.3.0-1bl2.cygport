@@ -3,19 +3,35 @@ SRC_URI="https://github.com/CAIDA/${PN}/releases/download/v${PV}/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Open-source software framework for live and historical BGP data analysis"
-DESCRIPTION="An open-source software framework for live and historical BGP data analysis,
-supporting scientific research, operational monitoring, and post-event
-analysis."
+DESCRIPTION="An open-source software framework for live and historical BGP data
+analysis, supporting scientific research, operational monitoring, and
+post-event analysis."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND BSD-4-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-4-Clause AND MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libcsv-devel libjsmn-devel libparsebgp-devel librdkafka-devel libsqlite3-devel libwandio-devel"
+BUILD_REQUIRES="
+	libcsv-devel
+	libjsmn-devel
+	libparsebgp-devel
+	librdkafka-devel
+	libsqlite3-devel
+	libwandio-devel
+"
+
+export CFLAGS="${CFLAGS} -std=gnu17"
 
 CYGCONF_ARGS="
 	--with-sqlite=yes
 "
+
+src_test()
+{
+	cd "${B}"
+	verbose cp -f "${S}"/test/*.db "${S}"/test/*.csv "${S}"/test/*.json "${S}"/test/*.bz2 "${S}"/test/*.gz "${B}/test/"
+	cygtest
+}
 
 PKG_NAMES="
 	libbgpstream

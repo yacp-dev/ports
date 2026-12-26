@@ -1,0 +1,86 @@
+HOMEPAGE="https://github.com/kristapsdz/${PN}"
+SRC_URI="
+	https://github.com/kristapsdz/${PN}/archive/refs/tags/VERSION_${PV//./_}.tar.gz
+	CMakeLists.txt
+"
+SRC_DIR="${PN}-VERSION_${PV//./_}"
+
+CATEGORY="Libs"
+SUMMARY="Cairo plotting library"
+DESCRIPTION="kplot is an open source Cairo plotting library."
+
+LICENSE="ISC"
+LICENSE_SPDX="SPDX-License-Identifier: ISC"
+LICENSE_URI="LICENSE.md"
+
+BUILD_REQUIRES="
+	libcairo-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	cat <<-'EOF' > smoke_test.c
+	#include <sys/types.h>
+	#include <assert.h>
+	#include <cairo.h>
+	#include <math.h>
+	#include <stdlib.h>
+	#include <kplot.h>
+
+	int main(void)
+	{
+		struct kpair pts[2] = { { 1.0, 2.0 }, { 3.0, 4.0 } };
+		struct kdata *d = kdata_array_alloc(pts, 2);
+		assert(d != NULL);
+		assert(fabs(kdata_xmean(d) - 2.0) < 1e-9);
+		assert(fabs(kdata_ymean(d) - 3.0) < 1e-9);
+
+		struct kplot *p = kplot_alloc(NULL);
+		assert(p != NULL);
+		assert(kplot_attach_data(p, d, KPLOT_LINES, NULL));
+		kdata_destroy(d);
+
+		cairo_surface_t *surf = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 100, 100);
+		assert(cairo_surface_status(surf) == CAIRO_STATUS_SUCCESS);
+		cairo_t *cr = cairo_create(surf);
+		cairo_surface_destroy(surf);
+		assert(cairo_status(cr) == CAIRO_STATUS_SUCCESS);
+
+		kplot_draw(p, 100.0, 100.0, cr);
+		cairo_destroy(cr);
+		kplot_free(p);
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S} $(pkg-config --cflags cairo) \
+		smoke_test.c -o smoke_test.exe -L${B} -lkplot \
+		$(pkg-config --libs cairo) ${LDFLAGS} || error "cannot link smoke_test.c"
+	PATH=${B}:${PATH} verbose ./smoke_test.exe || error "smoke_test failed"
+}
+
+PKG_NAMES="
+	kplot
+	libkplot0
+	libkplot-devel
+"
+kplot_CONTENTS="
+	usr/share/doc
+"
+libkplot0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libkplot_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man3
+"
+kplot_SUMMARY="${SUMMARY} (licensing & readmes)"
+libkplot0_SUMMARY="${SUMMARY} (runtime)"
+libkplot_devel_SUMMARY="${SUMMARY} (development)"

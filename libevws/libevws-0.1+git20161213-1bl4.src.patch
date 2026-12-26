@@ -1,0 +1,43 @@
+--- origsrc/libevws/src/evws_util.c	2026-12-26 13:49:47.000000000 +0000
++++ src/libevws/src/evws_util.c	2026-12-26 13:49:48.746164300 +0000
+@@ -28,7 +28,7 @@
+ #include <string.h>
+ #include <ctype.h>
+ #include <nettle/base64.h>
+-#include <nettle/sha.h>
++#include <nettle/sha1.h>
+ 
+ #include "http_parser.h"
+ 
+@@ -78,10 +78,10 @@ static void sha1(uint8_t *dst, const uin
+   struct sha1_ctx ctx;
+   sha1_init(&ctx);
+   sha1_update(&ctx, src_length, src);
+-  sha1_digest(&ctx, SHA1_DIGEST_SIZE, dst);
++  sha1_digest(&ctx, dst);
+ }
+ 
+-static void base64(uint8_t *dst, const uint8_t *src, size_t src_length) {
++static void base64(char *dst, const uint8_t *src, size_t src_length) {
+   struct base64_encode_ctx ctx;
+   base64_encode_init(&ctx);
+   base64_encode_raw(dst, src_length, src);
+@@ -94,7 +94,7 @@ static void create_accept_key(char *dst,
+   memcpy(key_src, client_key, 24);
+   memcpy(key_src+24, WS_GUID, 36);
+   sha1(sha1buf, key_src, sizeof(key_src));
+-  base64((uint8_t*)dst, sha1buf, 20);
++  base64(dst, sha1buf, 20);
+   dst[BASE64_ENCODE_RAW_LENGTH(20)] = '\0';
+ }
+ 
+--- origsrc/libevws/test/Makefile.am	2026-12-26 13:49:47.000000000 +0000
++++ src/libevws/test/Makefile.am	2026-12-26 13:49:48.747433000 +0000
+@@ -31,5 +31,5 @@ evws_util_test_SOURCES = evws_util_test.
+ 	$(top_builddir)/src/evws_util.c \
+ 	$(top_builddir)/src/http_parser.h \
+ 	$(top_builddir)/src/http_parser.c \
+-evws_util_test_LDFLAGS = -static
+-evws_util_test_CFLAGS = -I$(top_builddir)/src
++evws_util_test_LDFLAGS =
++evws_util_test_CFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/src

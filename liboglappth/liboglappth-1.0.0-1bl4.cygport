@@ -1,0 +1,49 @@
+HOMEPAGE="https://bioinformatics.org/"
+SRC_URI="mirror://debian/pool/main/${PN:0:4}/${PN}/${PN}_${PV}.orig.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="OpenGL wrapper library"
+DESCRIPTION="Library for creating portable OpenGL applications with
+easy-to-code scene setup and selection operations."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libGL-devel
+	libGLU-devel
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}2
+	${PN}-devel
+"
+liboglappth_CONTENTS="
+	usr/share
+"
+liboglappth2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+liboglappth_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+liboglappth_SUMMARY="${SUMMARY} (licensing & readmes)"
+liboglappth2_SUMMARY="${SUMMARY} (runtime)"
+liboglappth_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	cat <<'EOF' > smoke.cpp
+#include "ogl_camera.h"
+int main() {
+	ogl_ol_static loc;
+	ogl_camera cam(loc, 1.0f);
+	return cam.focus == 1.0f ? 0 : 1;
+}
+EOF
+	verbose ${CXX} -I${S}/src smoke.cpp src/.libs/liboglappth.dll.a -o smoke.exe
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe
+}

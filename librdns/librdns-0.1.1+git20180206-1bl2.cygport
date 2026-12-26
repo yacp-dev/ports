@@ -1,17 +1,27 @@
 HOMEPAGE="https://github.com/vstakhov/${PN}"
 GIT_URI="https://github.com/vstakhov/${PN}.git"
+GIT_REV="7adfc6fa1cf83d9637780552b1724a5973fbe1dc"
 
 CATEGORY="Libs"
 SUMMARY="Asynchronous DNS resolver"
 DESCRIPTION="Asynchronous pluggable DNS resolver with many features."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libottery-devel libtweetnacl-devel"
+BUILD_REQUIRES="
+	libev-devel
+	libevent-devel
+	libottery-devel
+	libsodium-devel
+	libtweetnacl-devel
+"
 
 inherit cmake
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 inherit git
 
 src_test()

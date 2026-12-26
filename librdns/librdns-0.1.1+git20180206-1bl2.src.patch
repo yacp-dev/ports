@@ -1,6 +1,6 @@
---- origsrc/librdns/CMakeLists.txt	2024-10-05 23:46:50.000000000 +0900
-+++ src/librdns/CMakeLists.txt	2024-10-06 00:55:07.290566200 +0900
-@@ -40,31 +40,61 @@ IF(NOT SLAVE_BUILD)
+--- origsrc/librdns/CMakeLists.txt	2026-12-26 11:42:11.000000000 +0000
++++ src/librdns/CMakeLists.txt	2026-12-26 11:42:13.152400200 +0000
+@@ -40,31 +40,70 @@ IF(NOT SLAVE_BUILD)
  		MESSAGE(FATAL_ERROR "Your system does not support getaddrinfo call, please consider upgrading it to run librdns")
  	ENDIF(NOT HAVE_GETADDRINFO)
  	
@@ -63,33 +63,29 @@
  	ADD_LIBRARY(rdns STATIC ${LIBRDNSSRC})
  ENDIF(NOT SLAVE_BUILD)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/librdns.pc.in ${CMAKE_BINARY_DIR}/librdns.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/librdns.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/librdns/librdns.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/librdns/librdns.pc.in	2024-10-06 00:55:49.805567300 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/librdns.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: librdns
 +Description: Asynchronous DNS resolver
-+Version: @RDNS_VERSION_MAJOR@.@RDNS_VERSION_MINOR@.@RDNS_VERSION_PATCH@
-+Libs: -L${libdir} -lrdns
-+Cflags: -I${includedir}
---- origsrc/librdns/test/dns_curve.c	2024-10-05 23:46:50.000000000 +0900
-+++ src/librdns/test/dns_curve.c	2024-10-06 00:43:58.683293400 +0900
++Version: ${RDNS_VERSION_MAJOR}.${RDNS_VERSION_MINOR}.${RDNS_VERSION_PATCH}
++Libs: -L\${libdir} -lrdns
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/librdns.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/librdns/test/dns_curve.c	2026-12-26 11:42:11.000000000 +0000
++++ src/librdns/test/dns_curve.c	2026-12-26 11:42:13.153886300 +0000
 @@ -54,7 +54,7 @@ rdns_test_a (struct rdns_resolver *resol
  	const char **cur;
  
  	for (cur = names; *cur != NULL; cur ++) {
 -		rdns_make_request_full (resolver, rdns_regress_callback, *cur, 1.0, 2, *cur, 1, DNS_REQUEST_A);
-+		rdns_make_request_full (resolver, rdns_regress_callback, *cur, 1.0, 2, *cur, 1, RDNS_REQUEST_A);
++		rdns_make_request_full (resolver, rdns_regress_callback, (void *)*cur, 1.0, 2, 1, *cur, RDNS_REQUEST_A);
  		remain_tests ++;
  	}
  }

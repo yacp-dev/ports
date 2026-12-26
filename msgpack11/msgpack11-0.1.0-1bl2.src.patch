@@ -1,12 +1,5 @@
---- origsrc/msgpack11-0.1.0/CMakeLists.txt	2022-06-03 06:21:44.000000000 +0900
-+++ src/msgpack11-0.1.0/CMakeLists.txt	2024-10-09 09:12:20.978285800 +0900
-@@ -1,5 +1,5 @@
- cmake_minimum_required(VERSION 3.2)
--project(msgpack11 VERSION 0.0.9 LANGUAGES CXX C)
-+project(msgpack11 VERSION 0.1.0 LANGUAGES CXX C)
- 
- option(MSGPACK11_BUILD_TESTS "Build unit tests" ON)
- 
+--- origsrc/msgpack11-0.1.0/CMakeLists.txt	2026-12-26 12:28:07.957162600 +0000
++++ src/msgpack11-0.1.0/CMakeLists.txt	2026-12-26 12:28:08.222612000 +0000
 @@ -12,6 +12,9 @@ target_compile_options(msgpack11 PRIVATE
  if(NOT MSVC)
    target_compile_options(msgpack11 PRIVATE -Wall -Wextra -Werror)
@@ -25,3 +18,12 @@
 +install(TARGETS msgpack11 RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
  install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/msgpack11.hpp" DESTINATION include)
  install(FILES "${CMAKE_BINARY_DIR}/msgpack11.pc" DESTINATION lib/pkgconfig)
+--- origsrc/msgpack11-0.1.0/msgpack11.hpp	2022-06-02 21:21:44.000000000 +0000
++++ src/msgpack11-0.1.0/msgpack11.hpp	2026-12-26 12:28:08.222612000 +0000
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include <cstdint>
+ #include <string>
+ #include <vector>
+ #include <map>

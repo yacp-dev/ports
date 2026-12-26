@@ -1,0 +1,108 @@
+HOMEPAGE="https://sam.zoy.org/${PN}/"
+SRC_URI="https://sam.zoy.org/${PN}/${P}.tar.bz2"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/0b972be448cb578e54359e649637cb61d447f313/dev-scheme/${PN}/files/${P}-implicit-int-incompat-ptr.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/29b50813e9b860b8e073eb30731d1b2b365c4496/dev-scheme/${PN}/files/${P}-implicit-function.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/3c7e26f26d949b30b0cecbea5f9706591d191d34/dev-scheme/${PN}/files/${P}-c99-build-fix.patch
+	https://sources.debian.org/data/main/e/elk/3.99.8-10/debian/patches/0005-include-kernel.h-Include-missing-string.h-to-avoid-F.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/c95cb2e9cc113ab3c5b87ed71068210e875b806e/dev-scheme/elk/files/elk-3.99.8-makefile-ordering.patch
+	https://sources.debian.org/data/main/e/elk/3.99.8-10/debian/patches/200_64-bit-support.diff
+"
+
+CATEGORY="Interpreters"
+SUMMARY="Implementation of the Scheme programming language"
+DESCRIPTION="Elk is an implementation of the Scheme programming language. In
+contrast to existing, stand-alone Scheme systems Elk has been designed
+specifically as an embeddable, reusable extension language subsystem for
+applications written in C or C++. Elk is free software, and can be used,
+modified and distributed in almost any way. See the licence file for the exact
+conditions."
+
+# Custom permissive license in COPYING (copyright Oliver Laumann, Sam Hocevar,
+# TELES GmbH, Nixdorf Computer AG); no standard SPDX identifier applies.
+LICENSE="LicenseRef-elk"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-elk"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgdbm-devel
+	libX11-devel
+	libXaw-devel
+	libXm-devel
+	libXt-devel
+	libelf-devel
+"
+
+CFLAGS+=" -std=gnu17"
+
+MAKEOPTS="-j1"
+
+src_install() {
+	cd ${B}
+	cyginstall
+
+	dodir /usr/lib/pkgconfig
+	cat > ${D}/usr/lib/pkgconfig/elk.pc <<EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: elk
+Description: ${SUMMARY}
+Version: ${PV}
+Requires.private: libelf
+Libs: -L\${libdir} -lelk
+Cflags: -I\${includedir}/elk
+EOF
+	cat > ${D}/usr/lib/pkgconfig/elk-xlib.pc <<EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: elk-xlib
+Description: ${SUMMARY} (Xlib bindings)
+Version: ${PV}
+Requires: elk x11
+Libs: -L\${libdir} -lelk-xlib
+Cflags: -I\${includedir}/elk
+EOF
+	cat > ${D}/usr/lib/pkgconfig/elk-xt.pc <<EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: elk-xt
+Description: ${SUMMARY} (Xt bindings)
+Version: ${PV}
+Requires: elk-xlib xt
+Requires.private: xmu
+Libs: -L\${libdir} -lelk-xt
+Cflags: -I\${includedir}/elk
+EOF
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+elk_CONTENTS="
+	usr/bin/${PN}.exe
+	usr/bin/scheme-${PN}
+	usr/lib/${PN}
+	usr/share
+"
+libelk0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libelk_devel_CONTENTS="
+	usr/include
+	usr/lib/lib${PN}*.dll.a
+	usr/lib/pkgconfig
+"
+elk_SUMMARY="${SUMMARY} (utilities)"
+libelk0_SUMMARY="${SUMMARY} (runtime)"
+libelk_devel_SUMMARY="${SUMMARY} (development)"

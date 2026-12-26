@@ -1,0 +1,42 @@
+--- origsrc/elk-3.99.8/configure.ac	2011-06-18 11:07:02.000000000 +0000
++++ src/elk-3.99.8/configure.ac	2026-12-26 11:47:24.815182000 +0000
+@@ -55,6 +55,8 @@ case "${target_os}" in
+     ;;
+   *cygwin*)
+     SYSTEM="cygwin"
++    ELK_CFLAGS="${ELK_CFLAGS} -DELK_BUILD_DLL"
++    ELK_LDFLAGS="${ELK_LDFLAGS} -no-undefined"
+     ;;
+   *darwin*)
+     AC_DEFINE(SYS_DARWIN, 1, Define if the system is Darwin)
+@@ -620,4 +622,3 @@ Xaw support: ${ac_cv_my_have_xaw}
+ Motif support: ${ac_cv_my_have_motif}
+ build documentation: ${ac_cv_my_have_groff}
+ EOF
+-
+--- origsrc/elk-3.99.8/src/cont.c	2011-06-18 10:24:06.000000000 +0000
++++ src/elk-3.99.8/src/cont.c	2026-12-26 11:47:24.815182000 +0000
+@@ -219,7 +219,11 @@ Object Internal_Call_CC (int from_dump,
+      */
+     p = Stack_Grows_Down ? stkbase - cp->size : stkbase;
+     to = cp->stack;
+-    memcpy (to, p, cp->size);
++    {
++        register int i;
++        for (i = cp->size; i > 0; i--)
++            *to++ = *p++;
++    }
+     cp->delta = to - p;
+ #ifndef HAVE_ALLOCA
+     Register_Object (control, (GENERIC)0, Terminate_Cont, 0);
+--- origsrc/elk-3.99.8/src/libelk.c	2011-06-18 10:24:06.000000000 +0000
++++ src/elk-3.99.8/src/libelk.c	2026-12-26 11:47:24.817191400 +0000
+@@ -213,7 +213,7 @@ void Elk_Init (int ac, char **av, int in
+ 
+     Argc = ac; Argv = av;
+     First_Arg = 1;
+-#ifdef CAN_DUMP
++#if defined(CAN_DUMP) && !defined(__CYGWIN__)
+     if (Was_Dumped) {
+         /* Check if beginning of stack has moved by a large amount.
+          * This is the case, for instance, on a Sun-4m when the

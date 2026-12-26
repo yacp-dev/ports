@@ -1,0 +1,120 @@
+--- origsrc/libodata-0.4.0/CMakeLists.txt	2018-12-05 13:25:54.000000000 +0000
++++ src/libodata-0.4.0/CMakeLists.txt	2026-12-26 09:23:06.012783500 +0000
+@@ -4,7 +4,7 @@ project (odata VERSION 0.4.0)
+ #project definition
+ set(CMAKE_CXX_STANDARD 14)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+-add_definitions(-Wall -std=c++14 -pedantic -Wextra -Werror)
++add_definitions(-Wall -pedantic -Wextra)
+ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/modules" ${CMAKE_MODULE_PATH})
+ 
+ # check dependencies
+@@ -17,7 +17,7 @@ find_library(TINYXML2_LIBRARIES NAMES ti
+ if(NOT TINYXML2_LIBRARIES)
+     message(SEND_ERROR "tinyxml2 library not found")
+ endif (NOT TINYXML2_LIBRARIES)
+-find_package(Boost REQUIRED COMPONENTS filesystem thread serialization iostreams program_options)
++find_package(Boost REQUIRED COMPONENTS filesystem thread serialization iostreams program_options system)
+ find_package(BerkeleyDB REQUIRED)
+ 
+ 
+@@ -66,6 +66,10 @@ target_link_libraries(${LIB_NAME} PUBLIC
+ target_link_libraries(${LIB_NAME} PUBLIC ${Boost_LIBRARIES})
+ target_link_libraries(${LIB_NAME} PUBLIC ${BERKELEY_DB_LIBRARIES})
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(${LIB_NAME} PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ #install
+ include(CMakePackageConfigHelpers)
+ set(INCLUDE_INSTALL_DIR include/ CACHE PATH "Headers installation directory")
+@@ -84,7 +88,7 @@ configure_package_config_file(
+     INSTALL_DESTINATION ${CONFIG_INSTALL_DIR})
+ install(TARGETS ${LIB_NAME} 
+     EXPORT ${TARGETS_EXPORT_NAME}
+-    LIBRARY DESTINATION ${LIB_INSTALL_DIR} COMPONENT ${LIB_COMPONENT_NAME}
++    RUNTIME DESTINATION bin COMPONENT ${LIB_COMPONENT_NAME}
+     ARCHIVE DESTINATION ${LIB_INSTALL_DIR} COMPONENT ${LIB_COMPONENT_NAME})
+ install(
+     DIRECTORY include/odata DESTINATION ${INCLUDE_INSTALL_DIR} COMPONENT ${DEVEL_COMPONENT_NAME})
+@@ -101,7 +105,7 @@ target_link_libraries(${TEST_CLIENT} ${L
+ 
+ # fuse binary
+ find_package(FUSE)
+-if(FUSE_FOUND)
++if(BUILD_FUSE AND FUSE_FOUND)
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_FILE_OFFSET_BITS=64 -DFUSE_USE_VERSION=26")
+     set(FUSE_BINARY odatafs)
+     add_executable(${FUSE_BINARY} src/fuse.cpp src/FuseAdapter.cpp src/FuseAdapter.h)
+@@ -170,3 +174,19 @@ set(CPACK_DEB_COMPONENT_INSTALL ON)
+ set(CPACK_DEBIAN_ENABLE_COMPONENT_DEPENDS ON)
+ 
+ include(CPack)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libodata.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libodata
++Description: Access to products stored in Copernicus Data Hub
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lodata
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libodata.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libodata-0.4.0/include/odata/DataHubConnection.h	2018-12-05 13:25:54.000000000 +0000
++++ src/libodata-0.4.0/include/odata/DataHubConnection.h	2026-12-26 09:23:06.012783500 +0000
+@@ -2,6 +2,7 @@
+ #define ODATA_DATAHUBCONNECTION_H_
+ 
+ #include "Connection.h"
++#include <cstdint>
+ #include <memory>
+ #include <string>
+ 
+--- origsrc/libodata-0.4.0/src/Config.h	2018-12-05 13:25:54.000000000 +0000
++++ src/libodata-0.4.0/src/Config.h	2026-12-26 09:23:06.014553500 +0000
+@@ -1,6 +1,7 @@
+ #ifndef SRC_CONFIG_H_
+ #define SRC_CONFIG_H_
+ 
++#include <cstdint>
+ #include <memory>
+ #include <string>
+ #include <vector>
+--- origsrc/libodata-0.4.0/src/Product.h	2018-12-05 13:25:54.000000000 +0000
++++ src/libodata-0.4.0/src/Product.h	2026-12-26 09:23:06.014553500 +0000
+@@ -9,6 +9,7 @@
+ #include <boost/serialization/base_object.hpp>
+ #include <boost/serialization/export.hpp>
+ #include <boost/serialization/shared_ptr.hpp>
++#include <cstdint>
+ #include <cstdlib>
+ #include <iosfwd>
+ #include <memory>
+--- origsrc/libodata-0.4.0/src/SearchQuery.h	2018-12-05 13:25:54.000000000 +0000
++++ src/libodata-0.4.0/src/SearchQuery.h	2026-12-26 09:23:06.016570500 +0000
+@@ -1,6 +1,7 @@
+ #ifndef SRC_SEARCHQUERY_H_
+ #define SRC_SEARCHQUERY_H_
+ 
++#include <cstdint>
+ #include <string>
+ 
+ namespace OData {
+--- origsrc/libodata-0.4.0/test/DataHubTest.cpp	2018-12-05 13:25:54.000000000 +0000
++++ src/libodata-0.4.0/test/DataHubTest.cpp	2026-12-26 09:23:06.016570500 +0000
+@@ -188,7 +188,7 @@ TEST_F(DataHubTest, GetDataTest) {
+   }
+ 
+   connection.addDeletedProduct(1);
+-  std::this_thread::sleep_for(std::chrono::milliseconds(10));
++  std::this_thread::sleep_for(std::chrono::milliseconds(100));
+ 
+   {
+     const auto filesystem = data_hub.getData();

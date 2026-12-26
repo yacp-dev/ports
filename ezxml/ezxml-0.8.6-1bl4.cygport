@@ -1,0 +1,80 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="
+	mirror://sourceforge/${PN}/${P}.tar.gz
+	CMakeLists.txt
+"
+SRC_DIR="${PN}"
+
+CATEGORY="Libs"
+SUMMARY="XML Parsing C Library"
+DESCRIPTION="ezXML is a C library for parsing XML documents inspired by
+simpleXML for PHP. As the name implies, it's easy to use. It's ideal for
+parsing XML configuration files or REST web service responses. It's also
+fast and lightweight (less than 20k compiled)."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="license.txt"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+DOCS="
+	changelog.txt
+	ezxml.txt
+	license.txt
+"
+HTMLDOCS="
+	*.html
+"
+
+src_test()
+{
+	cd ${B}
+	cat <<-'EOF' > smoke.c
+	#include <stdio.h>
+	#include <string.h>
+	#include "ezxml.h"
+	int main(void) {
+		char buf[] = "<root><child attr=\"val\">text</child></root>";
+		ezxml_t xml = ezxml_parse_str(buf, sizeof(buf) - 1);
+		ezxml_t child = ezxml_child(xml, "child");
+		const char *attr = ezxml_attr(child, "attr");
+		if (!child || !attr || strcmp(attr, "val") != 0 || strcmp(child->txt, "text") != 0) {
+			fprintf(stderr, "unexpected parse result\n");
+			ezxml_free(xml);
+			return 1;
+		}
+		printf("%s=%s\n", attr, child->txt);
+		ezxml_free(xml);
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S} smoke.c -o smoke.exe -L${B} -lezxml ${LDFLAGS} || error "cannot link smoke.c"
+	PATH=${B}:${PATH} verbose ./smoke.exe || error "smoke.exe failed"
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+ezxml_CONTENTS="
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}/[cl]*
+"
+libezxml0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libezxml_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/doc/${PN}/${PN}.txt
+	usr/share/doc/${PN}/html/${PN}.html
+"
+ezxml_SUMMARY="${SUMMARY} (licensing & readmes)"
+libezxml0_SUMMARY="${SUMMARY} (runtime)"
+libezxml_devel_SUMMARY="${SUMMARY} (development)"

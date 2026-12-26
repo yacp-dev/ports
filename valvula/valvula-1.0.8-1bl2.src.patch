@@ -1,5 +1,5 @@
---- origsrc/valvula-1.0.8/configure.ac	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/configure.ac	2024-09-24 17:28:11.479185200 +0900
+--- origsrc/valvula-1.0.8/configure.ac	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/configure.ac	2026-12-26 05:17:35.632337000 +0000
 @@ -54,7 +54,7 @@ AM_PROG_LIBTOOL
  compiler_options=""
  STRICT_PROTOTYPES=""
@@ -9,8 +9,8 @@
     echo "Detected gcc compiler: $compiler, adding options: $compiler_options"
  fi
  AC_SUBST(compiler_options)
---- origsrc/valvula-1.0.8/lib/valvula.c	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/lib/valvula.c	2024-09-24 17:19:07.378589600 +0900
+--- origsrc/valvula-1.0.8/lib/valvula.c	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/lib/valvula.c	2026-12-26 05:17:35.634361200 +0000
 @@ -52,7 +52,7 @@
   * vsprintf where the output buffer is limited) but unfortunately is
   * not available in ANSI C. This is only required when compile valvula
@@ -20,8 +20,8 @@
  int vsnprintf(char *str, size_t size, const char *format, va_list ap);
  #endif
  
---- origsrc/valvula-1.0.8/plugins/mod-bwl/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/plugins/mod-bwl/Makefile.am	2024-09-24 17:37:13.204432200 +0900
+--- origsrc/valvula-1.0.8/plugins/mod-bwl/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/plugins/mod-bwl/Makefile.am	2026-12-26 05:17:35.636385000 +0000
 @@ -1,12 +1,12 @@
  EXTRA_DIST = mod-bwl.xml
  
@@ -33,12 +33,12 @@
  lib_LTLIBRARIES      = mod-bwl.la
  mod_bwl_la_SOURCES  = mod-bwl.c
 -mod_bwl_la_LDFLAGS  = -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
-+mod_bwl_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
++mod_bwl_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la $(AXL_LIBS)
  
  # reconfigure module installation directory
  libdir = $(prefix)/lib/valvulad/modules
---- origsrc/valvula-1.0.8/plugins/mod-lmm/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/plugins/mod-lmm/Makefile.am	2024-09-24 17:37:13.214740700 +0900
+--- origsrc/valvula-1.0.8/plugins/mod-lmm/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/plugins/mod-lmm/Makefile.am	2026-12-26 05:17:35.636385000 +0000
 @@ -1,12 +1,12 @@
  EXTRA_DIST = mod-lmm.xml
  
@@ -50,12 +50,12 @@
  lib_LTLIBRARIES      = mod-lmm.la
  mod_lmm_la_SOURCES  = mod-lmm.c
 -mod_lmm_la_LDFLAGS  = -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
-+mod_lmm_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
++mod_lmm_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la $(AXL_LIBS)
  
  # reconfigure module installation directory
  libdir = $(prefix)/lib/valvulad/modules
---- origsrc/valvula-1.0.8/plugins/mod-mquota/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/plugins/mod-mquota/Makefile.am	2024-09-24 17:37:13.214740700 +0900
+--- origsrc/valvula-1.0.8/plugins/mod-mquota/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/plugins/mod-mquota/Makefile.am	2026-12-26 05:17:35.638407700 +0000
 @@ -1,12 +1,12 @@
  EXTRA_DIST = mod-mquota.xml
  
@@ -67,12 +67,12 @@
  lib_LTLIBRARIES      = mod-mquota.la
  mod_mquota_la_SOURCES  = mod-mquota.c mod-mquota.h
 -mod_mquota_la_LDFLAGS  = -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
-+mod_mquota_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
++mod_mquota_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la $(AXL_LIBS)
  
  # reconfigure module installation directory
  libdir = $(prefix)/lib/valvulad/modules
---- origsrc/valvula-1.0.8/plugins/mod-mw/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/plugins/mod-mw/Makefile.am	2024-09-24 17:37:13.214740700 +0900
+--- origsrc/valvula-1.0.8/plugins/mod-mw/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/plugins/mod-mw/Makefile.am	2026-12-26 05:17:35.638407700 +0000
 @@ -1,12 +1,12 @@
  EXTRA_DIST = mod-mw.xml mod-mw.example.conf
  
@@ -84,12 +84,12 @@
  lib_LTLIBRARIES      = mod-mw.la
  mod_mw_la_SOURCES  = mod-mw.c
 -mod_mw_la_LDFLAGS  = -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
-+mod_mw_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
++mod_mw_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la $(AXL_LIBS)
  
  # reconfigure module installation directory
  libdir = $(prefix)/lib/valvulad/modules
---- origsrc/valvula-1.0.8/plugins/mod-object-resolver/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/plugins/mod-object-resolver/Makefile.am	2024-09-24 17:37:13.212431600 +0900
+--- origsrc/valvula-1.0.8/plugins/mod-object-resolver/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/plugins/mod-object-resolver/Makefile.am	2026-12-26 05:17:35.640428900 +0000
 @@ -1,12 +1,12 @@
  EXTRA_DIST = mod-object-resolver.xml
  
@@ -101,12 +101,12 @@
  lib_LTLIBRARIES      = mod-object-resolver.la
  mod_object_resolver_la_SOURCES  = mod-object-resolver.c
 -mod_object_resolver_la_LDFLAGS  = -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
-+mod_object_resolver_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
++mod_object_resolver_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la $(AXL_LIBS)
  
  # reconfigure module installation directory
  libdir = $(prefix)/lib/valvulad/modules
---- origsrc/valvula-1.0.8/plugins/mod-slm/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/plugins/mod-slm/Makefile.am	2024-09-24 17:37:13.214740700 +0900
+--- origsrc/valvula-1.0.8/plugins/mod-slm/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/plugins/mod-slm/Makefile.am	2026-12-26 05:17:35.642452100 +0000
 @@ -1,12 +1,12 @@
  EXTRA_DIST = mod-slm.xml
  
@@ -118,12 +118,12 @@
  lib_LTLIBRARIES      = mod-slm.la
  mod_slm_la_SOURCES  = mod-slm.c
 -mod_slm_la_LDFLAGS  = -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
-+mod_slm_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
++mod_slm_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la $(AXL_LIBS)
  
  # reconfigure module installation directory
  libdir = $(prefix)/lib/valvulad/modules
---- origsrc/valvula-1.0.8/plugins/mod-test/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/plugins/mod-test/Makefile.am	2024-09-24 17:37:13.207445400 +0900
+--- origsrc/valvula-1.0.8/plugins/mod-test/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/plugins/mod-test/Makefile.am	2026-12-26 05:17:35.642452100 +0000
 @@ -1,12 +1,12 @@
  EXTRA_DIST = mod-test.xml
  
@@ -135,12 +135,12 @@
  lib_LTLIBRARIES      = mod-test.la
  mod_test_la_SOURCES  = mod-test.c
 -mod_test_la_LDFLAGS  = -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
-+mod_test_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
++mod_test_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la $(AXL_LIBS)
  
  # reconfigure module installation directory
  libdir = $(prefix)/lib/valvulad/modules
---- origsrc/valvula-1.0.8/plugins/mod-ticket/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/plugins/mod-ticket/Makefile.am	2024-09-24 17:37:13.209431600 +0900
+--- origsrc/valvula-1.0.8/plugins/mod-ticket/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/plugins/mod-ticket/Makefile.am	2026-12-26 05:17:35.644474900 +0000
 @@ -1,12 +1,12 @@
  EXTRA_DIST = mod-ticket.xml
  
@@ -152,12 +152,12 @@
  lib_LTLIBRARIES      = mod-ticket.la
  mod_ticket_la_SOURCES  = mod-ticket.c
 -mod_ticket_la_LDFLAGS  = -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
-+mod_ticket_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
++mod_ticket_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la $(AXL_LIBS)
  
  # reconfigure module installation directory
  libdir = $(prefix)/lib/valvulad/modules
---- origsrc/valvula-1.0.8/plugins/mod-transport/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/plugins/mod-transport/Makefile.am	2024-09-24 17:37:13.212431600 +0900
+--- origsrc/valvula-1.0.8/plugins/mod-transport/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/plugins/mod-transport/Makefile.am	2026-12-26 05:17:35.644474900 +0000
 @@ -1,12 +1,12 @@
  EXTRA_DIST = mod-transport.xml
  
@@ -169,12 +169,12 @@
  lib_LTLIBRARIES      = mod-transport.la
  mod_transport_la_SOURCES  = mod-transport.c
 -mod_transport_la_LDFLAGS  = -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
-+mod_transport_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la
++mod_transport_la_LDFLAGS  = -avoid-version -no-undefined -module -ldl $(top_builddir)/lib/libvalvula.la $(top_builddir)/server/libvalvulad.la $(AXL_LIBS)
  
  # reconfigure module installation directory
  libdir = $(prefix)/lib/valvulad/modules
---- origsrc/valvula-1.0.8/test/Makefile.am	2017-11-29 01:55:43.000000000 +0900
-+++ src/valvula-1.0.8/test/Makefile.am	2024-09-24 17:43:33.225353300 +0900
+--- origsrc/valvula-1.0.8/test/Makefile.am	2017-11-28 16:55:43.000000000 +0000
++++ src/valvula-1.0.8/test/Makefile.am	2026-12-26 05:17:35.646495900 +0000
 @@ -45,5 +45,5 @@ INCLUDES = -I$(top_srcdir)/lib -I$(top_s
  LIBS            = $(AXL_LIBS) $(PTHREAD_LIBS) $(ADDITIONAL_LIBS) $(NOPOLL_LIBS) $(SQLITE3_LIBS)
  

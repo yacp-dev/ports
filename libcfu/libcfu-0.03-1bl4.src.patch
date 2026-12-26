@@ -1,5 +1,5 @@
---- origsrc/libcfu-0.03/Makefile.am	2005-08-08 07:17:15.000000000 +0900
-+++ src/libcfu-0.03/Makefile.am	2024-09-27 13:07:28.784310400 +0900
+--- origsrc/libcfu-0.03/Makefile.am	2005-08-07 22:17:15.000000000 +0000
++++ src/libcfu-0.03/Makefile.am	2026-12-26 08:27:50.245600500 +0000
 @@ -2,7 +2,7 @@ SUBDIRS = src examples doc
  if DEBUG
  AM_CFLAGS = -Wall -W -Werror -DCFU_VERSION="\"@VERSION@\"" -DCFU_DEBUG=1
@@ -16,8 +16,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libcfu-0.03/configure.ac	2005-08-15 09:16:15.000000000 +0900
-+++ src/libcfu-0.03/configure.ac	2024-09-27 13:07:28.784310400 +0900
+--- origsrc/libcfu-0.03/configure.ac	2005-08-15 00:16:15.000000000 +0000
++++ src/libcfu-0.03/configure.ac	2026-12-26 08:27:50.246372500 +0000
 @@ -8,7 +8,7 @@ LIBCFU_CHECK_TYPE(u_int, unsigned int)
  AC_SUBST(LIBCFU_TYPE_u_int)
  
@@ -33,8 +33,8 @@
  
 +AC_CONFIG_FILES([libcfu.pc])
  AC_OUTPUT
---- origsrc/libcfu-0.03/examples/Makefile.am	2005-09-05 10:11:49.000000000 +0900
-+++ src/libcfu-0.03/examples/Makefile.am	2024-09-27 12:59:53.652710300 +0900
+--- origsrc/libcfu-0.03/examples/Makefile.am	2005-09-05 01:11:49.000000000 +0000
++++ src/libcfu-0.03/examples/Makefile.am	2026-12-26 08:27:50.246372500 +0000
 @@ -1,10 +1,10 @@
  noinst_PROGRAMS = hash_usage large_hash strings conf_example conf_example2 opt_example
 -LDADD = -L$(top_srcdir)/src -lcfu
@@ -48,8 +48,8 @@
  endif
  
  AM_LDFLAGS =  -Xlinker -rpath -Xlinker $(top_src_dir)/src
---- origsrc/libcfu-0.03/libcfu.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libcfu-0.03/libcfu.pc.in	2024-09-27 13:07:28.768668000 +0900
+--- origsrc/libcfu-0.03/libcfu.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libcfu-0.03/libcfu.pc.in	2026-12-26 08:27:50.247609500 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -61,8 +61,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lcfu
 +Cflags: -I${includedir}
---- origsrc/libcfu-0.03/src/Makefile.am	2005-09-05 10:12:09.000000000 +0900
-+++ src/libcfu-0.03/src/Makefile.am	2024-09-27 12:59:53.652710300 +0900
+--- origsrc/libcfu-0.03/src/Makefile.am	2005-09-05 01:12:09.000000000 +0000
++++ src/libcfu-0.03/src/Makefile.am	2026-12-26 08:27:50.248381600 +0000
 @@ -1,6 +1,9 @@
 -lib_LIBRARIES = libcfu.a
 -libcfu_a_SOURCES = cfuhash.c cfutime.c cfustring.c cfulist.c cfuconf.c cfuthread_queue.c cfu.c cfuopt.c
@@ -86,8 +86,8 @@
 -libcfu-config: libcfu.a libcfu-config.o
 -	$(CC) $(CFLAGS) -o libcfu-config libcfu-config.o libcfu.a -pthread
 -
---- origsrc/libcfu-0.03/src/libcfu-config.c	2005-09-05 10:07:32.000000000 +0900
-+++ src/libcfu-0.03/src/libcfu-config.c	2024-09-27 13:05:54.858096500 +0900
+--- origsrc/libcfu-0.03/src/libcfu-config.c	2005-09-05 01:07:32.000000000 +0000
++++ src/libcfu-0.03/src/libcfu-config.c	2026-12-26 08:27:50.249442000 +0000
 @@ -41,7 +41,7 @@ int main(int argc, char **argv) {
  	cfuopt_add_entry(options, "exec-prefix!", &do_exec_prefix, "Display install prefix for executables", NULL);
  	cfuopt_add_entry(options, "version!", &do_version, "Display library version", NULL);

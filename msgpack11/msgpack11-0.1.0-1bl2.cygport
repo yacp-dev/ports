@@ -3,19 +3,31 @@ SRC_URI="https://github.com/ar90n/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Tiny MessagePack library for C++11"
-DESCRIPTION="msgpack11 is a tiny MsgPack library for C++11, providing MsgPack parsing and
-serialization."
+DESCRIPTION="msgpack11 is a tiny MsgPack library for C++11, providing MsgPack
+parsing and serialization."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE.txt"
 
+BUILD_REQUIRES="
+	libgtest-devel
+	zlib-devel
+"
+
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook() {
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i "s/^project(msgpack11 VERSION [0-9.]* /project(msgpack11 VERSION ${PV} /" CMakeLists.txt
+}
 
 src_test()
 {

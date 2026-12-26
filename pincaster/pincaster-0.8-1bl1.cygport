@@ -1,0 +1,75 @@
+HOMEPAGE="https://github.com/jedisct1/Pincaster"
+SRC_URI="https://github.com/jedisct1/Pincaster/releases/download/${PV}/${P}.tar.gz"
+
+CATEGORY="Database"
+SUMMARY="Fast persistent NoSQL database with an HTTP/JSON interface"
+DESCRIPTION="Pincaster is an in-memory, persistent data store for geographic
+data and key/dictionnary pairs, with replication and a HTTP/JSON interface."
+
+LICENSE="ISC"
+LICENSE_SPDX="SPDX-License-Identifier: ISC"
+LICENSE_URI="COPYING"
+
+DOCS="
+	README.markdown
+"
+
+BUILD_REQUIRES="
+	autoconf-archive
+	curl
+	libevent-devel
+	libyajl-devel
+	pkgconf
+"
+
+CYGCONF_ARGS="
+	--with-yajl=system
+"
+
+src_test()
+{
+	local port=14269
+	local conf="${T}/pincaster-test.conf"
+	local pid=""
+	local i=0
+
+	cat > "${conf}" <<-EOF
+		Workers 1
+		ServerIP 127.0.0.1
+		ServerPort ${port}
+		Daemonize no
+	EOF
+
+	cd ${B}
+	./src/pincaster.exe "${conf}" &
+	pid=$!
+	trap "kill ${pid} 2>/dev/null || true" RETURN
+
+	while ! curl -fsS "http://127.0.0.1:${port}/api/1.0/system/ping.json" >/dev/null 2>&1; do
+		i=$((i + 1))
+		if [ "${i}" -ge 30 ]; then
+			error "pincaster did not start in time"
+		fi
+		sleep 0.2
+	done
+
+	curl -fsS "http://127.0.0.1:${port}/api/1.0/system/ping.json" | grep -q "pong"
+	curl -fsS -d x "http://127.0.0.1:${port}/api/1.0/layers/test.json" >/dev/null
+	curl -fsS -X PUT -d "hello=world" "http://127.0.0.1:${port}/api/1.0/records/test/k1.json" >/dev/null
+	curl -fsS "http://127.0.0.1:${port}/api/1.0/records/test/k1.json" | grep -q "world"
+	curl -fsS -X POST "http://127.0.0.1:${port}/api/1.0/system/shutdown.json" >/dev/null
+
+	wait "${pid}"
+	trap - RETURN
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cd ${S}
+	insinto /etc
+	doins pincaster.conf
+	make_etc_defaults /etc/pincaster.conf
+}

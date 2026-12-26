@@ -1,5 +1,6 @@
-HOMEPAGE="https://github.com/diginatu/${PN}"
-SRC_URI="https://github.com/diginatu/${PN}/archive/refs/tags/v${PV}.tar.gz"
+HOMEPAGE="https://github.com/diginatu/Viqo"
+SRC_URI="https://github.com/diginatu/Viqo/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="Viqo-${PV}"
 
 CATEGORY="Net"
 SUMMARY="Nico Nama Comment Viewer"
@@ -9,7 +10,13 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libQt5Core-devel libQt5Gui-devel libQt5Sql-devel libssl1.0-devel"
+BUILD_REQUIRES="
+	libGL-devel
+	libQt5Core-devel
+	libQt5Gui-devel
+	libQt5Sql-devel
+	libssl1.0-devel
+"
 
 export CXXFLAGS="${CXXFLAGS} -I/usr/lib/openssl-1.0/include"
 export LDFLAGS="${LDFLAGS} -L/usr/lib/openssl-1.0/lib"
@@ -19,8 +26,8 @@ inherit qt5-qmake
 src_compile()
 {
 	cd ${B}
-        cygqmake5 QMAKE_LFLAGS_RELEASE="${LDFLAGS}" ${S}
-        cygmake
+	cygqmake5 QMAKE_LFLAGS_RELEASE="${LDFLAGS}" ${S}
+	cygmake
 }
 
 src_install()

@@ -1,12 +1,16 @@
 HOMEPAGE="https://sourceforge.net/projects/${PN}/"
 SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/libcfu/098c1feacc1abdb68c16c2c5d3588306f3393152/libcfu-examples.patch
+	https://raw.githubusercontent.com/pld-linux/libcfu/098c1feacc1abdb68c16c2c5d3588306f3393152/libcfu-types.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Simple library of tools for developing multithreaded software"
-DESCRIPTION="Libcfu is a library of tools that I have found useful, particularly when
-developing multithreaded software. It currently includes a hash table, a
-linked list, self-extending strings, a configuration file parser, a simple
-timer, and a thread queue."
+DESCRIPTION="Libcfu is a library of tools that I have found useful,
+particularly when developing multithreaded software. It currently includes a
+hash table, a linked list, self-extending strings, a configuration file
+parser, a simple timer, and a thread queue."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
@@ -38,3 +42,8 @@ libcfu_devel_CONTENTS="
 libcfu_SUMMARY="${SUMMARY} (licensing & readmes)"
 libcfu0_SUMMARY="${SUMMARY} (runtime)"
 libcfu_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd "${B}"
+	PATH="${B}/src/.libs:${PATH}" verbose ./src/libcfu-config.exe --version
+}

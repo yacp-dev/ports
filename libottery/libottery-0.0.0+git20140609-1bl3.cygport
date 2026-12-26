@@ -1,14 +1,19 @@
 HOMEPAGE="https://github.com/nmathewson/${PN}"
 GIT_URI="https://github.com/nmathewson/${PN}.git"
+GIT_REV="d586359e0be017cc1b701c33d3316bb16e52296b"
 
 CATEGORY="Libs"
 SUMMARY="Fast secure userspace pseudorandom number generator"
-DESCRIPTION="This project is meant to provide a drop-in replacement for the horrible random
-number generator you are using today."
+DESCRIPTION="This project is meant to provide a drop-in replacement for the
+horrible random number generator you are using today."
 
 LICENSE="CC0-1.0"
 LICENSE_SPDX="SPDX-License-Identifier: CC0-1.0"
 LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libssl-devel
+"
 
 inherit git
 
@@ -34,3 +39,9 @@ libottery_devel_CONTENTS="
 libottery_SUMMARY="${SUMMARY} (licensing & readmes)"
 libottery0_SUMMARY="${SUMMARY} (runtime)"
 libottery_devel_SUMMARY="${SUMMARY} (development)"
+
+src_install() {
+	cd ${B}
+	cyginstall
+	sed -i "s/^Version:.*/Version: ${PV%%+*}/" ${D}/usr/lib/pkgconfig/libottery.pc
+}

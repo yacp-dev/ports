@@ -1,0 +1,33 @@
+--- origsrc/cbitset-0.5.0/CMakeLists.txt	2026-10-27 22:19:09.000000000 +0000
++++ src/cbitset-0.5.0/CMakeLists.txt	2026-12-26 10:37:56.314353300 +0000
+@@ -64,3 +64,21 @@ install(FILES
+   "${CMAKE_CURRENT_BINARY_DIR}/cbitsetConfig.cmake"
+   "${CMAKE_CURRENT_BINARY_DIR}/cbitsetConfigVersion.cmake"
+   DESTINATION "${CBITSET_INSTALL_CMAKEDIR}")
++
++if(NOT DEFINED VERSION)
++  set(VERSION "${PROJECT_VERSION}")
++endif()
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cbitset.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: cbitset
++Description: Simple bitset library in C
++Version: ${VERSION}
++Libs: -L\${libdir} -lcbitset
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cbitset.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/cbitset-0.5.0/src/CMakeLists.txt	2026-10-27 22:19:09.000000000 +0000
++++ src/cbitset-0.5.0/src/CMakeLists.txt	2026-12-26 10:37:56.314353300 +0000
+@@ -6,3 +6,6 @@ install(TARGETS cbitset EXPORT cbitset-t
+   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
++if (DEFINED SOVERSION)
++  set_target_properties(cbitset PROPERTIES SOVERSION "${SOVERSION}")
++endif()

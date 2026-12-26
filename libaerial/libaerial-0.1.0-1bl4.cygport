@@ -1,18 +1,32 @@
 HOMEPAGE="https://github.com/agrif/${PN}"
 SRC_URI="https://github.com/agrif/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	libaerial-0.1.0-nettle4.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Client library for AirPlay v2 audio"
-DESCRIPTION="libaerial is a library for sending audio data over Apple AirPlay protocol,
-to be played on a remote device. It solves a longstanding problem of there
-being no good, UDP, audio AirPlay client code suitable for use in languages
-commonly used for audio manipulation (such as C)."
+DESCRIPTION="libaerial is a library for sending audio data over Apple AirPlay
+protocol, to be played on a remote device. It solves a longstanding problem of
+there being no good, UDP, audio AirPlay client code suitable for use in
+languages commonly used for audio manipulation (such as C)."
 
-LICENSE="LGPL-2.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
+LICENSE="LGPL-2.0-or-later AND Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later AND Apache-2.0"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libalac-devel libglib2.0-devel libgstinterfaces1.0-devel libgstreamer1.0-devel libnettle-devel"
+BUILD_REQUIRES="
+	gnome-common
+	gobject-introspection
+	libalac-devel
+	libglib2.0-devel
+	libgstinterfaces1.0-devel
+	libgstreamer1.0-devel
+	libnettle-devel
+	vala
+"
+
+export CFLAGS="${CFLAGS} -Wno-return-mismatch"
 
 DIFF_EXCLUDES="
 	*.c
@@ -21,6 +35,11 @@ DIFF_EXCLUDES="
 	*.stamp
 	*.vapi
 "
+
+src_test() {
+	cd "${B}"
+	PATH="${B}/src/.libs:${PATH}" verbose ./src/aerial-test.exe --version
+}
 
 PKG_NAMES="
 	${PN}

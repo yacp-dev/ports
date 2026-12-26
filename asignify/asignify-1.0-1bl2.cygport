@@ -1,19 +1,31 @@
 HOMEPAGE="https://github.com/vstakhov/${PN}"
 SRC_URI="https://github.com/vstakhov/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://aur.archlinux.org/cgit/aur.git/plain/001-blake2.patch?h=asignify&id=d586a57a912e71407a27b81d7e7f9cfd63765ed4
+"
 
 CATEGORY="Libs"
 SUMMARY="Yet another signify tool"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libb2-devel libbsd-devel libssl-devel"
+BUILD_REQUIRES="
+	libb2-devel
+	libbsd-devel
+	libssl-devel
+"
 
 CYGCONF_ARGS="
 	--enable-openssl
 "
+
+src_test() {
+	cd "${B}"
+	PATH="${B}/libasignify/.libs:${PATH}" verbose ./src/${PN}.exe --version
+}
 
 PKG_NAMES="
 	asignify

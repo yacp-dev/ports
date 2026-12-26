@@ -1,5 +1,5 @@
---- origsrc/viewglob/Makefile.am	2024-09-26 14:33:39.000000000 +0900
-+++ src/viewglob/Makefile.am	2024-09-26 14:38:34.058820600 +0900
+--- origsrc/viewglob/Makefile.am	2026-12-26 08:15:11.000000000 +0000
++++ src/viewglob/Makefile.am	2026-12-26 08:15:13.941958900 +0000
 @@ -11,19 +11,19 @@ man_MANS = vgseer.1 viewglob.1 $(MANS_FU
  viewglob.1:
  	rm -f viewglob.1.tmp
@@ -23,8 +23,8 @@
  	mv vgd.1.tmp vgd.1
  
  EXTRA_DIST = COPYING2 HACKING viewglob.1.in vgseer.1.in vgd.1.in
---- origsrc/viewglob/shell/Makefile.am	2024-09-26 14:33:39.000000000 +0900
-+++ src/viewglob/shell/Makefile.am	2024-09-26 15:04:14.799009200 +0900
+--- origsrc/viewglob/shell/Makefile.am	2026-12-26 08:15:11.000000000 +0000
++++ src/viewglob/shell/Makefile.am	2026-12-26 08:15:13.943976300 +0000
 @@ -1,7 +1,8 @@
  
  bin_SCRIPTS = viewglob
@@ -68,8 +68,8 @@
  	mv init-viewglob.bashrc.tmp init-viewglob.bashrc
  
  
---- origsrc/viewglob/vgd/Makefile.am	2024-09-26 14:33:39.000000000 +0900
-+++ src/viewglob/vgd/Makefile.am	2024-09-26 14:38:34.058820600 +0900
+--- origsrc/viewglob/vgd/Makefile.am	2026-12-26 08:15:11.000000000 +0000
++++ src/viewglob/vgd/Makefile.am	2026-12-26 08:15:13.943976300 +0000
 @@ -25,7 +25,7 @@ BUILT_SOURCES = vgd-usage.h
  
  vgd-usage.h: vgd-usage.txt
@@ -79,8 +79,8 @@
  		-e 's/\\/\\\\/g' \
  		-e 's/"/\\"/g' \
  		-e 's/.*/\"&\\n\"/'
---- origsrc/viewglob/vgdisplay/Makefile.am	2024-09-26 14:33:39.000000000 +0900
-+++ src/viewglob/vgdisplay/Makefile.am	2024-09-26 15:13:14.071642400 +0900
+--- origsrc/viewglob/vgdisplay/Makefile.am	2026-12-26 08:15:11.000000000 +0000
++++ src/viewglob/vgdisplay/Makefile.am	2026-12-26 08:15:13.945998300 +0000
 @@ -6,7 +6,8 @@ LDADD = \
  	@X_PRE_LIBS@ @X_LIBS@ -lX11 @X_EXTRA_LIBS@ \
  	@GTK_LIBS@
@@ -139,8 +139,8 @@
  
 +display-common.o : app_icons.h
 +file_box.o: file_icons.h
---- origsrc/viewglob/vgexpand/Makefile.am	2024-09-26 14:33:39.000000000 +0900
-+++ src/viewglob/vgexpand/Makefile.am	2024-09-26 15:03:08.118640100 +0900
+--- origsrc/viewglob/vgexpand/Makefile.am	2026-12-26 08:15:11.000000000 +0000
++++ src/viewglob/vgexpand/Makefile.am	2026-12-26 08:15:13.945998300 +0000
 @@ -2,7 +2,8 @@ COMMON_DIR = $(top_srcdir)/common
  AM_CPPFLAGS = @GLIB_CFLAGS@ -DVG_LIB_DIR="\"$(pkglibdir)\"" -I$(COMMON_DIR)
  LDADD = @GLIB_LIBS@
@@ -151,8 +151,8 @@
  
  vgexpand_SOURCES = vgexpand.c
  
---- origsrc/viewglob/vgping/Makefile.am	2024-09-26 14:33:39.000000000 +0900
-+++ src/viewglob/vgping/Makefile.am	2024-09-26 15:03:27.200055300 +0900
+--- origsrc/viewglob/vgping/Makefile.am	2026-12-26 08:15:11.000000000 +0000
++++ src/viewglob/vgping/Makefile.am	2026-12-26 08:15:13.945998300 +0000
 @@ -1,6 +1,7 @@
  COMMON_DIR = $(top_srcdir)/common
  
@@ -162,8 +162,8 @@
  
  vgping_CPPFLAGS = @GLIB_CFLAGS@ -DVG_LIB_DIR="\"$(pkglibdir)\"" -I$(COMMON_DIR)
  vgping_LDADD = @GLIB_LIBS@ @LIBS@
---- origsrc/viewglob/vgseer/Makefile.am	2024-09-26 14:33:39.000000000 +0900
-+++ src/viewglob/vgseer/Makefile.am	2024-09-26 14:38:34.058820600 +0900
+--- origsrc/viewglob/vgseer/Makefile.am	2026-12-26 08:15:11.000000000 +0000
++++ src/viewglob/vgseer/Makefile.am	2026-12-26 08:15:13.948017900 +0000
 @@ -29,7 +29,7 @@ BUILT_SOURCES = vgseer-usage.h
  
  vgseer-usage.h: vgseer-usage.txt
@@ -173,21 +173,3 @@
  		-e 's/\\/\\\\/g' \
  		-e 's/"/\\"/g' \
  		-e 's/.*/\"&\\n\"/'
---- origsrc/viewglob/vgseer/vgseer.c	2024-09-26 14:33:39.000000000 +0900
-+++ src/viewglob/vgseer/vgseer.c	2024-09-26 15:07:38.147002500 +0900
-@@ -276,13 +276,13 @@ static gint connect_to_vgd(gchar* server
- 	if (STREQ(value, "ERROR")) {
- 		/* Print reason for error and exit. */
- 		get_param_verify(fd, &param, &value, P_REASON, NULL);
--		g_critical(value);
-+		g_critical("%s", value);
- 		clean_fail(NULL);
- 	}
- 	else if (STREQ(value, "WARNING")) {
- 		/* Print warning but continue. */
- 		get_param_verify(fd, &param, &value, P_REASON, NULL);
--		g_warning(value);
-+		g_warning("%s", value);
- 	}
- 	else if (!STREQ(value, "OK")) {
- 		g_critical("Unknown value for P_STATUS: %s", value);

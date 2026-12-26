@@ -1,0 +1,36 @@
+HOMEPAGE="https://github.com/sjbach/${PN}"
+GIT_URI="https://github.com/sjbach/${PN}.git"
+GIT_REV="2097b440ef0152799736de8d4f7a1355b4d2ad1c"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/6cd1543abf091dd83e1cf36c462b1cbde5510a79/x11-misc/viewglob/files/viewglob-2.0.4-C23.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/6cd1543abf091dd83e1cf36c462b1cbde5510a79/x11-misc/viewglob/files/viewglob-2.0.4-format-security.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Filesystem visualization add-on for Bash and Zsh"
+DESCRIPTION="It's a filesystem visualization add-on for Bash and Zsh... sort-of.
+The idea is simple but hard to describe simply."
+
+LICENSE="GPL-2.0-or-later AND BSD-3-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND BSD-3-Clause AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgdk_pixbuf2.0-devel
+	libglib2.0-devel
+	libgtk2.0-devel
+	libpango1.0-devel
+	libX11-devel
+"
+
+inherit git
+
+DOCS="
+	COPYING2
+"
+
+src_test() {
+	cd ${B}
+	verbose ./vgd/vgd.exe --version
+	verbose ./vgseer/vgseer.exe --version
+}

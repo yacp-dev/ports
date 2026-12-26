@@ -3,16 +3,20 @@ SRC_URI="https://github.com/Azure/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Azure C SDKs common code"
-DESCRIPTION="azure-c-shared-utility is a C library providing common functionality for basic
-tasks (like string, list manipulation, IO, etc.)."
+DESCRIPTION="azure-c-shared-utility is a C library providing common
+functionality for basic tasks (like string, list manipulation, IO, etc.)."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libcurl-devel libssl-devel"
+BUILD_REQUIRES="
+	libcurl-devel
+	libssl-devel
+"
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DBUILD_SHARED_LIBS:BOOL=ON
 	-DSOVERSION:STRING=${PV[1]}
 	-Duse_installed_dependencies:BOOL=ON
@@ -20,6 +24,12 @@ CYGCMAKE_ARGS="
 "
 
 inherit cmake
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}:${PATH}" verbose ./samples/iot_c_utility/iot_c_utility.exe
+}
 
 src_install()
 {
@@ -48,3 +58,4 @@ libaziotsharedutil_devel_CONTENTS="
 azure_c_shared_utility_SUMMARY="${SUMMARY} (utilities)"
 libaziotsharedutil1_SUMMARY="${SUMMARY} (runtime)"
 libaziotsharedutil_devel_SUMMARY="${SUMMARY} (development)"
+libaziotsharedutil_devel_REQUIRES="libssl-devel"

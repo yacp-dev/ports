@@ -1,0 +1,63 @@
+--- a/src/nettle.vapi	2026-12-26 22:56:56.128600687 +0900
++++ b/src/nettle.vapi	2026-12-26 23:20:47.238440884 +0900
+@@ -1,23 +1,49 @@
+ namespace Nettle
+ {
+-	[CCode (has_target = false)]
+-	public delegate void CryptFunc(void* ctx, uint length, uint8* dst, uint8* src);
++	[CCode (cname = "nettle_cipher_func *", cheader_filename = "nettle/cbc.h", has_target = false)]
++	public delegate void CryptFunc(void* ctx, size_t length, uint8* dst, uint8* src);
+ 	
+-	[CCode (cname = "struct aes_ctx", cprefix = "aes_", cheader_filename = "nettle/aes.h")]
+-	public struct AES
++	[CCode (cname = "struct aes128_ctx", cprefix = "aes128_", cheader_filename = "nettle/aes.h")]
++	public struct AES128
+ 	{
+-		public void set_encrypt_key(uint length, uint8* key);
+-		public void set_decrypt_key(uint length, uint8* key);
+-		public void invert_key(AES *src);
+-		public void encrypt(uint length, uint8* dst, uint8* src);
+-		public void decrypt(uint length, uint8* dst, uint8* src);
++		public void set_encrypt_key(uint8* key);
++		public void set_decrypt_key(uint8* key);
++		public void invert_key(AES128 *src);
++		public void encrypt(size_t length, uint8* dst, uint8* src);
++		[CCode (cname = "((nettle_cipher_func *)aes128_encrypt)")]
++		public static CryptFunc encrypt_func;
++		public void decrypt(size_t length, uint8* dst, uint8* src);
++	}
++
++	[CCode (cname = "struct aes192_ctx", cprefix = "aes192_", cheader_filename = "nettle/aes.h")]
++	public struct AES192
++	{
++		public void set_encrypt_key(uint8* key);
++		public void set_decrypt_key(uint8* key);
++		public void invert_key(AES192 *src);
++		public void encrypt(size_t length, uint8* dst, uint8* src);
++		[CCode (cname = "((nettle_cipher_func *)aes192_encrypt)")]
++		public static CryptFunc encrypt_func;
++		public void decrypt(size_t length, uint8* dst, uint8* src);
++	}
++
++	[CCode (cname = "struct aes256_ctx", cprefix = "aes256_", cheader_filename = "nettle/aes.h")]
++	public struct AES256
++	{
++		public void set_encrypt_key(uint8* key);
++		public void set_decrypt_key(uint8* key);
++		public void invert_key(AES256 *src);
++		public void encrypt(size_t length, uint8* dst, uint8* src);
++		[CCode (cname = "((nettle_cipher_func *)aes256_encrypt)")]
++		public static CryptFunc encrypt_func;
++		public void decrypt(size_t length, uint8* dst, uint8* src);
+ 	}
+ 	
+ 	[CCode (cname = "cbc_encrypt", cheader_filename = "nettle/cbc.h")]
+-	public void cbc_encrypt(void* ctx, CryptFunc f, uint block_size, uint8* iv, uint length, uint8* dst, uint8* src);
++	public void cbc_encrypt(void* ctx, CryptFunc f, size_t block_size, uint8* iv, size_t length, uint8* dst, uint8* src);
+ 
+ 	[CCode (cname = "cbc_decrypt", cheader_filename = "nettle/cbc.h")]
+-	public void cbc_decrypt(void* ctx, CryptFunc f, uint block_size, uint8* iv, uint length, uint8* dst, uint8* src);
++	public void cbc_decrypt(void* ctx, CryptFunc f, size_t block_size, uint8* iv, size_t length, uint8* dst, uint8* src);
+ 	
+ 	[CCode (cname = "AES_BLOCK_SIZE", cheader_filename = "nettle/aes.h")]
+ 	public const int AES_BLOCK_SIZE;

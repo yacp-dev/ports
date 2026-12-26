@@ -1,15 +1,27 @@
 HOMEPAGE="https://www.davidhbailey.com/dhbsoftware/"
 SRC_URI="https://www.davidhbailey.com/dhbsoftware/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/arprec/raw/57ed07bbc286523ebeafa505960b224fd9fbd1bc/f/arprec-2.2.19-fix_istream_logic.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/2778e1db973f15eb63c702194182ab590259e15b/sci-libs/arprec/files/arprec-2.2.19-ax_cxx_fma.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/2778e1db973f15eb63c702194182ab590259e15b/sci-libs/arprec/files/arprec-2.2.19-narrowing.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/2778e1db973f15eb63c702194182ab590259e15b/sci-libs/arprec/files/arprec-2.2.19-noregister.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/2778e1db973f15eb63c702194182ab590259e15b/sci-libs/arprec/files/arprec-2.2.20-fortranmod.patch
+"
 
 CATEGORY="Math"
 SUMMARY="C++/Fortran-90 arbitrary precision package"
-DESCRIPTION="ARPREC is a software package for performing arbitrary precision arithmetic. It
-consists of a revision and extension of Bailey's earlier MPFUN package,
-enhanced with special IEEE numerical techniques."
+DESCRIPTION="ARPREC is a software package for performing arbitrary precision
+arithmetic. It consists of a revision and extension of Bailey's earlier MPFUN
+package, enhanced with special IEEE numerical techniques."
 
 LICENSE="BSD-3-Clause-LBNL"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause-LBNL"
 LICENSE_URI="BSD-LBNL-License.doc"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	libqd-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()

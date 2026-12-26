@@ -3,19 +3,25 @@ SRC_URI="mirror://gnu/gnunet/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Micro fork of libcurl"
-DESCRIPTION="libgnurl is a micro fork of libcurl. The goal of libgnurl is to support only
-HTTP and HTTPS (and only HTTP 1.x) with a single crypto backend (GnuTLS) to
-ensure a small footprint and uniform experience for developers regardless of
-how libcurl was compiled."
+DESCRIPTION="libgnurl is a micro fork of libcurl. The goal of libgnurl is to
+support only HTTP and HTTPS (and only HTTP 1.x) with a single crypto backend
+(GnuTLS) to ensure a small footprint and uniform experience for developers
+regardless of how libcurl was compiled."
 
 LICENSE="curl"
 LICENSE_SPDX="SPDX-License-Identifier: curl"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libbrotli-devel libgnutls-devel libidn2-devel libnettle-devel libzstd-devel zlib-devel"
+BUILD_REQUIRES="
+	libbrotli-devel
+	libgnutls-devel
+	libidn2-devel
+	libnettle-devel
+	libzstd-devel
+	zlib-devel
+"
 
 CYGCONF_ARGS="
-	--enable-maintainer-mode
 	--disable-static
 	--disable-dict
 	--disable-file
@@ -58,7 +64,7 @@ gnurl_CONTENTS="
 	usr/share/man/man1/${PN}.1*
 "
 libgnurl4_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cyggnurl-4.dll
 "
 libgnurl_devel_CONTENTS="
 	usr/bin/${PN}-config
@@ -71,3 +77,10 @@ libgnurl_devel_CONTENTS="
 gnurl_SUMMARY="${SUMMARY} (utilities)"
 libgnurl4_SUMMARY="${SUMMARY} (runtime)"
 libgnurl_devel_SUMMARY="${SUMMARY} (development)"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "s/AC_INIT(\[gnurl\], \[-\]/AC_INIT([gnurl], [${PV}]/" configure.ac
+}

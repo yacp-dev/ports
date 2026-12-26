@@ -1,10 +1,11 @@
 HOMEPAGE="https://github.com/catid/${PN}"
 GIT_URI="https://github.com/catid/${PN}.git"
+GIT_REV="2f88f20ec3f80d304ce060c824aac31cb0d684ae"
 
 CATEGORY="Libs"
 SUMMARY="Fast 8-bit Galois Field Math in C"
-DESCRIPTION="This library provides efficient implementations of bulk GF(2^^8) math
-operations over memory buffers, which are common operations in
+DESCRIPTION="This library provides efficient implementations of bulk GF(2^^8)
+math operations over memory buffers, which are common operations in
 application-layer Forward Error Correction. This library is the basis for all
 of my fast FEC software."
 
@@ -13,6 +14,27 @@ LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="License.md"
 
 inherit git
+inherit cmake
+
+SRC_URI+="
+	CMakeLists.txt
+"
+
+src_test() {
+	cd "${B}"
+	cat <<'EOF' > smoke_test.cpp
+#include <cassert>
+#include "gf256.h"
+int main() {
+	assert(gf256_init() == 0);
+	assert(gf256_add(0x53, 0xca) == (0x53 ^ 0xca));
+	assert(gf256_div(gf256_mul(0x53, 0xca), 0xca) == 0x53);
+	return 0;
+}
+EOF
+	verbose ${CXX} -I"${S}" -msse4.1 smoke_test.cpp -L"${B}" -lgf256 -o smoke_test.exe || return 1
+	PATH="${B}:${PATH}" verbose ./smoke_test.exe
+}
 
 DOCS="
 	License.md

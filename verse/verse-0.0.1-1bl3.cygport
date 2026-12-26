@@ -5,18 +5,27 @@ CATEGORY="Net"
 SUMMARY="Network protocol for real-time sharing between graphical applications"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
-LICENSE_URI="BSD-LICENSE"
+LICENSE="BSD-2-Clause AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND GPL-2.0-or-later"
+LICENSE_URI="BSD-LICENSE GPL-LICENSE"
 
-BUILD_REQUIRES="libiniparser-devel libssl-devel libwslay-devel python39-devel"
+BUILD_REQUIRES="
+	check
+	libiniparser-devel
+	libssl-devel
+	libwslay-devel
+	python3-devel
+"
+
+CFLAGS+=" -Wno-error=incompatible-pointer-types"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DVERSE_DOXYGEN:BOOL=OFF
 	-DVERSE_PYTHON2_MODULE:BOOL=OFF
-	-DPYTHON_VERSION:STRING=3.9
+	-DPYTHON_VERSION:STRING=3.12
 "
 
 src_test()
@@ -29,7 +38,7 @@ PKG_NAMES="
 	verse
 	libverse0.0.1
 	libverse-devel
-	python39-verse
+	python312-verse
 "
 verse_CONTENTS="
 	etc
@@ -44,10 +53,10 @@ libverse_devel_CONTENTS="
 	usr/lib/libverse.dll.a
 	usr/lib/pkgconfig
 "
-python39_verse_CONTENTS="
-	usr/lib/python3.9
+python312_verse_CONTENTS="
+	usr/lib/python3.12
 "
 verse_SUMMARY="${SUMMARY} (utilities)"
 libverse0_0_1_SUMMARY="${SUMMARY} (runtime)"
 libverse_devel_SUMMARY="${SUMMARY} (development)"
-python39_verse_SUMMARY="${SUMMARY} (python39 bindings)"
+python312_verse_SUMMARY="${SUMMARY} (python312 bindings)"

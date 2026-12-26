@@ -1,0 +1,129 @@
+--- origsrc/verse-0.0.1/CMakeLists.txt	2015-02-16 14:59:04.000000000 +0000
++++ src/verse-0.0.1/CMakeLists.txt	2026-12-26 07:59:53.869290500 +0000
+@@ -17,8 +17,8 @@ project (Verse)
+ 
+ # The version number
+ set (${PROJECT_NAME}_VERSION_MAJOR 0)
+-set (${PROJECT_NAME}_VERSION_MINOR 1)
+-set (${PROJECT_NAME}_PATCH_LEVEL 0)
++set (${PROJECT_NAME}_VERSION_MINOR 0)
++set (${PROJECT_NAME}_PATCH_LEVEL 1)
+ 
+ set (${PROJECT_NAME}_VERSION
+ 	"${${PROJECT_NAME}_VERSION_MAJOR}.${${PROJECT_NAME}_VERSION_MINOR}")
+@@ -61,12 +61,14 @@ set (CMAKE_MODULE_PATH
+ 
+ # Try to get information about using /lib/ or /lib64/
+ get_property(LIB64 GLOBAL PROPERTY FIND_LIBRARY_USE_LIB64_PATHS)
+-if (${LIB64} STREQUAL "TRUE")
++if (${LIB64} STREQUAL "TRUE" AND NOT CYGWIN)
+ 	set(LIBSUFFIX 64)
+ else()
+ 	set(LIBSUFFIX "")
+ endif()
+ 
++find_package(pkgconfig)
++
+ # Check OpenSSL library
+ if (VERSE_OPENSSL)
+ 
+@@ -82,6 +84,10 @@ if (VERSE_INIPARSER)
+ 	# Try to find iniparser library
+ 	find_package (Iniparser)
+ 
++	if (NOT INIPARSER_FOUND)
++		pkg_check_modules(INIPARSER iniparser)
++	endif()
++
+ endif (VERSE_INIPARSER)
+ 
+ 
+@@ -132,7 +138,7 @@ if (VERSE_PYTHON3_MODULE)
+ 	endif (PYTHONLIBS_FOUND)
+ 
+ 	# Try to find optional package Python
+-	if (UNIX AND NOT APPLE)
++	if (UNIX AND NOT APPLE AND NOT CYGWIN)
+ 		# find_package (PythonLibs 3) # Does not work at Linux for Python 3
+ 		find_package (PythonLibsUnix 3)
+ 	else ()
+@@ -324,3 +330,17 @@ else ()
+ endif (DOXYGEN_FOUND)
+ 
+ message ("")
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/verse.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
++
++Name: verse
++Description: Network protocol for real-time sharing between graphical applications
++Version: ${Verse_VERSION_MAJOR}.${Verse_VERSION_MINOR}.${Verse_PATCH_LEVEL}
++Libs: -L\${libdir} -lverse
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/verse.pc" DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
+--- origsrc/verse-0.0.1/example/CMakeLists.txt	2015-02-16 14:59:04.000000000 +0000
++++ src/verse-0.0.1/example/CMakeLists.txt	2026-12-26 07:59:53.871300800 +0000
+@@ -3,7 +3,7 @@
+ 
+ # Build flags
+ if (CMAKE_COMPILER_IS_GNUCC)
+-    set (CMAKE_C_FLAGS "-D_REETRANT -Wall -Wextra -pedantic -Wno-long-long")
++    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -D_REETRANT -Wall -Wextra -pedantic -Wno-long-long")
+ 	if (CMAKE_BUILD_TYPE STREQUAL "Debug")
+    	    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ggdb -O0")
+ 	elseif( CMAKE_BUILD_TYPE STREQUAL "Release" )
+--- origsrc/verse-0.0.1/python/3.x/CMakeLists.txt	2015-02-16 14:59:04.000000000 +0000
++++ src/verse-0.0.1/python/3.x/CMakeLists.txt	2026-12-26 07:59:53.871300800 +0000
+@@ -45,5 +45,5 @@ execute_process(COMMAND python3 -c "impo
+     OUTPUT_VARIABLE PYTHON_PREFIX)
+ 
+ install (TARGETS py3_verse
+-	LIBRARY
++	RUNTIME
+ 	DESTINATION ${PYTHON_PREFIX}/lib/python${PYTHON_VERSION}/site-packages)
+--- origsrc/verse-0.0.1/src/lib/CMakeLists.txt	2015-02-16 14:59:04.000000000 +0000
++++ src/verse-0.0.1/src/lib/CMakeLists.txt	2026-12-26 07:59:53.871300800 +0000
+@@ -71,7 +71,7 @@ include_directories (../../include)
+ 
+ # Make build flags compiler specific for libverse.so
+ if (CMAKE_COMPILER_IS_GNUCC)
+-    set (CMAKE_C_FLAGS "-D_REETRANT -fPIC -Wall -Wextra -pedantic -Wno-long-long")
++    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -D_REETRANT -fPIC -Wall -Wextra -pedantic -Wno-long-long")
+ 	if (CMAKE_BUILD_TYPE STREQUAL "Debug")
+ 		set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ggdb -O0 --coverage")
+ 	elseif( CMAKE_BUILD_TYPE STREQUAL "Release" )
+@@ -99,7 +99,8 @@ endif (OPENSSL_FOUND)
+ 
+ # The rule to install shared library used by Verse server and Verse clients
+ install (TARGETS verse_shared_lib
+-	LIBRARY
++	RUNTIME DESTINATION bin
++	ARCHIVE
+ 	DESTINATION lib${LIBSUFFIX})
+ 
+ 
+--- origsrc/verse-0.0.1/src/server/CMakeLists.txt	2015-02-16 14:59:04.000000000 +0000
++++ src/verse-0.0.1/src/server/CMakeLists.txt	2026-12-26 07:59:53.873309300 +0000
+@@ -25,7 +25,7 @@ include_directories (../../include)
+ 
+ # Make build flags compiler specific for verse_server
+ if (CMAKE_COMPILER_IS_GNUCC)
+-    set (CMAKE_C_FLAGS "-D_REETRANT -Wall -Wextra -pedantic -Wno-long-long")
++    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -D_REETRANT -Wall -Wextra -pedantic -Wno-long-long")
+ 	if (CMAKE_BUILD_TYPE STREQUAL "Debug")
+    	    set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ggdb -O0")
+ 	elseif( CMAKE_BUILD_TYPE STREQUAL "Release" )
+--- origsrc/verse-0.0.1/src/server/vs_websocket.c	2015-02-16 14:59:04.000000000 +0000
++++ src/verse-0.0.1/src/server/vs_websocket.c	2026-12-26 07:59:53.874090200 +0000
+@@ -36,6 +36,7 @@
+ #include <openssl/bio.h>
+ #include <openssl/buffer.h>
+ 
++#include <ctype.h>
+ #include "v_common.h"
+ 
+ #include "vs_main.h"

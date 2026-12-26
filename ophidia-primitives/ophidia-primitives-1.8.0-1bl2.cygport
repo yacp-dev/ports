@@ -3,7 +3,8 @@ SRC_URI="https://github.com/OphidiaBigData/${PN}/archive/refs/tags/v${PV}.tar.gz
 
 CATEGORY="Libs"
 SUMMARY="Library for an Ophidia I/O node"
-DESCRIPTION="The Ophidia Primitives is a set of shared libraries for an Ophidia I/O node.
+DESCRIPTION="The Ophidia Primitives is a set of shared libraries for an Ophidia
+I/O node.
 Each function (or primitive) is a low-level operator which works on binary
 arrays. Each library can be plugged-in a MySQL instance as a User-Defined
 Function. The primitive can be exploited within SQL queries like the embedded
@@ -13,7 +14,11 @@ LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libgsl-devel mysql-devel zlib-devel"
+BUILD_REQUIRES="
+	libgsl-devel
+	mysql-devel
+	zlib-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -DNDEBUG -I/usr/include/mysql/server"
 
@@ -23,11 +28,14 @@ src_install()
 	cyginstall
 
 	cd ${D}
-	rm -rf usr/lib
+	verbose rm -rf usr/lib
 	for sql in etc/*.sql
 	do
-		 sed -i -e 's/lib\(.*\)\.so/cyg\1.dll/g' ${sql}
+		sed -i -e 's/lib\(.*\)\.so/cyg\1.dll/g' ${sql}
 	done
+	dodir /usr/share/${PN}
+	verbose mv etc/*.sql usr/share/${PN}/
+	verbose rmdir etc
 }
 
 DOCS="

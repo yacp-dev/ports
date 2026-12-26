@@ -4,20 +4,24 @@ GIT_TAG="v${PV}"
 
 CATEGORY="Libs"
 SUMMARY="C-Implementation of CoAP"
-DESCRIPTION="libcoap implements a lightweight application-protocol for devices that are
-constrained their resources such as computing power, RF range, memory,
-bandwith, or network packet sizes. This protocol, CoAP was standardized in the
-IETF as RFC 7252."
+DESCRIPTION="libcoap implements a lightweight application-protocol for devices
+that are constrained their resources such as computing power, RF range,
+memory, bandwith, or network packet sizes. This protocol, CoAP was
+standardized in the IETF as RFC 7252."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libssl-devel"
+BUILD_REQUIRES="
+	CUnit
+	libssl-devel
+"
 
 inherit git
 
 CYGCONF_ARGS="
+	--enable-static
 	--disable-add-default-names
 	--disable-documentation
 	--enable-tests
@@ -29,6 +33,13 @@ src_test()
 {
 	cd ${B}
 	./tests/testdriver.exe
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	verbose rm -f ${D}/usr/share/${PN}/examples/COPYING ${D}/usr/share/${PN}/examples/LICENSE
 }
 
 PKG_IGNORE="

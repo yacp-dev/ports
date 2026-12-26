@@ -1,5 +1,5 @@
---- origsrc/uatraits/configure.in	2024-10-08 15:50:25.000000000 +0900
-+++ src/uatraits/configure.in	2024-10-08 16:57:53.561281800 +0900
+--- origsrc/uatraits/configure.in	2026-12-26 12:16:28.000000000 +0000
++++ src/uatraits/configure.in	2026-12-26 12:16:29.668963400 +0000
 @@ -10,13 +10,12 @@ AC_LANG([C++])
  AC_PROG_LIBTOOL
  AM_MAINTAINER_MODE
@@ -15,7 +15,7 @@
  
  PKG_CHECK_MODULES([crypto], [libcrypto], [], [AC_MSG_ERROR([libcrypto not found])])
  
-@@ -29,14 +28,15 @@ ax_have_boost_thread="yes"
+@@ -29,14 +28,19 @@ ax_have_boost_thread="yes"
  ax_have_boost_unit_test="yes"
  AX_BOOST_PREFIX([], [ax_have_boost="no"])
  
@@ -23,9 +23,16 @@
 +PKG_CHECK_MODULES([PCRE], [libpcre])
  
  if test "f$ax_have_boost" = "fyes"; then
- 	AM_PATH_PYTHON
- 	AX_PYTHON_DEVEL
- 	AX_BOOST_PYTHON([], [ax_have_boost_python="no"])
+-	AM_PATH_PYTHON
+-	AX_PYTHON_DEVEL
+-	AX_BOOST_PYTHON([], [ax_have_boost_python="no"])
++	if test "f$enable_python" != "fno"; then
++		AM_PATH_PYTHON
++		AX_PYTHON_DEVEL
++		AX_BOOST_PYTHON([], [ax_have_boost_python="no"])
++	else
++		ax_have_boost_python="no"
++	fi
 +	AX_BOOST_SYSTEM
  	AX_BOOST_THREAD([], [ax_have_boost_thread="no"])
 -	AX_BOOST_UNIT_TEST([], [ax_have_boost_unit_test="no"])
@@ -33,8 +40,8 @@
  fi
  
  ac_python_binding="smart"
---- origsrc/uatraits/library/Makefile.am	2024-10-08 15:50:25.000000000 +0900
-+++ src/uatraits/library/Makefile.am	2024-10-08 16:19:06.791433400 +0900
+--- origsrc/uatraits/library/Makefile.am	2026-12-26 12:16:28.000000000 +0000
++++ src/uatraits/library/Makefile.am	2026-12-26 12:16:29.671002900 +0000
 @@ -3,8 +3,8 @@ lib_LTLIBRARIES = libuatraits.la
  libuatraits_la_SOURCES = detector.cpp detector_helper.cpp \
  	error.cpp pcre_utils.cpp \
@@ -47,8 +54,19 @@
 -	@XML_CPPFLAGS@ @PCRE_CFLAGS@ @BOOST_CPPFLAGS@
 -AM_LDFLAGS = @XML_LIBS@ @PCRE_LIBS@
 +	@XML_CFLAGS@ @PCRE_CFLAGS@ @BOOST_CPPFLAGS@
---- origsrc/uatraits/perl/Makefile.PL.in	2024-10-08 15:50:25.000000000 +0900
-+++ src/uatraits/perl/Makefile.PL.in	2024-10-08 15:50:26.956258900 +0900
+--- origsrc/uatraits/library/xml_utils.cpp	2026-12-26 12:16:28.000000000 +0000
++++ src/uatraits/library/xml_utils.cpp	2026-12-26 12:16:29.671002900 +0000
+@@ -10,7 +10,7 @@ void
+ xml_throw_unless(bool condition) {
+ 	if (!condition) {
+ 		char const *message = "unknown XML error";
+-		xmlErrorPtr xmlErr = xmlGetLastError();
++		const xmlError *xmlErr = xmlGetLastError();
+ 		if (xmlErr && xmlErr->message) {
+ 			message = xmlErr->message;
+ 		}
+--- origsrc/uatraits/perl/Makefile.PL.in	2026-12-26 12:16:28.000000000 +0000
++++ src/uatraits/perl/Makefile.PL.in	2026-12-26 12:16:29.671002900 +0000
 @@ -15,7 +15,7 @@ WriteMakefile(
         AUTHOR         => 'Oleg Obolensky <highpower@yandex-team.ru>') : ()),
      LIBS              => ['-L../library/.libs/ @XML_LIBS@ @PCRE_LIBS@ -luatraits'],
@@ -58,8 +76,8 @@
  	CC                => 'g++',
  	LD                => 'g++',
  	XSOPT             => '-C++',
---- origsrc/uatraits/python/Makefile.am	2024-10-08 15:50:25.000000000 +0900
-+++ src/uatraits/python/Makefile.am	2024-10-08 16:34:43.808274600 +0900
+--- origsrc/uatraits/python/Makefile.am	2026-12-26 12:16:28.000000000 +0000
++++ src/uatraits/python/Makefile.am	2026-12-26 12:16:29.672781800 +0000
 @@ -2,12 +2,11 @@ pyexec_LTLIBRARIES = uatraits.la
  
  uatraits_la_SOURCES = dict_wrapper.cpp module.cpp streambuf.cpp
@@ -77,8 +95,8 @@
 +	@XML_CFLAGS@ @PCRE_CFLAGS@ @PYTHON_CPPFLAGS@ @BOOST_CPPFLAGS@
  
  noinst_HEADERS = dict_wrapper.hpp streambuf.hpp
---- origsrc/uatraits/tests/Makefile.am	2024-10-08 15:50:25.000000000 +0900
-+++ src/uatraits/tests/Makefile.am	2024-10-08 16:59:53.197916200 +0900
+--- origsrc/uatraits/tests/Makefile.am	2026-12-26 12:16:28.000000000 +0000
++++ src/uatraits/tests/Makefile.am	2026-12-26 12:16:29.672781800 +0000
 @@ -9,13 +9,13 @@ uatraits_tests_SOURCES = main.cpp mock_s
  	static_assert_test.cpp string_match_test.cpp string_utils_test.cpp \
  	type_list_test.cpp type_traits_test.cpp
@@ -96,8 +114,8 @@
  	@XML_LIBS@ @PCRE_LIBS@
  
  TESTS = uatraits-tests
---- origsrc/uatraits/utils/Makefile.am	2024-10-08 15:50:25.000000000 +0900
-+++ src/uatraits/utils/Makefile.am	2024-10-08 15:50:26.956258900 +0900
+--- origsrc/uatraits/utils/Makefile.am	2026-12-26 12:16:28.000000000 +0000
++++ src/uatraits/utils/Makefile.am	2026-12-26 12:16:29.674815700 +0000
 @@ -1,8 +1,7 @@
  bin_PROGRAMS = check-uatraits
  

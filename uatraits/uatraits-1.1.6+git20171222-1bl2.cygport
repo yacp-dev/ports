@@ -1,5 +1,6 @@
 HOMEPAGE="https://github.com/highpower/${PN}"
 GIT_URI="https://github.com/highpower/${PN}.git"
+GIT_REV="d39d09f52e14e7de2034f908934aa3ecb3aba39a"
 
 CATEGORY="Net"
 SUMMARY="Simple tool for user agent detection"
@@ -9,7 +10,14 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libboost-devel libpcre-devel libssl-devel libxml2-devel perl python39-devel"
+BUILD_REQUIRES="
+	autoconf-archive
+	libboost-devel
+	libpcre-devel
+	libssl-devel
+	libxml2-devel
+	perl
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -20,21 +28,24 @@ src_patch_hook()
 
 inherit git
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
-
 src_compile()
 {
 	cd ${S}
 	cygautoreconf
 	cd ${B}
-	cygconf
+	cygconf --disable-python
 	mkdir -p perl/lib
 	pushd perl/lib
 	ln -fs ${S}/perl/lib/${PN}.pm
 	popd
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	verbose cp -f ${S}/data/cover.xml ${B}/tests/cover.xml
+	cygtest
 }
 
 src_install()
@@ -43,8 +54,23 @@ src_install()
 	cyginstall
 
 	cd ${D}
-	mv usr/local/lib/perl5/site_perl usr/lib/perl5/
-	mv usr/local/share/man usr/share/
+	verbose mv usr/local/lib/perl5/site_perl usr/lib/perl5/
+	verbose mv usr/local/share/man usr/share/
+
+	verbose mkdir -p ${D}/usr/lib/pkgconfig
+	cat > ${D}/usr/lib/pkgconfig/uatraits.pc <<EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: uatraits
+Description: ${SUMMARY}
+Version: ${PV%%+*}
+Requires.private: libxml-2.0 libpcre
+Libs: -L\${libdir} -luatraits
+Cflags: -I\${includedir}
+EOF
 }
 
 PKG_NAMES="
@@ -52,7 +78,6 @@ PKG_NAMES="
 	lib${PN}0
 	lib${PN}-devel
 	perl-${PN}
-	python39-${PN}
 "
 uatraits_CONTENTS="
 	usr/bin/*.exe
@@ -65,16 +90,13 @@ libuatraits0_CONTENTS="
 libuatraits_devel_CONTENTS="
 	usr/include
 	usr/lib/lib${PN}*
+	usr/lib/pkgconfig
 "
 perl_uatraits_CONTENTS="
 	usr/lib/perl*
 	usr/share/man
 "
-python39_uatraits_CONTENTS="
-	usr/lib/python3.9
-"
 uatraits_SUMMARY="${SUMMARY} (utilities)"
 libuatraits0_SUMMARY="${SUMMARY} (runtime)"
 libuatraits_devel_SUMMARY="${SUMMARY} (development)"
 perl_uatraits_SUMMARY="${SUMMARY} (perl bindings)"
-python39_uatraits_SUMMARY="${SUMMARY} (python bindings)"

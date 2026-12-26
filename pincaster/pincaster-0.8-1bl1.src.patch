@@ -1,5 +1,5 @@
---- origsrc/Pincaster/configure.ac	2024-10-10 10:57:37.000000000 +0900
-+++ src/Pincaster/configure.ac	2024-10-10 10:57:41.458558300 +0900
+--- origsrc/pincaster-0.8/configure.ac	2026-12-14 11:06:42.000000000 +0000
++++ src/pincaster-0.8/configure.ac	2026-12-26 15:07:58.397343700 +0000
 @@ -59,9 +59,7 @@ case "$yajl" in
    ;;
    "system")
@@ -18,7 +18,7 @@
 -LEVENTDIR="levent2"
 -AC_CONFIG_SUBDIRS([src/levent2])
 -CPPFLAGS="-I$LEVENTDIR -I$LEVENTDIR/include $CPPFLAGS"
-+PKG_CHECK_MODULES([LIBEVENT], [libevent libevent_pthreads])
++PKG_CHECK_MODULES([LIBEVENT], [libevent_core libevent_extra libevent_pthreads])
  
  dnl Output
  
@@ -28,8 +28,8 @@
  AC_OUTPUT
 -
 -(cd src/levent2 && $am_make)
---- origsrc/Pincaster/src/Makefile.am	2024-10-10 10:57:37.000000000 +0900
-+++ src/Pincaster/src/Makefile.am	2024-10-10 10:57:41.458558300 +0900
+--- origsrc/pincaster-0.8/src/Makefile.am	2026-12-14 11:05:25.000000000 +0000
++++ src/pincaster-0.8/src/Makefile.am	2026-12-26 15:07:58.397343700 +0000
 @@ -1,12 +1,9 @@
  
 -pincaster_LDADD = \

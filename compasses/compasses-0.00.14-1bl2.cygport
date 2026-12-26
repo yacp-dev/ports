@@ -9,8 +9,20 @@ LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="liblapack-devel"
+BUILD_REQUIRES="
+	gcc-fortran
+	liblapack-devel
+"
 
 HTMLDOCS="
 	README.html
 "
+
+src_test() {
+	local tmpdir rc=0
+	tmpdir=$(mktemp -d)
+	cp "${S}/examples/square/2x1" "${tmpdir}/2x1"
+	(cd "${tmpdir}" && verbose "${B}/src/compasses.exe" 2x1) || rc=$?
+	rm -rf "${tmpdir}"
+	return $rc
+}

@@ -1,0 +1,86 @@
+--- origsrc/libzorpll-7.0.4.0/configure.ac	2019-10-08 12:24:36.000000000 +0000
++++ src/libzorpll-7.0.4.0/configure.ac	2026-12-26 12:02:24.069723300 +0000
+@@ -76,10 +76,11 @@ dnl Argument processing which might affe
+ dnl Checks for programs.
+ AC_PROG_CXX
+ AC_PROG_CXXCPP
++AC_USE_SYSTEM_EXTENSIONS
+ 
+ AC_PROG_MKDIR_P
+ 
+-AX_CXX_COMPILE_STDCXX_17([noext], [mandatory])
++AX_CXX_COMPILE_STDCXX_17([ext], [mandatory])
+ 
+ AC_LANG(C++)
+ 
+@@ -101,8 +102,8 @@ AC_TYPE_SIZE_T
+ AC_TYPE_UID_T
+ AC_STRUCT_TM
+ 
+-PKG_CHECK_MODULES(OPENSSL, [openssl >= $OPENSSL_MIN_VERSION openssl < $OPENSSL_MAX_VERSION],,
+-        AC_MSG_ERROR(Cannot find OpenSSL library $OPENSSL_MIN_VERSION <= version < $OPENSSL_MAX_VERSION: is pkg-config in path?)
++PKG_CHECK_MODULES(OPENSSL, [openssl >= $OPENSSL_MIN_VERSION],,
++        AC_MSG_ERROR(Cannot find OpenSSL library >= $OPENSSL_MIN_VERSION: is pkg-config in path?)
+ )
+ 
+ if test "x$ac_cv_header_openssl_des_h" = "xno"; then
+@@ -346,7 +347,7 @@ tos: $enable_tos
+ EOF
+ 
+ DIRECTORY_CXXFLAGS="-DZORPLIB_PIDFILE_DIR=\\\"${ZORPLIB_PIDFILE_DIR}\\\" -DZORPLIB_TEMP_DIR=\\\"${ZORPLIB_TEMP_DIR}\\\" -DZORPLIB_LIBEXECDIR=\\\"${ZORPLIB_LIBEXECDIR}\\\""
+-WARNING_CXXFLAGS="-Wall -Wshadow -W -Werror-implicit-function-declaration -Wpointer-arith -Wwrite-strings"
++WARNING_CXXFLAGS="-Wall -Wshadow -W -Wpointer-arith -Wwrite-strings"
+ DEPS_CXXFLAGS="$GLIB_CFLAGS $GTHREAD_CFLAGS $GIO_CFLAGS $OPENSSL_CFLAGS"
+ LOCAL_CXXFLAGS='-I$(top_srcdir)/src/zorp -I$(top_builddir)/src/zorp'
+ REGULAR_CXXFLAGS="$WARNING_CXXFLAGS $DIRECTORY_CXXFLAGS $DEPS_CXXFLAGS $LOCAL_CXXFLAGS"
+--- origsrc/libzorpll-7.0.4.0/src/Makefile.am	2019-10-08 12:24:36.000000000 +0000
++++ src/libzorpll-7.0.4.0/src/Makefile.am	2026-12-26 12:02:24.069723300 +0000
+@@ -48,6 +48,7 @@ libzorpll_7_0_la_SOURCES = \
+ 
+ libzorpll_7_0_la_LDFLAGS = \
+ 	$(REGULAR_LDFLAGS) \
++	-no-undefined \
+ 	-version-info $(LIBZORPLL_LT_CURRENT):0:$(LIBZORPLL_LT_AGE) \
+ 	-export-dynamic
+ 
+--- origsrc/libzorpll-7.0.4.0/src/process.cc	2026-12-26 12:02:23.749767900 +0000
++++ src/libzorpll-7.0.4.0/src/process.cc	2026-12-26 12:02:24.071736800 +0000
+@@ -527,7 +527,9 @@ z_process_detach_tty(void)
+       /* detach ourselves from the tty when not staying in the foreground */
+       if (isatty(STDIN_FILENO))
+         {
++#if defined(TIOCNOTTY)
+           ioctl(STDIN_FILENO, TIOCNOTTY, 0);
++#endif
+           setsid();
+         }
+     }
+--- origsrc/libzorpll-7.0.4.0/src/sockaddr.cc	2019-10-08 12:24:36.000000000 +0000
++++ src/libzorpll-7.0.4.0/src/sockaddr.cc	2026-12-26 12:02:24.071736800 +0000
+@@ -459,7 +459,12 @@ z_sockaddr_inet_new_hostname(const gchar
+   int rc;
+   ZSockAddr *saddr = NULL;
+ 
++#if defined(__CYGWIN__)
++  he = gethostbyname(hostname);
++  rc = he ? 0 : 1;
++#else
+   rc = gethostbyname_r(hostname, &hes, hostbuf, sizeof(hostbuf), &he, &err);
++#endif
+ 
+   if (rc == 0 && he && he->h_addr_list[0])
+     {
+--- origsrc/libzorpll-7.0.4.0/src/ssl.cc	2019-10-08 12:24:36.000000000 +0000
++++ src/libzorpll-7.0.4.0/src/ssl.cc	2026-12-26 12:02:24.071736800 +0000
+@@ -60,7 +60,11 @@ z_ssl_get_error_str(gchar *buf, int bufl
+   } while (new_error);
+ 
+   l = ERR_GET_LIB(e);
++#ifdef ERR_GET_FUNC
+   f = ERR_GET_FUNC(e);
++#else
++  f = 0;
++#endif
+   r = ERR_GET_REASON(e);
+ 
+   ls = ERR_lib_error_string(e);

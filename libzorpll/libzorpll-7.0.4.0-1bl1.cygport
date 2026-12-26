@@ -1,0 +1,44 @@
+HOMEPAGE="https://github.com/Balasys/${PN}"
+SRC_URI="mirror://debian/pool/main/libz/${PN}/${PN}_${PV}.orig.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libz/libzorpll/7.0.4.0-2/debian/patches/0001-compile_problems2.patch
+	https://sources.debian.org/data/main/libz/libzorpll/7.0.4.0-2/debian/patches/0002-Fix-compile-error.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Zorp low-level library"
+DESCRIPTION="This library contains the low level routines that Zorp and related
+software depend on."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	autoconf-archive
+	libboost-devel
+	libcrypt-devel
+	libglib2.0-devel
+	libssl-devel
+	zlib-devel
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}7.0_4
+	${PN}7.0-devel
+"
+libzorpll_CONTENTS="
+	usr/libexec
+	usr/share
+"
+libzorpll7_0_4_CONTENTS="
+	usr/bin/cygzorpll-7.0-4.dll
+"
+libzorpll7_0_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libzorpll_SUMMARY="${SUMMARY} (utilities)"
+libzorpll7_0_4_SUMMARY="${SUMMARY} (runtime)"
+libzorpll7_0_devel_SUMMARY="${SUMMARY} (development)"

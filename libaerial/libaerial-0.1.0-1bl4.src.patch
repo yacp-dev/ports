@@ -61,3 +61,45 @@
  				int width = 0, height = 0;
  				if (!s.get_int("width", out width) || !s.get_int("height", out height))
  				{
+diff -u -r origsrc/libaerial-0.1.0/src/crypto.vala src/libaerial-0.1.0/src/crypto.vala
+--- origsrc/libaerial-0.1.0/src/crypto.vala	2026-12-26 22:56:56.128046481 +0900
++++ src/libaerial-0.1.0/src/crypto.vala	2026-12-26 22:57:01.492465067 +0900
+@@ -36,7 +36,7 @@
+ 		uint8[] result = {};
+ 		result.resize(data.length);
+ 
+-		Nettle.cbc_encrypt(&aes, aes.encrypt, Nettle.AES_BLOCK_SIZE, iv_copy, encrypt_part, result, data);
++		Nettle.cbc_encrypt(&aes, Nettle.AES.encrypt_func, Nettle.AES_BLOCK_SIZE, iv_copy, encrypt_part, result, data);
+ 		
+ 		if (encrypt_part != data.length)
+ 			Posix.memcpy(&result[encrypt_part], &data[encrypt_part], data.length - encrypt_part);
+diff -u -r origsrc/libaerial-0.1.0/src/nettle.vapi src/libaerial-0.1.0/src/nettle.vapi
+--- origsrc/libaerial-0.1.0/src/nettle.vapi	2026-12-26 22:56:56.128600687 +0900
++++ src/libaerial-0.1.0/src/nettle.vapi	2026-12-26 22:57:01.487731087 +0900
+@@ -10,6 +10,8 @@
+ 		public void set_decrypt_key(uint length, uint8* key);
+ 		public void invert_key(AES *src);
+ 		public void encrypt(uint length, uint8* dst, uint8* src);
++		[CCode (cname = "((nettle_cipher_func *)aes_encrypt)")]
++		public static CryptFunc encrypt_func;
+ 		public void decrypt(uint length, uint8* dst, uint8* src);
+ 	}
+ 	
+diff -u -r origsrc/libaerial-0.1.0/src/rtp.vala src/libaerial-0.1.0/src/rtp.vala
+--- origsrc/libaerial-0.1.0/src/rtp.vala	2026-12-26 22:56:56.127505316 +0900
++++ src/libaerial-0.1.0/src/rtp.vala	2026-12-26 22:57:01.482819692 +0900
+@@ -131,11 +131,11 @@
+ 
+ 		uint8 byte1 = 0;
+ 		byte1 |= (packet.version << 6);
+-		byte1 |= (int)packet.padding << 5;
+-		byte1 |= (int)packet.extension << 4;
++		byte1 |= (uint8)((int)packet.padding << 5);
++		byte1 |= (uint8)((int)packet.extension << 4);
+ 		byte1 |= packet.source_id_count & 0x0f;
+ 		uint8 byte2 = 0;
+-		byte2 |= (int)packet.marker << 7;
++		byte2 |= (uint8)((int)packet.marker << 7);
+ 		byte2 |= packet.payload_type & 0x7f;
+ 		
+ 		dat.put_byte(byte1);

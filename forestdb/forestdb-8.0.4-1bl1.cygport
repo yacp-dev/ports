@@ -3,26 +3,39 @@ SRC_URI="https://github.com/couchbase/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Database"
 SUMMARY="Fast Key-Value Storage Engine Based on Hierarchical B+-Tree Trie"
-DESCRIPTION="ForestDB is a key-value storage engine that is developed by Couchbase Caching
-and Storage Team, and its main index structure is built from Hierarchical
-B+-Tree based Trie, called HB+-Trie. HB+-Trie was originally presented at ACM
-SIGMOD 2011 Programming Contest, by Jung-Sang Ahn who works at Couchbase
-Caching and Storage Team."
+DESCRIPTION="ForestDB is a key-value storage engine that is developed by
+Couchbase Caching and Storage Team, and its main index structure is built from
+Hierarchical B+-Tree based Trie, called HB+-Trie. HB+-Trie was originally
+presented at ACM SIGMOD 2011 Programming Contest, by Jung-Sang Ahn who works at
+Couchbase Caching and Storage Team."
 
 LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libsnappy-devel libssl-devel"
+BUILD_REQUIRES="
+	libsnappy-devel
+	libssl-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D__USE_LINUX_IOCTL_DEFS"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
-	-D_ENCRYPTION=openssl
+	-D_ENCRYPTION:STRING=openssl
 	-DSOVERSION:STRING=0
 "
+
+# ctest takes ~20 minutes on CI
+YACP_CHECK_TIMEOUT_MINUTES=30
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e 's/SET(FORESTDB_VERSION "unknown")/SET(FORESTDB_VERSION "'"${PV}"'")/' CMakeLists.txt
+}
 
 PKG_NAMES="
 	${PN}

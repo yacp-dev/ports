@@ -1,0 +1,37 @@
+HOMEPAGE="https://github.com/${PN}-io/${PN}"
+SRC_URI="https://github.com/${PN}-io/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/t/tmate/2.4.0-4.1/debian/patches/0001-fix-spelling-error-in-binary.patch
+	https://sources.debian.org/data/main/t/tmate/2.4.0-4.1/debian/patches/0003-manpage.patch
+	https://sources.debian.org/data/main/t/tmate/2.4.0-4.1/debian/patches/0004-Fix-finding-msgpack-6.patch
+	https://sources.debian.org/data/main/t/tmate/2.4.0-4.1/debian/patches/0005-Fix-CVE-2026-4751.patch
+"
+
+CATEGORY="Net"
+SUMMARY="Instant Terminal Sharing"
+DESCRIPTION="Tmate is a fork of tmux. It provides an instant pairing solution."
+
+LICENSE="ISC AND BSD-3-Clause AND BSD-4-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: ISC AND BSD-3-Clause AND BSD-4-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libevent-devel
+	libmsgpack-c-devel
+	libncurses-devel
+	libssh-devel
+"
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	./${PN}.exe -V
+}
+
+DIFF_EXCLUDES="
+	${PN}.1.mdoc
+"

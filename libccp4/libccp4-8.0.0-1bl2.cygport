@@ -1,0 +1,69 @@
+HOMEPAGE="https://www.ccp4.ac.uk/"
+SRC_URI="https://ftp.ccp4.ac.uk/opensource/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libc/libccp4/8.0.0-5/debian/patches/gcc-15.patch
+	https://sources.debian.org/data/main/libc/libccp4/8.0.0-5/debian/patches/0003-putenv.patch
+	https://sources.debian.org/data/main/libc/libccp4/8.0.0-5/debian/patches/0001-fix-ftbfs-with-gcc-10.patch
+	https://sources.debian.org/data/main/libc/libccp4/8.0.0-5/debian/patches/0002-endianness.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Collaborative Computational Project No. 4"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="COPYING.LESSER"
+
+BUILD_REQUIRES="
+	gcc-fortran
+	libmmdb2-devel
+"
+
+export CFLAGS="${CFLAGS} -std=gnu17 -Wno-error=incompatible-pointer-types"
+export FFLAGS="${FFLAGS} -fallow-argument-mismatch"
+
+src_test()
+{
+	cd ${B}
+	cat <<-'EOF' > smoke_test.c
+	#include <assert.h>
+	#include <math.h>
+	#include <string.h>
+	#include "ccp4_program.h"
+	#include "ccp4_unitcell.h"
+
+	void ccp4f_mem_tidy(void);
+
+	int main(void) {
+		const double cell[6] = { 10.0, 20.0, 30.0, 90.0, 90.0, 90.0 };
+		double ro[3][3], rf[3][3];
+		assert(strcmp(ccp4_vers_no(), "8.0") == 0);
+		assert(fabs(ccp4uc_frac_orth_mat(cell, 1, ro, rf) - 6000.0) < 1e-6);
+		ccp4f_mem_tidy();
+		return 0;
+	}
+	EOF
+	verbose ${CC} -I${S}/ccp4 smoke_test.c -o smoke_test.exe -L${B}/ccp4/.libs -L${B}/fortran/.libs -lccp4f -lccp4c -lm
+	PATH="${B}/ccp4/.libs:${B}/fortran/.libs:${PATH}" verbose ./smoke_test.exe
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}_0
+	${PN}-devel
+"
+libccp4_CONTENTS="
+	usr/share
+"
+libccp4_0_CONTENTS="
+	usr/bin/cygccp4c-0.dll
+	usr/bin/cygccp4f-0.dll
+"
+libccp4_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libccp4_SUMMARY="${SUMMARY} (licensing & readmes)"
+libccp4_0_SUMMARY="${SUMMARY} (runtime)"
+libccp4_devel_SUMMARY="${SUMMARY} (development)"

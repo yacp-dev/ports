@@ -6,15 +6,30 @@ CATEGORY="Interpreters"
 SUMMARY="Statically-typed scripting language for ubiquitous and dependable computing"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="LGPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE="LGPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND BSD-3-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libcairo-devel libcurl-devel libgsl-devel libmemcached-devel libmsgpack-c-devel libnfc-devel liboauth-devel libopenmpi-devel libsqlite3-devel libssl-devel"
+BUILD_REQUIRES="
+	libcairo-devel
+	libcurl-devel
+	libevent-devel
+	libgsl-devel
+	libhwloc-devel
+	libmemcached-devel
+	libmsgpack-c-devel
+	libnfc-devel
+	liboauth-devel
+	libopenmpi-devel
+	libsqlite3-devel
+	libssl-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -DSA_NOCLDWAIT=0"
 
 inherit cmake
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
 
 PKG_NAMES="
 	konoha
@@ -33,6 +48,7 @@ libkonoha1_0_CONTENTS="
 libkonoha_devel_CONTENTS="
 	usr/include
 	usr/lib/libkonoha.dll.a
+	usr/lib/pkgconfig
 "
 konoha_SUMMARY="${SUMMARY} (utilities)"
 libkonoha1_0_SUMMARY="${SUMMARY} (runtime)"

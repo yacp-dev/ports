@@ -1,0 +1,36 @@
+HOMEPAGE="https://github.com/jedisct1/Pincaster"
+SRC_URI="https://github.com/jedisct1/Pincaster/releases/download/${PV}/${P}.tar.gz"
+
+CATEGORY="Database"
+SUMMARY="Fast persistent nosql database with a HTTP/JSON interface, not only for geographical data"
+DESCRIPTION="Pincaster is an in-memory, persistent data store for geographic
+data and key/dictionnary pairs, with replication and a HTTP/JSON interface."
+
+LICENSE="ISC"
+LICENSE_SPDX="SPDX-License-Identifier: ISC"
+LICENSE_URI="COPYING"
+
+DOCS="
+	README.markdown
+"
+
+BUILD_REQUIRES="
+	autoconf-archive
+	libevent-devel
+	libyajl-devel
+	pkgconf
+"
+
+CYGCONF_ARGS="
+	--with-yajl=system
+"
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cd ${S}
+	insinto /etc
+	doins pincaster.conf
+}

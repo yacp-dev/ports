@@ -1,0 +1,44 @@
+--- origsrc/stx-btree-0.9/wxbtreedemo/WTreeDrawing.cpp	2013-05-05 19:37:15.000000000 +0000
++++ src/stx-btree-0.9/wxbtreedemo/WTreeDrawing.cpp	2026-12-26 08:49:21.126018200 +0000
+@@ -359,35 +359,37 @@ wxSize WTreeDrawing::BTreeOp_Draw::draw_
+             w.oldTreeSize = ts;
+             w.oldscalefactor = w.scalefactor;
+         }
++        return ts;
+     }
+     else
+     {
+         w.SetScrollbars(10, 10, 0, 0);
++        return wxSize(0, 0);
+     }
+ }
+ 
+ template <class BTreeType>
+ wxSize WTreeDrawing::BTreeOp_Draw::opInteger(BTreeType &bt)
+ {
+-    draw_tree(bt);
++    return draw_tree(bt);
+ }
+ 
+ template <class BTreeType>
+ wxSize WTreeDrawing::BTreeOp_Draw::opIntegerMulti(BTreeType &bt)
+ {
+-    draw_tree(bt);
++    return draw_tree(bt);
+ }
+ 
+ template <class BTreeType>
+ wxSize WTreeDrawing::BTreeOp_Draw::opString(BTreeType &bt)
+ {
+-    draw_tree(bt);
++    return draw_tree(bt);
+ }
+ 
+ template <class BTreeType>
+ wxSize WTreeDrawing::BTreeOp_Draw::opStringMulti(BTreeType &bt)
+ {
+-    draw_tree(bt);
++    return draw_tree(bt);
+ }
+ 
+ void WTreeDrawing::DrawBTree(wxDC &dc)

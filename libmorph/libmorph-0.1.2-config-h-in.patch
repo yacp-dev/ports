@@ -1,0 +1,15 @@
+Define SHARED_LIB_SUFFIX template in config.h.in for AC_DEFINE_UNQUOTED.
+
+cygport diff excludes *.h.in as a generated file, and autoreconf 2.73 skips
+updating this legacy config.h.in with autoheader, so the template must live
+outside .src.patch.
+
+--- a/config.h.in
++++ b/config.h.in
+@@ -10,3 +10,6 @@
+ /* Version number of package */
+ #undef VERSION
+ 
++
++/* Suffix for shared objects */
++#undef SHARED_LIB_SUFFIX

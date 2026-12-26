@@ -1,5 +1,5 @@
---- origsrc/libmorph-0.1.2/Makefile.am	1999-11-06 05:25:12.000000000 +0900
-+++ src/libmorph-0.1.2/Makefile.am	2024-10-06 08:39:51.828744700 +0900
+--- origsrc/libmorph-0.1.2/Makefile.am	1999-11-05 20:25:12.000000000 +0000
++++ src/libmorph-0.1.2/Makefile.am	2026-12-26 11:09:16.389034700 +0000
 @@ -15,3 +15,6 @@ libmorphConf.sh: libmorphConf.sh.in Make
  	     -e 's?\@LIBMORPH_LIBS\@?$(LIBMORPH_LIBS)?g' \
  	        < $(srcdir)/libmorphConf.sh.in > libmorphConf.tmp \
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = libmorph.pc
---- origsrc/libmorph-0.1.2/configure.in	1999-12-06 23:22:57.000000000 +0900
-+++ src/libmorph-0.1.2/configure.in	2024-10-06 08:39:23.423232900 +0900
+--- origsrc/libmorph-0.1.2/configure.in	1999-12-06 14:22:57.000000000 +0000
++++ src/libmorph-0.1.2/configure.in	2026-12-26 11:09:16.389034700 +0000
 @@ -18,9 +18,12 @@ AC_SUBST(LIBMORPH_LIBDIR)
  AC_SUBST(LIBMORPH_INCLUDEDIR)
  AC_SUBST(LIBMORPH_LIBS)
@@ -22,8 +22,8 @@
  Makefile
  libmorph.spec
  src/Makefile])
---- origsrc/libmorph-0.1.2/libmorph.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libmorph-0.1.2/libmorph.pc.in	2024-10-06 08:38:25.731501900 +0900
+--- origsrc/libmorph-0.1.2/libmorph.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libmorph-0.1.2/libmorph.pc.in	2026-12-26 11:09:16.391048700 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -35,8 +35,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lmorph
 +Cflags: -I${includedir}
---- origsrc/libmorph-0.1.2/src/Makefile.am	1999-10-31 04:10:49.000000000 +0900
-+++ src/libmorph-0.1.2/src/Makefile.am	2024-10-06 02:23:29.555935900 +0900
+--- origsrc/libmorph-0.1.2/src/Makefile.am	1999-10-30 19:10:49.000000000 +0000
++++ src/libmorph-0.1.2/src/Makefile.am	2026-12-26 11:09:16.391048700 +0000
 @@ -2,18 +2,18 @@
  lib_LTLIBRARIES = 		\
  	libmorph.la
@@ -84,8 +84,8 @@
 +libmorph_a3ds_la_LDFLAGS = -avoid-version -module -no-undefined
 +libmorph_a3ds_la_LIBADD  = libmorph.la
  
---- origsrc/libmorph-0.1.2/src/morph-io.c	1999-10-31 04:10:49.000000000 +0900
-+++ src/libmorph-0.1.2/src/morph-io.c	2024-10-06 02:23:29.555935900 +0900
+--- origsrc/libmorph-0.1.2/src/morph-io.c	1999-10-30 19:10:49.000000000 +0000
++++ src/libmorph-0.1.2/src/morph-io.c	2026-12-26 11:09:16.392066800 +0000
 @@ -96,7 +96,11 @@ morph_model_handler_load( int idx )
  
  	sprintf(

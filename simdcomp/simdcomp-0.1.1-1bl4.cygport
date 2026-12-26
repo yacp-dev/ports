@@ -1,11 +1,14 @@
-HOMEPAGE="https://github.com/lemire/${PN}"
-SRC_URI="https://github.com/lemire/${PN}/archive/refs/tags/v${PV}.tar.gz"
+HOMEPAGE="https://github.com/fast-pack/${PN}"
+SRC_URI="
+	https://github.com/fast-pack/${PN}/archive/refs/tags/v${PV}.tar.gz
+	CMakeLists.txt
+"
 
 CATEGORY="Libs"
 SUMMARY="C library for compressing lists of integers using binary packing"
-DESCRIPTION="A simple C library for compressing lists of integers using binary packing and
-SIMD instructions. The assumption is either that you have a list of 32-bit
-integers where most of them are small, or a list of 32-bit integers where
+DESCRIPTION="A simple C library for compressing lists of integers using binary
+packing and SIMD instructions. The assumption is either that you have a list of
+32-bit integers where most of them are small, or a list of 32-bit integers where
 differences between successive integers are small. No software is able to
 reliably compress an array of 32-bit random numbers."
 
@@ -13,13 +16,10 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
+inherit cmake
+
 DOCS="
 	CHANGELOG
-"
-
-DIFF_EXCLUDES="
-	Makefile
-	config.h.in
 "
 
 PKG_NAMES="

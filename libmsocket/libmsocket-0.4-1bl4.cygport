@@ -1,0 +1,61 @@
+HOMEPAGE="https://sourceforge.net/projects/kageki/"
+SRC_URI="mirror://sourceforge/kageki/${P}.tar.bz2"
+
+CATEGORY="Security"
+SUMMARY="Socket abstraction library for C programmers"
+DESCRIPTION="libmsocket is a socket abstraction library for C programmers."
+
+LICENSE="LicenseRef-libmsocket"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-libmsocket"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libevent-devel
+	libssl1.0-devel
+"
+
+export PKG_CONFIG_PATH="/usr/lib/openssl-1.0/lib/pkgconfig:${PKG_CONFIG_PATH}"
+export CPPFLAGS="${CPPFLAGS} -I/usr/lib/openssl-1.0/include"
+export LDFLAGS="${LDFLAGS} -L/usr/lib/openssl-1.0/lib"
+
+src_test()
+{
+	cd ${B}
+	cat <<-'EOF' > ${T}/smoke.c
+		#include <stdio.h>
+		#include <time.h>
+		#include <netinet/in.h>
+		#include <msocket.h>
+		int main(void) {
+			MSocket *s;
+			printf("libmsocket %s (0x%06x)\n", lms_version(), lms_version_int());
+			if (lms_init(1) < 0) return 1;
+			s = lms_socket_create(LMSTYPE_STREAM4);
+			if (!s) return 1;
+			lms_socket_destroy(s);
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S} ${T}/smoke.c -o ${T}/smoke.exe -L${B}/.libs -lmsocket
+	PATH="${B}/.libs:${PATH}" verbose ${T}/smoke.exe
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libmsocket_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libmsocket0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libmsocket_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libmsocket_SUMMARY="${SUMMARY} (utilities)"
+libmsocket0_SUMMARY="${SUMMARY} (runtime)"
+libmsocket_devel_SUMMARY="${SUMMARY} (development)"

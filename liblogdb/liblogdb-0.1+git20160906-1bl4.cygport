@@ -1,16 +1,20 @@
 HOMEPAGE="https://github.com/${PN}/${PN}"
 GIT_URI="https://github.com/${PN}/${PN}.git"
+GIT_REV="2e463103934d114730e90ff488d35213920ac23c"
 
 CATEGORY="Libs"
 SUMMARY="Safe and simple append only database written in C"
-DESCRIPTION="Logdb is a simple and save append only key/value database. Ideal for crypto
-key storages and similar applications."
+DESCRIPTION="Logdb is a simple and save append only key/value database.
+Ideal for crypto key storages and similar applications."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="MIT AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSD-3-Clause"
+LICENSE_URI="https://spdx.org/licenses/MIT.txt"
 
 inherit git
+
+# sha2.c casts uint8_t buffers to uint32_t*/uint64_t*, breaking under GCC 14 -O2
+CFLAGS+=" -fno-strict-aliasing"
 
 CYGCONF_ARGS="
 	--includedir=/usr/include/logdb

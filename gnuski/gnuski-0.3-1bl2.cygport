@@ -4,20 +4,32 @@ SRC_DIR="${PN}"
 
 CATEGORY="Games"
 SUMMARY="Open source clone of Skifree"
-DESCRIPTION="GNUSki is an open source clone of Skifree, the old Windows game. It currently
-uses NCurses for graphics."
+DESCRIPTION="GNUSki is an open source clone of Skifree, the old Windows game. It
+currently uses NCurses for graphics."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="GPL.txt"
 
-BUILD_REQUIRES="libncurses-devel"
+BUILD_REQUIRES="
+	libncurses-devel
+"
+
+DOCS="
+	readme
+"
 
 src_compile()
 {
 	cd ${B}
 	lndirs
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe --version
 }
 
 src_install()

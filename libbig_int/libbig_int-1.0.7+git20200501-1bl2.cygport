@@ -1,0 +1,85 @@
+HOMEPAGE="https://github.com/mlafeldt/${PN}"
+GIT_URI="https://github.com/mlafeldt/${PN}.git"
+GIT_REV="fd8f3278ea03eb849420aa5eab540319ff9b3846"
+
+CATEGORY="Libs"
+SUMMARY="Portable C library to calculate integers and bitsets of arbitrary length"
+DESCRIPTION="libbig_int is a portable C library to calculate integers and
+bitsets of arbitrary length. The sources were taken from the big_int PHP library
+by Alexander Valyalkin."
+
+LICENSE="LicenseRef-libbig_int"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-libbig_int"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
+
+# Upstream has no tests: compile and run a small smoke test against libbig_int.
+src_test() {
+	cd ${B}
+	cat <<'EOF' > smoke.c
+#undef NDEBUG
+#include <assert.h>
+#include <string.h>
+#include "big_int_full.h"
+
+int main(void) {
+	big_int *a = big_int_create(1);
+	big_int *b = big_int_create(1);
+	big_int *c = big_int_create(1);
+	big_int_str *sa = big_int_str_create(32);
+	big_int_str *sb = big_int_str_create(32);
+	big_int_str *sc = big_int_str_create(32);
+	int val = 0;
+
+	assert(a && b && c && sa && sb && sc);
+	assert(big_int_version() != NULL);
+
+	assert(big_int_from_int(6, a) == 0);
+	assert(big_int_from_int(7, b) == 0);
+	assert(big_int_mul(a, b, c) == 0);
+	assert(big_int_to_int(c, &val) == 0);
+	assert(val == 42);
+
+	assert(big_int_str_copy_s("12345678901234567890", 20, sa) == 0);
+	assert(big_int_str_copy_s("98765432109876543210", 20, sb) == 0);
+	assert(big_int_from_str(sa, 10, a) == 0);
+	assert(big_int_from_str(sb, 10, b) == 0);
+	assert(big_int_add(a, b, c) == 0);
+	assert(big_int_to_str(c, 10, sc) == 0);
+	assert(strcmp(sc->str, "111111111011111111100") == 0);
+
+	big_int_str_destroy(sc);
+	big_int_str_destroy(sb);
+	big_int_str_destroy(sa);
+	big_int_destroy(c);
+	big_int_destroy(b);
+	big_int_destroy(a);
+	return 0;
+}
+EOF
+	verbose ${CC} ${CFLAGS} -I${S}/include smoke.c -o smoke.exe -L${B} -lbig_int ${LDFLAGS} || error "smoke test build failed"
+	PATH="${B}:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libbig_int_CONTENTS="
+	usr/share
+"
+libbig_int0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libbig_int_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libbig_int_SUMMARY="${SUMMARY} (licensing & readmes)"
+libbig_int0_SUMMARY="${SUMMARY} (runtime)"
+libbig_int_devel_SUMMARY="${SUMMARY} (development)"

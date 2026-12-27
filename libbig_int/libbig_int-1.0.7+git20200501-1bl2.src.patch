@@ -1,0 +1,32 @@
+--- origsrc/libbig_int/CMakeLists.txt	2026-12-27 00:53:28.000000000 +0000
++++ src/libbig_int/CMakeLists.txt	2026-12-27 00:53:29.661852500 +0000
+@@ -6,6 +6,27 @@ SET(CMAKE_C_FLAGS "-Wall -Werror -O2")
+ 
+ INCLUDE_DIRECTORIES(include)
+ FILE(GLOB BIGINT_SRC src/*.c src/low_level_funcs/*.c)
+-ADD_LIBRARY(big_int ${BIGINT_SRC})
++ADD_LIBRARY(big_int SHARED ${BIGINT_SRC})
+ 
+-INSTALL(TARGETS big_int DESTINATION lib)
++INSTALL(TARGETS big_int RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++
++SET_TARGET_PROPERTIES(big_int PROPERTIES SOVERSION 0)
++
++FILE(GLOB BIGINT_HDR include/*)
++INSTALL(FILES ${BIGINT_HDR} DESTINATION include/libbig_int)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libbig_int.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libbig_int
++Description: Portable C library to calculate integers and bitsets of arbitrary length
++Version: 1.0.7
++Libs: -L\${libdir} -lbig_int
++Cflags: -I\${includedir}/libbig_int
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libbig_int.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

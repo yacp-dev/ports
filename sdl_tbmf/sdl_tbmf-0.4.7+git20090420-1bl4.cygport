@@ -1,17 +1,36 @@
 HOMEPAGE="https://repo.or.cz/w/${PN}.git"
 GIT_URI="https://repo.or.cz/${PN}.git"
+GIT_REV="e773951b59b8c3ed2bd17329aaca37a21361da3f"
 
 CATEGORY="Libs"
 SUMMARY="SDL TBMF library"
-DESCRIPTION="SDL_tbmf is a library for loading and using TBMF files in a SDL application."
+DESCRIPTION="SDL_tbmf is a library for loading and using TBMF files in a SDL
+application."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libSDL-devel"
+BUILD_REQUIRES="
+	libSDL-devel
+"
 
 inherit git
+
+src_test() {
+	cd "${B}"
+	cat > smoke.cpp <<'EOF'
+#include "SDL_tbmf.h"
+
+int main() {
+	sdl_tbmf::Font f;
+	return (f.height() == 0 && f.defaultCharacter() == 1) ? 0 : 1;
+}
+EOF
+	${CXX} ${CXXFLAGS} -I"${S}/src" $(sdl-config --cflags) smoke.cpp \
+		-L"${B}/src/.libs" -lSDL_tbmf $(sdl-config --libs) -o smoke.exe || return 1
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe
+}
 
 PKG_NAMES="
 	${PN}

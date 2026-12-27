@@ -1,5 +1,5 @@
---- origsrc/sdl_tbmf/Makefile.am	2024-10-20 14:40:54.000000000 +0900
-+++ src/sdl_tbmf/Makefile.am	2024-10-20 14:47:42.578194100 +0900
+--- origsrc/sdl_tbmf/Makefile.am	2026-12-27 02:31:15.000000000 +0000
++++ src/sdl_tbmf/Makefile.am	2026-12-27 02:31:17.109598400 +0000
 @@ -41,3 +41,6 @@ portage-dir: $(PACKAGE)-$(VERSION).tar.g
  
  portage:
@@ -7,16 +7,16 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = sdl_tbmf.pc
---- origsrc/sdl_tbmf/configure.in	2024-10-20 14:40:54.000000000 +0900
-+++ src/sdl_tbmf/configure.in	2024-10-20 14:47:25.531363900 +0900
+--- origsrc/sdl_tbmf/configure.in	2026-12-27 02:31:15.000000000 +0000
++++ src/sdl_tbmf/configure.in	2026-12-27 02:31:17.111607800 +0000
 @@ -95,4 +95,4 @@ if test x$exec_prefix = xNONE; then
  	exec_prefix=$prefix
  fi
  
 -AC_OUTPUT(Makefile src/Makefile SDL_tbmf.spec)
 +AC_OUTPUT(Makefile src/Makefile SDL_tbmf.spec sdl_tbmf.pc)
---- origsrc/sdl_tbmf/sdl_tbmf.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/sdl_tbmf/sdl_tbmf.pc.in	2024-10-20 14:51:30.258419800 +0900
+--- origsrc/sdl_tbmf/sdl_tbmf.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/sdl_tbmf/sdl_tbmf.pc.in	2026-12-27 02:31:17.111607800 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -28,8 +28,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lSDL_tbmf
 +Cflags: -I${includedir}
---- origsrc/sdl_tbmf/src/Makefile.am	2024-10-20 14:40:54.000000000 +0900
-+++ src/sdl_tbmf/src/Makefile.am	2024-10-20 14:40:55.052303700 +0900
+--- origsrc/sdl_tbmf/src/Makefile.am	2026-12-27 02:31:15.000000000 +0000
++++ src/sdl_tbmf/src/Makefile.am	2026-12-27 02:31:17.112841300 +0000
 @@ -17,7 +17,7 @@ libSDL_tbmf_la_SOURCES =	\
  	SDL_tbmf_uncomp.cc	\
  	SDL_tbmf_uncomp.h

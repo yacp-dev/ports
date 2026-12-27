@@ -3,10 +3,10 @@ SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
 
 CATEGORY="Devel"
 SUMMARY="Tool to help write yacc parsers/compilers"
-DESCRIPTION="ebnf2yacc is a tool to help write yacc parsers/compilers. It takes as input a
-grammar written in bnf (ebnf support is planned) and outputs a c++ abstract
-syntax tree that supports the visitor pattern, along with a yacc parser that
-builds the tree."
+DESCRIPTION="ebnf2yacc is a tool to help write yacc parsers/compilers. It takes
+as input a grammar written in bnf (ebnf support is planned) and outputs a c++
+abstract syntax tree that supports the visitor pattern, along with a yacc
+parser that builds the tree."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
@@ -18,6 +18,8 @@ CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
 	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "s/AC_INIT(main.cpp)/AC_INIT([${PN}], [${PV}])/" \
+		-e "s/AM_INIT_AUTOMAKE.*/AM_INIT_AUTOMAKE/" configure.in
 	rm -f aclocal.m4 configure
 	find . -name Makefile.in | xargs rm -f
 }

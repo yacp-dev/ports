@@ -1,0 +1,45 @@
+HOMEPAGE="https://salsa.debian.org/debian/libcmtspeechdata"
+SRC_URI="mirror://debian/pool/main/${PN:0:4}/${PN}/${PN}_${PV}~8efc468.orig.tar.gz"
+SRC_DIR="${PN}-${PV}~8efc468"
+
+CATEGORY="Libs"
+SUMMARY="Modem speech data handling library"
+DESCRIPTION="libcmtspeechdata is the userspace side for Nokia's CMT Speech Data
+SSI protocol. The library provides an application interface for implementing
+the speech data path for cellular voice calls. It does not contain any
+functionality for setting up and managing the call signaling path."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	check
+	libdbus1-devel
+	libpulse-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D__USE_LINUX_IOCTL_DEFS"
+
+CYGCONF_ARGS="
+	--disable-docs
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libcmtspeechdata_CONTENTS="
+	usr/share
+"
+libcmtspeechdata0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libcmtspeechdata_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libcmtspeechdata_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcmtspeechdata0_SUMMARY="${SUMMARY} (runtime)"
+libcmtspeechdata_devel_SUMMARY="${SUMMARY} (development)"

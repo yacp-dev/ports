@@ -1,5 +1,5 @@
---- origsrc/neuro/Makefile.am	2024-10-24 16:59:29.000000000 +0900
-+++ src/neuro/Makefile.am	2024-10-24 16:59:31.000459200 +0900
+--- origsrc/neuro/Makefile.am	2026-12-27 03:49:06.000000000 +0000
++++ src/neuro/Makefile.am	2026-12-27 03:49:08.718958300 +0000
 @@ -11,3 +11,6 @@ SUBDIRS = \
  
  srcdir = @srcdir@
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = neuro.pc
---- origsrc/neuro/configure.ac	2024-10-24 16:59:29.000000000 +0900
-+++ src/neuro/configure.ac	2024-10-24 17:17:10.682909100 +0900
+--- origsrc/neuro/configure.ac	2026-12-27 03:49:06.000000000 +0000
++++ src/neuro/configure.ac	2026-12-27 03:49:08.720986500 +0000
 @@ -1,7 +1,7 @@
  
  AC_PREREQ(2.59)
@@ -89,8 +89,8 @@
  Makefile
  include/Makefile
  include/neuro/Makefile
---- origsrc/neuro/libs/neuronet/Makefile.am	2024-10-24 16:59:29.000000000 +0900
-+++ src/neuro/libs/neuronet/Makefile.am	2024-10-24 16:59:31.000459200 +0900
+--- origsrc/neuro/libs/neuronet/Makefile.am	2026-12-27 03:49:07.000000000 +0000
++++ src/neuro/libs/neuronet/Makefile.am	2026-12-27 03:49:08.720986500 +0000
 @@ -32,9 +32,9 @@ libneuronet_la_SOURCES = \
  srcdir = @srcdir@
  VPATH = @srcdir@
@@ -103,8 +103,18 @@
 +libneuronet_la_LIBADD = $(top_builddir)/src/libneuro.la
  
  AM_CFLAGS = @NNETFLAGS@
---- origsrc/neuro/neuro.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/neuro/neuro.pc.in	2024-10-24 16:59:31.016088000 +0900
+--- origsrc/neuro/libs/neuronet/status.c	2026-12-27 03:49:07.000000000 +0000
++++ src/neuro/libs/neuronet/status.c	2026-12-27 03:49:08.723001500 +0000
+@@ -10,6 +10,7 @@
+ #include "common.h"
+ 
+ #include "lbuf.h"
++#include "master.h"
+ 
+ /*-------------------- Main Module Header --------------------------*/
+ #include "status.h"
+--- origsrc/neuro/neuro.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/neuro/neuro.pc.in	2026-12-27 03:49:08.723001500 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -116,8 +126,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lneuro -lneuronet
 +Cflags: -I${includedir}
---- origsrc/neuro/src/debug.c	2024-10-24 16:59:29.000000000 +0900
-+++ src/neuro/src/debug.c	2024-10-24 17:21:35.958282900 +0900
+--- origsrc/neuro/src/debug.c	2026-12-27 03:49:07.000000000 +0000
++++ src/neuro/src/debug.c	2026-12-27 03:49:08.723001500 +0000
 @@ -401,7 +401,7 @@ Neuro_DebugChannel(const char *project_n
  			fprintf(stderr, "- : (%s:%s) %s:%s:%d type %s -- ", project_name, channel, filename, funcName, lineNum, type);
  
@@ -136,8 +146,8 @@
  
  		fprintf(stderr, "\n"); /* we do a line feed */
  	}
---- origsrc/neuro/src/extlib/sdl.c	2024-10-24 16:59:29.000000000 +0900
-+++ src/neuro/src/extlib/sdl.c	2024-10-24 16:59:31.016088000 +0900
+--- origsrc/neuro/src/extlib/sdl.c	2026-12-27 03:49:07.000000000 +0000
++++ src/neuro/src/extlib/sdl.c	2026-12-27 03:49:08.725015200 +0000
 @@ -44,6 +44,8 @@
  #include <extlib.h>
  #include <other.h>
@@ -147,8 +157,8 @@
  /* SDL variable types used
   * -- Graphics.c --
   * SDL_Rect 	-> Rectan
---- origsrc/neuro/src/misc/other.c	2024-10-24 16:59:29.000000000 +0900
-+++ src/neuro/src/misc/other.c	2024-10-24 17:20:25.524047600 +0900
+--- origsrc/neuro/src/misc/other.c	2026-12-27 03:49:07.000000000 +0000
++++ src/neuro/src/misc/other.c	2026-12-27 03:49:08.727026500 +0000
 @@ -771,7 +771,7 @@ Neuro_PrintFPS(void)
  
  	if (fps >= 0)

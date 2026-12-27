@@ -1,0 +1,72 @@
+HOMEPAGE="https://github.com/awslabs/${PN}"
+SRC_URI="https://github.com/awslabs/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Command line client (shell) for AWS DynamoDB"
+DESCRIPTION="ddbsh is a simple CLI for DynamoDB modeled on isql, and the MySQL
+CLIs. ddbsh is open source. For more information about this, see the Licensing
+section below."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	bison
+	flex
+	libaws-cpp-sdk-devel
+	libaws-cpp-sdk0
+	libaws-crt-cpp-devel
+	libgtest-devel
+	libgtest0
+	libreadline-devel
+	zlib-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_MODULE_PATH:PATH=/usr/lib/cmake/s2n
+	-DDDBSH_WARNINGS_AS_ERRORS:BOOL=OFF
+"
+
+src_compile()
+{
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	cygcmake
+	cygninja
+}
+
+src_test()
+{
+	cd ${B}
+	PATH="$(find ${B} -name '*.dll' -exec dirname {} + | sort -u | paste -sd:):${PATH}" ctest --output-on-failure
+}
+
+DOCS="
+	*.md
+"
+
+PKG_NAMES="
+	${PN}
+	libddbsh0
+	libddbsh-devel
+"
+dynamodb_shell_CONTENTS="
+	usr/bin/ddbsh.exe
+	usr/share
+"
+libddbsh0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libddbsh_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+dynamodb_shell_SUMMARY="${SUMMARY} (utilities)"
+libddbsh0_SUMMARY="${SUMMARY} (runtime)"
+libddbsh_devel_SUMMARY="${SUMMARY} (development)"
+libddbsh_devel_REQUIRES="libaws-cpp-sdk-devel libaws-cpp-sdk0 libaws-crt-cpp-devel zlib-devel"

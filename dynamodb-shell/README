@@ -5,45 +5,53 @@ is open source. For more information about this, see the Licensing section
 below.
 
 Runtime requirements:
-  cygwin-3.5.0-0.433.gf5e37b93a025
-  libaws-cpp-sdk0-1.11.164-1bl1
-  libaws-crt-cpp0-0.23.1-1bl1
-  libgcc1-11.4.0-1
-  libreadline7-8.2-2
-  libstdc++6-11.4.0-1
+  cygwin-3.6.12-1
+  libaws-cpp-sdk-devel-1.11.954-1bl1
+  libaws-cpp-sdk0-1.11.954-1bl1
+  libaws-crt-cpp-devel-0.44.9-1bl1
+  libddbsh0-0.12.11-1bl1
+  libgcc1-14.4.0-1
+  libreadline8-8.3-1
+  libstdc++6-14.4.0-1
+  zlib-devel-1.4-1
 
 Build requirements:
 (besides corresponding -devel packages)
-  binutils-2.41-3
+  binutils-2.47-1
   bison-3.8.2-1
-  cmake-3.25.3-1
-  cygport-0.36.6-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
   flex-2.6.4-2
-  gcc-core-11.4.0-1
-  gcc-g++-11.4.0-1
-  libaws-cpp-sdk-devel-1.11.164-1bl1
-  libaws-crt-cpp-devel-0.23.1-1bl1
-  libreadline-devel-8.2-2
-  ninja-1.11.1-1
+  gcc-g++-14.4.0-1
+  libaws-cpp-sdk-devel-1.11.954-1bl1
+  libaws-cpp-sdk0-1.11.954-1bl1
+  libaws-crt-cpp-devel-0.44.9-1bl1
+  libgtest-devel-1.18.0-1bl1
+  libgtest0-1.18.0-1bl1
+  libreadline-devel-8.3-1
+  ninja-1.13.2-1
+  zlib-devel-1.4-1
 
 Canonical website:
   https://github.com/awslabs/dynamodb-shell
 
 Canonical download:
-  https://github.com/awslabs/dynamodb-shell/archive/refs/tags/v0.6.1.tar.gz
+  https://github.com/awslabs/dynamodb-shell/archive/refs/tags/v0.12.11.tar.gz
 
 -------------------------------------------
 
 Build instructions:
-  1. unpack dynamodb-shell-0.6.1-X-src.tar.xz
+  1. unpack dynamodb-shell-0.12.11-X-src.tar.xz
   2. if you use setup to install this src package,
      it will be unpacked under /usr/src automatically
         % cd /usr/src
-        % cygport ./dynamodb-shell-0.6.1-X.cygport all
+        % cygport ./dynamodb-shell-0.12.11-X.cygport all
 
 This will create:
-  /usr/src/dynamodb-shell-0.6.1-X-src.tar.xz
-  /usr/src/dynamodb-shell-0.6.1-X.tar.xz
+  /usr/src/dynamodb-shell-0.12.11-X-src.tar.xz
+  /usr/src/dynamodb-shell-0.12.11-X.tar.xz
+  /usr/src/libddbsh0-0.12.11-X.tar.xz
+  /usr/src/libddbsh-devel-0.12.11-X.tar.xz
 
 -------------------------------------------
 
@@ -52,15 +60,57 @@ Files included in the binary package:
 (dynamodb-shell)
   /usr/bin/ddbsh.exe
   /usr/share/doc/Cygwin/dynamodb-shell.README
+  /usr/share/doc/dynamodb-shell/AGENTS.md
   /usr/share/doc/dynamodb-shell/CODE_OF_CONDUCT.md
   /usr/share/doc/dynamodb-shell/CONTRIBUTING.md
   /usr/share/doc/dynamodb-shell/LICENSE
   /usr/share/doc/dynamodb-shell/NOTICE
   /usr/share/doc/dynamodb-shell/README.md
 
+(libddbsh0)
+  /usr/bin/cygddbsh-0.dll
+  /usr/bin/cygddbsh-wire-0.dll
+
+(libddbsh-devel)
+  /usr/include/ddbsh/aws/aws_api_guard.hpp
+  /usr/include/ddbsh/aws/aws_ddb_client.hpp
+  /usr/include/ddbsh/aws/database.hpp
+  /usr/include/ddbsh/config.hpp
+  /usr/include/ddbsh/connection.hpp
+  /usr/include/ddbsh/error.hpp
+  /usr/include/ddbsh/exec_outcome.hpp
+  /usr/include/ddbsh/format.hpp
+  /usr/include/ddbsh/iddbclient.hpp
+  /usr/include/ddbsh/outcome_sink.hpp
+  /usr/include/ddbsh/renderer.hpp
+  /usr/include/ddbsh/result.hpp
+  /usr/include/ddbsh/retry_event.hpp
+  /usr/include/ddbsh/session.hpp
+  /usr/include/ddbsh/statement.hpp
+  /usr/include/ddbsh/table_schema.hpp
+  /usr/include/ddbsh/testing/canned_transport.hpp
+  /usr/include/ddbsh/testing/memory_client.hpp
+  /usr/include/ddbsh/value.hpp
+  /usr/include/ddbsh/version.hpp
+  /usr/include/ddbsh/wire/codec.hpp
+  /usr/include/ddbsh/wire/transport.hpp
+  /usr/include/ddbsh/wire/wire_client.hpp
+  /usr/lib/cmake/ddbsh/ddbsh-aws-targets-relwithdebinfo.cmake
+  /usr/lib/cmake/ddbsh/ddbsh-aws-targets.cmake
+  /usr/lib/cmake/ddbsh/ddbsh-config-version.cmake
+  /usr/lib/cmake/ddbsh/ddbsh-config.cmake
+  /usr/lib/cmake/ddbsh/ddbsh-targets-relwithdebinfo.cmake
+  /usr/lib/cmake/ddbsh/ddbsh-targets.cmake
+  /usr/lib/libddbsh-aws.a
+  /usr/lib/libddbsh-wire.dll.a
+  /usr/lib/libddbsh.dll.a
+
 ------------------
 
 Port Notes:
+
+----- version 0.12.11-1bl1 -----
+Version bump.
 
 ----- version 0.6.1-1bl1 -----
 Initial release by fd0 <https://github.com/fd00/>

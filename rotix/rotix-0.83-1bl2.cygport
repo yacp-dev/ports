@@ -1,0 +1,39 @@
+HOMEPAGE="https://github.com/shemminga/${PN}"
+SRC_URI="https://github.com/shemminga/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/dd262942d9abaa10fdb67a967cb1230cc8e158f9/app-crypt/${PN}/files/${P}-meson-build.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/bee1d6e7dce96fc0e85e1274f954a82461423242/app-crypt/${PN}/files/${P}-locale.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/56bd759df1d0c750a065b8c845e93d5dfa6b549d/app-crypt/${PN}/files/${P}-interix.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/6ef01054101bc167103879eb0caf0db26bdfa372/app-crypt/${PN}/files/${P}-nl.po-charset.patch
+"
+
+CATEGORY="Security"
+SUMMARY="Generate rotational obfuscations"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext
+	libintl-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	mv b/meson* .
+	mv b/po/* po/
+	mv po/{NL,nl}.po
+	rmdir b/po b
+}
+
+inherit meson
+
+src_test()
+{
+	cd ${S}/_build.${CHOST}
+	verbose ./${PN}.exe --version
+}

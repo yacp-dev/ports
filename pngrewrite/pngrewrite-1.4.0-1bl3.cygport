@@ -1,0 +1,44 @@
+HOMEPAGE="https://entropymine.com/jason/${PN}/"
+SRC_URI="https://entropymine.com/jason/${PN}/${P}.zip"
+
+CATEGORY="Graphics"
+SUMMARY="Utility which reduces large palettes in PNG images"
+DESCRIPTION="Pngrewrite is command-line utility that reduces the unnecessarily
+large palettes that some programs write into PNG files. It also optimizes
+transparency data, and reduces the bits-per-pixel if possible."
+
+LICENSE="zlib-acknowledgement"
+LICENSE_SPDX="SPDX-License-Identifier: zlib-acknowledgement"
+LICENSE_URI="https://spdx.org/licenses/zlib-acknowledgement.txt"
+
+BUILD_REQUIRES="
+	libpng-devel
+"
+
+unzip()
+{
+	/usr/bin/unzip $* -d ${P}
+}
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	local out rc=0
+	cd ${B}
+	out=$(./${PN}.exe 2>&1) || rc=$?
+	printf '%s\n' "${out}"
+	test "${rc}" -eq 1
+	printf '%s\n' "${out}" | grep -q "Usage:"
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

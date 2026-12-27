@@ -3,15 +3,18 @@ SRC_URI="https://www.kamaz.org.uk/${PN}/${P}.tgz"
 
 CATEGORY="Audio"
 SUMMARY="Utility for tagging MP3s and other taggable audio file formats"
-DESCRIPTION="TagLookup is a utility for tagging MP3s and other taggable audio file formats.
-It inspects a set of audio files and uses their lengths to look up an
-appropriate disc from a CDDB-compatible service."
+DESCRIPTION="TagLookup is a utility for tagging MP3s and other taggable audio
+file formats. It inspects a set of audio files and uses their lengths to look
+up an appropriate disc from a CDDB-compatible service."
 
-LICENSE="0BSD"
-LICENSE_SPDX="SPDX-License-Identifier: 0BSD"
+LICENSE="ISC"
+LICENSE_SPDX="SPDX-License-Identifier: ISC"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libcddb-devel libtag-devel"
+BUILD_REQUIRES="
+	libcddb-devel
+	libtag-devel
+"
 
 export CXXFLAGS="${CXXFLAGS} -fpermissive"
 
@@ -25,7 +28,9 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./${PN}.exe -h
+	local rc=0
+	./${PN}.exe -h || rc=$?
+	test "$rc" -eq 1
 }
 
 src_install()

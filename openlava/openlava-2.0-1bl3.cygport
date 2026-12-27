@@ -9,9 +9,14 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libncurses-devel libtirpc-devel tcl-devel"
+BUILD_REQUIRES="
+	libncurses-devel
+	libtirpc-devel
+	tcl-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -DUSE_INTERP_RESULT -DUSE_INTERP_ERRORLINE"
+export CFLAGS="${CFLAGS} -std=gnu89"
 export LIBS="`pkg-config --libs libtirpc`"
 
 PKG_IGNORE="
@@ -19,6 +24,48 @@ PKG_IGNORE="
 	usr/bin/mpich2-mpiexec
 	usr/bin/openmpi-mpirun
 "
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}/lsf/lib/.libs:${PATH}" verbose ./lsf/lstools/lsmon.exe -V
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cat > lsf.pc <<EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: lsf
+Description: ${SUMMARY} (LSF library)
+Version: ${PV}
+Requires: libtirpc
+Libs: -L\${libdir} -llsf
+Cflags: -I\${includedir}
+EOF
+
+	cat > lsbatch.pc <<EOF
+prefix=/usr
+exec_prefix=\${prefix}
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: lsbatch
+Description: ${SUMMARY} (LSBatch library)
+Version: ${PV}
+Requires: lsf
+Libs: -L\${libdir} -llsbatch
+Cflags: -I\${includedir}
+EOF
+
+	dopkgconfig lsf.pc lsbatch.pc
+}
 
 PKG_NAMES="
 	${PN}

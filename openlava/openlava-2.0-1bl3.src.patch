@@ -1,5 +1,5 @@
---- origsrc/openlava-2.0/chkpnt/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/chkpnt/Makefile.am	2024-10-20 14:12:57.428715900 +0900
+--- origsrc/openlava-2.0/chkpnt/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/chkpnt/Makefile.am	2026-12-27 02:43:48.929280400 +0000
 @@ -6,7 +6,7 @@ INCLUDES = -I../lsf
  sbin_PROGRAMS = echkpnt erestart
  
@@ -10,8 +10,8 @@
  erestart_SOURCES = erestart.c echkpnt.env.c echkpnt.lib.c echkpnt.lib.h echkpnt.env.h
 -erestart_LDADD = ../lsf/lib/liblsf.a
 +erestart_LDADD = ../lsf/lib/liblsf.la
---- origsrc/openlava-2.0/config/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/config/Makefile.am	2024-10-20 10:48:50.122719700 +0900
+--- origsrc/openlava-2.0/config/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/config/Makefile.am	2026-12-27 02:43:48.929280400 +0000
 @@ -7,7 +7,7 @@
  
  # Install the shell profile scrips and the system startup 
@@ -21,8 +21,8 @@
  etc_DATA = openlava openlava.sh openlava.csh \
  	lsf.conf lsf.cluster.openlava lsf.shared lsf.task \
  	lsb.hosts lsb.params lsb.queues lsb.users 
---- origsrc/openlava-2.0/configure.ac	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/configure.ac	2024-10-20 13:08:59.454181400 +0900
+--- origsrc/openlava-2.0/configure.ac	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/configure.ac	2026-12-27 02:43:48.931294300 +0000
 @@ -35,7 +35,7 @@ m4_ifdef([AM_SILENT_RULES],[AM_SILENT_RU
  # Check for programs
  AC_PROG_CC
@@ -32,16 +32,16 @@
  AC_PROG_YACC
  AC_PROG_LEX
  AC_PROG_LN_S
---- origsrc/openlava-2.0/eauth/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/eauth/Makefile.am	2024-10-20 14:12:01.910975100 +0900
+--- origsrc/openlava-2.0/eauth/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/eauth/Makefile.am	2026-12-27 02:43:48.931294300 +0000
 @@ -5,4 +5,4 @@ INCLUDES = -I$(top_srcdir)/lsf
  
  sbin_PROGRAMS = eauth
  eauth_SOURCES = eauth.c
 -eauth_LDADD = ../lsf/lib/liblsf.a ../lsf/intlib/liblsfint.a
 +eauth_LDADD = ../lsf/intlib/liblsfint.la ../lsf/lib/liblsf.la
---- origsrc/openlava-2.0/lsbatch/bhist/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/bhist/Makefile.am	2024-10-20 14:10:25.892970900 +0900
+--- origsrc/openlava-2.0/lsbatch/bhist/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/bhist/Makefile.am	2026-12-27 02:43:48.933307500 +0000
 @@ -9,9 +9,9 @@ bhist_SOURCES  = bhist.c read.event.c bh
  bhist_LDADD = ../cmd/cmd.job.o \
  	../cmd/cmd.misc.o ../cmd/cmd.jobid.o ../cmd/cmd.prt.o \
@@ -55,8 +55,8 @@
  if !CYGWIN
  bhist_LDADD += -lnsl
  endif
---- origsrc/openlava-2.0/lsbatch/cmd/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/cmd/Makefile.am	2024-10-20 14:06:39.125281600 +0900
+--- origsrc/openlava-2.0/lsbatch/cmd/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/cmd/Makefile.am	2026-12-27 02:43:48.933307500 +0000
 @@ -12,18 +12,18 @@ badmin_SOURCES = badmin.c cmd.bqc.c cmd.
  	cmd.bhc.c cmd.misc.c cmd.job.c cmd.prt.c \
  	badmin.h cmd.h
@@ -284,8 +284,8 @@
  if !CYGWIN
  bswitch_LDADD += -lnsl
  endif
---- origsrc/openlava-2.0/lsbatch/cmd/bjobs.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/cmd/bjobs.c	2024-10-20 13:02:23.718465100 +0900
+--- origsrc/openlava-2.0/lsbatch/cmd/bjobs.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/cmd/bjobs.c	2026-12-27 02:43:48.935320500 +0000
 @@ -671,17 +671,17 @@ displayJobs (struct jobInfoEnt *job, str
  
  
@@ -307,8 +307,8 @@
      }
  
  cleanup:
---- origsrc/openlava-2.0/lsbatch/cmd/cmd.sub.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/cmd/cmd.sub.c	2024-10-20 13:01:17.057214200 +0900
+--- origsrc/openlava-2.0/lsbatch/cmd/cmd.sub.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/cmd/cmd.sub.c	2026-12-27 02:43:48.935320500 +0000
 @@ -405,7 +405,7 @@ parseScript (FILE *from, int *embedArgc,
          }
          ttyin = isatty(fileno(from));
@@ -327,8 +327,8 @@
                  fflush(stdout);
              }
          }
---- origsrc/openlava-2.0/lsbatch/daemons/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/daemons/Makefile.am	2024-10-20 13:57:13.424044400 +0900
+--- origsrc/openlava-2.0/lsbatch/daemons/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/daemons/Makefile.am	2026-12-27 02:43:48.937333800 +0000
 @@ -17,9 +17,10 @@ else
  mbatchd_SOURCES += mbd.policy.c
  endif
@@ -357,8 +357,8 @@
  if !CYGWIN
  sbatchd_LDADD += -lnsl
  endif
---- origsrc/openlava-2.0/lsbatch/daemons/mbd.job.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/daemons/mbd.job.c	2024-10-20 12:55:32.297732400 +0900
+--- origsrc/openlava-2.0/lsbatch/daemons/mbd.job.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/daemons/mbd.job.c	2026-12-27 02:43:48.939349600 +0000
 @@ -2332,7 +2332,7 @@ packJobSpecs (struct jData *jDataPtr, st
              *sp = '/';
          }
@@ -368,8 +368,8 @@
  
      }
      else
---- origsrc/openlava-2.0/lsbatch/daemons/sbd.file.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/daemons/sbd.file.c	2024-10-20 12:58:06.159664900 +0900
+--- origsrc/openlava-2.0/lsbatch/daemons/sbd.file.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/daemons/sbd.file.c	2026-12-27 02:43:48.939349600 +0000
 @@ -1709,7 +1709,7 @@ appendJobFile(struct jobCard *jobCard, c
          return (-1);
      }
@@ -379,8 +379,8 @@
          (fprintf(jobFile_fp, "\n%d\n", jobCard->w_status) < 0)) {
          sprintf(errMsg, I18N_FUNC_S_S_FAIL_M, fname, "fprintf",
                  jobCard->jobSpecs.jobFile, "STATUS");
---- origsrc/openlava-2.0/lsbatch/daemons/sbd.job.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/daemons/sbd.job.c	2024-10-20 12:59:22.334637500 +0900
+--- origsrc/openlava-2.0/lsbatch/daemons/sbd.job.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/daemons/sbd.job.c	2026-12-27 02:43:48.941365000 +0000
 @@ -1938,7 +1938,7 @@ Read file <%s> for stdout output of this
                              }
                          } else {
@@ -390,8 +390,8 @@
                          }
  
  
---- origsrc/openlava-2.0/lsbatch/daemons/sbd.sig.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/daemons/sbd.sig.c	2024-10-20 13:00:08.459568700 +0900
+--- origsrc/openlava-2.0/lsbatch/daemons/sbd.sig.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/daemons/sbd.sig.c	2026-12-27 02:43:48.943126000 +0000
 @@ -1838,7 +1838,7 @@ exeChkpnt(struct jobCard *jp, int chkFla
  		        "%s: job <%s> exited with the exit code %d with <%s>"), /* catgets 922 */
  		        fname, lsb_jobid2str(jp->jobSpecs.jobId),
@@ -401,8 +401,8 @@
                  goto ChildError;
  	    }
          }
---- origsrc/openlava-2.0/lsbatch/lib/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/lib/Makefile.am	2024-10-20 13:52:39.025642600 +0900
+--- origsrc/openlava-2.0/lsbatch/lib/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/lib/Makefile.am	2026-12-27 02:43:48.945141500 +0000
 @@ -4,9 +4,9 @@
  INCLUDES = -I$(top_srcdir)/lsf -I$(top_srcdir)/lsf/lib \
             -I$(top_srcdir)/lsbatch -I./
@@ -424,8 +424,8 @@
  
  etags :
  	etags *.[hc] ../*.h ../lib/*.[hc] ../../lsf/*.h ../../lsf/intlib/*.[hc]
---- origsrc/openlava-2.0/lsbatch/lib/lsb.rexecv.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/lib/lsb.rexecv.c	2024-10-20 12:45:38.163618400 +0900
+--- origsrc/openlava-2.0/lsbatch/lib/lsb.rexecv.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/lib/lsb.rexecv.c	2026-12-27 02:43:48.945141500 +0000
 @@ -347,7 +347,7 @@ parseScript2(FILE *from, int *embedArgc,
          }
          ttyin = isatty(fileno(from));
@@ -444,8 +444,8 @@
                  fflush(stdout);
              }
          }
---- origsrc/openlava-2.0/lsbatch/lib/lsb.sub.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsbatch/lib/lsb.sub.c	2024-10-20 12:49:26.692471700 +0900
+--- origsrc/openlava-2.0/lsbatch/lib/lsb.sub.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsbatch/lib/lsb.sub.c	2026-12-27 02:43:48.947154400 +0000
 @@ -63,12 +63,12 @@
  #define EMBED_RESTART      0x10
  #define EMBED_QSUB         0x20
@@ -462,8 +462,8 @@
      }
  #define PRINT_ERRMSG1(errMsg, fmt, msg1)\
      {\
---- origsrc/openlava-2.0/lsf/intlib/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/intlib/Makefile.am	2024-10-20 13:26:50.502538100 +0900
+--- origsrc/openlava-2.0/lsf/intlib/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/intlib/Makefile.am	2026-12-27 02:43:48.947154400 +0000
 @@ -4,9 +4,9 @@
  
  INCLUDES = -I../
@@ -476,8 +476,8 @@
  	resreq.c bitset.c conf.c list.c misc.c \
  	userok.c window.c callex.c daemon.c listset.c \
  	resourcecmd.c testbitset.c list2.c link.c \
---- origsrc/openlava-2.0/lsf/lib/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/lib/Makefile.am	2024-10-20 13:10:27.265400000 +0900
+--- origsrc/openlava-2.0/lsf/lib/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lib/Makefile.am	2026-12-27 02:43:48.949167100 +0000
 @@ -3,9 +3,9 @@
  #
  INCLUDES = -I../
@@ -498,8 +498,8 @@
  
  etags:
  	etags ../*.h *.[hc] ../intlib/*.[hc] ../lim/*.[hc] \
---- origsrc/openlava-2.0/lsf/lim/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/lim/Makefile.am	2024-10-20 13:43:57.359799300 +0900
+--- origsrc/openlava-2.0/lsf/lim/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lim/Makefile.am	2026-12-27 02:43:48.949167100 +0000
 @@ -11,7 +11,7 @@ lim_SOURCES  = \
  lim.cluster.c lim.control.c lim.internal.c lim.main.c lim.policy.c \
  lim.xdr.c lim.conf.c lim.info.c lim.load.c lim.misc.c  lim.rload.c  \
@@ -509,8 +509,8 @@
  
  etags:
  	etags ../*.h *.[hc] ../intlib/*.[hc] ../lib/*.[hc] \
---- origsrc/openlava-2.0/lsf/lim/lim.conf.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/lim/lim.conf.c	2024-10-20 11:51:24.750123700 +0900
+--- origsrc/openlava-2.0/lsf/lim/lim.conf.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lim/lim.conf.c	2026-12-27 02:43:48.951180600 +0000
 @@ -30,6 +30,8 @@ int sizeOfResTable = 0;
  static int numofhosts = 0;
  char mcServersSet = FALSE;
@@ -520,8 +520,8 @@
  extern int ELIMdebug, ELIMrestarts, ELIMblocktime;
  
  #define M_THEN_A  1
---- origsrc/openlava-2.0/lsf/lim/lim.h	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/lim/lim.h	2024-10-20 11:52:31.330629500 +0900
+--- origsrc/openlava-2.0/lsf/lim/lim.h	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lim/lim.h	2026-12-27 02:43:48.953201300 +0000
 @@ -197,8 +197,7 @@ struct liStruct {
      float satvalue;
      float value;
@@ -532,8 +532,8 @@
  
  #define  SEND_NO_INFO       0x00
  #define  SEND_CONF_INFO     0x01
---- origsrc/openlava-2.0/lsf/lim/lim.main.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/lim/lim.main.c	2024-10-20 11:54:32.394941000 +0900
+--- origsrc/openlava-2.0/lsf/lim/lim.main.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lim/lim.main.c	2026-12-27 02:43:48.953968400 +0000
 @@ -24,6 +24,8 @@
  
  extern char *argvmsg_(int argc, char **argv);
@@ -543,8 +543,8 @@
  int    limSock = -1;
  int    limTcpSock = -1;
  ushort  lim_port;
---- origsrc/openlava-2.0/lsf/lsadm/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/lsadm/Makefile.am	2024-10-20 13:44:56.314105900 +0900
+--- origsrc/openlava-2.0/lsf/lsadm/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lsadm/Makefile.am	2026-12-27 02:43:48.955214800 +0000
 @@ -7,5 +7,5 @@ bin_PROGRAMS = lsadmin
  
  lsadmin_SOURCES = lsadmin.c startup.c cmd.limcontrol.c \
@@ -552,8 +552,8 @@
 -lsadmin_LDADD =  ../lib/liblsf.a ../intlib/liblsfint.a
 +lsadmin_LDADD =   ../intlib/liblsfint.la ../lib/liblsf.la
  
---- origsrc/openlava-2.0/lsf/lsadm/lsadmin.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/lsadm/lsadmin.c	2024-10-20 12:11:22.346217900 +0900
+--- origsrc/openlava-2.0/lsf/lsadm/lsadmin.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lsadm/lsadmin.c	2026-12-27 02:43:48.955993500 +0000
 @@ -527,7 +527,7 @@ limDebugReq(struct debugReq *pdebug, int
  	    }
  	    else {
@@ -572,8 +572,8 @@
  		}
  	    }
  	}
---- origsrc/openlava-2.0/lsf/lstools/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/lstools/Makefile.am	2024-10-20 13:44:56.314105900 +0900
+--- origsrc/openlava-2.0/lsf/lstools/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lstools/Makefile.am	2026-12-27 02:43:48.957234400 +0000
 @@ -7,46 +7,46 @@ bin_PROGRAMS = lsacct lseligible lshosts
   		lsload lsmon lsplace lsrcp lsrun lsaddhost lsrmhost
  
@@ -634,8 +634,8 @@
  
  etags :
  	etags *.[hc] ../*.h ../lib/*.[hc] 
---- origsrc/openlava-2.0/lsf/lstools/lsmon.c	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/lstools/lsmon.c	2024-10-20 12:02:14.027457200 +0900
+--- origsrc/openlava-2.0/lsf/lstools/lsmon.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lstools/lsmon.c	2026-12-27 02:43:48.958020200 +0000
 @@ -122,7 +122,7 @@ getLoadInfo(void)
      if (!hosts) {
  	numwanted=0;
@@ -645,16 +645,26 @@
              clrtobot();
              move(1,0);
              refresh();
---- origsrc/openlava-2.0/lsf/pim/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/pim/Makefile.am	2024-10-20 13:44:56.309739200 +0900
+--- origsrc/openlava-2.0/lsf/lstools/lsrmhost.c	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/lstools/lsrmhost.c	2026-12-27 02:43:48.958994900 +0000
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "../lsf.h"
++#include "../lib/lib.h"
+ 
+ static void
+ usage(void)
+--- origsrc/openlava-2.0/lsf/pim/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/pim/Makefile.am	2026-12-27 02:43:48.958994900 +0000
 @@ -6,4 +6,4 @@ INCLUDES = -I$(top_srcdir)/lsf
  
  sbin_PROGRAMS = pim
  pim_SOURCES  = pim.main.c pim.linux.h
 -pim_LDADD = ../lib/liblsf.a ../intlib/liblsfint.a
 +pim_LDADD =  ../intlib/liblsfint.la ../lib/liblsf.la
---- origsrc/openlava-2.0/lsf/res/Makefile.am	2012-01-24 02:05:01.000000000 +0900
-+++ src/openlava-2.0/lsf/res/Makefile.am	2024-10-20 13:44:56.314105900 +0900
+--- origsrc/openlava-2.0/lsf/res/Makefile.am	2012-01-23 17:05:01.000000000 +0000
++++ src/openlava-2.0/lsf/res/Makefile.am	2026-12-27 02:43:48.961008500 +0000
 @@ -7,7 +7,7 @@ sbin_PROGRAMS = res nios
  res_SOURCES  = \
  res.c res.handler.c res.misc.c res.rf.c res.getproc.c res.init.c \

@@ -1,0 +1,40 @@
+HOMEPAGE="http://mcrypt.hellug.gr/${PN}/"
+SRC_URI="
+	ftp://mcrypt.hellug.gr/pub/mcrypt/${PN}/${P}.tar.gz
+	https://raw.githubusercontent.com/gentoo/gentoo/22fd7b2d4764535bd3afc37728df1015b0294467/app-crypt/${PN}/files/${PN}.bash-completion
+"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/a457ca66361ff3b68cd39b0ed38e770077de0db0/app-crypt/${PN}/files/${PV}-manpage-fixes.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/a457ca66361ff3b68cd39b0ed38e770077de0db0/app-crypt/${PN}/files/${P}-binary-files.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/a457ca66361ff3b68cd39b0ed38e770077de0db0/app-crypt/${PN}/files/${P}-format-security.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/a457ca66361ff3b68cd39b0ed38e770077de0db0/app-crypt/${PN}/files/${P}-C99-decls.patch
+"
+
+CATEGORY="Security"
+SUMMARY="Generate or check digests or MACs of files"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	bash-completion-devel
+	libmhash-devel
+"
+
+src_test()
+{
+	cd ${B}
+	./src/${PN}.exe -v
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cd ${S}
+	insinto `pkg-config bash-completion --variable completionsdir`
+	newins ${PN}.bash-completion ${PN}
+}

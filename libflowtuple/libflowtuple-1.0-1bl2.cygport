@@ -9,11 +9,15 @@ LICENSE="ISC"
 LICENSE_SPDX="SPDX-License-Identifier: ISC"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libwandio-devel"
+BUILD_REQUIRES="
+	libwandio-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DPC_VERSION:STRING=${PV}
 	-DSOVERSION:STRING=0
 "
 
@@ -36,3 +40,8 @@ libflowtuple_devel_CONTENTS="
 libflowtuple_SUMMARY="${SUMMARY} (utilities)"
 libflowtuple0_SUMMARY="${SUMMARY} (runtime)"
 libflowtuple_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd "${B}"
+	PATH="${B}/bin:${PATH}" verbose ./bin/flow2ascii.exe --help
+}

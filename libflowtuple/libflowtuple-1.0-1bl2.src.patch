@@ -1,0 +1,35 @@
+--- origsrc/libflowtuple-1.0/CMakeLists.txt	2019-10-08 20:34:41.000000000 +0000
++++ src/libflowtuple-1.0/CMakeLists.txt	2026-12-27 00:49:32.956683000 +0000
+@@ -56,6 +56,10 @@ add_library(flowtuple SHARED
+         lib/libflowtuple/error.c)
+ target_link_libraries(flowtuple wandio)
+ 
++if (DEFINED SOVERSION)
++	set_target_properties(flowtuple PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ add_executable(flow2ascii tools/flow2ascii.c)
+ target_link_libraries(flow2ascii flowtuple)
+ 
+@@ -64,5 +68,20 @@ target_link_libraries(flowproto flowtupl
+ 
+ install(FILES lib/libflowtuple/flowtuple.h DESTINATION include)
+ install(TARGETS flowtuple flow2ascii flowproto
+-        LIBRARY DESTINATION lib
++        ARCHIVE DESTINATION lib
+         RUNTIME DESTINATION bin)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libflowtuple.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libflowtuple
++Description: C library to read corsaro v2 flowtuple files
++Version: ${PC_VERSION}
++Libs: -L\${libdir} -lflowtuple
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libflowtuple.pc" DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

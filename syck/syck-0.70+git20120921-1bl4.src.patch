@@ -1,13 +1,13 @@
---- origsrc/syck/Makefile.am	2024-10-27 08:07:15.000000000 +0900
-+++ src/syck/Makefile.am	2024-10-27 08:07:17.811001100 +0900
+--- origsrc/syck/Makefile.am	2026-12-27 12:21:14.000000000 +0000
++++ src/syck/Makefile.am	2026-12-27 12:21:16.130338200 +0000
 @@ -4,3 +4,5 @@
  ACLOCAL_AMFLAGS = -I m4
  SUBDIRS = lib tests
  
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = syck.pc
---- origsrc/syck/configure.in	2024-10-27 08:07:15.000000000 +0900
-+++ src/syck/configure.in	2024-10-27 08:07:17.811001100 +0900
+--- origsrc/syck/configure.in	2026-12-27 12:21:14.000000000 +0000
++++ src/syck/configure.in	2026-12-27 12:21:16.130338200 +0000
 @@ -6,7 +6,7 @@ AC_PREREQ(2.50)
  LT_INIT
  AC_SUBST([SYCK_SO_VERSION], [0:0:0])
@@ -26,15 +26,18 @@
                   lib/Makefile 
                   tests/Makefile])
  AC_OUTPUT
---- origsrc/syck/lib/Makefile.am	2024-10-27 08:07:15.000000000 +0900
-+++ src/syck/lib/Makefile.am	2024-10-27 08:07:17.811001100 +0900
-@@ -1,4 +1,4 @@
+--- origsrc/syck/lib/Makefile.am	2026-12-27 12:21:14.000000000 +0000
++++ src/syck/lib/Makefile.am	2026-12-27 12:21:16.130338200 +0000
+@@ -1,6 +1,7 @@
 -INCLUDES = -I$(top_srcdir)
 +AM_CPPFLAGS = -I$(top_srcdir)
  REC = re2c
  AM_YFLAGS = -d -t -v -p syck
++BUILT_SOURCES = gram.h
  SUFFIXES = .re
-@@ -8,10 +8,9 @@ AM_CFLAGS = -fPIC
+ AM_CFLAGS = -fPIC
+ 
+@@ -8,10 +9,9 @@ AM_CFLAGS = -fPIC
  	$(REC) -i $< > $@.new && mv $@.new $@
  
  lib_LTLIBRARIES = libsyck.la
@@ -46,7 +49,7 @@
  	emitter.c \
  	handler.c \
  	node.c \
-@@ -24,6 +23,5 @@ libsyck_a_SOURCES = \
+@@ -24,6 +24,5 @@ libsyck_a_SOURCES = \
  	implicit.re
  
  libsyck_la_CFLAGS = $(AM_CFLAGS)
@@ -54,8 +57,8 @@
 -libsyck_la_SOURCES = $(libsyck_a_SOURCES)
 +libsyck_la_LDFLAGS = -no-undefined -version-info $(SYCK_SO_VERSION)
  
---- origsrc/syck/syck.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/syck/syck.pc.in	2024-10-27 08:07:17.811001100 +0900
+--- origsrc/syck/syck.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/syck/syck.pc.in	2026-12-27 12:21:16.132347900 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -67,8 +70,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lsyck
 +Cflags: -I${includedir}
---- origsrc/syck/tests/Makefile.am	2024-10-27 08:07:15.000000000 +0900
-+++ src/syck/tests/Makefile.am	2024-10-27 08:07:17.811001100 +0900
+--- origsrc/syck/tests/Makefile.am	2026-12-27 12:21:14.000000000 +0000
++++ src/syck/tests/Makefile.am	2026-12-27 12:21:16.132347900 +0000
 @@ -1,5 +1,5 @@
 -INCLUDES = -I$(top_srcdir)/lib
 -LDFLAGS = -L$(top_builddir)/lib

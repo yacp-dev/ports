@@ -1,0 +1,44 @@
+HOMEPAGE="https://damien.douxchamps.net/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for controlling a VISCA(tm) compliant camera"
+DESCRIPTION="libVISCA is a library for controlling a VISCA(tm) compliant camera
+through the RS232 port of your PC. VISCA, on its side, is a protocol developed
+by Sony so that a lot of machine vision cameras from Sony are compliant with
+VISCA. Typical cameras include the FCB-IX47 family of camera block for OEMs.
+Note that other devices, such as VCRs, can be controlled. Drop me a line f you
+know other functions that you would like to be implemented and for which you
+have the opcodes."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+src_test() {
+	local rc=0 out
+	cd "${B}"
+	out=$(PATH="${B}/visca/.libs:${PATH}" ./examples/testvisca.exe 2>&1) || rc=$?
+	echo "${out}"
+	test "${rc}" -eq 1
+	grep -q "usage: .* <serial port device>" <<< "${out}"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}3
+	${PN}-devel
+"
+libvisca_CONTENTS="
+	usr/share
+"
+libvisca3_CONTENTS="
+	usr/bin/cyg*-3.dll
+"
+libvisca_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libvisca_SUMMARY="${SUMMARY} (licensing & readmes)"
+libvisca3_SUMMARY="${SUMMARY} (runtime)"
+libvisca_devel_SUMMARY="${SUMMARY} (development)"

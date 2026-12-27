@@ -1,21 +1,21 @@
---- origsrc/libvisca-1.1.1/Makefile.am	2019-08-12 15:13:50.000000000 +0900
-+++ src/libvisca-1.1.1/Makefile.am	2024-10-26 02:08:46.869460300 +0900
+--- origsrc/libvisca-1.1.1/Makefile.am	2019-08-12 06:13:50.000000000 +0000
++++ src/libvisca-1.1.1/Makefile.am	2026-12-27 07:12:52.626501600 +0000
 @@ -3,3 +3,5 @@
  SUBDIRS = visca examples VC2005
  MAINTAINERCLEANFILES = Makefile.in aclocal.m4 configure config.h.in stamp-h.in
  
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libvisca-1.1.1/configure.ac	2019-08-12 15:45:26.000000000 +0900
-+++ src/libvisca-1.1.1/configure.ac	2024-10-26 02:08:15.954813600 +0900
+--- origsrc/libvisca-1.1.1/configure.ac	2019-08-12 06:45:26.000000000 +0000
++++ src/libvisca-1.1.1/configure.ac	2026-12-27 07:12:52.628529100 +0000
 @@ -36,4 +36,4 @@ pkgincludedir='$(includedir)/visca'
  AC_SUBST(pkgincludedir)
  
  CFLAGS="$CFLAGS -Wall -Wunused"
 -AC_OUTPUT([ Makefile visca/Makefile examples/Makefile VC2005/Makefile])
 +AC_OUTPUT([ Makefile visca/Makefile examples/Makefile VC2005/Makefile libvisca.pc ])
---- origsrc/libvisca-1.1.1/libvisca.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libvisca-1.1.1/libvisca.pc.in	2024-10-26 02:08:30.545418900 +0900
+--- origsrc/libvisca-1.1.1/libvisca.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libvisca-1.1.1/libvisca.pc.in	2026-12-27 07:12:52.628529100 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -27,8 +27,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lvisca
 +Cflags: -I${includedir}
---- origsrc/libvisca-1.1.1/visca/Makefile.am	2019-08-12 15:13:50.000000000 +0900
-+++ src/libvisca-1.1.1/visca/Makefile.am	2024-10-26 02:02:42.867214200 +0900
+--- origsrc/libvisca-1.1.1/visca/Makefile.am	2019-08-12 06:13:50.000000000 +0000
++++ src/libvisca-1.1.1/visca/Makefile.am	2026-12-27 07:12:52.628529100 +0000
 @@ -4,7 +4,7 @@ lib_LTLIBRARIES = libvisca.la
  AM_CFLAGS = -I$(top_srcdir)
  EXTRA_DIST = libvisca_avr.c libvisca_win32.c
@@ -38,8 +38,8 @@
  
  libvisca_la_SOURCES =  \
  		libvisca.c 		\
---- origsrc/libvisca-1.1.1/visca/libvisca_posix.c	2019-08-12 15:44:41.000000000 +0900
-+++ src/libvisca-1.1.1/visca/libvisca_posix.c	2024-10-26 02:06:15.280273000 +0900
+--- origsrc/libvisca-1.1.1/visca/libvisca_posix.c	2019-08-12 06:44:41.000000000 +0000
++++ src/libvisca-1.1.1/visca/libvisca_posix.c	2026-12-27 07:12:52.630552600 +0000
 @@ -25,6 +25,7 @@
  #include <errno.h>
  #include <unistd.h>

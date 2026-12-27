@@ -1,0 +1,55 @@
+HOMEPAGE="https://github.com/aces-aswf/${PN}"
+SRC_URI="https://github.com/aces-aswf/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Reference Implementation of SMPTE S2065-4"
+DESCRIPTION="This folder contains a reference implementation for an ACES
+container file writer intended to be used with the Academy Color Encoding
+System (ACES). The resulting file is compliant with the ACES container
+specification (SMPTE S2065-4). However, there are a few things that are not
+demonstrated by this reference implementation."
+
+LICENSE="AMPAS"
+LICENSE_SPDX="SPDX-License-Identifier: AMPAS"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DSOVERSION:STRING=${PV[1]}
+"
+
+src_test() {
+	cd "${B}"
+	cat > smoke.cpp <<'EOF'
+#include "aces_Writer.h"
+
+int main() {
+	aces_Writer w;
+	(void)w.getDefaultHeaderInfo();
+	return w.error == 0 ? 0 : 1;
+}
+EOF
+	${CXX} ${CXXFLAGS} -I"${S}" -I"${B}" smoke.cpp -L"${B}" -lAcesContainer -o smoke.exe || return 1
+	PATH="${B}:${PATH}" verbose ./smoke.exe
+}
+
+PKG_NAMES="
+	${PN}
+	libAcesContainer1
+	libAcesContainer-devel
+"
+aces_container_CONTENTS="
+	usr/share
+"
+libAcesContainer1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libAcesContainer_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+aces_container_SUMMARY="${SUMMARY} (licensing & readmes)"
+libAcesContainer1_SUMMARY="${SUMMARY} (runtime)"
+libAcesContainer_devel_SUMMARY="${SUMMARY} (development)"

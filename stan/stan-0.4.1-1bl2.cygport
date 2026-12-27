@@ -3,7 +3,7 @@ hash=`echo -n ${P}.tar.gz | openssl blake2b512 | cut -b 21,22`
 HOMEPAGE="https://web.archive.org/web/20130507102710/http://www.roqe.org/${PN}/"
 SRC_URI="mirror://gentoo/${hash}/${P}.tar.gz"
 PATCH_URI="
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/app-crypt/${PN}/files/${P}-errno.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/f1fff060e78accb229a77b4367e1561956389b2a/app-crypt/${PN}/files/${P}-errno.patch
 "
 
 CATEGORY="Security"
@@ -13,6 +13,16 @@ DESCRIPTION="${SUMMARY}"
 LICENSE="BSD-4-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-4-Clause"
 LICENSE_URI="LICENSE"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i \
+		-e "s/^AC_INIT(src\/stan\.c)/AC_INIT([stan], [${PV}])/" \
+		-e "s/^AM_INIT_AUTOMAKE(stan, .*)/AM_INIT_AUTOMAKE/" \
+		configure.in
+}
 
 src_test()
 {

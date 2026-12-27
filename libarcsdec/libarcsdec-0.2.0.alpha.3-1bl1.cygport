@@ -1,0 +1,74 @@
+HOMEPAGE="https://codeberg.org/tristero/${PN}"
+SRC_URI="https://codeberg.org/tristero/${PN}/archive/${PV/.alpha./-alpha.}.tar.gz"
+SRC_DIR="${PN}"
+
+CATEGORY="Libs"
+SUMMARY="Audio decoder and TOC parser adapters for libarcstk"
+DESCRIPTION="libarcsdec provides a high-level C++17 API for sample and metadata
+input for libarcstk, offering audio decoder and TOC parser adapters for
+lossless audio formats and cuesheets."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	bison
+	flac-devel
+	flex
+	libCatch2-devel
+	libarcstk-devel
+	libavcodec-devel
+	libavformat-devel
+	libavutil-devel
+	libcue-devel
+	libsndfile-devel
+	libwavpack-devel
+	pkg-config
+"
+
+inherit cmake
+
+CXXFLAGS="${CXXFLAGS} -D_GNU_SOURCE"
+
+CYGCMAKE_ARGS="
+	-DWITH_FFMPEG:BOOL=ON
+	-DWITH_FLAC:BOOL=ON
+	-DWITH_LIBCUE:BOOL=ON
+	-DWITH_LIBSNDFILE:BOOL=ON
+	-DWITH_NATIVE:BOOL=OFF
+	-DWITH_TESTS:BOOL=ON
+	-DWITH_WAVPACK:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} ctest --output-on-failure
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	sed -i "s/^Version: .*/Version: ${PV}/" ${D}/usr/lib/pkgconfig/libarcsdec.pc
+}
+
+PKG_NAMES="
+	libarcsdec
+	libarcsdec0.2.0
+	libarcsdec-devel
+"
+libarcsdec_CONTENTS="
+	usr/share
+"
+libarcsdec0_2_0_CONTENTS="
+	usr/bin/cyg*-0.2.0.dll
+"
+libarcsdec_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libarcsdec_SUMMARY="${SUMMARY} (licensing & readmes)"
+libarcsdec0_2_0_SUMMARY="${SUMMARY} (runtime)"
+libarcsdec_devel_SUMMARY="${SUMMARY} (development)"

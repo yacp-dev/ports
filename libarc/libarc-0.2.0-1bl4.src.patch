@@ -1,5 +1,5 @@
---- origsrc/libarc-0.2.0/Makefile.am	2004-05-29 15:02:32.000000000 +0900
-+++ src/libarc-0.2.0/Makefile.am	2024-10-26 23:49:38.819151300 +0900
+--- origsrc/libarc-0.2.0/Makefile.am	2004-05-29 06:02:32.000000000 +0000
++++ src/libarc-0.2.0/Makefile.am	2026-12-27 11:57:26.657045100 +0000
 @@ -4,6 +4,9 @@
  
  SUBDIRS = src
@@ -10,12 +10,10 @@
  dist-hook:
  	mkdir -p $(distdir)/doc/html
  	cp $(srcdir)/doc/html/* $(distdir)/doc/html
---- origsrc/libarc-0.2.0/configure.ac	2004-05-29 14:47:30.000000000 +0900
-+++ src/libarc-0.2.0/configure.ac	2024-10-26 23:49:38.819151300 +0900
-@@ -1,70 +1,10 @@
- AC_PREREQ(2.57)
--AC_INIT(libarc, 0.2.0, tree@basistech.com)
-+AC_INIT([libarc], [0.2.0], [tree@basistech.com])
+--- origsrc/libarc-0.2.0/configure.ac	2004-05-29 05:47:30.000000000 +0000
++++ src/libarc-0.2.0/configure.ac	2026-12-27 11:57:26.657813000 +0000
+@@ -2,69 +2,9 @@ AC_PREREQ(2.57)
+ AC_INIT(libarc, 0.2.0, tree@basistech.com)
  AC_CONFIG_SRCDIR([src/arc_file.cpp])
  AM_CONFIG_HEADER(config.h)
 -
@@ -95,8 +93,8 @@
 -AC_CONFIG_FILES([Makefile src/Makefile])
 +AC_CONFIG_FILES([Makefile src/Makefile libarc.pc])
  AC_OUTPUT
---- origsrc/libarc-0.2.0/libarc.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libarc-0.2.0/libarc.pc.in	2024-10-26 23:49:38.834780700 +0900
+--- origsrc/libarc-0.2.0/libarc.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libarc-0.2.0/libarc.pc.in	2026-12-27 11:57:26.659057600 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -108,8 +106,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -larc
 +Cflags: -I${includedir}
---- origsrc/libarc-0.2.0/src/Makefile.am	2004-05-25 11:33:50.000000000 +0900
-+++ src/libarc-0.2.0/src/Makefile.am	2024-10-26 23:49:38.834780700 +0900
+--- origsrc/libarc-0.2.0/src/Makefile.am	2004-05-25 02:33:50.000000000 +0000
++++ src/libarc-0.2.0/src/Makefile.am	2026-12-27 11:57:26.659839600 +0000
 @@ -3,13 +3,12 @@
  # Distributed under the BSD License. See COPYING for details.
  
@@ -129,8 +127,8 @@
 -
 -
 +arcdump_LDADD = libarc.la
---- origsrc/libarc-0.2.0/src/arc_file.cpp	2004-05-24 23:22:08.000000000 +0900
-+++ src/libarc-0.2.0/src/arc_file.cpp	2024-10-26 23:49:38.834780700 +0900
+--- origsrc/libarc-0.2.0/src/arc_file.cpp	2004-05-24 14:22:08.000000000 +0000
++++ src/libarc-0.2.0/src/arc_file.cpp	2026-12-27 11:57:26.661073500 +0000
 @@ -46,13 +46,7 @@
  #include <cstdio>
  #include <iostream>
@@ -145,8 +143,8 @@
  
  // }}}
  
---- origsrc/libarc-0.2.0/src/arc_member.cpp	2004-05-26 22:27:37.000000000 +0900
-+++ src/libarc-0.2.0/src/arc_member.cpp	2024-10-26 23:49:38.834780700 +0900
+--- origsrc/libarc-0.2.0/src/arc_member.cpp	2004-05-26 13:27:37.000000000 +0000
++++ src/libarc-0.2.0/src/arc_member.cpp	2026-12-27 11:57:26.661867000 +0000
 @@ -13,9 +13,7 @@
  #include "config.h"
  #endif

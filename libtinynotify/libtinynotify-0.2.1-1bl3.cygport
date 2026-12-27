@@ -1,0 +1,55 @@
+HOMEPAGE="https://github.com/projg2/${PN}"
+SRC_URI="https://github.com/projg2/${PN}/releases/download/${P}/${P}.tar.bz2"
+
+CATEGORY="Libs"
+SUMMARY="Lightweight implementation of Desktop Notification Spec"
+DESCRIPTION="libtinynotify is an alternate implementation of the Desktop
+Notification Specification."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libdbus1-devel
+"
+
+src_test() {
+	cd "${B}"
+	mkdir -p "${B}/_smoke_inc"
+	ln -sfn "${S}/lib" "${B}/_smoke_inc/tinynotify"
+	cat <<'EOF' > smoke_test.c
+#include <tinynotify.h>
+
+int main(void) {
+	Notification n = notification_new("smoke", NOTIFICATION_NO_BODY);
+	if (!n)
+		return 1;
+	notification_set_urgency(n, NOTIFICATION_URGENCY_LOW);
+	notification_free(n);
+	return 0;
+}
+EOF
+	${CC} ${CFLAGS} -I"${S}/lib" -I"${B}/_smoke_inc" -o smoke_test.exe smoke_test.c \
+		"${B}/.libs/libtinynotify.dll.a" || error "smoke test compile failed"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke_test.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libtinynotify_CONTENTS="
+	usr/share
+"
+libtinynotify0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libtinynotify_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libtinynotify_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtinynotify0_SUMMARY="${SUMMARY} (runtime)"
+libtinynotify_devel_SUMMARY="${SUMMARY} (development)"

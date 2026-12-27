@@ -1,19 +1,25 @@
 HOMEPAGE="https://${PN}.archlinux.page/"
 SRC_URI="https://gitlab.archlinux.org/${PN}/${PN}/-/archive/v${PV}/${PN}-v${PV}.tar.bz2"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/pacman/raw/4fdd78ccf80cbb727b127c614c757e5353bec630/f/0001-libalpm-invalidate-curl-data-in-child.patch
+"
 SRC_DIR="${PN}-v${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Simple library-based package manager"
-DESCRIPTION="pacman is a utility which manages software packages in Linux. It uses simple
-compressed files as a package format, and maintains a text-based package
-database (more of a hierarchy), just in case some hand tweaking is necessary."
+DESCRIPTION="pacman is a utility which manages software packages in Linux. It
+uses simple compressed files as a package format, and maintains a text-based
+package database (more of a hierarchy), just in case some hand tweaking is
+necessary."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
 BUILD_REQUIRES="
+	asciidoc
 	bash-completion-devel
+	gettext
 	libarchive-devel
 	libcurl-devel
 	libgpgme-devel

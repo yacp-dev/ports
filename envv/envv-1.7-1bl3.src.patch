@@ -1,6 +1,16 @@
---- origsrc/envv-1.7/envv.c	2011-07-21 02:59:06.000000000 +0900
-+++ src/envv-1.7/envv.c	2024-10-30 14:41:34.712784300 +0900
-@@ -328,7 +328,7 @@ void DoSetenv(const char *var, const cha
+--- origsrc/envv-1.7/envv.c	2011-07-20 17:59:06.000000000 +0000
++++ src/envv-1.7/envv.c	2026-12-27 13:37:36.913208400 +0000
+@@ -36,7 +36,9 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <pwd.h>
++#include <strings.h>
+ #include <sys/types.h>
++#include <unistd.h>
+ #include <string.h>
+ #include <stdlib.h>
+ 
+@@ -328,7 +330,7 @@ void DoSetenv(const char *var, const cha
        PrintEscaped(val, 0);
        if (!local)
  	printf("; export %s", var);
@@ -9,7 +19,7 @@
        break;
  
      case CSH_LIKE:
-@@ -338,7 +338,7 @@ void DoSetenv(const char *var, const cha
+@@ -338,7 +340,7 @@ void DoSetenv(const char *var, const cha
  	printf("set %s=", var);
  
        PrintEscaped(val, 0);
@@ -18,7 +28,7 @@
        break;
  
      default:
-@@ -586,7 +586,7 @@ void PathManip(const char *var, const ch
+@@ -586,7 +588,7 @@ void PathManip(const char *var, const ch
  
     switch(shell) {
      case SH_LIKE: printf("; export %s%s", var, TrailingSemi); break;
@@ -27,7 +37,7 @@
     }
     free(path);
     return;
-@@ -604,12 +604,12 @@ void DoChoose(const char *val1, const ch
+@@ -604,12 +606,12 @@ void DoChoose(const char *val1, const ch
     switch(shell) {
        case SH_LIKE:
           PrintEscaped(val1, 0);

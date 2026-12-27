@@ -1,0 +1,65 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${PN}.tgz"
+SRC_DIR="${PN}"
+
+CATEGORY="Utils"
+SUMMARY="C program to convert CSV files to JSON"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/GPL-2.0-or-later.html"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	local csv=${T}/test.csv.$$
+	local json=${T}/test.json.$$
+	local out=${T}/csv2json.out.$$
+
+	cat > ${csv} <<'EOF'
+id,name,size
+1,red,3.14
+2,green,1.5
+3,blue,42.195
+EOF
+	printf '%s' '[{"id": "1","name": "red","size": "3.14"},{"id": "2","name": "green","size": "1.5"},{"id": "3","name": "blue","size": "42.195"}]' > ${json}
+
+	verbose ./${PN}.exe --version
+
+	if ./${PN}.exe --help > ${out} 2>&1; then
+		error "--help unexpectedly succeeded"
+	fi
+	grep -q "Usage: csv2json" ${out} || error "--help missing usage"
+
+	./${PN}.exe ${csv} > ${out}
+	verbose cmp ${json} ${out}
+
+	./${PN}.exe < ${csv} > ${out}
+	verbose cmp ${json} ${out}
+
+	tr ',' ';' < ${csv} | ./${PN}.exe -s ';' > ${out}
+	verbose cmp ${json} ${out}
+
+	tr ',' '|' < ${csv} | ./${PN}.exe --sepchar '|' > ${out}
+	verbose cmp ${json} ${out}
+
+	if ./${PN}.exe nonexistent.csv > ${out} 2>&1; then
+		error "missing file unexpectedly succeeded"
+	fi
+
+	rm -f ${csv} ${json} ${out}
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

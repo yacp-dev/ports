@@ -3,16 +3,28 @@ SRC_URI="https://www.mare.ee/indrek/${PN}/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++ library for accessing the Microsoft(tm) CHM files"
-DESCRIPTION="This is a c++ library for accessing the Microsoft(tm) CHM files under
-Linux/UNIX systems. The code is basically built on top of the Jed Wing's CHM
-lib but provides many additional features. And it's of course built on top of
-standard c++."
+DESCRIPTION="This is a c++ library for accessing the Microsoft(tm) CHM files
+under Linux/UNIX systems. The code is basically built on top of the Jed Wing's
+CHM lib but provides many additional features. And it's of course built on top
+of standard c++."
 
 LICENSE="LGPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
 LICENSE_URI="COPYING.LIB"
 
-BUILD_REQUIRES="libchm-devel"
+BUILD_REQUIRES="
+	libchm-devel
+"
+
+# Upstream has no tests: check that chmdissect starts and prints its usage
+# (exits with 1 without arguments).
+src_test() {
+	cd ${B}
+	local rc=0
+	PATH="${B}/src/.libs:${PATH}" verbose ./src/chmdissect.exe 2> usage.txt || rc=$?
+	[ ${rc} -eq 1 ] || return 1
+	verbose grep -q 'Usage: .* <file\.chm>' usage.txt
+}
 
 PKG_NAMES="
 	${PN}

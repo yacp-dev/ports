@@ -1,0 +1,315 @@
+--- origsrc/libarcsdec/CMakeLists.txt	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/CMakeLists.txt	2026-12-27 14:07:44.901635200 +0000
+@@ -149,38 +149,40 @@ add_dependencies (libarcsdec_link_to_hea
+ 
+ ## --- Update version.cpp with info from git {{{1
+ 
+-find_package (Git QUIET REQUIRED )
++if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git" )
++	find_package (Git QUIET REQUIRED )
+ 
+-## Run 'git describe'
+-execute_process (
+-	COMMAND "${GIT_EXECUTABLE}" describe --always HEAD
+-	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+-	RESULT_VARIABLE GIT_EXIT_CODE
+-	OUTPUT_VARIABLE GIT_VERSION_STRING
+-	OUTPUT_STRIP_TRAILING_WHITESPACE
+-)
++	## Run 'git describe'
++	execute_process (
++		COMMAND "${GIT_EXECUTABLE}" describe --always HEAD
++		WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
++		RESULT_VARIABLE GIT_EXIT_CODE
++		OUTPUT_VARIABLE GIT_VERSION_STRING
++		OUTPUT_STRIP_TRAILING_WHITESPACE
++	)
+ 
+-## Did running git work?
+-if (GIT_EXIT_CODE EQUAL 0 )
+-	message (STATUS "git describe --always HEAD: ${GIT_VERSION_STRING}" )
+-else()
+-	message (WARNING "Failed to run git describe --always HEAD" )
+-endif()
++	## Did running git work?
++	if (GIT_EXIT_CODE EQUAL 0 )
++		message (STATUS "git describe --always HEAD: ${GIT_VERSION_STRING}" )
++	else()
++		message (WARNING "Failed to run git describe --always HEAD" )
++	endif()
+ 
+-## Run 'git rev-parse'
+-execute_process (
+-	COMMAND "${GIT_EXECUTABLE}" rev-parse HEAD
+-	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+-	RESULT_VARIABLE GIT_EXIT_CODE
+-	OUTPUT_VARIABLE GIT_COMMIT_ID
+-	OUTPUT_STRIP_TRAILING_WHITESPACE
+-)
++	## Run 'git rev-parse'
++	execute_process (
++		COMMAND "${GIT_EXECUTABLE}" rev-parse HEAD
++		WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
++		RESULT_VARIABLE GIT_EXIT_CODE
++		OUTPUT_VARIABLE GIT_COMMIT_ID
++		OUTPUT_STRIP_TRAILING_WHITESPACE
++	)
+ 
+-## Did running git work?
+-if (GIT_EXIT_CODE EQUAL 0 )
+-	message (STATUS "git rev-parse HEAD: ${GIT_COMMIT_ID}" )
+-else()
+-	message (WARNING "Failed to run git rev-parse HEAD" )
++	## Did running git work?
++	if (GIT_EXIT_CODE EQUAL 0 )
++		message (STATUS "git rev-parse HEAD: ${GIT_COMMIT_ID}" )
++	else()
++		message (WARNING "Failed to run git rev-parse HEAD" )
++	endif()
+ endif()
+ 
+ ## This presupposes having CMAKE_CONFIGURE_DEPENDS set to .git/index
+@@ -251,7 +253,7 @@ set_target_properties (${PROJECT_NAME} P
+ 	CXX_STANDARD_REQUIRED ON
+ 	CXX_EXTENSIONS OFF ## use -std=c++17 instead of std=gnu++17
+ 	PUBLIC_HEADER  "${INTERFACE_HEADERS}"
+-	PREFIX         "" ## No 'lib' prefix in soname, PROJECT_NAME is prefixed
++	OUTPUT_NAME    "arcsdec"
+ 	VERSION        "${PROJECT_VERSION_STRING_WITHOUT_SUFFIX}"
+ 	SOVERSION      "${PROJECT_VERSION_STRING_WITHOUT_SUFFIX}" )
+ 
+@@ -368,8 +370,8 @@ endforeach()
+ 
+ option (WITH_NATIVE "Use platform specific optimization on compiling" OFF )
+ 
+-## For 'Release', Set Default ON
+-if (CMAKE_BUILD_TYPE STREQUAL "Release")
++## For 'Release', Set Default ON (except on Cygwin)
++if (CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT CYGWIN)
+ 
+ 	set (WITH_NATIVE ON CACHE BOOL
+ 			"Release: Force platform specific optimization" FORCE )
+@@ -547,6 +549,9 @@ if (WITH_TESTS)
+ 
+ 	## Add Catch2 test framework if it is not already present
+ 	if (NOT TARGET Catch2::Catch2 )
++		find_package (Catch2 3 QUIET )
++	endif()
++	if (NOT TARGET Catch2::Catch2 )
+ 		add_subdirectory (thirdparty/catch2 EXCLUDE_FROM_ALL )
+ 	endif()
+ 
+--- origsrc/libarcsdec/install/CMakeLists.txt	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/install/CMakeLists.txt	2026-12-27 14:07:44.903645400 +0000
+@@ -21,7 +21,9 @@ set (PROJECT_EXPORT_SET "${PROJECT_NAME}
+ 
+ install (TARGETS ${PROJECT_NAME}
+ 	EXPORT "${PROJECT_EXPORT_SET}"
++	RUNTIME       DESTINATION "${CMAKE_INSTALL_PREFIX}/bin"
+ 	LIBRARY       DESTINATION "${CMAKE_INSTALL_PREFIX}/lib"
++	ARCHIVE       DESTINATION "${CMAKE_INSTALL_PREFIX}/lib"
+ 	PUBLIC_HEADER DESTINATION
+ 			"${CMAKE_INSTALL_PREFIX}/${PROJECT_INCLUDE_INSTALL_SUBDIR}" )
+ 
+--- origsrc/libarcsdec/src/libinspect.cpp	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/src/libinspect.cpp	2026-12-27 14:07:44.905659900 +0000
+@@ -16,11 +16,17 @@
+ #include <arcstk/logging.hpp> // for ARCS_LOG_WARNING, ARCS_LOG_DEBUG
+ #endif
+ 
++#ifdef __CYGWIN__
++#include <windows.h>
++#include <tlhelp32.h>
++#include <sys/cygwin.h>
++#else
+ extern "C"
+ {
+ #include <dlfcn.h>     // [glibc, Linux] for dlopen, dlclose, dlerror, RTLD_LAZY
+ #include <link.h>      // [glibc, Linux] for link_map
+ }
++#endif
+ 
+ #include <cstddef>     // for size_t
+ #include <regex>       // for regex, regex_match
+@@ -60,8 +66,18 @@ std::regex to_libname_pattern(const std:
+ 
+ 	// TODO Escape possible "special" characters in SONAMEs
+ 
++#ifdef __CYGWIN__
++	auto base = e_name;
++	if (base.rfind("lib", 0) == 0)
++	{
++		base = "(?:lib|cyg)" + base.substr(3);
++	}
++	return std::regex(".*\\b" + base + "(?:-[0-9.]+)*\\.(?:so(?:\\.[0-9]+)*|dll)$",
++			std::regex::icase);
++#else
+ 	return std::regex(".*\\b" + e_name + "\\.so(\\.[0-9]+)*$",
+ 			std::regex::icase);
++#endif
+ }
+ 
+ 
+@@ -91,6 +107,37 @@ const std::string& first_libname_match(c
+ }
+ 
+ 
++#ifdef __CYGWIN__
++std::vector<std::string> runtime_deps(const std::string& /*object_name*/)
++{
++	auto so_list = std::vector<std::string>{};
++	HANDLE snap = ::CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, 0);
++	if (snap == INVALID_HANDLE_VALUE)
++	{
++		return so_list;
++	}
++	MODULEENTRY32 me{};
++	me.dwSize = sizeof(me);
++	if (::Module32First(snap, &me))
++	{
++		do
++		{
++			char posix_path[4096];
++			if (::cygwin_conv_path(CCP_WIN_A_TO_POSIX, me.szExePath,
++					posix_path, sizeof(posix_path)) == 0)
++			{
++				so_list.emplace_back(posix_path);
++			}
++			else
++			{
++				so_list.emplace_back(me.szExePath);
++			}
++		} while (::Module32Next(snap, &me));
++	}
++	::CloseHandle(snap);
++	return so_list;
++}
++#else
+ std::vector<std::string> runtime_deps(const std::string& object_name)
+ {
+ 	//std::cerr << "Runtime deps of " << object_name << '\n';
+@@ -151,6 +198,7 @@ std::vector<std::string> runtime_deps(co
+ 
+ 	return so_list;
+ }
++#endif
+ 
+ 
+ std::vector<std::string> acquire_libarcsdec_deps()
+--- origsrc/libarcsdec/src/readerflac/CMakeLists.txt	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/src/readerflac/CMakeLists.txt	2026-12-27 14:07:44.905659900 +0000
+@@ -19,13 +19,13 @@ list (APPEND PKG_REQUIRE_ARRAY "flac++ >
+ 
+ if (TARGET FLAC::FLAC++ )
+ 	## found by flac's cmake config
+-	target_link_libraries (${PROJECT_NAME} PRIVATE FLAC::FLAC++ )
++	target_link_libraries (${PROJECT_NAME} PRIVATE FLAC::FLAC++ FLAC::FLAC )
+ else()
+ 	## found by cmake/Modules/FindFLAC
+ 	target_include_directories (${PROJECT_NAME}
+-		PRIVATE ${LIBFLACPP_INCLUDE_DIRS} )
++		PRIVATE ${FLAC_INCLUDE_DIRS} )
+ 	target_link_libraries (${PROJECT_NAME}
+-		PRIVATE ${LIBFLACPP_LIBRARIES} )
++		PRIVATE ${FLAC_LIBRARIES} )
+ endif()
+ 
+ target_sources (${PROJECT_NAME} PRIVATE readerflac.cpp )
+--- origsrc/libarcsdec/src/readersndfile/CMakeLists.txt	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/src/readersndfile/CMakeLists.txt	2026-12-27 14:07:44.907670900 +0000
+@@ -8,7 +8,7 @@ cmake_minimum_required (VERSION 3.14.0 )
+ 
+ message (STATUS "Build with libsndfile support for audio" )
+ 
+-find_package (SndFile 1.0.17 REQUIRED )
++find_package (SndFile 1.0.17 QUIET )
+ 
+ list (APPEND PKG_REQUIRE_ARRAY "sndfile >= 1.0.17" )
+ 
+@@ -30,5 +30,5 @@ else()
+ endif()
+ 
+ target_sources (${PROJECT_NAME}
+-	PRIVATE ${PROJECT_SOURCE_DIR}/readersndfile.cpp )
++	PRIVATE readersndfile.cpp )
+ 
+--- origsrc/libarcsdec/test/CMakeLists.txt	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/test/CMakeLists.txt	2026-12-27 14:07:44.909680600 +0000
+@@ -189,7 +189,7 @@ foreach (_testcase ${TEST_SETS} )
+ 		PRIVATE
+ 		Catch2::Catch2WithMain
+ 		libarcstk::libarcstk
+-		-Wl,--disable-new-dtags  ## set RPATH instead of RUNPATH
++		$<$<NOT:$<OR:$<PLATFORM_ID:CYGWIN>,$<PLATFORM_ID:Windows>>>:-Wl,--disable-new-dtags>  ## set RPATH instead of RUNPATH
+ 		${PROJECT_NAME} ## libarcsdec from build-tree, 0003 and 0060 are used
+ 	)
+ 	## Setting the RPATH forces loading the libarcstk.so from the build tree,
+@@ -197,8 +197,10 @@ foreach (_testcase ${TEST_SETS} )
+ 	## RPATH causes the testcase to load the system-wide libfile.
+ 
+ 	## Set same optimization flags as for project sources
+-	target_compile_options (${_testcase}_test
+-		PRIVATE ${PROJECT_CXX_FLAGS_OPTIMIZE} )
++	if (WITH_NATIVE )
++		target_compile_options (${_testcase}_test
++			PRIVATE ${PROJECT_CXX_FLAGS_OPTIMIZE} )
++	endif()
+ 
+ 	## Add test to ctest set
+ 	add_test (
+--- origsrc/libarcsdec/test/src/parserlibcue/parserlibcue.cpp	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/test/src/parserlibcue/parserlibcue.cpp	2026-12-27 14:07:44.911188700 +0000
+@@ -37,7 +37,11 @@ TEST_CASE ("DescriptorCue", "[parserlibc
+ 		auto l = libs.begin();
+ 
+ 		CHECK ( l->first  == "libcue" );
++#ifdef __CYGWIN__
++		CHECK ( l->second.find("cygcue") != std::string::npos );
++#else
+ 		CHECK ( l->second.find("libcue") != std::string::npos );
++#endif
+ 	}
+ 
+ 	SECTION ("Does not match any codecs not accepted by this descriptor")
+--- origsrc/libarcsdec/test/src/readerflac/readerflac.cpp	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/test/src/readerflac/readerflac.cpp	2026-12-27 14:07:44.911692200 +0000
+@@ -41,7 +41,11 @@ TEST_CASE ("DescriptorFlac", "[readerfla
+ 		++l;
+ 
+ 		CHECK ( l->first  == "libFLAC" );
++#ifdef __CYGWIN__
++		CHECK ( l->second.find("cygFLAC") != std::string::npos );
++#else
+ 		CHECK ( l->second.find("libFLAC") != std::string::npos );
++#endif
+ 	}
+ 
+ 	SECTION ("Matches accepted codecs correctly")
+--- origsrc/libarcsdec/test/src/readersndfile/readersndfile.cpp	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/test/src/readersndfile/readersndfile.cpp	2026-12-27 14:07:44.913204000 +0000
+@@ -33,7 +33,11 @@ TEST_CASE ("DescriptorSndfile", "[reader
+ 
+ 		CHECK ( libs.size() == 1 );
+ 		CHECK ( libs.front().first  == "libsndfile" );
++#ifdef __CYGWIN__
++		CHECK ( libs.front().second.find("cygsndfile") != std::string::npos );
++#else
+ 		CHECK ( libs.front().second.find("libsndfile") != std::string::npos );
++#endif
+ 	}
+ 
+ 	SECTION ("Matches accepted codecs correctly")
+--- origsrc/libarcsdec/test/src/readerwvpk/readerwvpk.cpp	2026-01-03 16:38:20.000000000 +0000
++++ src/libarcsdec/test/src/readerwvpk/readerwvpk.cpp	2026-12-27 14:07:44.913704200 +0000
+@@ -33,7 +33,11 @@ TEST_CASE ("DescriptorWavpack", "[reader
+ 
+ 		CHECK ( libs.size() == 1 );
+ 		CHECK ( libs.front().first  == "libwavpack" );
++#ifdef __CYGWIN__
++		CHECK ( libs.front().second.find("cygwavpack") != std::string::npos );
++#else
+ 		CHECK ( libs.front().second.find("libwavpack") != std::string::npos );
++#endif
+ 	}
+ 
+ 	SECTION ("Matches accepted codecs correctly")

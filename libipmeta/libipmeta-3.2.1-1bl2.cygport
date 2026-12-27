@@ -6,13 +6,27 @@ CATEGORY="Libs"
 SUMMARY="IP metadata lookup library"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libcsv-devel libwandio-devel"
+BUILD_REQUIRES="
+	libcsv-devel
+	libjsmn-devel
+	libwandio-devel
+"
 
 inherit git
+
+CYGCONF_ARGS="ac_cv_prog_cc_c23=no"
+
+src_test() {
+	cd "${B}"
+	local out
+	out=$(PATH="${B}/lib/.libs:${PATH}" verbose ./tools/ipmeta-lookup.exe -v 2>&1) || [ $? -eq 1 ]
+	echo "${out}"
+	echo "${out}" | grep -q "libipmeta package version ${PV}"
+}
 
 PKG_NAMES="
 	libipmeta

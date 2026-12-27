@@ -1,0 +1,50 @@
+HOMEPAGE="https://codeberg.org/tristero/${PN}"
+SRC_URI="https://codeberg.org/tristero/${PN}/archive/${PV/.alpha./-alpha.}.tar.gz"
+SRC_DIR="${PN}"
+
+CATEGORY="Libs"
+SUMMARY="Toolkit to calculate and verify AccurateRip checksums and ids"
+DESCRIPTION="libarcstk is a C++17 library for computing AccurateRip checksums of
+decoded audio samples, verifying local checksums against AccurateRip reference
+values, calculating AccurateRip IDs from TOC information, and parsing
+AccurateRip database responses."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libCatch2-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DWITH_NATIVE:BOOL=OFF
+	-DWITH_TESTS:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}:${PATH} ctest --output-on-failure
+}
+
+PKG_NAMES="
+	libarcstk
+	libarcstk0.3.1
+	libarcstk-devel
+"
+libarcstk_CONTENTS="
+	usr/share
+"
+libarcstk0_3_1_CONTENTS="
+	usr/bin/cyg*-0.3.1.dll
+"
+libarcstk_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libarcstk_SUMMARY="${SUMMARY} (licensing & readmes)"
+libarcstk0_3_1_SUMMARY="${SUMMARY} (runtime)"
+libarcstk_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,4 +1,4 @@
-PYTHON_WHEEL_VERSIONS="3.9"
+PYTHON_WHEEL_VERSIONS="3.12"
 inherit python-wheel
 
 CATEGORY="Python"
@@ -7,7 +7,13 @@ DESCRIPTION="Library for retrieving information about ROS packages and stacks."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
-# LICENSE_URI="LICENSE"
+LICENSE_URI="https://spdx.org/licenses/BSD-3-Clause.txt"
+
+BUILD_REQUIRES="
+	python312-pip
+	python312-setuptools
+	python312-wheel
+"
 
 src_install()
 {
@@ -18,5 +24,5 @@ src_install()
     newins ${C}/README ${PN}.README
 }
 
-python39_rospkg_CONTENTS+=" usr/bin usr/share/doc/Cygwin"
+python312_rospkg_CONTENTS+=" usr/bin usr/share/doc/Cygwin"
 PKG_NAMES=${PKG_NAMES//python3-rospkg/}

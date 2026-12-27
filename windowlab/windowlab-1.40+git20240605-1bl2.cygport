@@ -1,0 +1,43 @@
+HOMEPAGE="https://github.com/nick-gravgaard/${PN}"
+GIT_URI="https://github.com/nick-gravgaard/${PN}.git"
+GIT_REV="1cba02c51e2fe0ef6b852f4b3f96d0b7865d0e8d"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/0274e8fd74e3f22e16016876d158e1ce9dfd64e9/f/${PN}-1.37-xsessions.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/0274e8fd74e3f22e16016876d158e1ce9dfd64e9/f/${PN}-1.37-nostrip.patch
+	https://sources.debian.org/data/main/w/windowlab/1.40-3/debian/patches/30_root_focus.diff
+"
+
+CATEGORY="X11"
+SUMMARY="Small and simple window manager of novel design"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="LICENCE"
+
+BUILD_REQUIRES="
+	libX11-devel
+	libXext-devel
+"
+
+inherit git
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	local out
+	out=$(./${PN}.exe -about) || error "windowlab -about failed"
+	echo "${out}"
+	[[ "${out}" == WindowLab\ * ]] || error "unexpected -about output: ${out}"
+}
+
+DOCS="
+	CHANGELOG
+"

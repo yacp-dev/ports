@@ -3,13 +3,13 @@ SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Strings manipulations"
-DESCRIPTION="Textual data processing solution for system administrators and Web programmers.
-The C library allows to manipulate string lists, CGI forms, MIME data,
-configuration files, logs parsing, regular expressions, date/time parsing,
-templates rewriting etc."
+DESCRIPTION="Textual data processing solution for system administrators and Web
+programmers. The C library allows to manipulate string lists, CGI forms, MIME
+data, configuration files, logs parsing, regular expressions, date/time
+parsing, templates rewriting etc."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND BSD-4-Clause AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-4-Clause AND ISC"
 LICENSE_URI="COPYING"
 
 CYGPORT_USE_UNSTABLE_API=1
@@ -18,11 +18,11 @@ src_patch_hook()
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -f aclocal.m4 configure
 	find . -name Makefile.in | xargs rm -f
+	sed -i -e "s/^AC_INIT(libstrfunc\.c)/AC_INIT([libstrfunc], [${PV}])/" \
+	       -e "s/^AM_INIT_AUTOMAKE(libstrfunc, .*)/AM_INIT_AUTOMAKE/" configure.in
 }
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+export CFLAGS="${CFLAGS} -std=gnu89"
 
 src_test()
 {

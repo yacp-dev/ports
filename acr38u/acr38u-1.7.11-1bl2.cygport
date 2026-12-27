@@ -1,0 +1,78 @@
+HOMEPAGE="https://www.acs.com.hk/"
+SRC_URI="https://www.linuxunderground.be/ACR38_LINUX_${PV[1]}00${PV[2]}${PV[3]}_P.tar.bz2"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/4f8c01c5cc4e778a8b7bb6f8b815282212ecd0a7/app-crypt/${PN}/files/${P}-build.patch
+"
+SRC_DIR="ACR38_LINUX_${PV[1]}00${PV[2]}${PV[3]}_P"
+
+CATEGORY="Security"
+SUMMARY="Non CCID driver for ACR38 AC1038-based Smart Card Reader"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libpcsclite-devel
+	libusb-devel
+"
+
+DOCS="
+	doc/ACS-ACR38-Design.*
+"
+
+# Upstream has no tests: compile and run a small smoke test against both DLLs.
+src_test() {
+	cat > "${T}/smoke_test.c" <<-'EOF'
+	#include <dlfcn.h>
+	#include <stdio.h>
+	#include "ACS38DrvTools.h"
+
+	int main(void)
+	{
+		void *drv;
+
+		if (ACS38DrvSetCardType(0, "dummy", ACS38DRV_CARD_TYPE_MCU) == SCARD_S_SUCCESS)
+			return 1;
+
+		drv = dlopen("cygACR38UDriver-0.dll", RTLD_NOW);
+		if (!drv) {
+			fprintf(stderr, "dlopen failed: %s\n", dlerror());
+			return 2;
+		}
+		if (!dlsym(drv, "IFDHCreateChannel")) {
+			fprintf(stderr, "dlsym failed: %s\n", dlerror());
+			dlclose(drv);
+			return 3;
+		}
+		dlclose(drv);
+		puts("smoke test ok");
+		return 0;
+	}
+	EOF
+	${CC:-gcc} ${CFLAGS} $(pkg-config --cflags libpcsclite) -I"${S}/src/controllib" \
+		"${T}/smoke_test.c" -L"${B}/src/controllib/.libs" -lacr38ucontrol \
+		-o "${T}/smoke_test.exe" || error "smoke test compile failed"
+	PATH="${B}/src/controllib/.libs:${B}/src/driver/.libs:${PATH}" \
+		verbose "${T}/smoke_test.exe" || error "smoke test failed"
+}
+
+PKG_NAMES="
+	acr38u
+	libacr38u0
+	libacr38u-devel
+"
+acr38u_CONTENTS="
+	usr/share
+"
+libacr38u0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libacr38u_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+acr38u_SUMMARY="${SUMMARY} (licensing & readmes)"
+libacr38u0_SUMMARY="${SUMMARY} (runtime)"
+libacr38u_devel_SUMMARY="${SUMMARY} (development)"

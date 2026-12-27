@@ -1,0 +1,84 @@
+--- origsrc/magistrate-1.7.0/CMakeLists.txt	2026-07-28 21:34:38.000000000 +0000
++++ src/magistrate-1.7.0/CMakeLists.txt	2026-12-27 14:47:59.363699500 +0000
+@@ -172,7 +172,7 @@ if(magistrate_enable_export_of_targets)
+ 
+   install(
+     FILES "${PROJECT_BINARY_DIR}/checkpointConfig.cmake"
+-    DESTINATION cmake
++    DESTINATION lib/cmake/checkpoint
+     COMPONENT extCfg
+   )
+ 
+@@ -183,9 +183,26 @@ if(magistrate_enable_export_of_targets)
+ 
+   install(
+     FILES "${PROJECT_BINARY_DIR}/magistrateConfig.cmake"
+-    DESTINATION cmake
++    DESTINATION lib/cmake/magistrate
+     COMPONENT extCfg
+   )
+ endif()
+ 
+ include_directories(${CMAKE_CURRENT_BINARY_DIR})
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/magistrate.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: magistrate
++Description: Serialization and checkpointing library for C++, with Kokkos support
++Version: ${VERSION}
++Requires: kokkos-kernels
++Libs: -L\${libdir} -lmagistrate
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/magistrate.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/magistrate-1.7.0/cmake/checkpointConfig.cmake.in	2026-07-28 21:34:38.000000000 +0000
++++ src/magistrate-1.7.0/cmake/checkpointConfig.cmake.in	2026-12-27 14:47:59.363699500 +0000
+@@ -1,7 +1,7 @@
+ # Get compiler and flags
+ get_filename_component(SELF_DIR "${CMAKE_CURRENT_LIST_FILE}" PATH)
+ 
+-include(${SELF_DIR}/magistrateTargets.cmake)
++include(${SELF_DIR}/../magistrate/magistrateConfig.cmake)
+ 
+ include(CMakeFindDependencyMacro)
+ 
+--- origsrc/magistrate-1.7.0/cmake/magistrateConfig.cmake.in	2026-07-28 21:34:38.000000000 +0000
++++ src/magistrate-1.7.0/cmake/magistrateConfig.cmake.in	2026-12-27 14:47:59.363699500 +0000
+@@ -18,3 +18,8 @@ if (@MAGISTRATE_HAS_KOKKOS_KERNELS_LIBRA
+   set (KokkosKernels_ROOT @KokkosKernels_ROOT@)
+   find_dependency(KokkosKernels REQUIRED HINTS @KokkosKernels_DIR@ @KokkosKernels_ROOT@ NAMES KokkosKernels)
+ endif()
++
++if(NOT TARGET magistrate::all_libs)
++  add_library(magistrate::all_libs INTERFACE IMPORTED)
++  target_link_libraries(magistrate::all_libs INTERFACE vt::lib::checkpoint)
++endif()
+--- origsrc/magistrate-1.7.0/src/CMakeLists.txt	2026-07-28 21:34:38.000000000 +0000
++++ src/magistrate-1.7.0/src/CMakeLists.txt	2026-12-27 14:47:59.365456500 +0000
+@@ -70,6 +70,11 @@ add_library(
+   ${MAGISTRATE_LIBRARY}
+   ${HEADER_FILES} ${SOURCE_FILES}
+ )
++set_target_properties(
++  ${MAGISTRATE_LIBRARY} PROPERTIES
++  VERSION ${PROJECT_VERSION}
++  SOVERSION ${PROJECT_VERSION_MAJOR}
++)
+ set_property(TARGET ${MAGISTRATE_LIBRARY} PROPERTY EXPORT_NAME checkpoint)
+ add_library(${MAGISTRATE_LIBRARY_NS} ALIAS ${MAGISTRATE_LIBRARY})
+ add_library(${CHECKPOINT_LIBRARY_NS} ALIAS ${MAGISTRATE_LIBRARY})
+@@ -152,7 +157,7 @@ install(
+ if(magistrate_enable_export_of_targets)
+   install(
+     EXPORT                    ${MAGISTRATE_LIBRARY}
+-    DESTINATION               cmake
++    DESTINATION               lib/cmake/magistrate
+     FILE                      "magistrateTargets.cmake"
+     NAMESPACE                 vt::lib::
+     COMPONENT                 runtime

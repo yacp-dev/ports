@@ -1,0 +1,34 @@
+HOMEPAGE="https://github.com/nfc-tools/${PN}"
+GIT_URI="https://github.com/nfc-tools/${PN}.git"
+GIT_REV="aa2048c21409e188ce42c72120406598f92026c5"
+
+CATEGORY="Utils"
+SUMMARY="NFC monitor daemon"
+DESCRIPTION="Nfc-eventd is a NFC monitor daemon which is able to launch modules
+(libraries) on action (tag inserted or removed)"
+
+LICENSE="GPL-3.0-or-later AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libdbus-glib_1-devel
+	libglib2.0-devel
+	libnfc-devel
+"
+
+inherit git
+
+CYGCONF_ARGS="
+	--enable-dbus
+"
+
+src_test() {
+	cd "${B}"
+	local out rc=0
+	echo "./src/nfc-eventd.exe config_file=${S}/conf/nfc-eventd.conf --help"
+	out=$(./src/nfc-eventd.exe "config_file=${S}/conf/nfc-eventd.conf" --help 2>&1) || rc=$?
+	printf '%s\n' "${out}"
+	[ "${rc}" -eq 1 ] || error "expected exit 1, got ${rc}"
+	printf '%s\n' "${out}" | grep -q "Usage " || error "expected usage output"
+}

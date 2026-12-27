@@ -6,8 +6,8 @@ SRC_URI="
 
 CATEGORY="Libs"
 SUMMARY="C++ library for reading, writing, manipulating, and applying ICC profiles"
-DESCRIPTION="SampleICC provides an open source platform independent C++ library for
-reading, writing, manipulating, and applying ICC profiles along with
+DESCRIPTION="SampleICC provides an open source platform independent C++ library
+for reading, writing, manipulating, and applying ICC profiles along with
 applications that make use of this library. Some of the applications are
 platform independent, while others are built using Microsoft Visual Studio. A
 working knowledge of the ICC specification and color management workflows will
@@ -19,7 +19,9 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libtiff-devel"
+BUILD_REQUIRES="
+	libtiff-devel
+"
 
 export CXXFLAGS="${CXXFLAGS} -fpermissive"
 
@@ -33,9 +35,11 @@ src_patch_hook()
 	popd
 }
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+src_test()
+{
+	cd ${B}
+	PATH="${B}/IccProfLib/.libs:${PATH}" verbose ./Tools/CmdLine/IccDumpProfile/iccDumpProfile.exe --version
+}
 
 DOCS="
 	Docs/*.PDF

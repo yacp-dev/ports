@@ -1,0 +1,72 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.bz2"
+
+CATEGORY="Libs"
+SUMMARY="Library for the Yahoo! Messenger Protocol"
+DESCRIPTION="libyahoo2 is a C library interface to the new Yahoo! Messenger
+protocol. It supports major features of the protocol."
+
+LICENSE="GPL-2.0-or-later AND BSD-2-Clause AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND BSD-2-Clause AND Zlib"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libglib2.0-devel
+	libssl-devel
+"
+
+DOCS="
+	doc/chatcat
+	doc/*.txt
+"
+
+src_test() {
+	cat > "${B}/smoke_test.c" <<'EOF'
+#include <assert.h>
+#include <stddef.h>
+#include <yahoo2.h>
+#include <yahoo_list.h>
+
+int main(void)
+{
+	int id;
+	YList *list = NULL;
+
+	assert(yahoo_get_log_level() == YAHOO_LOG_NONE);
+	yahoo_set_log_level(YAHOO_LOG_DEBUG);
+	assert(yahoo_get_log_level() == YAHOO_LOG_DEBUG);
+
+	id = yahoo_init("testuser", "testpass");
+	assert(id > 0);
+	yahoo_close(id);
+
+	list = y_list_append(list, "a");
+	list = y_list_append(list, "b");
+	assert(y_list_length(list) == 2);
+	y_list_free(list);
+
+	return 0;
+}
+EOF
+	${CC} ${CFLAGS} -I"${S}/src" "${B}/smoke_test.c" -L"${B}/src/.libs" -lyahoo2 -o "${B}/smoke_test.exe" || error "smoke_test compile failed"
+	PATH="${B}/src/.libs:${PATH}" verbose "${B}/smoke_test.exe" || error "smoke_test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}_11
+	${PN}-devel
+"
+libyahoo2_CONTENTS="
+	usr/share
+"
+libyahoo2_11_CONTENTS="
+	usr/bin/cyg*-11.dll
+"
+libyahoo2_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libyahoo2_SUMMARY="${SUMMARY} (licensing & readmes)"
+libyahoo2_11_SUMMARY="${SUMMARY} (runtime)"
+libyahoo2_devel_SUMMARY="${SUMMARY} (development)"

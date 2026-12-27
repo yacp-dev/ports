@@ -1,0 +1,53 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Portable C library for reading and writing BSB format image files"
+DESCRIPTION="libbsb is a portable C library for reading and writing BSB format
+image files. Typically used for nautical charts, BSB charts use the .KAP or .CAP
+extension and store cartographic information in addition to a run-length encoded
+raster image. libbsb is capable of recovering truncated or otherwise corrupted
+.KAP files. The library is released under the terms of the LGPL."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libpng-devel
+	libtiff-devel
+"
+
+DIFF_EXCLUDES="
+	testsuite
+	package.m4
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libbsb_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libbsb0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libbsb_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libbsb_SUMMARY="${SUMMARY} (utilities)"
+libbsb0_SUMMARY="${SUMMARY} (runtime)"
+libbsb_devel_SUMMARY="${SUMMARY} (development)"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook() {
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i \
+		-e "s/^AC_INIT(bsb2tif\.c)/AC_INIT([${PN}], [${PV}])/" \
+		-e "s/^AM_INIT_AUTOMAKE(libbsb, .*)/AM_INIT_AUTOMAKE/" \
+		configure.ac
+}

@@ -1,4 +1,5 @@
-inherit gnome2
+HOMEPAGE="https://gitlab.gnome.org/Archive/${PN}"
+SRC_URI="https://download.gnome.org/sources/${PN}/${PV%.*}/${P}.tar.bz2"
 
 CATEGORY="Libs"
 SUMMARY="Composite management library"
@@ -8,11 +9,19 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libGL-devel libglib2.0-devel libGLU-devel libX11-devel libXcomposite-devel libXdamage-devel libXext-devel libXfixes-devel libXtst-devel"
-
-CYGCONF_ARGS="
-	--enable-maintainer-mode
+BUILD_REQUIRES="
+	libGL-devel
+	libglib2.0-devel
+	libGLU-devel
+	libX11-devel
+	libXcomposite-devel
+	libXdamage-devel
+	libXext-devel
+	libXfixes-devel
+	libXtst-devel
 "
+
+export CFLAGS="${CFLAGS} -std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration"
 
 PKG_NAMES="
 	${PN}

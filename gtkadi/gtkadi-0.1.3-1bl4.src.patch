@@ -1,0 +1,39 @@
+--- origsrc/gtkadi-0.1.3/gtkadiboxview/gtkadichild.c	2005-11-15 11:36:59.000000000 +0000
++++ src/gtkadi-0.1.3/gtkadiboxview/gtkadichild.c	2026-12-27 13:59:21.496636500 +0000
+@@ -88,8 +88,8 @@ gtk_adi_child_init (GtkAdiChild * self)
+ 	self->separator = gtk_hseparator_new ();
+ 	gtk_box_pack_start (GTK_BOX (self->box), self->separator, FALSE, FALSE, 0);
+ 	
+-	g_signal_connect(GTK_WIDGET(self->separator), "show", on_tab_elem_show, self);
+-	g_signal_connect(GTK_WIDGET(self->title), "show", on_tab_elem_show, self);
++	g_signal_connect(GTK_WIDGET(self->separator), "show", G_CALLBACK(on_tab_elem_show), self);
++	g_signal_connect(GTK_WIDGET(self->title), "show", G_CALLBACK(on_tab_elem_show), self);
+ }
+ 
+ 
+--- origsrc/gtkadi-0.1.3/src/Makefile.am	2005-12-21 14:41:57.000000000 +0000
++++ src/gtkadi-0.1.3/src/Makefile.am	2026-12-27 13:59:21.498400700 +0000
+@@ -20,7 +20,7 @@
+ ## $Id: Makefile.am,v 1.4 2005/12/21 14:41:57 zoleo Exp $
+ ##
+ 
+-libgtkadi_la_CPPFLAGS = \
++libgtkadi_la_CPPFLAGS = -I$(top_srcdir) \
+ 	-I$(top_srcdir)/icons \
+ 	-I$(top_srcdir)/include \
+ 	-I$(top_srcdir)/gtkadiview \
+@@ -64,10 +64,10 @@ libgtkadi_include_HEADERS = \
+ 	$(top_srcdir)/include/gtkadiutils.h
+ 	
+ libgtkadi_la_LIBADD = \
+-	$(top_srcdir)/gtkadiview/libgtkadiview.la \
+-	$(top_srcdir)/gtkadiboxview/libgtkadiboxview.la \
+-	$(top_srcdir)/gtkaditabview/libgtkaditabview.la
++	$(top_builddir)/gtkadiview/libgtkadiview.la \
++	$(top_builddir)/gtkadiboxview/libgtkadiboxview.la \
++	$(top_builddir)/gtkaditabview/libgtkaditabview.la
+ 
+-libgtkadi_la_LDFLAGS = \
++libgtkadi_la_LDFLAGS = -no-undefined \
+ 	$(GTK_LIBS) \
+ 	$(HILDON_LIBS)

@@ -3,8 +3,8 @@ SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="GTK Advanced Document Interface (ADI) widget"
-DESCRIPTION="GTK ADI Library is a library containing GTK ADI widget. ADI stands from
-Advanced Document Interface. ADI is just another MDI (Multiple Document
+DESCRIPTION="GTK ADI Library is a library containing GTK ADI widget. ADI stands
+from Advanced Document Interface. ADI is just another MDI (Multiple Document
 Interface) implementation. It contains a common MDI interface widget and
 several MDI representations - views. There are currently two views available:
 'classical for GTK' tabbed MDI view and aligned MDI view. The aligned MDI view
@@ -16,9 +16,14 @@ dialogs."
 
 LICENSE="LGPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
-# LICENSE_URI=""
+LICENSE_URI="https://spdx.org/licenses/LGPL-2.0-or-later.html"
 
-BUILD_REQUIRES="libgdk_pixbuf2.0-devel libglib2.0-devel libgtk2.0-devel libpango1.0-devel"
+BUILD_REQUIRES="
+	libgdk_pixbuf2.0-devel
+	libglib2.0-devel
+	libgtk2.0-devel
+	libpango1.0-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -26,6 +31,27 @@ src_patch_hook()
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -f aclocal.m4 configure
 	find . -name Makefile.in | xargs rm -f
+	sed -i "s/^AC_INIT(configure\.ac)/AC_INIT([gtkadi], [${PV}])/" configure.ac
+}
+
+src_test()
+{
+	cd "${B}"
+	cat > smoke.c <<'EOF'
+#include <gtkadi.h>
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    GType t = gtk_adi_get_type();
+    const char *name = g_type_name(t);
+    printf("GtkAdi type: %s\n", name ? name : "(null)");
+    return (t != G_TYPE_INVALID && name && strcmp(name, "GtkAdi") == 0) ? 0 : 1;
+}
+EOF
+	${CC} ${CFLAGS} -I"${S}/include" $(pkg-config --cflags gtk+-2.0) \
+		smoke.c -L"${B}/src/.libs" -lgtkadi $(pkg-config --libs gtk+-2.0) -o smoke.exe || return 1
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe
 }
 
 PKG_NAMES="

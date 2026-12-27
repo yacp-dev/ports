@@ -4,12 +4,21 @@ GIT_REV="49aa1781205f4c4a5b0598635cebc6429a1f5626"
 
 CATEGORY="Utils"
 SUMMARY="Near Field Communication (NFC) tools under POSIX systems"
-DESCRIPTION="lsnfc is a simple command that lists tags which are in your NFC device field."
+DESCRIPTION="lsnfc is a simple command that lists tags which are in your
+NFC device field."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libnfc-devel"
+BUILD_REQUIRES="
+	libnfc-devel
+"
 
 inherit git
+
+src_test()
+{
+	cd "${B}"
+	verbose ./src/lsnfc.exe --version
+}

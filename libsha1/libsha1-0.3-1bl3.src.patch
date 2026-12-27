@@ -1,0 +1,27 @@
+--- origsrc/libsha1-0.3/Makefile.am	2010-06-03 16:19:35.000000000 +0000
++++ src/libsha1-0.3/Makefile.am	2026-12-27 11:44:09.647312300 +0000
+@@ -1,10 +1,12 @@
+ 
+ lib_LTLIBRARIES = libsha1.la
+ libsha1_la_SOURCES = sha1.c
++libsha1_la_LDFLAGS = -no-undefined
+ 
+ include_HEADERS = libsha1.h
+ 
+-noinst_PROGRAMS = test
++TESTS = test
++check_PROGRAMS = test
+ test_LDADD = libsha1.la
+ 
+ pkgconfigdir = $(libdir)/pkgconfig
+--- origsrc/libsha1-0.3/test.c	2010-06-03 16:19:35.000000000 +0000
++++ src/libsha1-0.3/test.c	2026-12-27 11:44:09.647312300 +0000
+@@ -11,7 +11,7 @@ static void print_hex(const char* data,
+         printf("%x%x", ((unsigned char)data[i])/16, ((unsigned char)data[i])%16);
+ }
+ 
+-static num_test;
++static int num_test;
+ 
+ static int do_test(const char* data, size_t size, const char* expected_dgst)
+ {

@@ -1,0 +1,87 @@
+--- origsrc/pcurses-pcurses-5/src/cursesframe.cpp	2019-06-06 06:39:18.000000000 +0000
++++ src/pcurses-pcurses-5/src/cursesframe.cpp	2026-12-27 13:59:44.561643600 +0000
+@@ -69,7 +69,6 @@ void CursesFrame::reposition(int termw,
+ 
+ string CursesFrame::fitstrtowin(string in, int x) const
+ {
+-    in = escapestring(in);
+     int len = in.length();
+ 
+     if (len == 0 || in[len - 1] != '\n') {
+@@ -93,10 +92,10 @@ void CursesFrame::refresh()
+ 
+         int headercol = focused ? C_INV : C_DEF;
+         wattron(w_border, A_BOLD | headercol);
+-        mvwprintw(w_border, 0, 1, header.c_str());
++        mvwprintw(w_border, 0, 1, "%s", header.c_str());
+         wattroff(w_border, A_BOLD | headercol);
+ 
+-        mvwprintw(w_border, w_border->_maxy, 1, footer.c_str());
++        mvwprintw(w_border, getmaxy(w_border) - 1, 1, "%s", footer.c_str());
+ 
+         wnoutrefresh(w_border);
+     }
+@@ -108,7 +107,7 @@ void CursesFrame::printw(string str, int
+     if (attr != 0) {
+         wattron(w_main, attr);
+     }
+-    wprintw(w_main, fitstrtowin(str).c_str());
++    wprintw(w_main, "%s", fitstrtowin(str).c_str());
+     if (attr != 0) {
+         wattroff(w_main, attr);
+     }
+@@ -119,7 +118,7 @@ void CursesFrame::mvprintw(int x, int y,
+     if (attr != 0) {
+         wattron(w_main, attr);
+     }
+-    mvwprintw(w_main, y, x, fitstrtowin(str, x).c_str());
++    mvwprintw(w_main, y, x, "%s", fitstrtowin(str, x).c_str());
+     if (attr != 0) {
+         wattroff(w_main, attr);
+     }
+@@ -144,12 +143,12 @@ void CursesFrame::clear()
+ 
+ int CursesFrame::usableheight() const
+ {
+-    return w_main->_maxy;
++    return getmaxy(w_main) - 1;
+ }
+ 
+ int CursesFrame::usablewidth() const
+ {
+-    return w_main->_maxx;
++    return getmaxx(w_main) - 1;
+ }
+ 
+ void CursesFrame::setfooter(string str)
+--- origsrc/pcurses-pcurses-5/src/package.h	2019-06-06 06:39:18.000000000 +0000
++++ src/pcurses-pcurses-5/src/package.h	2026-12-27 13:59:44.562071400 +0000
+@@ -24,8 +24,6 @@
+ 
+ #include "attributeinfo.h"
+ 
+-typedef struct __alpm_pkg_t alpm_pkg_t;
+-
+ enum InstallReasonEnum {
+     IRE_EXPLICIT,
+     IRE_ASDEPS,
+--- origsrc/pcurses-pcurses-5/src/program.cpp	2019-06-06 06:39:18.000000000 +0000
++++ src/pcurses-pcurses-5/src/program.cpp	2026-12-27 13:59:44.562071400 +0000
+@@ -38,8 +38,6 @@ using boost::xpressive::regex_constants:
+ using boost::xpressive::smatch;
+ using boost::xpressive::sregex;
+ 
+-typedef struct __alpm_list_t alpm_list_t;
+-
+ #define PIPE_READ 0
+ #define PIPE_WRITE 1
+ 
+@@ -87,7 +85,7 @@ void Program::run_cmd(const string &cmd)
+ 
+         /* ignore SIGTTOU (prevent getting sent to the background
+           after run_cmd) */
+-        __sighandler_t handler = signal(SIGTTOU, SIG_IGN);
++        auto handler = signal(SIGTTOU, SIG_IGN);
+ 
+         waitpid(pid, &status, 0);
+         tcsetpgrp(STDIN_FILENO, getpgid(0));    /* regain control of the terminal */

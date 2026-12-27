@@ -1,0 +1,71 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/trousers/raw/b3294b70736f67aa8fe8795c817b05d1c5a5ba09/f/trousers-0.3.14-noinline.patch
+	https://src.fedoraproject.org/rpms/trousers/raw/5b483f1a2294479a27258dd1926978a1328b8c9d/f/trousers-0.3.14-unlock-in-err-path.patch
+	https://src.fedoraproject.org/rpms/trousers/raw/5b483f1a2294479a27258dd1926978a1328b8c9d/f/trousers-0.3.14-fix-indent-obj_policy.patch
+	https://src.fedoraproject.org/rpms/trousers/raw/5b483f1a2294479a27258dd1926978a1328b8c9d/f/trousers-0.3.14-fix-indent-tspi_key.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/56bd759df1d0c750a065b8c845e93d5dfa6b549d/app-crypt/trousers/files/trousers-0.3.13-nouseradd.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/ab24dd5b2a618468b4ec566fdaad537a44847c21/app-crypt/trousers/files/trousers-0.3.14-Makefile.am-Mark-tddl.a-nodist.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/3d751f55b8e1ca19cb90f76f55db60e0ce38a2df/app-crypt/trousers/files/trousers-0.3.15-openssl-4.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/3d751f55b8e1ca19cb90f76f55db60e0ce38a2df/app-crypt/trousers/files/trousers-0.3.15-tspi-drop-the-use-of-getpwent_r.patch
+	https://src.fedoraproject.org/rpms/trousers/raw/55a8fa11299f0392eb225dae4e4bfd3ba2e92bf4/f/trousers-0.3.15-setgroups.patch
+"
+
+CATEGORY="Security"
+SUMMARY="TCG Software Stack implementation"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	gettext-devel
+	libiconv-devel
+	libssl-devel
+"
+
+DOCS="
+	doc/*
+"
+
+src_test() {
+	cd ${B}
+	cat <<-'EOF' > smoke_test.c
+	#include <tss/tspi.h>
+	int main(void) {
+		TSS_HCONTEXT hContext;
+		if (Tspi_Context_Create(&hContext) != TSS_SUCCESS)
+			return 1;
+		if (Tspi_Context_Close(hContext) != TSS_SUCCESS)
+			return 2;
+		return 0;
+	}
+	EOF
+	verbose ${CC:-gcc} -I${S}/src/include smoke_test.c -L${B}/src/tspi/.libs -ltspi -o smoke_test.exe || error "smoke_test compile failed"
+	PATH="${B}/src/tspi/.libs:${PATH}" verbose ./smoke_test.exe || error "smoke_test failed"
+}
+
+PKG_NAMES="
+	trousers
+	libtspi1
+	libtspi-devel
+"
+trousers_CONTENTS="
+	etc
+	usr/sbin/*.exe
+	usr/share/doc
+	usr/share/man/man[58]
+"
+libtspi1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libtspi_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man3
+"
+trousers_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtspi1_SUMMARY="${SUMMARY} (runtime)"
+libtspi_devel_SUMMARY="${SUMMARY} (development)"

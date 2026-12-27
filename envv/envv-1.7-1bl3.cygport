@@ -25,7 +25,13 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./${PN}.exe -h
+	local out
+	out=$(SHELL=/bin/sh ./${PN}.exe set FOO bar)
+	echo "$out"
+	test "$out" = "FOO=bar; export FOO"
+	out=$(FOOPATH=/a:/b SHELL=/bin/sh ./${PN}.exe add FOOPATH /c)
+	echo "$out"
+	test "$out" = "FOOPATH=/a:/b:/c; export FOOPATH"
 }
 
 src_install()

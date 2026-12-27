@@ -1,0 +1,32 @@
+--- origsrc/thinkfinger-0.3/libthinkfinger/Makefile.am	2007-03-29 15:14:38.000000000 +0000
++++ src/thinkfinger-0.3/libthinkfinger/Makefile.am	2026-12-27 01:53:18.151130900 +0000
+@@ -5,7 +5,7 @@ libthinkfinger_la_SOURCES = libthinkfing
+ 			    libthinkfinger-crc.c	\
+ 			    libthinkfinger-crc.h
+ libthinkfinger_la_CFLAGS = $(CFLAGS)
+-libthinkfinger_la_LDFLAGS = -version-info 0:0:0 $(USB_LIBS)
++libthinkfinger_la_LDFLAGS = -no-undefined -version-info 0:0:0 $(USB_LIBS)
+ pkgconfigdir = $(LIBDIR)/pkgconfig
+ pkgconfig_DATA = libthinkfinger.pc
+ 
+--- origsrc/thinkfinger-0.3/libthinkfinger/libthinkfinger.c	2026-12-27 01:53:17.832461000 +0000
++++ src/thinkfinger-0.3/libthinkfinger/libthinkfinger.c	2026-12-27 01:53:18.153151200 +0000
+@@ -30,6 +30,8 @@
+  *   Note that you need to be root to use this.
+  */
+ 
++#include <unistd.h>
++
+ #include "libthinkfinger.h"
+ #include "libthinkfinger-crc.h"
+ 
+--- origsrc/thinkfinger-0.3/tf-tool/tf-tool.c	2007-03-30 09:00:45.000000000 +0000
++++ src/thinkfinger-0.3/tf-tool/tf-tool.c	2026-12-27 01:53:18.153151200 +0000
+@@ -26,6 +26,7 @@
+ #include <errno.h>
+ #include <libgen.h>
+ #include <pwd.h>
++#include <unistd.h>
+ 
+ #include <config.h>
+ #include <libthinkfinger.h>

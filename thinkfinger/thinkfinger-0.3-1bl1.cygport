@@ -1,0 +1,50 @@
+HOMEPAGE="https://sourceforge.net/projects/thinkfinger/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/794061a3298b5716db015defa7b3e2c583b73980/sys-auth/thinkfinger/files/0.3-autoreconf.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/794061a3298b5716db015defa7b3e2c583b73980/sys-auth/thinkfinger/files/0.3-direct_set_config_usb_hello.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Driver for the UPEK/SGS Thomson Microelectronics fingerprint reader"
+DESCRIPTION="ThinkFinger is a driver for the UPEK/SGS Thomson Microelectronics
+fingerprint reader (USB ID 0483:2016) found in Dell, IBM/Lenovo, and Toshiba
+laptops. It provides libthinkfinger and the tf-tool utility for acquiring and
+verifying fingerprints."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libusb-devel
+"
+
+CYGCONF_ARGS="
+	--disable-pam
+"
+
+PKG_NAMES="
+	thinkfinger
+	libthinkfinger0
+	libthinkfinger-devel
+"
+thinkfinger_CONTENTS="
+	usr/sbin/tf-tool.exe
+	usr/share
+"
+libthinkfinger0_CONTENTS="
+	usr/bin/cygthinkfinger-0.dll
+"
+libthinkfinger_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+thinkfinger_SUMMARY="${SUMMARY} (utilities)"
+libthinkfinger0_SUMMARY="${SUMMARY} (runtime)"
+libthinkfinger_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	PATH="${B}/libthinkfinger/.libs:${PATH}" verbose ./tf-tool/tf-tool.exe --help
+}

@@ -6,13 +6,30 @@ CATEGORY="Libs"
 SUMMARY="Time-series abstraction library"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-2-Clause AND BSD-4-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-4-Clause AND MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="librdkafka-devel libwandio-devel libyaml-devel"
+BUILD_REQUIRES="
+	libcsv-devel
+	libjsmn-devel
+	librdkafka-devel
+	libwandio-devel
+	libyaml-devel
+"
 
 inherit git
+
+export CFLAGS="${CFLAGS} -std=gnu89"
+
+src_test() {
+	cd ${B}
+	PATH="${B}/lib/.libs:${PATH}" verbose ./tools/timeseries-insert.exe -v
+}
+
+DOCS="
+	common/libpatricia/copyright
+"
 
 PKG_NAMES="
 	libtimeseries

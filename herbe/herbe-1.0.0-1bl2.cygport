@@ -9,7 +9,11 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libfreetype-devel libX11-devel libXft-devel"
+BUILD_REQUIRES="
+	libfreetype-devel
+	libX11-devel
+	libXft-devel
+"
 
 export CFLAGS="${CFLAGS} `pkg-config freetype2 x11 xft --cflags --libs`"
 
@@ -18,6 +22,16 @@ src_compile()
 	cd ${B}
 	lndirs
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	local out rc=0
+	out=$(verbose ./${PN}.exe 2>&1) || rc=$?
+	printf '%s\n' "${out}"
+	[ "${rc}" -eq 1 ] || error "expected exit code 1, got ${rc}"
+	printf '%s\n' "${out}" | grep -q "Usage: .*${PN} body" || error "unexpected output: ${out}"
 }
 
 src_install()

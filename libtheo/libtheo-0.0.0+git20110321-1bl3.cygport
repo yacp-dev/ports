@@ -1,0 +1,50 @@
+HOMEPAGE="https://github.com/iratqq/${PN}"
+GIT_URI="https://github.com/iratqq/${PN}.git"
+GIT_REV="0d8d7fa502d8eb4ad9aa6a363b1e76873adb969d"
+
+CATEGORY="Libs"
+SUMMARY="Theo everywhere"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND ISC"
+LICENSE_URI="COPYING"
+
+inherit git
+
+src_test() {
+	cd "${B}"
+	cat <<-'EOF' > "${B}/smoke_test.c"
+	#include <stddef.h>
+	#include "theo.h"
+
+	int main(void) {
+		const char *s = theo();
+		if (!s || !*s)
+			return 1;
+		return 0;
+	}
+	EOF
+	verbose ${CC:-gcc} ${CFLAGS} -I"${S}/include" "${B}/smoke_test.c" \
+		-L"${B}/lib/.libs" -ltheo -o "${B}/smoke_test.exe" || error "smoke test compile failed"
+	PATH="${B}/lib/.libs:${PATH}" verbose "${B}/smoke_test.exe" || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libtheo_CONTENTS="
+	usr/share
+"
+libtheo0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libtheo_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libtheo_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtheo0_SUMMARY="${SUMMARY} (runtime)"
+libtheo_devel_SUMMARY="${SUMMARY} (development)"

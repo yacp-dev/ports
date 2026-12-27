@@ -1,0 +1,21 @@
+HOMEPAGE="https://github.com/nfc-tools/${PN}"
+SRC_URI="https://github.com/nfc-tools/${PN}/archive/refs/tags/${P}.tar.gz"
+SRC_DIR="${PN}-${P}"
+
+CATEGORY="Security"
+SUMMARY="Mifare Classic Offline Cracker"
+DESCRIPTION="MFOC is an open source implementation of offline nested attack by
+Nethemba."
+
+LICENSE="GPL-2.0-or-later AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libnfc-devel
+"
+
+src_test() {
+	cd ${B}
+	verbose ./src/${PN}.exe -h
+}

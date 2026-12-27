@@ -1,0 +1,28 @@
+HOMEPAGE="https://web.archive.org/web/20191129172107/https://www.oroborus.org/"
+SRC_URI="https://archive.debian.org/debian/pool/main/${PN:0:1}/${PN}/${PN}_${PV}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/2aa85fb8684ebea335617392ba88df7341f497ac/x11-wm/oroborus/files/oroborus-2.0.20-fno-common.patch
+"
+
+CATEGORY="X11"
+SUMMARY="Minimalistic window manager"
+DESCRIPTION="Oroborus basically is a really minimalistic window manager."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libICE-devel
+	libSM-devel
+	libX11-devel
+	libXext-devel
+	libXpm-devel
+"
+
+export CFLAGS="${CFLAGS} -std=gnu89"
+
+src_test() {
+	cd "${B}"
+	verbose ./src/oroborus.exe --version
+}

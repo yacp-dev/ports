@@ -1,0 +1,277 @@
+--- origsrc/mifluz-0.26.0/Makefile.am	2014-04-17 20:22:55.000000000 +0000
++++ src/mifluz-0.26.0/Makefile.am	2026-12-27 06:48:54.991164600 +0000
+@@ -17,6 +17,9 @@ bin_SCRIPTS = mifluz-config
+ 
+ pkginclude_HEADERS = config.h
+ 
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = mifluz.pc
++
+ dist-hook:
+ 	find $(distdir) -depth -name CVS -print | xargs rm -fr 
+ 
+--- origsrc/mifluz-0.26.0/configure.ac	2014-04-17 20:27:24.000000000 +0000
++++ src/mifluz-0.26.0/configure.ac	2026-12-27 06:48:54.987107300 +0000
+@@ -321,5 +321,5 @@ if test ! -d "./db"; then
+ fi
+ 
+ AC_CONFIG_FILES([mifluz-config], [chmod +x mifluz-config])
+-AC_CONFIG_FILES([Makefile mifluz.spec clib/Makefile db/Makefile db/db.h mifluz/Makefile htdb/Makefile search/Makefile doc/Makefile test/Makefile test/test_functions examples/Makefile man/Makefile])
++AC_CONFIG_FILES([Makefile mifluz.pc mifluz.spec clib/Makefile db/Makefile db/db.h mifluz/Makefile htdb/Makefile search/Makefile doc/Makefile test/Makefile test/test_functions examples/Makefile man/Makefile])
+ AC_OUTPUT()
+--- origsrc/mifluz-0.26.0/db/db_vrfy.c	2014-04-17 20:27:28.000000000 +0000
++++ src/mifluz-0.26.0/db/db_vrfy.c	2026-12-27 06:48:54.989136400 +0000
+@@ -385,7 +385,8 @@ __db_vrfy_pagezero(dbp, vdp, fhp, flags)
+ 	DB_ENV *dbenv;
+ 	VRFY_PAGEINFO *pip;
+ 	db_pgno_t freelist;
+-	int t_ret, ret, nr, swapped;
++	int t_ret, ret, swapped;
++	size_t nr;
+ 	u_int8_t mbuf[DBMETASIZE];
+ 
+ 	swapped = ret = t_ret = 0;
+@@ -403,7 +404,7 @@ __db_vrfy_pagezero(dbp, vdp, fhp, flags)
+ 	if ((ret = CDB___os_seek(dbenv, fhp, 0, 0, 0, 0, DB_OS_SEEK_SET)) != 0)
+ 		goto err;
+ 
+-	if ((ret = CDB___os_read(dbenv, fhp, mbuf, DBMETASIZE, (size_t *)&nr)) != 0)
++	if ((ret = CDB___os_read(dbenv, fhp, mbuf, DBMETASIZE, &nr)) != 0)
+ 		goto err;
+ 
+ 	if (nr != DBMETASIZE) {
+--- origsrc/mifluz-0.26.0/db/mp_cmpr.c	2014-04-17 20:22:55.000000000 +0000
++++ src/mifluz-0.26.0/db/mp_cmpr.c	2026-12-27 06:48:54.989136400 +0000
+@@ -808,7 +808,7 @@ CDB___memp_cmpr_create(dbenv, fhp, pgsiz
+      int flags;
+ {
+   int ret;
+-  int count = 0;
++  size_t count = 0;
+   CMPRMETA meta;
+   char* buffer;
+ 
+@@ -826,12 +826,12 @@ CDB___memp_cmpr_create(dbenv, fhp, pgsiz
+     return CDB___db_panic(dbenv, ret);
+   }
+   memcpy(buffer, (char*)&meta, sizeof(CMPRMETA));
+-  if((ret = CDB___os_write(dbenv, fhp, buffer, pgsize, (size_t*)&count)) < 0) {
++  if((ret = CDB___os_write(dbenv, fhp, buffer, pgsize, &count)) < 0) {
+     CDB___db_err(dbenv, "CDB___memp_cmpr_create: write error at 0");
+     return CDB___db_panic(dbenv, ret);
+   }
+-  if((size_t)count != pgsize) {
+-    CDB___db_err(dbenv, "CDB___memp_cmpr_create: write error %d bytes instead of %d bytes", count, pgsize);
++  if(count != pgsize) {
++    CDB___db_err(dbenv, "CDB___memp_cmpr_create: write error %zu bytes instead of %zu bytes", count, pgsize);
+     return CDB___db_panic(dbenv, EINVAL);
+   }
+   CDB___os_free(buffer, pgsize);
+--- origsrc/mifluz-0.26.0/db/txn.c	2014-04-17 20:27:41.000000000 +0000
++++ src/mifluz-0.26.0/db/txn.c	2026-12-27 06:48:54.991164600 +0000
+@@ -801,12 +801,12 @@ __txn_freekids(txnp)
+ 		__txn_freekids(kids);
+ 
+ 		/* Free the transaction detail in the region. */
+-		R_LOCK(dbenv, &mgr->reginfo);
++		//R_LOCK(dbenv, &mgr->reginfo);
+ 		tp = (TXN_DETAIL *)R_ADDR(&mgr->reginfo, kids->off);
+ 		SH_TAILQ_REMOVE(&region->active_txn, tp, links, __txn_detail);
+ 
+ 		CDB___db_shalloc_free(mgr->reginfo.addr, tp);
+-		R_UNLOCK(dbenv, &mgr->reginfo);
++		//R_UNLOCK(dbenv, &mgr->reginfo);
+ 
+ 		/* Now remove from its parent. */
+ 		TAILQ_REMOVE(&txnp->kids, kids, klinks);
+--- origsrc/mifluz-0.26.0/mifluz/Makefile.am	2014-04-17 20:22:55.000000000 +0000
++++ src/mifluz-0.26.0/mifluz/Makefile.am	2026-12-27 06:48:54.993190800 +0000
+@@ -40,8 +40,8 @@ libmifluz_la_SOURCES = \
+ 	WordReference.cc \
+ 	WordType.cc
+ 
+-libmifluz_la_LDFLAGS = -version-info $(MAJOR_VERSION):$(MINOR_VERSION):$(MICRO_VERSION)
+-libmifluz_la_LIBADD = ../db/libdb.la ../clib/libclib.la
++libmifluz_la_LDFLAGS = -no-undefined -version-info $(MAJOR_VERSION):$(MINOR_VERSION):$(MICRO_VERSION)
++libmifluz_la_LIBADD = ../db/libdb.la ../clib/libclib.la $(LTLIBICONV)
+ 
+ include_HEADERS = \
+ 	mifluz.h
+--- origsrc/mifluz-0.26.0/mifluz/StringList.cc	2014-04-17 20:22:55.000000000 +0000
++++ src/mifluz-0.26.0/mifluz/StringList.cc	2026-12-27 06:48:54.993190800 +0000
+@@ -168,7 +168,7 @@ void StringList::Sort(int)
+ 	List::Add(array[i]);
+     }
+ 
+-    delete array;
++    delete[] array;
+ }
+ 
+ String StringList::Join(char sep) const
+--- origsrc/mifluz-0.26.0/mifluz/unac.c	2014-04-17 20:22:55.000000000 +0000
++++ src/mifluz-0.26.0/mifluz/unac.c	2026-12-27 06:48:54.995218400 +0000
+@@ -9307,15 +9307,15 @@ int unac_string(const char* charset,
+     *out_lengthp = 0;
+   } else {
+     char* utf16 = 0;
+-    int utf16_length = 0;
++    size_t utf16_length = 0;
+     char* utf16_unaccented = 0;
+-    int utf16_unaccented_length = 0;
++    size_t utf16_unaccented_length = 0;
+   
+-    if(convert(charset, utf16be(), in, (size_t)in_length, &utf16, (size_t*)&utf16_length) < 0) {
++    if(convert(charset, utf16be(), in, (size_t)in_length, &utf16, &utf16_length) < 0) {
+       return -1;
+     }
+ 
+-    unac_string_utf16(utf16, (size_t)utf16_length, &utf16_unaccented, (size_t*)&utf16_unaccented_length);
++    unac_string_utf16(utf16, utf16_length, &utf16_unaccented, &utf16_unaccented_length);
+     free(utf16);
+ 
+     if(convert(utf16be(), charset, utf16_unaccented, utf16_unaccented_length, outp, out_lengthp) < 0) {
+--- origsrc/mifluz-0.26.0/mifluz.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/mifluz-0.26.0/mifluz.pc.in	2026-12-27 06:48:54.997246300 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: mifluz
++Description: C++ library to store a full text inverted index
++Version: @VERSION@
++Libs: -L${libdir} -lmifluz
++Cflags: -I${includedir}
+--- origsrc/mifluz-0.26.0/search/Makefile.am	2014-04-17 20:22:55.000000000 +0000
++++ src/mifluz-0.26.0/search/Makefile.am	2026-12-27 06:48:54.997246300 +0000
+@@ -13,7 +13,6 @@ include $(top_srcdir)/Makefile.config
+ #
+ TESTS = t_search 
+ 
+-TESTS_ENVIRONMENT = $(top_srcdir)/test/test_prepare
+ AM_MAKEFLAGS = MAKE="$(MAKE)"
+ 
+ LOCAL_DEFINES = -I$(top_builddir)/db -I$(top_srcdir)/db $(PROFILING) \
+--- origsrc/mifluz-0.26.0/search/WordTree.cc	2014-04-17 20:22:55.000000000 +0000
++++ src/mifluz-0.26.0/search/WordTree.cc	2026-12-27 06:48:55.001037900 +0000
+@@ -527,7 +527,7 @@ int WordTreeOptional::WalkNext()
+     case WORD_WALK_NEXT:
+       i++;
+       break;
+-    case NOTOK:
++    //case NOTOK:
+     default:
+       if(verbose) fprintf(stderr, "\nWordTreeOptional::WalkNext: %s\n", ret2str(ret));
+       return ret;
+--- origsrc/mifluz-0.26.0/search/t_search	2014-04-17 20:22:55.000000000 +0000
++++ src/mifluz-0.26.0/search/t_search	2026-12-27 06:48:54.999023700 +0000
+@@ -162,7 +162,7 @@ runsearch "./mifluzsearch -B test -c 3 -
+ # "the world" shows twice in the same document (0 5) with the
+ # realm field set to 1 and 2. It must only show once in the result list.
+ #
+-runsearch "./mifluzsearch -M mifluz-search.conf -B test -f '+the +world' $VERBOSE" \
++runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -B test -f '+the +world' $VERBOSE" \
+ 'match: none'
+ #'match: <UNDEF>	<UNDEF>	0	5	<UNDEF>	(world the proximity)
+ #match: <UNDEF>	<UNDEF>	0	20	<UNDEF>	(world the proximity)
+@@ -173,7 +173,7 @@ runsearch "./mifluzsearch -M mifluz-sear
+ #
+ # Include documents that only contain 'the' or 'world' in the results
+ #
+-runsearch "./mifluzsearch -M mifluz-search.conf -B test -f 'the world' $VERBOSE" \
++runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -B test -f 'the world' $VERBOSE" \
+ 'match: none'
+ #'match: <UNDEF>	<UNDEF>	0	5	<UNDEF>	(world the proximity)
+ #match: <UNDEF>	<UNDEF>	0	20	<UNDEF>	(world the proximity)
+@@ -187,7 +187,7 @@ runsearch "./mifluzsearch -M mifluz-sear
+ #
+ # Document 20 is excluded because it contains 'an'
+ #
+-#runsearch "./mifluzsearch -M mifluz-search.conf -B test -f '+the -an +world' $VERBOSE" \
++#runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -B test -f '+the -an +world' $VERBOSE" \
+ #'match: <UNDEF>  <UNDEF> 0       0       <UNDEF> (world the proximity)
+ #match: <UNDEF>  <UNDEF> 0       0       <UNDEF> (world the proximity)
+ #match: <UNDEF>  <UNDEF> 0       0       <UNDEF> (world the )
+@@ -200,7 +200,7 @@ runsearch "./mifluzsearch -M mifluz-sear
+ #
+ # Document 20 is excluded because it contains 'an'
+ #
+-#runsearch "./mifluzsearch -M mifluz-search.conf -B test -f  'the -an world' $VERBOSE" \
++#runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -B test -f  'the -an world' $VERBOSE" \
+ #'match: none'
+ #'match: <UNDEF>	<UNDEF>	0	5	<UNDEF>	(world the proximity)
+ #match: <UNDEF>	<UNDEF>	0	21	<UNDEF>	(world the proximity)
+@@ -213,7 +213,7 @@ runsearch "./mifluzsearch -M mifluz-sear
+ #
+ # Exercise realm reinitialization
+ #
+-runsearch "./mifluzsearch -M mifluz-search.conf -B test -f  'comes end' $VERBOSE" \
++runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -B test -f  'comes end' $VERBOSE" \
+ 'match: none'
+ #'match: <UNDEF>	<UNDEF>	0	6	<UNDEF>	(comes )
+ #match: <UNDEF>	<UNDEF>	0	20	<UNDEF>	(end )'
+@@ -221,7 +221,7 @@ runsearch "./mifluzsearch -M mifluz-sear
+ #
+ # One document per server, simple case
+ #
+-runsearch "./mifluzsearch -M mifluz-search.conf -S -B test -f  'lazy' $VERBOSE" \
++runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -S -B test -f  'lazy' $VERBOSE" \
+ 'match: <UNDEF>	<UNDEF>	1	11	<UNDEF>	
+ match: <UNDEF>	<UNDEF>	5	9	<UNDEF>	
+ match: <UNDEF>	<UNDEF>	6	1	<UNDEF>	'
+@@ -229,7 +229,7 @@ match: <UNDEF>	<UNDEF>	6	1	<UNDEF>	'
+ #
+ # One document per server, simple case
+ #
+-runsearch "./mifluzsearch -M mifluz-search.conf -S -B test -f  'lazy' $VERBOSE" \
++runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -S -B test -f  'lazy' $VERBOSE" \
+ 'match: <UNDEF>	<UNDEF>	1	11	<UNDEF>	
+ match: <UNDEF>	<UNDEF>	5	9	<UNDEF>	
+ match: <UNDEF>	<UNDEF>	6	1	<UNDEF>	'
+@@ -238,7 +238,7 @@ match: <UNDEF>	<UNDEF>	6	1	<UNDEF>	'
+ # One document per server, servers are mixed because of
+ # various priorities.
+ #
+-runsearch "./mifluzsearch -M mifluz-search.conf -S -B test -f  'lazy red' $VERBOSE" \
++runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -S -B test -f  'lazy red' $VERBOSE" \
+ 'match: none'
+ #'match: <UNDEF>	<UNDEF>	1	21	<UNDEF>	(red lazy )
+ #match: <UNDEF>	<UNDEF>	5	21	<UNDEF>	(red lazy )
+@@ -247,7 +247,7 @@ runsearch "./mifluzsearch -M mifluz-sear
+ #
+ # Test lower bound set
+ #
+-#runsearch "./mifluzsearch -M mifluz-search.conf -B test -l '<UNDEF> <UNDEF> 5 0 <UNDEF>' -f 'lazy' $VERBOSE" \
++#runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -B test -l '<UNDEF> <UNDEF> 5 0 <UNDEF>' -f 'lazy' $VERBOSE" \
+ #'match: <UNDEF>	<UNDEF>	5	9	<UNDEF>	
+ #match: <UNDEF>	<UNDEF>	5	21	<UNDEF>	
+ #match: <UNDEF>	<UNDEF>	5	53	<UNDEF>	
+@@ -257,7 +257,7 @@ runsearch "./mifluzsearch -M mifluz-sear
+ #
+ # Test higher bound set
+ #
+-#runsearch "./mifluzsearch -M mifluz-search.conf -B test -h '<UNDEF> <UNDEF> 5 56 <UNDEF>' -f 'lazy' $VERBOSE" \
++#runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -B test -h '<UNDEF> <UNDEF> 5 56 <UNDEF>' -f 'lazy' $VERBOSE" \
+ #'match: <UNDEF>	<UNDEF>	1	11	<UNDEF>	
+ #match: <UNDEF>	<UNDEF>	1	21	<UNDEF>	
+ #match: <UNDEF>	<UNDEF>	5	9	<UNDEF>	
+@@ -268,7 +268,7 @@ runsearch "./mifluzsearch -M mifluz-sear
+ # Test higher and lower bound set by -R that restricts results to 
+ # a single server
+ #
+-#runsearch "./mifluzsearch -M mifluz-search.conf -B test -R 5 -f 'lazy' $VERBOSE" \
++#runsearch "./mifluzsearch -M ${srcdir}/mifluz-search.conf -B test -R 5 -f 'lazy' $VERBOSE" \
+ #'match: <UNDEF>	<UNDEF>	5	9	<UNDEF>	
+ #match: <UNDEF>	<UNDEF>	5	21	<UNDEF>	
+ #match: <UNDEF>	<UNDEF>	5	53	<UNDEF>	
+--- origsrc/mifluz-0.26.0/test/Makefile.am	2014-04-17 20:22:55.000000000 +0000
++++ src/mifluz-0.26.0/test/Makefile.am	2026-12-27 06:48:55.001037900 +0000
+@@ -36,7 +36,6 @@ TESTS = t_wordkey t_wordlist t_wordskip
+ 	t_htdb t_rdonly t_trunc t_dict \
+ 	t_dead t_delete t_cache t_largefile t_env
+ 
+-TESTS_ENVIRONMENT = $(top_srcdir)/test/test_prepare
+ AM_MAKEFLAGS = MAKE="$(MAKE)"
+ 
+ EXTRA_DIST = test_functions.in test_prepare $(TESTS) \

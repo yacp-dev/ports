@@ -1,0 +1,78 @@
+HOMEPAGE="https://github.com/spotrh/${PN}"
+SRC_URI="https://github.com/spotrh/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/8ce2e6267e11398dfdc08bcd92a1f82d4264b060/f/${P}-big-endian.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Basic functionality to create difference/patches in binary and text"
+DESCRIPTION="The LibXDiff library implements basic and yet complete
+functionalities to create file differences/patches to both binary and text
+files. The library uses memory files as file abstraction to achieve both
+performance and portability. For binary files, LibXDiff implements both (with
+some modification) the algorithm described in File System Support for Delta
+Compression by Joshua P. MacDonald, and the algorithm described in
+Fingerprinting By Random Polynomials by Michael O. Rabin. While for text files
+it follows directives described in An O(ND) Difference Algorithm and Its
+Variations by Eugene W. Myers."
+
+LICENSE="LGPL-2.1-or-later AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+src_test() {
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+	#include <stdio.h>
+	#include <string.h>
+	#include "xdiff.h"
+
+	static int outf(void *priv, mmbuffer_t *mb, int nbuf)
+	{
+		int *called = (int *)priv;
+		(void)mb;
+		if (nbuf > 0)
+			*called = 1;
+		return 0;
+	}
+
+	int main(void)
+	{
+		mmfile_t mf1 = { "a\nb\n", 4 };
+		mmfile_t mf2 = { "a\nc\n", 4 };
+		xpparam_t xpp = { 0 };
+		xdemitconf_t xecfg = { 0 };
+		xdemitcb_t ecb = { 0 };
+		int called = 0;
+
+		xecfg.ctxlen = 1;
+		ecb.priv = &called;
+		ecb.outf = outf;
+
+		if (xdl_diff(&mf1, &mf2, &xpp, &xecfg, &ecb) != 0 || !called)
+			return 1;
+		return 0;
+	}
+	EOF
+	verbose ${CC:-gcc} ${CFLAGS} -I"${S}" smoke.c -L"${B}/.libs" -lxdiff -o smoke.exe || error "smoke test compile failed"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+"
+libxdiff_CONTENTS="
+	usr/share
+"
+libxdiff1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libxdiff_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libxdiff_SUMMARY="${SUMMARY} (licensing & readmes)"
+libxdiff1_SUMMARY="${SUMMARY} (runtime)"
+libxdiff_devel_SUMMARY="${SUMMARY} (development)"

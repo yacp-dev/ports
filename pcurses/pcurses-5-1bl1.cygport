@@ -1,0 +1,45 @@
+HOMEPAGE="https://github.com/schuay/pcurses"
+SRC_URI="https://github.com/schuay/pcurses/archive/refs/tags/${PN}-${PV}.tar.gz"
+SRC_DIR="${PN}-${P}"
+
+CATEGORY="Utils"
+SUMMARY="A curses package management tool for Archlinux"
+DESCRIPTION="pcurses is a curses frontend to libalpm. It supports regexp
+filtering and searching any package property, customizable colorcoding and
+sorting, external command execution with package list string replacements, and
+user defined macros and hotkeys."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/GPL-3.0-or-later.html"
+
+BUILD_REQUIRES="
+	libalpm-devel
+	libboost-devel
+	libncurses-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe -v
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+
+	make_etc_defaults /etc/${PN}.conf
+}
+
+DOCS="
+	CONCEPT
+	README
+"

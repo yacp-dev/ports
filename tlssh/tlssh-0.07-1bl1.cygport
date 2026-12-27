@@ -1,0 +1,36 @@
+HOMEPAGE="https://github.com/ThomasHabets/${PN}"
+SRC_URI="https://github.com/ThomasHabets/${PN}/archive/refs/tags/${P}.tar.gz"
+SRC_DIR="${PN}-${P}"
+
+CATEGORY="Net"
+SUMMARY="TLS Shell"
+DESCRIPTION="Like SSH, but built as a simple layer on top of SSL/TLS.
+Authentication uses client certificates only, never usernames or passwords."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libgtest-devel
+	libmonotonic_clock-devel
+	libssl-devel
+	openssl
+	pkg-config
+"
+
+src_test()
+{
+	rm -rf ${B}/src/testdata
+	mkdir -p ${B}/src/testdata
+	openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 3650 \
+		-subj "/CN=localhost" \
+		-keyout ${B}/src/testdata/server.key \
+		-out ${B}/src/testdata/server.crt
+	openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 3650 \
+		-subj "/CN=username-here" \
+		-keyout ${B}/src/testdata/client.key \
+		-out ${B}/src/testdata/client.crt
+	cd ${B}
+	cygmake check
+}

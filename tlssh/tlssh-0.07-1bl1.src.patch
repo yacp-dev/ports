@@ -1,0 +1,168 @@
+--- origsrc/tlssh-tlssh-0.07/Makefile.am	2012-04-16 22:02:30.000000000 +0000
++++ src/tlssh-tlssh-0.07/Makefile.am	2026-12-27 15:40:33.930402500 +0000
+@@ -56,7 +56,7 @@ src/login_tty.c \
+ src/gaiwrap.cc
+ 
+ TESTS=socket_test sslsocket_test
+-TEST_FLAGS=-std=gnu++0x
++TEST_FLAGS=-std=gnu++17
+ TEST_FLAGS+=-fprofile-arcs -ftest-coverage
+ TEST_LDADD=-lgtest -lpthread
+ noinst_PROGRAMS=$(TESTS)
+--- origsrc/tlssh-tlssh-0.07/src/sslsocket.cc	2012-04-16 22:02:30.000000000 +0000
++++ src/tlssh-tlssh-0.07/src/sslsocket.cc	2026-12-27 15:40:33.931274200 +0000
+@@ -68,7 +68,7 @@ X509Wrap::check_hostname(const std::stri
+                 ext = SSLCALL(X509_get_ext(x509, i));
+                 extstr = SSLCALL(OBJ_nid2sn(SSLCALL(OBJ_obj2nid(SSLCALL(X509_EXTENSION_get_object(ext))))));
+ 		if (!strcmp(extstr, "subjectAltName")) {
+-			X509V3_EXT_METHOD *meth;
++			const X509V3_EXT_METHOD *meth;
+ 			const unsigned char *data;
+ 			STACK_OF(CONF_VALUE) *val;
+ 			CONF_VALUE *nval;
+@@ -81,11 +81,12 @@ X509Wrap::check_hostname(const std::stri
+ 				logger->info("meth->d2i missing?! FIXME");
+ 				continue;
+ 			}
+-			data = ext->value->data;
++			ASN1_OCTET_STRING *ext_oct = SSLCALL(X509_EXTENSION_get_data(ext));
++			data = ASN1_STRING_get0_data(ext_oct);
+ 			val = meth->i2v(meth,
+ 					meth->d2i(NULL,
+ 						  &data,
+-						  ext->value->length),
++						  ASN1_STRING_length(ext_oct)),
+ 					NULL);
+ 			for (j = 0; j < sk_CONF_VALUE_num(val); j++) {
+ 				nval = sk_CONF_VALUE_value(val, j);
+@@ -294,10 +295,10 @@ SSLSocket::SSLSocket(int fd)
+  *
+  * @return the cert
+  */
+-std::auto_ptr<X509Wrap>
++std::unique_ptr<X509Wrap>
+ SSLSocket::get_cert()
+ {
+-        return std::auto_ptr<X509Wrap>
++        return std::unique_ptr<X509Wrap>
+                 (new X509Wrap(SSLCALL(SSL_get_peer_certificate(ssl))));
+ }
+ 
+@@ -605,8 +606,13 @@ SSLSocket::ssl_accept_connect(bool iscon
+ 
+         // create CTX
+         ctx = SSLCALL(SSL_CTX_new(isconnect
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++                                  ? SSLCALL(TLS_client_method())
++                                  : SSLCALL(TLS_server_method())));
++#else
+                                   ? SSLCALL(TLSv1_client_method())
+                                   : SSLCALL(TLSv1_server_method())));
++#endif
+         if (!ctx) {
+                 THROW(ErrSSL, "SSL_CTX_new()");
+ 	}
+@@ -681,9 +687,15 @@ SSLSocket::ssl_accept_connect(bool iscon
+         // if server, set up DH
+         logger->debug("setting up DH");
+         if (!isconnect) {
++#if OPENSSL_VERSION_NUMBER >= 0x10100000L
++                if (!SSLCALL(SSL_CTX_set_dh_auto(ctx, 1))) {
++                        THROW(ErrSSL, "SSL_CTX_set_dh_auto()");
++                }
++#else
+                 if (!SSLCALL(SSL_CTX_set_tmp_dh(ctx, ssl_setup_dh()))) {
+                         THROW(ErrSSL, "SSL_CTX_set_tmp_dh()");
+                 }
++#endif
+         }
+ 
+         // set up CRL check.
+--- origsrc/tlssh-tlssh-0.07/src/sslsocket.h	2012-04-16 22:02:30.000000000 +0000
++++ src/tlssh-tlssh-0.07/src/sslsocket.h	2026-12-27 15:40:33.932855500 +0000
+@@ -183,7 +183,7 @@ public:
+         void ssl_set_privkey_password(const std::string &);
+         void ssl_set_tpm_srk_password(const std::string &);
+ 
+-	std::auto_ptr<X509Wrap> get_cert();
++	std::unique_ptr<X509Wrap> get_cert();
+ 
+ 	void shutdown();
+ 	void ssl_accept();
+--- origsrc/tlssh-tlssh-0.07/src/tlssh.cc	2012-04-16 22:02:30.000000000 +0000
++++ src/tlssh-tlssh-0.07/src/tlssh.cc	2026-12-27 15:40:33.933301200 +0000
+@@ -640,7 +640,7 @@ certdb_filename()
+ bool
+ certdb_check()
+ {
+-        std::auto_ptr<X509Wrap> x509(sock.get_cert());
++        std::unique_ptr<X509Wrap> x509(sock.get_cert());
+         std::ifstream f(certdb_filename().c_str());
+ 
+         while (f.good()) {
+@@ -681,7 +681,7 @@ do_certdatabase()
+                 return;
+         }
+ 
+-        std::auto_ptr<X509Wrap> x509(sock.get_cert());
++        std::unique_ptr<X509Wrap> x509(sock.get_cert());
+ 
+         fprintf(stderr,
+                 "It appears that you have never logged into this host before"
+--- origsrc/tlssh-tlssh-0.07/src/tlssh.h	2012-04-16 22:02:30.000000000 +0000
++++ src/tlssh-tlssh-0.07/src/tlssh.h	2026-12-27 15:40:33.934426200 +0000
+@@ -49,7 +49,7 @@ typedef union {
+                         uint32_t echo_cookie;
+                 } commands;
+         } s;
+-        char buf[];
++        char buf[6];
+ } IACCommand;
+ #pragma pack()
+ 
+--- origsrc/tlssh-tlssh-0.07/src/tlsshd-ssl.cc	2012-04-16 22:02:30.000000000 +0000
++++ src/tlssh-tlssh-0.07/src/tlsshd-ssl.cc	2026-12-27 15:40:33.935331000 +0000
+@@ -461,6 +461,7 @@ do_forkpty(pid_t *pid, int *fdm)
+         if (short2_ttyname.substr(0,3) == "tty") {
+                 short2_ttyname = short2_ttyname.substr(3);
+         }
++        return 0;
+ }
+ 
+ /**
+@@ -500,7 +501,9 @@ do_forkpty2(pid_t *pid, int *fdm)
+         case -1:
+                 THROW(Err::ErrSys, "fork()");
+         case 0:
++#ifdef TIOCNOTTY
+                 (void)ioctl(0, TIOCNOTTY, NULL);
++#endif
+                 xdup2(fds0.get(), 0);
+                 xdup2(fds0.get(), 1);
+                 xdup2(fds0.get(), 2);
+@@ -588,7 +591,7 @@ void
+ new_ssl_connection(SSLSocket &sock)
+ {
+         logger->debug("tlsshd-ssl::new_ssl_connection()");
+-	std::auto_ptr<X509Wrap> cert = sock.get_cert();
++	std::unique_ptr<X509Wrap> cert = sock.get_cert();
+ 	if (!cert.get()) {
+ 		sock.full_write("You are the no-cert client. Goodbye.");
+                 THROW(Err::ErrBase, "client provided no cert");
+--- origsrc/tlssh-tlssh-0.07/src/tlsshd.cc	2012-04-16 22:02:30.000000000 +0000
++++ src/tlssh-tlssh-0.07/src/tlsshd.cc	2026-12-27 15:40:33.936437000 +0000
+@@ -382,12 +382,14 @@ main(int argc, char **argv)
+                 exit(1);
+         }
+ 
++#ifdef MCL_CURRENT
+         if (mlockall(MCL_CURRENT | MCL_FUTURE)) {
+                 fprintf(stderr,
+                         "mlockall(MCL_CURRENT | MCL_FUTURE) failed: %s\n",
+                         strerror(errno));
+                 exit(1);
+         }
++#endif
+ 
+         logger = new SysLogger("tlsshd", LOG_AUTHPRIV);
+         logger->set_logmask(logger->get_logmask() & ~LOG_MASK(LOG_DEBUG));

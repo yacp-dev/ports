@@ -3,13 +3,13 @@ SRC_URI="https://github.com/RGF-team/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Text"
 SUMMARY="Regularized Greedy Forest"
-DESCRIPTION="Regularized Greedy Forest (RGF) is a tree ensemble machine learning method
-described in this paper. RGF can deliver better results than gradient boosted
-decision trees (GBDT) on a number of datasets and it has been used to win a
-few Kaggle competitions. Unlike the traditional boosted decision tree
-approach, RGF works directly with the underlying forest structure. RGF
-integrates two ideas: one is to include tree-structured regularization into
-the learning formulation; and the other is to employ the fully-corrective
+DESCRIPTION="Regularized Greedy Forest (RGF) is a tree ensemble machine
+learning method described in this paper. RGF can deliver better results than
+gradient boosted decision trees (GBDT) on a number of datasets and it has been
+used to win a few Kaggle competitions. Unlike the traditional boosted decision
+tree approach, RGF works directly with the underlying forest structure. RGF
+integrates two ideas: one is to include tree-structured regularization into the
+learning formulation; and the other is to employ the fully-corrective
 regularized greedy algorithm."
 
 LICENSE="MIT"
@@ -17,6 +17,8 @@ LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="RGF/COPYING"
 
 inherit cmake
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
 
 src_compile()
 {
@@ -31,6 +33,12 @@ src_compile()
 			cygninja
 		popd
 	done
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./FastRGF/src/exe/forest_train.exe --version
 }
 
 src_install()

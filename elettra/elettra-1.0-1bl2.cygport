@@ -1,0 +1,48 @@
+HOMEPAGE="https://www.winstonsmith.info/julia/${PN}/"
+SRC_URI="https://www.winstonsmith.info/julia/${PN}/${PN}-src-${PV}.tar.gz"
+SRC_DIR="${PN}"
+
+CATEGORY="Security"
+SUMMARY="Plausible deniable file cryptography"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="WTFPL"
+LICENSE_SPDX="SPDX-License-Identifier: WTFPL"
+LICENSE_URI="https://spdx.org/licenses/WTFPL.txt"
+
+BUILD_REQUIRES="
+	libmcrypt-devel
+	libmhash-devel
+	zlib-devel
+"
+
+inherit cmake
+
+src_compile()
+{
+	CYGCMAKE_SOURCE=${S}/src
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	cygcmake
+	cygninja
+}
+
+src_test()
+{
+	cd ${B}
+	local tdir=$(mktemp -d)
+	echo "hello elettra" > "${tdir}/plain1.txt"
+	echo "second file" > "${tdir}/plain2.txt"
+	./${PN}.exe checkpass weirdness xYZ1shower
+	./${PN}.exe encrypt "${tdir}/archive.el" 15% "${tdir}/plain1.txt::weirdness" "${tdir}/plain2.txt::xYZ1shower"
+	mkdir -p "${tdir}/out"
+	./${PN}.exe decrypt "${tdir}/archive.el" weirdness "${tdir}/out/"
+	cmp "${tdir}/plain1.txt" "${tdir}/out/plain1.txt"
+	rm -rf "${tdir}"
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

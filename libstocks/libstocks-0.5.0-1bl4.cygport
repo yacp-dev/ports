@@ -3,9 +3,9 @@ SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="The stocks quotes library"
-DESCRIPTION="Libstocks is a C library which can be included in any software to fetch stocks
-quotes.It is currently able to get quotes from a lot of stock markets (US,
-European, Canada ...)."
+DESCRIPTION="Libstocks is a C library which can be included in any software to
+fetch stocks quotes. It is currently able to get quotes from a lot of stock
+markets (US, European, Canada ...)."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
@@ -38,3 +38,9 @@ libstocks_devel_CONTENTS="
 libstocks_SUMMARY="${SUMMARY} (utilities)"
 libstocks0_SUMMARY="${SUMMARY} (runtime)"
 libstocks_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}/lib/.libs:${PATH}" verbose ./client/libstocks_client.exe
+}

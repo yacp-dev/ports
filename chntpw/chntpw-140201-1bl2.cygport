@@ -1,0 +1,53 @@
+HOMEPAGE="https://pogostick.net/~pnh/ntpasswd/"
+SRC_URI="
+	https://pogostick.net/~pnh/ntpasswd/${PN}-source-${PV}.zip
+	https://src.fedoraproject.org/rpms/${PN}/raw/f508414863906865fc91a934f9ad898fa9306ec6/f/${PN}-README.Dist
+	https://src.fedoraproject.org/rpms/${PN}/raw/247e1f803826be57febeb3d30518a7f9aeac475c/f/${PN}.8
+	https://src.fedoraproject.org/rpms/${PN}/raw/247e1f803826be57febeb3d30518a7f9aeac475c/f/reged.8
+	https://src.fedoraproject.org/rpms/${PN}/raw/247e1f803826be57febeb3d30518a7f9aeac475c/f/sampasswd.8
+	https://src.fedoraproject.org/rpms/${PN}/raw/247e1f803826be57febeb3d30518a7f9aeac475c/f/samusrgrp.8
+"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/247e1f803826be57febeb3d30518a7f9aeac475c/f/${PN}-140201-get_abs_path.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/13bf89e14642a0da681384de5b6360178c3f8d57/f/${PN}-110511-robustness.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/9cb37592c00dcc15a7f35e0c1be3085de48f12bc/f/${PN}-080526-correct-test-for-failing-open-syscall.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/fd64259e8ca1784adea3104941cb14125154a971/f/${PN}-110511-detect-failure-to-write-key.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/fd64259e8ca1784adea3104941cb14125154a971/f/${PN}-110511-reged-no-deref-null.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/7fea2dfcbd24adc56c91fb0fd6bfa8f75c5f2ebe/f/${PN}-140201-fix-bogus-errno-use.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/3407927d5b9669acf6d98e6541f0f9f8b9b3339c/f/${PN}-140201-hexdump-pointer-type.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/72e46251ccb5cc11fc27c25d5dd534c5c025c3d4/app-crypt/${PN}/files/${P}-missing-stdint.patch
+	https://sources.debian.org/data/main/c/chntpw/140201-1.3/debian/patches/13_write_to_hive
+"
+
+CATEGORY="Security"
+SUMMARY="Offline Windows NT Password & Registry Editor"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later AND LGPL-2.1-only"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND LGPL-2.1-only"
+LICENSE_URI="COPYING.txt"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake CFLAGS="${CPPFLAGS} ${CFLAGS} ${LDFLAGS}" chntpw cpnt reged samusrgrp sampasswd
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe -h
+}
+
+src_install()
+{
+	cd ${B}
+	dobin *.exe
+	doman *.8
+}
+
+DOCS="
+	*.txt
+	*.Dist
+"

@@ -1,0 +1,32 @@
+HOMEPAGE="https://github.com/fkzys/${PN}"
+SRC_URI="https://github.com/fkzys/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Validates shell library files before sourcing"
+DESCRIPTION="Validates shell library files before sourcing. Compiled binary
+that breaks the bootstrap problem of verifying a shell library from shell by
+checking symlink resolution, path prefixes, ownership, permissions, and
+directory chain integrity."
+
+LICENSE="AGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: AGPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	bash tests/test.sh
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

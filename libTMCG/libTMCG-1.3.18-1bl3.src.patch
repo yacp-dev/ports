@@ -1,5 +1,5 @@
---- origsrc/libTMCG-1.3.18/Makefile.am	2017-10-31 20:15:28.000000000 +0900
-+++ src/libTMCG-1.3.18/Makefile.am	2025-08-18 17:58:21.032118400 +0900
+--- origsrc/libTMCG-1.3.18/Makefile.am	2017-10-31 11:15:28.000000000 +0000
++++ src/libTMCG-1.3.18/Makefile.am	2026-12-27 14:47:39.545580800 +0000
 @@ -23,3 +23,6 @@ DIST_SUBDIRS = src doc tests
  EXTRA_DIST = AUTHORS BUGS COPYING FDL INSTALL NEWS README TODO THANKS\
  	ChangeLog Doxyfile PATENTS
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libTMCG-1.3.18/configure.ac	2019-05-31 21:03:03.000000000 +0900
-+++ src/libTMCG-1.3.18/configure.ac	2025-08-18 17:58:21.059390600 +0900
+--- origsrc/libTMCG-1.3.18/configure.ac	2019-05-31 12:03:03.000000000 +0000
++++ src/libTMCG-1.3.18/configure.ac	2026-12-27 14:47:39.545580800 +0000
 @@ -201,7 +201,7 @@ else
  	LIBGMP_LIBS=""
  	LIBGMP_CFLAGS=""
@@ -26,8 +26,8 @@
  AC_OUTPUT
  
  echo "Now type 'make && make install' to build and install LibTMCG."
---- origsrc/libTMCG-1.3.18/libTMCG.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libTMCG-1.3.18/libTMCG.pc.in	2025-08-18 17:58:20.956590800 +0900
+--- origsrc/libTMCG-1.3.18/libTMCG.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libTMCG-1.3.18/libTMCG.pc.in	2026-12-27 14:47:39.547496100 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -39,8 +39,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lTMCG
 +Cflags: -I${includedir}
---- origsrc/libTMCG-1.3.18/src/Makefile.am	2019-05-31 20:26:56.000000000 +0900
-+++ src/libTMCG-1.3.18/src/Makefile.am	2025-08-18 09:11:54.361800500 +0900
+--- origsrc/libTMCG-1.3.18/src/Makefile.am	2019-05-31 11:26:56.000000000 +0000
++++ src/libTMCG-1.3.18/src/Makefile.am	2026-12-27 14:47:39.547496100 +0000
 @@ -92,7 +92,7 @@ libTMCG_la_CFLAGS = @LIBGCRYPT_CFLAGS@ @
  libTMCG_la_CXXFLAGS = @LIBGCRYPT_CFLAGS@ @GPG_ERROR_CFLAGS@ @LIBGMP_CFLAGS@\
   @BOTAN_CFLAGS@
@@ -50,8 +50,8 @@
  	@LIBTMCG_LT_CURRENT@:@LIBTMCG_LT_REVISION@:@LIBTMCG_LT_AGE@
  
  libTMCG_la_LIBADD = @LIBGCRYPT_LIBS@ @GPG_ERROR_LIBS@ @LIBGMP_LIBS@ @BOTAN_LIBS@
---- origsrc/libTMCG-1.3.18/src/mpz_helper.cc	2019-05-31 20:26:56.000000000 +0900
-+++ src/libTMCG-1.3.18/src/mpz_helper.cc	2025-08-18 14:58:28.449859700 +0900
+--- origsrc/libTMCG-1.3.18/src/mpz_helper.cc	2019-05-31 11:26:56.000000000 +0000
++++ src/libTMCG-1.3.18/src/mpz_helper.cc	2026-12-27 14:47:39.548998600 +0000
 @@ -91,6 +91,7 @@ size_t tmcg_get_gcry_mpi_ui
  	return result;
  }
@@ -68,8 +68,8 @@
  
  // iostream operators for gcry_mpi_t
  std::ostream& operator <<
---- origsrc/libTMCG-1.3.18/src/mpz_helper.hh	2018-06-18 01:18:14.000000000 +0900
-+++ src/libTMCG-1.3.18/src/mpz_helper.hh	2025-08-18 14:58:56.889694000 +0900
+--- origsrc/libTMCG-1.3.18/src/mpz_helper.hh	2018-06-17 16:18:14.000000000 +0000
++++ src/libTMCG-1.3.18/src/mpz_helper.hh	2026-12-27 14:47:39.549522300 +0000
 @@ -43,11 +43,13 @@
  	size_t tmcg_get_gcry_mpi_ui
  		(const gcry_mpi_t in);
@@ -84,8 +84,8 @@
  
  	// iostream operators for gcry_mpi_t
  	std::ostream& operator <<
---- origsrc/libTMCG-1.3.18/tests/Makefile.am	2019-05-31 20:26:56.000000000 +0900
-+++ src/libTMCG-1.3.18/tests/Makefile.am	2025-08-18 16:42:35.159679100 +0900
+--- origsrc/libTMCG-1.3.18/tests/Makefile.am	2019-05-31 11:26:56.000000000 +0000
++++ src/libTMCG-1.3.18/tests/Makefile.am	2026-12-27 14:47:39.551010900 +0000
 @@ -21,7 +21,7 @@ TESTS = t-mpz t-rfc4880 t-aio t-vtmf t-v
   t-poker-rot-noninteractive t-poker-aiou t-seabp t-astc t-vss t-astc2 t-dkg
  

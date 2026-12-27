@@ -1,0 +1,67 @@
+--- origsrc/libcmtspeechdata-2.1.1+git20160721~8efc468/Makefile.am	2009-01-01 05:16:50.000000000 +0000
++++ src/libcmtspeechdata-2.1.1+git20160721~8efc468/Makefile.am	2026-12-27 03:31:04.874081600 +0000
+@@ -70,6 +70,7 @@ libcmtspeechdata_la_CFLAGS = \
+ 			-prefer-pic $(backend_cflags)
+ libcmtspeechdata_la_LIBADD = -lrt
+ libcmtspeechdata_la_LDFLAGS = \
++			-no-undefined \
+ 			-Wl,--version-script,$(srcdir)/libcmtspeechdata.ver \
+ 			-version-info 1:0:1
+ 
+@@ -115,9 +116,11 @@ utils_cmtspeech_ramp_test_LDADD = \
+ 
+ utils_cmtspeech_ofono_test_SOURCES = utils/cmtspeech_ofono_test.c
+ utils_cmtspeech_ofono_test_CFLAGS = \
+-			@DBUS_CFLAGS@
++			@DBUS_CFLAGS@ \
++			@PULSE_CFLAGS@
+ utils_cmtspeech_ofono_test_LDADD = \
+ 			@DBUS_LIBS@ \
++			@PULSE_LIBS@ \
+ 			libcmtspeechdata.la
+ 
+ # pkg-config
+--- origsrc/libcmtspeechdata-2.1.1+git20160721~8efc468/configure.ac	2009-01-01 05:16:50.000000000 +0000
++++ src/libcmtspeechdata-2.1.1+git20160721~8efc468/configure.ac	2026-12-27 03:31:04.870059600 +0000
+@@ -86,6 +86,10 @@ PKG_CHECK_MODULES([DBUS], [dbus-1 >= 1.0
+ AC_SUBST(DBUS_CFLAGS)
+ AC_SUBST(DBUS_LIBS)
+ 
++PKG_CHECK_MODULES([PULSE], [libpulse-simple >= 9.0])
++AC_SUBST(PULSE_CFLAGS)
++AC_SUBST(PULSE_LIBS)
++
+ dnl note: this affects the main library build (the dummy
+ dnl       library is built always under dummy-backend/ )
+ default_backend="nokiamodem"
+--- origsrc/libcmtspeechdata-2.1.1+git20160721~8efc468/dummy-backend/Makefile.am	2009-01-01 05:16:50.000000000 +0000
++++ src/libcmtspeechdata-2.1.1+git20160721~8efc468/dummy-backend/Makefile.am	2026-12-27 03:31:04.872071600 +0000
+@@ -4,9 +4,7 @@
+ 
+ INCLUDES =		-I${top_srcdir} -I$(top_builddir)
+ 
+-lib_LTLIBRARIES = 	libcmtspeechdata.la
+-
+-libdir = ${exec_prefix}/lib/libcmtspeechdata-dummy
++noinst_LTLIBRARIES = 	libcmtspeechdata.la
+ 
+ # libcmtspeechdata main library sources
+ # -------------------------------------
+--- origsrc/libcmtspeechdata-2.1.1+git20160721~8efc468/kernel-headers/linux/cs-protocol.h	2009-01-01 05:16:50.000000000 +0000
++++ src/libcmtspeechdata-2.1.1+git20160721~8efc468/kernel-headers/linux/cs-protocol.h	2026-12-27 03:31:04.872071600 +0000
+@@ -36,8 +36,15 @@
+ #ifndef _CS_PROTOCOL_H
+ #define _CS_PROTOCOL_H
+ 
++#ifdef __CYGWIN__
++#include <stdint.h>
++#include <time.h>
++#include <sys/ioctl.h>
++typedef uint32_t __u32;
++#else
+ #include <linux/types.h>
+ #include <linux/ioctl.h>
++#endif
+ 
+ /* chardev parameters */
+ #define CS_DEV_FILE_NAME		"/dev/cmt_speech"

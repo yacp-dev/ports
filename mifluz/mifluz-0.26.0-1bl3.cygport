@@ -3,18 +3,22 @@ SRC_URI="mirror://gnu/${PN}/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++ library to store a full text inverted index"
-DESCRIPTION="The purpose of mifluz is to provide a C++ library to store a full text
-inverted index. To put it briefly, it allows storage of occurrences of words
-in such a way that they can later be searched. The basic idea of an inverted
-index is to associate each unique word with a list of documents in which they
-appear. This list can then be searched to locate the documents containing a
-specific word."
+DESCRIPTION="The purpose of mifluz is to provide a C++ library to store a full
+text inverted index. To put it briefly, it allows storage of occurrences of
+words in such a way that they can later be searched. The basic idea of an
+inverted index is to associate each unique word with a list of documents in
+which they appear. This list can then be searched to locate the documents
+containing a specific word."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND BSD-3-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libiconv-devel zlib-devel"
+BUILD_REQUIRES="
+	gettext-devel
+	libiconv-devel
+	zlib-devel
+"
 
 export CXXFLAGS="${CXXFLAGS//-Werror=return-type/}"
 
@@ -29,6 +33,11 @@ DIFF_EXCLUDES="
 	stamp-vti
 	version.texi
 "
+
+src_test() {
+	cd ${B}
+	cygmake -j1 -k VERBOSE= check
+}
 
 PKG_NAMES="
 	${PN}

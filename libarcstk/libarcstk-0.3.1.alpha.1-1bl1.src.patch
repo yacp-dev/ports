@@ -1,0 +1,139 @@
+--- origsrc/libarcstk/CMakeLists.txt	2025-12-30 15:12:19.000000000 +0000
++++ src/libarcstk/CMakeLists.txt	2026-12-27 12:05:48.405401800 +0000
+@@ -163,38 +163,40 @@ add_dependencies (libarcstk_link_to_head
+ 
+ ## --- Update version.cpp with info from git {{{1
+ 
+-find_package (Git QUIET REQUIRED )
++if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git" )
++	find_package (Git QUIET REQUIRED )
+ 
+-## Run 'git describe'
+-execute_process (
+-	COMMAND "${GIT_EXECUTABLE}" describe --always HEAD
+-	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+-	RESULT_VARIABLE GIT_EXIT_CODE
+-	OUTPUT_VARIABLE GIT_VERSION_STRING
+-	OUTPUT_STRIP_TRAILING_WHITESPACE
+-)
+-
+-## Did running git work?
+-if (GIT_EXIT_CODE EQUAL 0 )
+-	message (STATUS "git describe --always HEAD: ${GIT_VERSION_STRING}" )
+-else()
+-	message (WARNING "Failed to run git describe --always HEAD" )
+-endif()
++	## Run 'git describe'
++	execute_process (
++		COMMAND "${GIT_EXECUTABLE}" describe --always HEAD
++		WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
++		RESULT_VARIABLE GIT_EXIT_CODE
++		OUTPUT_VARIABLE GIT_VERSION_STRING
++		OUTPUT_STRIP_TRAILING_WHITESPACE
++	)
+ 
+-## Run 'git rev-parse'
+-execute_process (
+-	COMMAND "${GIT_EXECUTABLE}" rev-parse HEAD
+-	WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+-	RESULT_VARIABLE GIT_EXIT_CODE
+-	OUTPUT_VARIABLE GIT_COMMIT_ID
+-	OUTPUT_STRIP_TRAILING_WHITESPACE
+-)
+-
+-## Did running git work?
+-if (GIT_EXIT_CODE EQUAL 0 )
+-	message (STATUS "git rev-parse HEAD: ${GIT_COMMIT_ID}" )
+-else()
+-	message (WARNING "Failed to run git rev-parse HEAD" )
++	## Did running git work?
++	if (GIT_EXIT_CODE EQUAL 0 )
++		message (STATUS "git describe --always HEAD: ${GIT_VERSION_STRING}" )
++	else()
++		message (WARNING "Failed to run git describe --always HEAD" )
++	endif()
++
++	## Run 'git rev-parse'
++	execute_process (
++		COMMAND "${GIT_EXECUTABLE}" rev-parse HEAD
++		WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
++		RESULT_VARIABLE GIT_EXIT_CODE
++		OUTPUT_VARIABLE GIT_COMMIT_ID
++		OUTPUT_STRIP_TRAILING_WHITESPACE
++	)
++
++	## Did running git work?
++	if (GIT_EXIT_CODE EQUAL 0 )
++		message (STATUS "git rev-parse HEAD: ${GIT_COMMIT_ID}" )
++	else()
++		message (WARNING "Failed to run git rev-parse HEAD" )
++	endif()
+ endif()
+ 
+ ## This presupposes having CMAKE_CONFIGURE_DEPENDS set to .git/index
+@@ -267,7 +269,7 @@ set_target_properties (${PROJECT_NAME} P
+ 	CXX_STANDARD_REQUIRED ON
+ 	CXX_EXTENSIONS OFF ## use -std=c++17 instead of std=gnu++17
+ 	PUBLIC_HEADER  "${INTERFACE_HEADERS}"
+-	PREFIX         "" ## No 'lib' prefix in soname, PROJECT_NAME is prefixed
++	OUTPUT_NAME    "arcstk"
+ 	VERSION        "${PROJECT_VERSION_STRING_WITHOUT_SUFFIX}"
+ 	SOVERSION      "${PROJECT_VERSION_STRING_WITHOUT_SUFFIX}" )
+ 
+@@ -384,8 +386,8 @@ endforeach()
+ 
+ option (WITH_NATIVE "Use platform specific optimization on compiling" OFF )
+ 
+-## For 'Release', Set Default ON
+-if (CMAKE_BUILD_TYPE STREQUAL "Release")
++## For 'Release', Set Default ON (except on Cygwin)
++if (CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT CYGWIN)
+ 
+ 	set (WITH_NATIVE ON CACHE BOOL
+ 			"Release: Force platform specific optimization" FORCE )
+@@ -433,6 +435,9 @@ if (WITH_TESTS)
+ 
+ 	## Add Catch2 test framework if it is not already present
+ 	if (NOT TARGET Catch2::Catch2 )
++		find_package (Catch2 3 QUIET )
++	endif()
++	if (NOT TARGET Catch2::Catch2 )
+ 		add_subdirectory (thirdparty/catch2 EXCLUDE_FROM_ALL )
+ 	endif()
+ 
+--- origsrc/libarcstk/install/CMakeLists.txt	2025-12-30 15:12:19.000000000 +0000
++++ src/libarcstk/install/CMakeLists.txt	2026-12-27 12:05:48.405401800 +0000
+@@ -21,7 +21,9 @@ set (PROJECT_EXPORT_SET "${PROJECT_NAME}
+ 
+ install (TARGETS ${PROJECT_NAME}
+ 	EXPORT "${PROJECT_EXPORT_SET}"
++	RUNTIME       DESTINATION "${CMAKE_INSTALL_PREFIX}/bin"
+ 	LIBRARY       DESTINATION "${CMAKE_INSTALL_PREFIX}/lib"
++	ARCHIVE       DESTINATION "${CMAKE_INSTALL_PREFIX}/lib"
+ 	PUBLIC_HEADER DESTINATION
+ 			"${CMAKE_INSTALL_PREFIX}/${PROJECT_INCLUDE_INSTALL_SUBDIR}" )
+ 
+--- origsrc/libarcstk/test/CMakeLists.txt	2025-12-30 15:12:19.000000000 +0000
++++ src/libarcstk/test/CMakeLists.txt	2026-12-27 12:05:48.407422000 +0000
+@@ -90,7 +90,7 @@ foreach (_testcase ${TEST_SETS} )
+ 	target_link_libraries (${_testcase}_test
+ 		PRIVATE
+ 		Catch2::Catch2WithMain
+-		-Wl,--disable-new-dtags  ## set RPATH instead of RUNPATH
++		$<$<NOT:$<OR:$<PLATFORM_ID:CYGWIN>,$<PLATFORM_ID:Windows>>>:-Wl,--disable-new-dtags>  ## set RPATH instead of RUNPATH
+ 		${PROJECT_NAME} ## libarcstk from build-tree, 0003 and 0060 are used
+ 	)
+ 	## Setting the RPATH forces loading the libarcstk.so from the build tree,
+@@ -98,8 +98,10 @@ foreach (_testcase ${TEST_SETS} )
+ 	## RPATH causes the testcase to load the system-wide libfile.
+ 
+ 	## Set same optimization flags as for project sources
+-	target_compile_options (${_testcase}_test
+-		PRIVATE ${PROJECT_CXX_FLAGS_OPTIMIZE} )
++	if (WITH_NATIVE )
++		target_compile_options (${_testcase}_test
++			PRIVATE ${PROJECT_CXX_FLAGS_OPTIMIZE} )
++	endif()
+ 
+ 	## Add test to ctest set
+ 	add_test (

@@ -1,0 +1,507 @@
+--- origsrc/sighttpd-1.2.0/configure.ac	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/configure.ac	2026-12-27 02:58:14.970251100 +0000
+@@ -9,7 +9,7 @@ AC_CONFIG_HEADER([config.h])
+ # Checks for programs.
+ AC_PROG_CC
+ AM_PROG_CC_C_O
+-AC_PROG_RANLIB
++LT_INIT
+ 
+ dnl Check for pkgconfig first
+ AC_CHECK_PROG(HAVE_PKGCONFIG, pkg-config, yes, no)
+--- origsrc/sighttpd-1.2.0/src/cfg-read.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/cfg-read.c	2026-12-27 02:58:14.970563100 +0000
+@@ -14,6 +14,12 @@
+ #include "cfg-read.h"
+ #include "cfg-parse.h"
+ #include "list.h"
++#include "statictext.h"
++#include "fdstream.h"
++#ifdef HAVE_OGGZ
++#include "ogg-stdin.h"
++#endif
++#include "shrecord.h"
+ 
+ static CopaStatus
+ cfg_read_block_start (const char * name, void * user_data)
+--- origsrc/sighttpd-1.2.0/src/dictionary-test.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/dictionary-test.c	2026-12-27 02:58:14.972281000 +0000
+@@ -3,6 +3,7 @@
+ */
+ 
+ #include <stdlib.h>
++#include <string.h>
+ #include <strings.h>
+ 
+ #include "dictionary.h"
+--- origsrc/sighttpd-1.2.0/src/flim.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/flim.c	2026-12-27 02:58:14.972582500 +0000
+@@ -4,6 +4,7 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <unistd.h>
+ 
+ #include "http-reqline.h"
+ #include "http-status.h"
+--- origsrc/sighttpd-1.2.0/src/http-date.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/http-date.c	2026-12-27 02:58:14.972582500 +0000
+@@ -9,7 +9,7 @@
+ #include <string.h>
+ #include <time.h>
+ 
+-#define HTTPDATE_FMT "%3s, %02d %s %4d %02d:%02d:%02d GMT"
++#define HTTPDATE_FMT "%3s, %02d %3s %4d %02d:%02d:%02d GMT"
+ 
+ static char * wdays[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+ static char * months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+@@ -37,7 +37,7 @@ time_t
+ httpdate_parse (char * s, int n)
+ {
+   struct tm d;
+-  char wday[3], month[3];
++  char wday[4], month[4];
+   int i;
+ 
+   if (n < 30) return (time_t)(-1);
+--- origsrc/sighttpd-1.2.0/src/http-response.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/http-response.c	2026-12-27 02:58:14.974304700 +0000
+@@ -9,12 +9,15 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <unistd.h>
++#include <time.h>
+ #include <netinet/in.h>
+ #include <netinet/tcp.h>
+ 
+ #include "sighttpd.h"
+ #include "resource.h"
+ #include "params.h"
++#include "http-date.h"
+ #include "http-reqline.h"
+ #include "http-status.h"
+ #include "list.h"
+--- origsrc/sighttpd-1.2.0/src/http-status.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/http-status.c	2026-12-27 02:58:14.974304700 +0000
+@@ -4,6 +4,8 @@
+ 
+ #include <stdlib.h>
+ #include <stdio.h>
++#include <string.h>
++#include <unistd.h>
+ 
+ #include "http-status.h"
+ 
+--- origsrc/sighttpd-1.2.0/src/jhash.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/jhash.c	2026-12-27 02:58:14.977119900 +0000
+@@ -21,8 +21,9 @@ You can use this free for any purpose.
+ 
+ #include <stdio.h>
+ #include <stddef.h>
++#include <stdint.h>
+ #include <stdlib.h>
+-typedef  unsigned long  int  ub4;   /* unsigned 4-byte quantities */
++typedef  uint32_t            ub4;   /* unsigned 4-byte quantities */
+ typedef  unsigned       char ub1;
+ 
+ #define hashsize(n) ((ub4)1<<(n))
+--- origsrc/sighttpd-1.2.0/src/jhash.h	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/jhash.h	2026-12-27 02:58:14.978099200 +0000
+@@ -16,8 +16,9 @@ You can use this free for any purpose.
+ 
+ #include <stdio.h>
+ #include <stddef.h>
++#include <stdint.h>
+ #include <stdlib.h>
+-typedef  unsigned long  int  ub4;   /* unsigned 4-byte quantities */
++typedef  uint32_t            ub4;   /* unsigned 4-byte quantities */
+ typedef  unsigned       char ub1;
+ 
+ #define hashsize(n) ((ub4)1<<(n))
+--- origsrc/sighttpd-1.2.0/src/kongou.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/kongou.c	2026-12-27 02:58:14.978099200 +0000
+@@ -4,6 +4,7 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <unistd.h>
+ 
+ #include "http-reqline.h"
+ #include "http-status.h"
+--- origsrc/sighttpd-1.2.0/src/log.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/log.c	2026-12-27 02:58:14.978099200 +0000
+@@ -7,8 +7,10 @@
+ #endif
+ 
+ #include <stdio.h>
++#include <time.h>
+ 
+ #include "params.h"
++#include "http-date.h"
+ #include "http-reqline.h"
+ 
+ #define ACCESS_LOG "/var/log/sighttpd/access.log"
+--- origsrc/sighttpd-1.2.0/src/log.h	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/log.h	2026-12-27 02:58:14.980125400 +0000
+@@ -1,4 +1,5 @@
+ #include "params.h"
++#include "http-reqline.h"
+ 
+ int log_open (void);
+ int log_close (void);
+--- origsrc/sighttpd-1.2.0/src/main.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/main.c	2026-12-27 02:58:14.980125400 +0000
+@@ -8,6 +8,7 @@
+ 
+ #include <stdlib.h>
+ #include <string.h>
++#include <unistd.h>
+ #include <getopt.h>
+ #include <sys/socket.h>
+ #include <sys/types.h>
+@@ -19,6 +20,7 @@
+ #include "http-response.h"
+ #include "sighttpd.h"
+ #include "cfg-read.h"
++#include "log.h"
+ 
+ #ifdef HAVE_OGGZ
+ #include "ogg-stdin.h"
+--- origsrc/sighttpd-1.2.0/src/ogg-stdin.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/ogg-stdin.c	2026-12-27 02:58:14.982152500 +0000
+@@ -4,9 +4,14 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <unistd.h>
+ #include <sys/types.h>
+ #include <sys/stat.h>
++#if defined(__LINUX__)
+ #include <sys/sendfile.h>
++#else
++static ssize_t sendfile(int out_fd, int in_fd, off_t *offset, size_t count);
++#endif
+ #include <fcntl.h>
+ #include <pthread.h>
+ #include <oggz/oggz.h>
+@@ -184,15 +189,22 @@ oggstdin_body (int fd, http_request * re
+         ringbuffer_close (&st->rb, rd);
+ }
+ 
++static void *
++free_cb (void * p)
++{
++	free (p);
++	return NULL;
++}
++
+ static void
+ oggstdin_delete (void * data)
+ {
+ 	struct oggstdin * st = (struct oggstdin *)data;
+ 
+-	free (st->path);
+-	free (st->content_type);
++	free ((void *)st->path);
++	free ((void *)st->content_type);
+         free (st->rb.data);
+-        list_free_with (st->header_tracker, &free);
++        list_free_with (st->header_tracker, free_cb);
+ 
+ 	close (st->headers_fd);
+ 
+@@ -258,3 +270,58 @@ oggstdin_resources (Dictionary * config)
+ 	return l;
+ }
+ 
++#if !defined(__LINUX__)
++#define BUF_SIZE (8192)
++#define min(x, y) ((x)<(y) ? (x):(y))
++ssize_t
++sendfile(int out_fd, int in_fd, off_t *offset, size_t count)
++{
++    off_t orig;
++    char buf[BUF_SIZE];
++    size_t toRead, numRead, numSent, totSent;
++
++    if (offset != NULL) {
++
++        /* Save current file offset and set offset to value in '*offset' */
++
++        orig = lseek(in_fd, 0, SEEK_CUR);
++        if (orig == -1)
++            return -1;
++        if (lseek(in_fd, *offset, SEEK_SET) == -1)
++            return -1;
++    }
++
++    totSent = 0;
++
++    while (count > 0) {
++        toRead = min(BUF_SIZE, count);
++
++        numRead = read(in_fd, buf, toRead);
++        if (numRead == -1)
++            return -1;
++        if (numRead == 0)
++            break;                      /* EOF */
++
++        numSent = write(out_fd, buf, numRead);
++        if (numSent == -1)
++            return -1;
++
++        count -= numSent;
++        totSent += numSent;
++    }
++
++    if (offset != NULL) {
++
++        /* Return updated file offset in '*offset', and reset the file offset
++           to the value it had when we were called. */
++
++        *offset = lseek(in_fd, 0, SEEK_CUR);
++        if (*offset == -1)
++            return -1;
++        if (lseek(in_fd, orig, SEEK_SET) == -1)
++            return -1;
++    }
++
++    return totSent;
++}
++#endif
+--- origsrc/sighttpd-1.2.0/src/resource.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/resource.c	2026-12-27 02:58:14.982152500 +0000
+@@ -3,6 +3,8 @@
+ */
+ 
+ 
++#include <stdlib.h>
++
+ #include "resource.h"
+ 
+ struct resource * resource_new (ResourceCheck check, ResourceHead head, ResourceBody body,
+--- origsrc/sighttpd-1.2.0/src/ringbuffer.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/ringbuffer.c	2026-12-27 02:58:14.984178600 +0000
+@@ -25,6 +25,7 @@
+  */
+ 
+ #include <string.h>
++#include <unistd.h>
+ #include <pthread.h>
+ 
+ #include "ringbuffer.h"
+--- origsrc/sighttpd-1.2.0/src/shell.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/shell.c	2026-12-27 02:58:14.984178600 +0000
+@@ -8,6 +8,7 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <unistd.h>
+ 
+ int shell_stream (int fd, char * cmd)
+ {
+--- origsrc/sighttpd-1.2.0/src/shrecord.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/shrecord.c	2026-12-27 02:58:14.986204700 +0000
+@@ -29,7 +29,9 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <strings.h>
++#if !defined(__CYGWIN__)
+ #include <stropts.h>
++#endif
+ #include <stdarg.h>
+ #include <fcntl.h>
+ #include <getopt.h>
+@@ -38,6 +40,7 @@
+ #include <sys/types.h>
+ #include <sys/time.h>
+ #include <sys/stat.h>
++#include <sys/wait.h>
+ #include <signal.h>
+ #include <pthread.h>
+ #include <errno.h>
+@@ -166,7 +169,7 @@ void * shrecord_main (void * data)
+ 		goto clean;
+ 	}
+ 	if (pvt->shrecord_pid == 0) {
+-		execvp(argv[0], argv);
++		execvp(argv[0], (char * const *)argv);
+ 
+ 		perror("execvp() failed");
+ 		exit(1);
+--- origsrc/sighttpd-1.2.0/src/sighttpd.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/sighttpd.c	2026-12-27 02:58:14.986204700 +0000
+@@ -7,6 +7,8 @@
+ #endif
+ 
+ #include <stdio.h>
++#include <ctype.h>
++#include <unistd.h>
+ #include <netdb.h>
+ 
+ #include "cfg-read.h"
+@@ -64,9 +66,15 @@ struct sighttpd * sighttpd_init (struct
+         return sighttpd;
+ }
+ 
++static void * resource_delete_cb (void * resource)
++{
++	resource_delete ((struct resource *)resource);
++	return NULL;
++}
++
+ void sighttpd_close (struct sighttpd * sighttpd)
+ {
+-	list_free_with (sighttpd->resources, resource_delete);
++	list_free_with (sighttpd->resources, resource_delete_cb);
+         free (sighttpd);
+ }
+ 
+--- origsrc/sighttpd-1.2.0/src/statictext.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/statictext.c	2026-12-27 02:58:14.988230900 +0000
+@@ -4,6 +4,7 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <unistd.h>
+ 
+ #include "http-reqline.h"
+ #include "http-status.h"
+--- origsrc/sighttpd-1.2.0/src/status.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/status.c	2026-12-27 02:58:14.988230900 +0000
+@@ -8,6 +8,7 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <unistd.h>
+ 
+ #include "http-reqline.h"
+ #include "http-status.h"
+@@ -51,32 +52,27 @@ status_head (http_request * request, par
+         *response_headers = status_append_headers (*response_headers);
+ }
+ 
+-static int
++static void
+ status_body (int fd, http_request * request, params_t * request_headers, void * data)
+ {
+     char buf[4096];
+-    int n, ntotal=0;
++    int n;
+     struct sighttpd * sighttpd = (struct sighttpd *)data;
+ 
+     n = snprintf (buf, 4096, STATUS_HEAD, VERSION, VERSION);
+-    if (n < 0) return -1;
++    if (n < 0) return;
+     if (n > 4096) n = 4096;
+-    ntotal += n;
+     write (fd, buf, n);
+ 
+     n = snprintf (buf, 4096, "<p>Active resources: %d</p>\n", list_length (sighttpd->resources));
+-    if (n < 0) return -1;
++    if (n < 0) return;
+     if (n > 4096) n = 4096;
+-    ntotal += n;
+     write (fd, buf, n);
+ 
+     n = snprintf (buf, 4096, STATUS_FOOT, VERSION, VERSION);
+-    if (n < 0) return -1;
++    if (n < 0) return;
+     if (n > 4096) n = 4096;
+-    ntotal += n;
+     write (fd, buf, n);
+-
+-    return ntotal;
+ }
+ 
+ struct resource *
+--- origsrc/sighttpd-1.2.0/src/stream.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/stream.c	2026-12-27 02:58:14.990257000 +0000
+@@ -5,6 +5,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <unistd.h>
++#include <pthread.h>
+ #include <sys/select.h>
+ #include <sys/time.h>
+ #include <sys/types.h>
+@@ -16,8 +17,9 @@
+ /* #define DEBUG */
+ 
+ static void *
+-stream_writer (struct stream * stream)
++stream_writer (void * data)
+ {
++        struct stream * stream = (struct stream *)data;
+         size_t available;
+         ssize_t n;
+         fd_set rfds;
+--- origsrc/sighttpd-1.2.0/src/tempfd.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/tempfd.c	2026-12-27 02:58:14.990257000 +0000
+@@ -12,6 +12,10 @@
+ 
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++#include <sys/types.h>
++#include <sys/stat.h>
+ 
+ static int raw_tempfd(char *pattern)
+ {
+--- origsrc/sighttpd-1.2.0/src/uiomux.c	2010-09-22 09:29:33.000000000 +0000
++++ src/sighttpd-1.2.0/src/uiomux.c	2026-12-27 02:58:14.992277800 +0000
+@@ -8,10 +8,12 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <unistd.h>
+ 
+ #include "http-reqline.h"
+ #include "http-status.h"
+ #include "params.h"
++#include "resource.h"
+ #include "shell.h"
+ 
+ #define UIOMUX_HEADER \
+@@ -55,31 +57,28 @@ uiomux_head (http_request * request, par
+         *response_headers = uiomux_append_headers (*response_headers);
+ }
+ 
+-static int
++static void
+ uiomux_body(int fd, http_request * request, params_t * request_headers, void * data)
+ {
+ 	char buf[4096];
+-	int n, total = 0;
+-	int status;
++	int n;
+ 
+ 	n = snprintf(buf, 4096, UIOMUX_HEADER, VERSION, VERSION);
+ 	if (n < 0)
+-		return -1;
++		return;
+ 	if (n > 4096)
+ 		n = 4096;
+-	total += write(fd, buf, n);
++	write(fd, buf, n);
+ 
+-        total += shell_stream (fd, "uiomux info");
+-        total += shell_stream (fd, "uiomux meminfo");
++        shell_stream (fd, "uiomux info");
++        shell_stream (fd, "uiomux meminfo");
+ 
+ 	n = snprintf(buf, 4096, UIOMUX_FOOTER);
+ 	if (n < 0)
+-		return -1;
++		return;
+ 	if (n > 4096)
+ 		n = 4096;
+-	total += write(fd, buf, n);
+-
+-        return total;
++	write(fd, buf, n);
+ }
+ 
+ struct resource *

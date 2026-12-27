@@ -1,0 +1,61 @@
+HOMEPAGE="https://github.com/DARMA-tasking/${PN}"
+SRC_URI="https://github.com/DARMA-tasking/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Serialization and checkpointing library for C++, with Kokkos support"
+DESCRIPTION="Magistrate is a C++ serialization and checkpointing library from
+the DARMA tasking ecosystem, supporting optional Kokkos and Kokkos Kernels
+integration."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libgtest-devel
+	libkokkos-devel
+	libkokkoskernels-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DKokkos_DIR:PATH=/usr/lib/cmake/Kokkos
+	-DKokkosKernels_DIR:PATH=/usr/lib/cmake/KokkosKernels
+	-DVERSION:STRING=${PV}
+	-Dmagistrate_tests_enabled:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+magistrate_CONTENTS="
+	usr/share
+"
+libmagistrate1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libmagistrate_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+magistrate_SUMMARY="${SUMMARY} (licensing & readmes)"
+libmagistrate1_SUMMARY="${SUMMARY} (runtime)"
+libmagistrate_devel_SUMMARY="${SUMMARY} (development)"
+
+libmagistrate_devel_REQUIRES="libkokkos-devel libkokkoskernels-devel"

@@ -1,0 +1,74 @@
+HOMEPAGE="https://wiki.gnome.org/Projects/LibGSSH"
+SRC_URI="https://download.gnome.org/sources/${PN}/${PV}/${P}.tar.xz"
+
+CATEGORY="Libs"
+SUMMARY="Friendly GIO wrapper for libssh"
+DESCRIPTION="LibGSSH wraps libssh (0.6 or newer) with GIO-like friendly
+asynchronous API."
+
+LICENSE="LGPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libglib2.0-devel
+	libgsystem-devel
+	libssh-devel
+"
+
+# Upstream has no tests: compile and run a small smoke test against libgssh-1.
+src_test()
+{
+	cat <<-'EOF' > "${T}/smoke_test.c"
+	#include <stdio.h>
+	#include <string.h>
+	#include "gssh.h"
+	#include "gssh-enum-types.h"
+
+	int main(void)
+	{
+		GSocketConnectable *addr;
+		GSshConnection *conn;
+
+		if (GSSH_TYPE_CONNECTION_STATE == G_TYPE_INVALID)
+			return 1;
+		if (strcmp(gssh_connection_auth_mechanism_to_string(GSSH_CONNECTION_AUTH_MECHANISM_PASSWORD), "password") != 0)
+			return 2;
+
+		addr = g_network_address_new("localhost", 22);
+		conn = gssh_connection_new(addr, "user");
+		if (!conn)
+			return 3;
+		if (gssh_connection_get_state(conn) != GSSH_CONNECTION_STATE_DISCONNECTED)
+			return 4;
+
+		g_object_unref(conn);
+		g_object_unref(addr);
+		puts("smoke test ok");
+		return 0;
+	}
+	EOF
+	${CC:-gcc} ${CFLAGS} $(pkg-config --cflags gio-unix-2.0) -I"${S}/src" -I"${B}" \
+		"${T}/smoke_test.c" -L"${B}/.libs" -lgssh-1 $(pkg-config --libs gio-unix-2.0) \
+		-o "${T}/smoke_test.exe" || error "smoke test compile failed"
+	PATH="${B}/.libs:${PATH}" verbose "${T}/smoke_test.exe" || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}1_1
+	${PN}1-devel
+"
+libgssh_CONTENTS="
+	usr/share/doc
+"
+libgssh1_1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libgssh1_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libgssh_SUMMARY="${SUMMARY} (licensing & readmes)"
+libgssh1_1_SUMMARY="${SUMMARY} (runtime)"
+libgssh1_devel_SUMMARY="${SUMMARY} (development)"

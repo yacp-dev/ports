@@ -3,20 +3,36 @@ SRC_URI="https://github.com/midgardproject/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Base library of the Midgard Content Repository"
-DESCRIPTION="Midgard2 is an Open Source Content Repository. It provides an object-oriented
-and replicated environment for building data-intensive applications for both
-web and the desktop."
+DESCRIPTION="Midgard2 is an Open Source Content Repository. It provides an
+object-oriented and replicated environment for building data-intensive
+applications for both web and the desktop."
 
 LICENSE="LGPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libdbus-glib_1-devel libgda5.0-devel libglib2.0-devel libintl-devel libxml2-devel"
+BUILD_REQUIRES="
+	girepository-Gda5.0
+	girepository-x11
+	gobject-introspection
+	libdbus-glib_1-devel
+	libgda5.0-devel
+	libgirepository1.0-devel
+	libglib2.0-devel
+	libintl-devel
+	libxml2-devel
+"
+
+export CFLAGS="${CFLAGS} -std=gnu89"
 
 CYGCONF_ARGS="
-	--enable-maintainer-mode
 	--with-libgda5
 "
+
+src_test() {
+	cd ${B}
+	PATH="${B}/src/.libs:${PATH}" verbose ./test/midgard2-query.exe --help
+}
 
 PKG_NAMES="
 	${PN}

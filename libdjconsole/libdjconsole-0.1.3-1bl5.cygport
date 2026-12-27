@@ -1,15 +1,21 @@
 HOMEPAGE="https://sourceforge.net/projects/djplay/"
 SRC_URI="mirror://sourceforge/djplay/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libd/libdjconsole/0.1.3-4/debian/patches/04_usb_open_retval.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Driver for the DJ Console"
-DESCRIPTION="Libdjconsole is a driver for the DJ Console, built on top of libusb."
+DESCRIPTION="Libdjconsole is a driver for the DJ Console, built on top of
+libusb."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libusb-devel"
+BUILD_REQUIRES="
+	libusb-devel
+"
 
 export CXXFLAGS="${CXXFLAGS//-Werror=return-type/}"
 
@@ -19,6 +25,25 @@ src_patch_hook()
 	cd ${origsrcdir}/${SRC_DIR}
 	rm -f aclocal.m4 configure
 	find . -name Makefile.in | xargs rm -f
+}
+
+src_test()
+{
+	cd ${B}
+	cat > smoke.cpp <<'EOF'
+#include <assert.h>
+#include <djconsole.h>
+
+int main()
+{
+	DJConsole dc(false);
+	assert(!dc.detected());
+	assert(dc.vendor() == 0);
+	return 0;
+}
+EOF
+	verbose ${CXX} ${CXXFLAGS} -I${S} smoke.cpp -L${B}/.libs -ldjconsole -o smoke.exe
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe
 }
 
 PKG_NAMES="

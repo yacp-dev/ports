@@ -1,13 +1,13 @@
---- origsrc/sdlconsole-2.1/Makefile.am	2003-08-29 03:10:25.000000000 +0900
-+++ src/sdlconsole-2.1/Makefile.am	2024-11-19 23:09:46.151986900 +0900
+--- origsrc/sdlconsole-2.1/Makefile.am	2003-08-28 18:10:25.000000000 +0000
++++ src/sdlconsole-2.1/Makefile.am	2026-12-28 09:20:14.514422300 +0000
 @@ -12,3 +12,5 @@ EXTRA_DIST = \
  #Rule to build tar-gzipped distribution package
  $(PACKAGE)-$(VERSION).tar.gz: distcheck
  
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = SDL_console.pc
---- origsrc/sdlconsole-2.1/SDL_console.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/sdlconsole-2.1/SDL_console.pc.in	2024-11-19 20:52:26.985745600 +0900
+--- origsrc/sdlconsole-2.1/SDL_console.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/sdlconsole-2.1/SDL_console.pc.in	2026-12-28 09:20:14.516430800 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -19,17 +19,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lSDL_console
 +Cflags: -I${includedir}
---- origsrc/sdlconsole-2.1/configure.in	2003-08-30 05:00:25.000000000 +0900
-+++ src/sdlconsole-2.1/configure.in	2024-11-19 20:52:26.985745600 +0900
-@@ -2,7 +2,7 @@
- # Process this file with autoconf to produce a configure script.
- 
- AC_PREREQ(2.57)
--AC_INIT(SDL_console)
-+AC_INIT([SDL_console], [2.1])
- AC_CONFIG_SRCDIR([README])
- AC_CONFIG_HEADER([config.h])
- 
+--- origsrc/sdlconsole-2.1/configure.in	2026-12-28 09:20:14.325260000 +0000
++++ src/sdlconsole-2.1/configure.in	2026-12-28 09:20:14.516430800 +0000
 @@ -46,7 +46,7 @@ AC_CANONICAL_HOST
  AC_CANONICAL_TARGET
  
@@ -53,8 +44,8 @@
  echo "   Libraries will be installed in $prefix/lib"
  echo
 -
---- origsrc/sdlconsole-2.1/src/Makefile.am	2003-08-29 01:57:56.000000000 +0900
-+++ src/sdlconsole-2.1/src/Makefile.am	2024-11-19 20:52:26.985745600 +0900
+--- origsrc/sdlconsole-2.1/src/Makefile.am	2003-08-28 16:57:56.000000000 +0000
++++ src/sdlconsole-2.1/src/Makefile.am	2026-12-28 09:20:14.516430800 +0000
 @@ -1,4 +1,4 @@
 -INCLUDES = -I../include
 +INCLUDES = -I$(top_srcdir)/include

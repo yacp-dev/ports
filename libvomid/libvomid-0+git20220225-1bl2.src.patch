@@ -1,0 +1,36 @@
+--- origsrc/libvomid/CMakeLists.txt	2026-12-28 00:30:49.000000000 +0000
++++ src/libvomid/CMakeLists.txt	2026-12-28 00:30:51.024534800 +0000
+@@ -55,6 +55,10 @@ include_directories (${PROJECT_BINARY_DI
+ add_library (libvomid ${SOURCES} ${HEADERS})
+ set_target_properties (libvomid PROPERTIES OUTPUT_NAME vomid)
+ 
++if (DEFINED SOVERSION)
++	set_target_properties(libvomid PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ if (HAL_ALSA)
+ 	include_directories (${ALSA_INCLUDE_DIR})
+ 	target_link_libraries (libvomid ${ALSA_LIBRARY})
+@@ -70,3 +74,22 @@ target_link_libraries (play libvomid)
+ include (CTest)
+ enable_testing()
+ add_subdirectory (tests)
++
++install(FILES ${HEADERS} DESTINATION include/libvomid)
++install(TARGETS libvomid RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libvomid.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libvomid
++Description: Cross-platform MIDI files manipulation and I/O library featuring microtonal tunings support
++Version: ${VERSION}
++Libs: -L\${libdir} -lvomid
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libvomid.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

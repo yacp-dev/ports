@@ -1,0 +1,57 @@
+HOMEPAGE="https://www.xach.com/${PN}/"
+SRC_URI="https://www.xach.com/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://git.alpinelinux.org/aports/plain/community/${PN}/${PN}-syslog-support.patch
+"
+
+CATEGORY="Text"
+SUMMARY="Any number of httpd logfiles in the Common Log Format and merges them together"
+DESCRIPTION="multisort takes any number of httpd logfiles in the Common Log
+Format and merges them together, ordered by the date string. This is extremely
+useful for servers that use round-robin DNS for a website hosted on multiple
+servers; it allows you to merge the logfiles to do analysis."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/GPL-2.0-or-later.html"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	chmod -R u+w Makefile multisort.c
+}
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_install()
+{
+	cd ${B}
+	dosbin ${PN}.exe
+}
+
+src_test()
+{
+	cd ${B}
+	local tmpdir
+	tmpdir=$(mktemp -d)
+	cat > "${tmpdir}/a.log" <<'EOF'
+127.0.0.1 - - [14/Jan/1999:13:54:39 -0500] "GET /b HTTP/1.0" 200 100
+EOF
+	cat > "${tmpdir}/b.log" <<'EOF'
+127.0.0.1 - - [14/Jan/1999:13:54:37 -0500] "GET /a HTTP/1.0" 200 100
+EOF
+	cat > "${tmpdir}/expected.log" <<'EOF'
+127.0.0.1 - - [14/Jan/1999:13:54:37 -0500] "GET /a HTTP/1.0" 200 100
+127.0.0.1 - - [14/Jan/1999:13:54:39 -0500] "GET /b HTTP/1.0" 200 100
+EOF
+	verbose ./${PN}.exe "${tmpdir}/a.log" "${tmpdir}/b.log"
+	./${PN}.exe "${tmpdir}/a.log" "${tmpdir}/b.log" > "${tmpdir}/actual.log" || { rm -rf "${tmpdir}"; error "multisort failed"; }
+	diff -u "${tmpdir}/expected.log" "${tmpdir}/actual.log" || { rm -rf "${tmpdir}"; error "multisort output mismatch"; }
+	rm -rf "${tmpdir}"
+}

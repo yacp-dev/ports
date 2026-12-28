@@ -1,5 +1,5 @@
---- origsrc/libdlo-0.1.2/Makefile.am	2009-10-09 09:20:55.000000000 +0900
-+++ src/libdlo-0.1.2/Makefile.am	2024-11-05 13:38:14.621285500 +0900
+--- origsrc/libdlo-0.1.2/Makefile.am	2009-10-09 00:20:55.000000000 +0000
++++ src/libdlo-0.1.2/Makefile.am	2026-12-28 02:05:51.266150000 +0000
 @@ -12,7 +12,7 @@ EXTRA_DIST = \
  	Guide-v104.pdf \
  	mkdox.sh
@@ -17,9 +17,17 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libdlo-0.1.2/configure.ac	2009-10-19 11:41:33.000000000 +0900
-+++ src/libdlo-0.1.2/configure.ac	2024-11-05 13:38:14.621285500 +0900
-@@ -39,14 +39,12 @@ AC_TYPE_UINT64_T
+--- origsrc/libdlo-0.1.2/configure.ac	2009-10-19 02:41:33.000000000 +0000
++++ src/libdlo-0.1.2/configure.ac	2026-12-28 02:05:51.268159000 +0000
+@@ -12,6 +12,7 @@ AC_CONFIG_HEADERS([config.h])
+ 
+ # Checks for programs.
+ AC_PROG_CC
++AM_PROG_AR
+ AC_PROG_LIBTOOL
+ 
+ # create LIBTOOLS macros.
+@@ -39,14 +40,12 @@ AC_TYPE_UINT64_T
  AC_TYPE_UINT8_T
  
  # Checks for library functions.
@@ -36,8 +44,8 @@
                   src/Makefile
                   test/Makefile
                  ])
---- origsrc/libdlo-0.1.2/libdlo.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libdlo-0.1.2/libdlo.pc.in	2024-11-05 13:38:14.621285500 +0900
+--- origsrc/libdlo-0.1.2/libdlo.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libdlo-0.1.2/libdlo.pc.in	2026-12-28 02:05:51.268159000 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -49,8 +57,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -ldlo
 +Cflags: -I${includedir}
---- origsrc/libdlo-0.1.2/src/Makefile.am	2009-10-09 09:20:55.000000000 +0900
-+++ src/libdlo-0.1.2/src/Makefile.am	2024-11-05 13:38:14.621285500 +0900
+--- origsrc/libdlo-0.1.2/src/Makefile.am	2009-10-09 00:20:55.000000000 +0000
++++ src/libdlo-0.1.2/src/Makefile.am	2026-12-28 02:05:51.268159000 +0000
 @@ -20,7 +20,7 @@ libdlo_la_SOURCES = \
  	libdlo.c
  
@@ -61,8 +69,8 @@
 +	$(LIBUSB_LIBS) \
  	-version-info $(LIBDLO_LT_CURRENT):$(LIBDLO_LT_REVISION):$(LIBDLO_LT_AGE)
  
---- origsrc/libdlo-0.1.2/src/dlo_usb.c	2009-10-09 09:20:55.000000000 +0900
-+++ src/libdlo-0.1.2/src/dlo_usb.c	2024-11-05 13:38:14.621285500 +0900
+--- origsrc/libdlo-0.1.2/src/dlo_usb.c	2009-10-09 00:20:55.000000000 +0000
++++ src/libdlo-0.1.2/src/dlo_usb.c	2026-12-28 02:05:51.268159000 +0000
 @@ -315,6 +315,7 @@ dlo_retcode_t dlo_usb_open(dlo_device_t
    /* Establish the connection with the device */
    //DPRINTF("usb: open: setting config...\n");
@@ -81,8 +89,8 @@
    UERR(usb_set_configuration(uhand, 1));
  
    //DPRINTF("usb: open: claiming iface...\n");
---- origsrc/libdlo-0.1.2/test/Makefile.am	2009-10-09 09:20:55.000000000 +0900
-+++ src/libdlo-0.1.2/test/Makefile.am	2024-11-05 13:38:14.621285500 +0900
+--- origsrc/libdlo-0.1.2/test/Makefile.am	2009-10-09 00:20:55.000000000 +0000
++++ src/libdlo-0.1.2/test/Makefile.am	2026-12-28 02:05:51.270165400 +0000
 @@ -1,3 +1,3 @@
  bin_PROGRAMS = test1
  test1_SOURCES = test1.c

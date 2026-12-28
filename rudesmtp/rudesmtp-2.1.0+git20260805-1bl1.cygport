@@ -1,5 +1,6 @@
 HOMEPAGE="https://github.com/mflood/${PN}"
 GIT_URI="https://github.com/mflood/${PN}.git"
+GIT_REV="7d4c7a902ccadeb7c0c2241b1e97c82f53132fe4"
 
 CATEGORY="Libs"
 SUMMARY="C++ SMTP Client"
@@ -9,9 +10,30 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="librudesocket-devel"
+BUILD_REQUIRES="
+	librudesocket-devel
+	libssl-devel
+"
 
+inherit cmake
 inherit git
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}:${PATH}" ctest --output-on-failure
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	sed -i 's|^prefix=.*|prefix=/usr|' ${D}/usr/lib/pkgconfig/rudesmtp.pc
+}
 
 DOCS="
 	README.md
@@ -19,19 +41,19 @@ DOCS="
 
 PKG_NAMES="
 	rudesmtp
-	librudesmtp1
+	librudesmtp2
 	librudesmtp-devel
 "
 rudesmtp_CONTENTS="
 	usr/share
 "
-librudesmtp1_CONTENTS="
-	usr/bin/cyg*-1.dll
+librudesmtp2_CONTENTS="
+	usr/bin/cyg*-2.dll
 "
 librudesmtp_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
 rudesmtp_SUMMARY="${SUMMARY} (licensing & readmes)"
-librudesmtp1_SUMMARY="${SUMMARY} (runtime)"
+librudesmtp2_SUMMARY="${SUMMARY} (runtime)"
 librudesmtp_devel_SUMMARY="${SUMMARY} (development)"

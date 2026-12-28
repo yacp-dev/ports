@@ -1,15 +1,22 @@
 HOMEPAGE="https://github.com/an146/${PN}"
 GIT_URI="https://github.com/an146/${PN}.git"
+GIT_REV="87eedaf3af4ef505424fa0e0a521b399702f8008"
 
 CATEGORY="Libs"
-SUMMARY="Cross-platform MIDI files manipulation and I/O library featuring microtonal tunings support"
+SUMMARY="Cross-platform MIDI file manipulation and I/O library with microtonal tunings"
 DESCRIPTION="${SUMMARY}"
+
+# Source files refer to a LICENSE file that is absent from upstream;
+# includes BSD-3-Clause (stdint_wrap.h) and MPL-1.1 OR GPL-2.0-or-later (sha1.c).
+LICENSE="LicenseRef-libvomid AND BSD-3-Clause AND (MPL-1.1 OR GPL-2.0-or-later)"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-libvomid AND BSD-3-Clause AND (MPL-1.1 OR GPL-2.0-or-later)"
 
 inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=0
 	-DVERSION:STRING=0
 "
@@ -33,7 +40,7 @@ libvomid_CONTENTS="
 	usr/share
 "
 libvomid0_CONTENTS="
-	usr/bin
+	usr/bin/cygvomid-0.dll
 "
 libvomid_devel_CONTENTS="
 	usr/include

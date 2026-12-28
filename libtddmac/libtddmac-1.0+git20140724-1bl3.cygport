@@ -1,0 +1,70 @@
+HOMEPAGE="https://github.com/dhobsong/${PN}"
+GIT_URI="https://github.com/dhobsong/${PN}.git"
+GIT_REV="80de844d8acd16d5c30646342c25258a6805f13a"
+
+CATEGORY="Libs"
+SUMMARY="Library to control the Renesas 2DDMAC via UIO"
+DESCRIPTION="This library is for controlling the Renesas 2DDMAC via UIO"
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libuiomux-devel
+"
+
+inherit git
+
+src_test() {
+	cat <<-'EOF' > "${B}/smoke_test.c"
+	#include <assert.h>
+	#include <stddef.h>
+	#include <tddmac/tddmac.h>
+
+	int main(void) {
+		struct tddmac_buffer src = {0};
+		struct tddmac_buffer dst = {0};
+
+		assert(is_yuv_chroma(TDDMAC_CbCr420) == 1);
+		assert(is_yuv_chroma(TDDMAC_Y) == 0);
+		assert(is_rgb_fmt(TDDMAC_RGB565) == 1);
+		assert(is_rgb_fmt(TDDMAC_Y) == 0);
+
+		src.fmt = TDDMAC_Y;
+		dst.fmt = TDDMAC_CbCr420;
+		assert(tddmac_setup(NULL, &src, &dst) == -1);
+
+		src.fmt = TDDMAC_CbCr420;
+		dst.fmt = TDDMAC_RGB565;
+		assert(tddmac_setup(NULL, &src, &dst) == -1);
+
+		TDDMAC *tddmac = tddmac_open();
+		if (tddmac != NULL)
+			tddmac_close(tddmac);
+		return 0;
+	}
+	EOF
+	verbose "${CC:-gcc}" -Wall -Wextra -I"${S}/include" "${B}/smoke_test.c" \
+		-L"${B}/src/libtddmac/.libs" -ltddmac -o "${B}/smoke_test.exe" || error "smoke test compile failed"
+	PATH="${B}/src/libtddmac/.libs:${PATH}" verbose "${B}/smoke_test.exe" || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libtddmac_CONTENTS="
+	usr/share
+"
+libtddmac0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libtddmac_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libtddmac_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtddmac0_SUMMARY="${SUMMARY} (runtime)"
+libtddmac_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,14 +1,14 @@
 HOMEPAGE="https://www.leonerd.org.uk/code/${PN}/"
 SRC_URI="https://www.leonerd.org.uk/code/${PN}/${P}.tar.gz"
 PATCH_URI="
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/dev-libs/${PN}/files/${P}-slibtool.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/8b140405dc0efdab2a482a4993dbff88fa340dad/dev-libs/${PN}/files/${P}-slibtool.patch
 "
 
 CATEGORY="Libs"
 SUMMARY="Abstract library implementation of a VT220/xterm/ECMA-48 terminal emulator"
-DESCRIPTION="An abstract C99 library which implements a VT220 or xterm-like terminal
-emulator. It doesn't use any particular graphics toolkit or output system,
-instead it invokes callback function pointers that its embedding program
+DESCRIPTION="An abstract C99 library which implements a VT220 or xterm-like
+terminal emulator. It doesn't use any particular graphics toolkit or output
+system, instead it invokes callback function pointers that its embedding program
 should provide it to draw on its behalf. It avoids calling malloc() during
 normal running state, allowing it to be used in embedded kernel situations."
 
@@ -24,6 +24,12 @@ src_compile()
 	lndirs
 	cygconf
 	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}/.libs:${PATH}" cygmake test
 }
 
 PKG_NAMES="

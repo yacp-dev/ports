@@ -1,5 +1,5 @@
---- origsrc/noise-c/configure.ac	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/configure.ac	2024-11-22 09:10:56.177839100 +0900
+--- origsrc/noise-c/configure.ac	2026-12-28 10:48:23.000000000 +0000
++++ src/noise-c/configure.ac	2026-12-28 10:48:27.484906200 +0000
 @@ -5,7 +5,7 @@ AC_CONFIG_MACRO_DIR([m4])
  
  AC_PROG_CC
@@ -9,8 +9,8 @@
  AC_PROG_LEX
  AC_PROG_YACC
  AC_PATH_PROG(DOXYGEN, doxygen)
---- origsrc/noise-c/examples/echo/echo-client/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/examples/echo/echo-client/Makefile.am	2024-11-22 11:11:13.462453900 +0900
+--- origsrc/noise-c/examples/echo/echo-client/Makefile.am	2026-12-28 10:48:23.000000000 +0000
++++ src/noise-c/examples/echo/echo-client/Makefile.am	2026-12-28 10:48:27.484906200 +0000
 @@ -8,7 +8,7 @@ echo_client_SOURCES = echo-client.c
  AM_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)/../echo-server
  AM_CFLAGS = @WARNING_FLAGS@
@@ -20,8 +20,8 @@
  
  if USE_LIBSODIUM
  AM_CPPFLAGS += -DUSE_LIBSODIUM=1
---- origsrc/noise-c/examples/echo/echo-keygen/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/examples/echo/echo-keygen/Makefile.am	2024-11-22 11:11:31.296991700 +0900
+--- origsrc/noise-c/examples/echo/echo-keygen/Makefile.am	2026-12-28 10:48:23.000000000 +0000
++++ src/noise-c/examples/echo/echo-keygen/Makefile.am	2026-12-28 10:48:27.486916100 +0000
 @@ -6,7 +6,7 @@ echo_keygen_SOURCES = echo-keygen.c
  AM_CPPFLAGS = -I$(top_srcdir)/include
  AM_CFLAGS = @WARNING_FLAGS@
@@ -31,8 +31,8 @@
  
  if USE_LIBSODIUM
  AM_CPPFLAGS += -DUSE_LIBSODIUM=1
---- origsrc/noise-c/examples/echo/echo-server/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/examples/echo/echo-server/Makefile.am	2024-11-22 11:11:39.127318400 +0900
+--- origsrc/noise-c/examples/echo/echo-server/Makefile.am	2026-12-28 10:48:23.000000000 +0000
++++ src/noise-c/examples/echo/echo-server/Makefile.am	2026-12-28 10:48:27.486916100 +0000
 @@ -8,7 +8,7 @@ echo_server_SOURCES = \
  AM_CPPFLAGS = -I$(top_srcdir)/include
  AM_CFLAGS = @WARNING_FLAGS@
@@ -42,8 +42,8 @@
  
  if USE_LIBSODIUM
  AM_CPPFLAGS += -DUSE_LIBSODIUM=1
---- origsrc/noise-c/src/keys/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/src/keys/Makefile.am	2024-11-22 10:56:26.985563000 +0900
+--- origsrc/noise-c/src/keys/Makefile.am	2026-12-28 10:48:24.000000000 +0000
++++ src/noise-c/src/keys/Makefile.am	2026-12-28 10:48:27.488927300 +0000
 @@ -1,13 +1,18 @@
  
 -lib_LIBRARIES = libnoisekeys.a
@@ -65,8 +65,8 @@
  protos:
  	$(top_builddir)/tools/protoc/noise-protoc \
  		-c $(top_srcdir)/src/keys/certificate.c \
---- origsrc/noise-c/src/protobufs/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/src/protobufs/Makefile.am	2024-11-22 09:12:56.936969700 +0900
+--- origsrc/noise-c/src/protobufs/Makefile.am	2026-12-28 10:48:24.000000000 +0000
++++ src/noise-c/src/protobufs/Makefile.am	2026-12-28 10:48:27.488927300 +0000
 @@ -1,7 +1,9 @@
  
 -lib_LIBRARIES = libnoiseprotobufs.a
@@ -79,8 +79,8 @@
 +libnoiseprotobufs_la_SOURCES = protobufs.c
 +
 +libnoiseprotobufs_la_LDFLAGS = -no-undefined
---- origsrc/noise-c/src/protocol/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/src/protocol/Makefile.am	2024-11-22 10:51:39.092930400 +0900
+--- origsrc/noise-c/src/protocol/Makefile.am	2026-12-28 10:48:24.000000000 +0000
++++ src/noise-c/src/protocol/Makefile.am	2026-12-28 10:48:27.490945700 +0000
 @@ -1,7 +1,7 @@
  
  AUTOMAKE_OPTIONS = subdir-objects
@@ -156,8 +156,8 @@
 +if USE_OPENSSL
 +libnoiseprotocol_la_LIBADD += $(openssl_LIBS)
 +endif
---- origsrc/noise-c/tests/performance/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/tests/performance/Makefile.am	2024-11-22 11:10:42.341396500 +0900
+--- origsrc/noise-c/tests/performance/Makefile.am	2026-12-28 10:48:24.000000000 +0000
++++ src/noise-c/tests/performance/Makefile.am	2026-12-28 10:48:27.491958600 +0000
 @@ -6,7 +6,7 @@ test_performance_SOURCES = test-performa
  AM_CPPFLAGS = -I$(top_srcdir)/include
  AM_CFLAGS = @WARNING_FLAGS@
@@ -167,8 +167,8 @@
  
  if USE_LIBSODIUM
  AM_CPPFLAGS += -DUSE_LIBSODIUM=1
---- origsrc/noise-c/tests/unit/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/tests/unit/Makefile.am	2024-11-22 10:58:49.453145100 +0900
+--- origsrc/noise-c/tests/unit/Makefile.am	2026-12-28 10:48:24.000000000 +0000
++++ src/noise-c/tests/unit/Makefile.am	2026-12-28 10:48:27.492471300 +0000
 @@ -18,9 +18,9 @@ test_noise_SOURCES = \
  AM_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/src
  AM_CFLAGS = @WARNING_FLAGS@
@@ -182,8 +182,8 @@
  
  check-local:
  	./test-noise
---- origsrc/noise-c/tests/vector/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/tests/vector/Makefile.am	2024-11-22 10:59:23.361679300 +0900
+--- origsrc/noise-c/tests/vector/Makefile.am	2026-12-28 10:48:24.000000000 +0000
++++ src/noise-c/tests/vector/Makefile.am	2026-12-28 10:48:27.492471300 +0000
 @@ -6,7 +6,7 @@ test_vector_SOURCES = test-vector.c json
  AM_CPPFLAGS = -I$(top_srcdir)/include
  AM_CFLAGS = @WARNING_FLAGS@
@@ -193,8 +193,8 @@
  
  VECTORS = \
      $(srcdir)/cacophony.txt \
---- origsrc/noise-c/tests/vector-gen/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/tests/vector-gen/Makefile.am	2024-11-22 10:59:59.062874600 +0900
+--- origsrc/noise-c/tests/vector-gen/Makefile.am	2026-12-28 10:48:24.000000000 +0000
++++ src/noise-c/tests/vector-gen/Makefile.am	2026-12-28 10:48:27.494555900 +0000
 @@ -13,7 +13,7 @@ vector_gen_SOURCES = \
  AM_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/src/protocol
  AM_CFLAGS = @WARNING_FLAGS@
@@ -204,8 +204,8 @@
  
  if USE_LIBSODIUM
  AM_CPPFLAGS += -DUSE_LIBSODIUM=1
---- origsrc/noise-c/tools/keytool/Makefile.am	2024-11-22 09:10:38.000000000 +0900
-+++ src/noise-c/tools/keytool/Makefile.am	2024-11-22 10:57:02.396218500 +0900
+--- origsrc/noise-c/tools/keytool/Makefile.am	2026-12-28 10:48:24.000000000 +0000
++++ src/noise-c/tools/keytool/Makefile.am	2026-12-28 10:48:27.496206200 +0000
 @@ -10,9 +10,9 @@ noise_keytool_SOURCES = \
  AM_CPPFLAGS = -I$(top_srcdir)/include
  AM_CFLAGS = @WARNING_FLAGS@

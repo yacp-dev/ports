@@ -1,0 +1,52 @@
+--- origsrc/libshbuf-0.0.3/configure.ac	2003-09-10 23:06:08.000000000 +0000
++++ src/libshbuf-0.0.3/configure.ac	2026-12-28 01:29:24.133983600 +0000
+@@ -54,8 +54,8 @@ AC_EGREP_CPP(yes,
+         [#if defined(__FreeBSD_cc_version) && __FreeBSD_cc_version <= 500001
+           yes
+         #endif
+-        ], AC_MSG_RESULT(yes) CFLAGS="$CFLAGS -D_THREAD_SAFE" PTHREAD_LIBS="-pthread",
+-        AC_MSG_RESULT(no))
++        ], [AC_MSG_RESULT([yes]); CFLAGS="$CFLAGS -D_THREAD_SAFE"; PTHREAD_LIBS="-pthread"],
++        [AC_MSG_RESULT([no])])
+ if test "x$PTHREAD_LIBS" = xerror; then
+         AC_CHECK_LIB(pthread, pthread_attr_init, PTHREAD_LIBS="-lpthread")
+ fi
+--- origsrc/libshbuf-0.0.3/src/Makefile.am	2003-09-09 22:14:58.000000000 +0000
++++ src/libshbuf-0.0.3/src/Makefile.am	2026-12-28 01:29:24.133983600 +0000
+@@ -18,7 +18,7 @@
+ 
+ lib_LTLIBRARIES=libshbuf.la
+ libshbuf_la_SOURCES=shbuf.c shbuf.h internal.h lock.c thread.c thread.h nonblock.h nonblock.c shbuferr.c shbuferr.h
+-libshbuf_la_LDFLAGS=-version-info 1:0:1 @PTHREAD_LIBS@
++libshbuf_la_LDFLAGS=-no-undefined -version-info 1:0:1 @PTHREAD_LIBS@
+ 
+ noinst_PROGRAMS=shbuftest
+ 
+--- origsrc/libshbuf-0.0.3/src/shbuferr.c	2003-09-09 22:14:58.000000000 +0000
++++ src/libshbuf-0.0.3/src/shbuferr.c	2026-12-28 01:29:24.133983600 +0000
+@@ -17,6 +17,10 @@
+  * Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.
+  */
+ 
++#ifdef HAVE_CONFIG_H
++#include <config.h>
++#endif
++
+ #include <errno.h>
+ #include <pthread.h>
+ #include <assert.h>
+@@ -108,8 +112,14 @@ const char *shbuf_strerror(shbuf_error e
+     
+     s = _get_err_ptr();
+     
++#ifdef STRERROR_R_CHAR_P
+     if ((f = strerror_r(en, tmp, sizeof(tmp))) == 0)
+         snprintf((f = tmp), sizeof(tmp), "strerror_r() failed for %i.", en);
++#else
++    if (strerror_r(en, tmp, sizeof(tmp)) != 0)
++        snprintf(tmp, sizeof(tmp), "strerror_r() failed for %i.", en);
++    f = tmp;
++#endif
+     
+     assert(s);
+     if (s->text) free(s->text);

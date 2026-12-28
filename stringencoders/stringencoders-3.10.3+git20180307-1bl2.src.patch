@@ -1,5 +1,5 @@
---- origsrc/stringencoders/configure.ac	2024-11-07 08:27:13.000000000 +0900
-+++ src/stringencoders/configure.ac	2024-11-07 09:06:50.196748200 +0900
+--- origsrc/stringencoders/configure.ac	2026-12-28 04:46:03.000000000 +0000
++++ src/stringencoders/configure.ac	2026-12-28 04:46:04.699809100 +0000
 @@ -1,4 +1,4 @@
 -AC_INIT(stringencoders, [v3.10.3], [nickg -at- client9 -dot- com])
 +AC_INIT(stringencoders, [3.10.3], [nickg -at- client9 -dot- com])
@@ -15,8 +15,8 @@
  # -Wstrict-prototypes
  # -Wmissing-prototypes
  
---- origsrc/stringencoders/src/Makefile.am	2024-11-07 08:27:13.000000000 +0900
-+++ src/stringencoders/src/Makefile.am	2024-11-07 08:36:38.382564400 +0900
+--- origsrc/stringencoders/src/Makefile.am	2026-12-28 04:46:03.000000000 +0000
++++ src/stringencoders/src/Makefile.am	2026-12-28 04:46:04.701563900 +0000
 @@ -23,6 +23,7 @@ libmodpbase64_la_SOURCES = \
  	modp_utf8.h modp_utf8.c \
  	modp_html.h modp_html.c \
@@ -25,8 +25,18 @@
  
  pkgconfigdir = $(libdir)/pkgconfig
  pkgconfig_DATA = stringencoders.pc
-@@ -57,10 +58,10 @@ modp_b16.c: modp_b16.h modp_b16_data.h
- modp_b64.c: modp_b64.h modp_b64_data.h
+@@ -50,63 +51,63 @@ CLEANFILES = *.log \
+ 	modp_xml_test modp_qsiter_test modp_html_test modp_json_test \
+ 	cxx_test
+ 
+-modp_b2.c: modp_b2.h modp_b2_data.h
++modp_b2.lo: modp_b2.h modp_b2_data.h
+ 
+-modp_b16.c: modp_b16.h modp_b16_data.h
++modp_b16.lo: modp_b16.h modp_b16_data.h
+ 
+-modp_b64.c: modp_b64.h modp_b64_data.h
++modp_b64.lo: modp_b64.h modp_b64_data.h
  
  modp_b64r.c: modp_b64.c modp_b64r.h modp_b64r_data.h
 -	perl -p -i -e 's/b64/b64r/g' < modp_b64.c > modp_b64r.c
@@ -36,11 +46,26 @@
 -	perl -p -i -e 's/b64/b64w/g' < modp_b64.c > modp_b64w.c
 +	perl -p -i -e 's/b64/b64w/g' < $(srcdir)/modp_b64.c > modp_b64w.c
  
- modp_b85.c: modp_b85.h modp_b85_data.h
+-modp_b85.c: modp_b85.h modp_b85_data.h
++modp_b85.lo: modp_b85.h modp_b85_data.h
  
-@@ -76,37 +77,37 @@ modp_qsiter.c: modp_qsiter.h
+-modp_burl.c: modp_burl.h modp_burl_data.h
++modp_burl.lo: modp_burl.h modp_burl_data.h
  
- modp_xml.c: modp_xml.h
+-modp_bjavascript.c: modp_bjavascript.h modp_bjavascript_data.h
++modp_bjavascript.lo: modp_bjavascript.h modp_bjavascript_data.h
+ 
+-modp_json.c: modp_json.h modp_json_data.h
++modp_json.lo: modp_json.h modp_json_data.h
+ 
+-modp_ascii.c: modp_ascii.h modp_ascii_data.h
++modp_ascii.lo: modp_ascii.h modp_ascii_data.h
+ 
+-modp_qsiter.c: modp_qsiter.h
++modp_qsiter.lo: modp_qsiter.h
+ 
+-modp_xml.c: modp_xml.h
++modp_xml.lo: modp_xml.h
  
 -modp_b2_data.h: modp_b2_gen
 +modp_b2_data.h: modp_b2_gen$(EXEEXT)
@@ -85,8 +110,8 @@
  	./modp_bjavascript_gen > modp_bjavascript_data.h
  
  modp_json_data.h: modp_json_gen.py
---- origsrc/stringencoders/test/Makefile.am	2024-11-07 08:27:13.000000000 +0900
-+++ src/stringencoders/test/Makefile.am	2024-11-07 08:42:57.061434500 +0900
+--- origsrc/stringencoders/test/Makefile.am	2026-12-28 04:46:03.000000000 +0000
++++ src/stringencoders/test/Makefile.am	2026-12-28 04:46:04.701563900 +0000
 @@ -1,6 +1,6 @@
  
  STRINGENCODERS_INCLUDE = -I$(top_srcdir)/src

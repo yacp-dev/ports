@@ -1,0 +1,66 @@
+HOMEPAGE="https://github.com/sbonerlab/${PN}"
+GIT_URI="https://github.com/sbonerlab/${PN}.git"
+GIT_REV="0daa460922eae7dcdfc5de854fbe9ccd647779a7"
+
+CATEGORY="Libs"
+SUMMARY="C library of generic data structures and bioinformatics algorithms"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgsl-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit git
+
+src_test() {
+	cd "${B}"
+	cat <<'EOF' > smoke_test.c
+#include <assert.h>
+#include <stddef.h>
+#include "bios/array.h"
+#include "bios/numUtil.h"
+
+int main(void) {
+	Array arr = arrayCreate(4, int);
+	arrayPush(arr, 10, int);
+	arrayPush(arr, 20, int);
+	assert(arrayMax(arr) == 2);
+	assert(arru(arr, 0, int) == 10);
+	assert(arru(arr, 1, int) == 20);
+	arrayDestroy(arr);
+	assert(arr == NULL);
+
+	assert(rangeIntersection(1, 5, 3, 8) == 2);
+	assert(positiveRangeIntersection(1, 3, 5, 8) == 0);
+	assert(digitsBaseTwo(8) == 4);
+	return 0;
+}
+EOF
+	verbose ${CC} ${CFLAGS} -I"${S}" smoke_test.c "${B}/.libs/libbios.dll.a" -o smoke_test.exe || return 1
+	PATH="${B}/.libs:${PATH}" verbose ./smoke_test.exe
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libbios_CONTENTS="
+	usr/share
+"
+libbios0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libbios_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libbios_SUMMARY="${SUMMARY} (licensing & readmes)"
+libbios0_SUMMARY="${SUMMARY} (runtime)"
+libbios_devel_SUMMARY="${SUMMARY} (development)"

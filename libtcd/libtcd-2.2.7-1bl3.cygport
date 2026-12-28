@@ -1,0 +1,87 @@
+HOMEPAGE="https://flaterco.com/xtide/"
+SRC_URI="https://flaterco.com/files/xtide/${P}-r3.tar.xz"
+
+CATEGORY="Libs"
+SUMMARY="Tide Constituent Database Library"
+DESCRIPTION="libtcd provides a software API for reading and writing Tide
+Constituent Database (TCD) files."
+
+LICENSE="LicenseRef-PublicDomain"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-PublicDomain"
+LICENSE_URI="COPYING"
+
+# Upstream has no tests: compile and run a small smoke test against libtcd.
+src_test() {
+	cat > "${T}/smoke_test.c" <<-'EOF'
+	#include <stdio.h>
+	#include <stdlib.h>
+	#include <string.h>
+	#include "tcd.h"
+
+	int main(int argc, char **argv)
+	{
+		const NV_CHAR *constituents[2] = {"M2", "S2"};
+		NV_FLOAT64 speed[2] = {28.9841042, 30.0};
+		NV_FLOAT32 eq0[1] = {100.0f};
+		NV_FLOAT32 eq1[1] = {200.0f};
+		NV_FLOAT32 nf0[1] = {1.0f};
+		NV_FLOAT32 nf1[1] = {1.1f};
+		const NV_FLOAT32 *eq_ptrs[2] = {eq0, eq1};
+		const NV_FLOAT32 *nf_ptrs[2] = {nf0, nf1};
+		DB_HEADER_PUBLIC hdr;
+
+		if (argc < 2)
+			return 1;
+		if (get_time("+01:30") != 130)
+			return 2;
+		if (strcmp(ret_time(130), "+01:30") != 0)
+			return 3;
+		if (strcmp(ret_date(20261228), "2026-12-28") != 0)
+			return 4;
+		if (!create_tide_db(argv[1], 2, constituents, speed,
+				    2026, 1, eq_ptrs, nf_ptrs))
+			return 5;
+		hdr = get_tide_db_header();
+		if (hdr.constituents != 2 || hdr.start_year != 2026) {
+			close_tide_db();
+			return 6;
+		}
+		close_tide_db();
+		if (!open_tide_db(argv[1]))
+			return 7;
+		if (strcmp(get_constituent(0), "M2") != 0 ||
+		    strcmp(get_constituent(1), "S2") != 0) {
+			close_tide_db();
+			return 8;
+		}
+		close_tide_db();
+		puts("smoke test ok");
+		return 0;
+	}
+	EOF
+	${CC:-gcc} ${CFLAGS} -I"${B}" "${T}/smoke_test.c" \
+		-L"${B}/.libs" -ltcd -o "${T}/smoke_test.exe" ||
+		error "smoke test compile failed"
+	PATH="${B}/.libs:${PATH}" \
+		verbose "${T}/smoke_test.exe" "${T}/test.tcd" ||
+		error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+"
+libtcd_CONTENTS="
+	usr/share
+"
+libtcd1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libtcd_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libtcd_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtcd1_SUMMARY="${SUMMARY} (runtime)"
+libtcd_devel_SUMMARY="${SUMMARY} (development)"

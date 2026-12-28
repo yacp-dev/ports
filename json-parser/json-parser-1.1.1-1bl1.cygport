@@ -1,17 +1,23 @@
 HOMEPAGE="https://github.com/${PN}/${PN}"
 SRC_URI="
 	https://github.com/${PN}/${PN}/archive/refs/tags/v${PV}.tar.gz
-	https://raw.githubusercontent.com/${PN}/${PN}/ef2e7454cae8dab485ec4cbce85134a7b7bd7ecd/${PN}.pc.in
+	CMakeLists.txt
 "
 
 CATEGORY="Libs"
 SUMMARY="Very low footprint DOM-style JSON parser"
-DESCRIPTION="Very low footprint DOM-style JSON parser written in portable C89 (sometimes
-referred to as ANSI C)."
+DESCRIPTION="Very low footprint DOM-style JSON parser written in portable C89
+(sometimes referred to as ANSI C)."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="LICENSE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
 
 PKG_NAMES="
 	json-parser

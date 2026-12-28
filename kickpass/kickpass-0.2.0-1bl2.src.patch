@@ -1,0 +1,39 @@
+--- origsrc/kickpass-0.2.0/CMakeLists.txt	2026-12-28 05:03:43.014120700 +0000
++++ src/kickpass-0.2.0/CMakeLists.txt	2026-12-28 05:03:43.249423100 +0000
+@@ -131,6 +131,7 @@ set_target_properties(libkickpass PROPER
+ 	VERSION ${KickPass_VERSION_MAJOR}.${KickPass_VERSION_MINOR}.${KickPass_VERSION_PATCH}
+ 	SOVERSION ${KickPass_VERSION_MAJOR})
+ set_target_properties(libkickpass PROPERTIES OUTPUT_NAME kickpass)
++target_link_libraries(libkickpass ${LIBS})
+ 
+ target_link_libraries(kickpass libkickpass)
+ 
+@@ -150,7 +151,7 @@ set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS
+ 
+ # Configure install
+ 
+-install(TARGETS kickpass libkickpass RUNTIME DESTINATION bin LIBRARY DESTINATION lib)
++install(TARGETS kickpass libkickpass RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+ install(FILES manual/kickpass.1 DESTINATION share/man/man1/)
+ install(FILES extra/completion/zsh/_kickpass DESTINATION share/zsh/site-functions/)
+ 
+@@ -160,3 +161,19 @@ add_subdirectory(test)
+ 
+ # Packaging
+ include(Package)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/kickpass.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: kickpass
++Description: Stupid simple password safe
++Version: ${KickPass_VERSION_MAJOR}.${KickPass_VERSION_MINOR}.${KickPass_VERSION_PATCH}
++Libs: -L\${libdir} -lkickpass
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/kickpass.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

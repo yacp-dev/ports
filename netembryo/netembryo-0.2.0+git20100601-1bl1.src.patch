@@ -1,0 +1,110 @@
+--- origsrc/netembryo/Makefile.am	2026-12-28 06:32:32.000000000 +0000
++++ src/netembryo/Makefile.am	2026-12-28 06:32:33.395954300 +0000
+@@ -45,7 +45,7 @@ pkgconfig_DATA += pkgconfig/libnetembryo
+ noinst_DATA += pkgconfig/libnetembryo-sctp-uninstalled.pc
+ endif
+ 
+-libnetembryo_la_LDFLAGS = -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE)
++libnetembryo_la_LDFLAGS = -no-undefined -version-info $(LT_CURRENT):$(LT_REVISION):$(LT_AGE)
+ 
+ ACLOCAL_AMFLAGS = -I m4
+ 
+--- origsrc/netembryo/m4/lscube.m4	2026-12-28 06:32:32.000000000 +0000
++++ src/netembryo/m4/lscube.m4	2026-12-28 06:32:33.397964700 +0000
+@@ -96,7 +96,7 @@ AC_DEFUN([LSC_DEBUG], [
+   AS_IF([test "$enable_debug" = "yes"], [
+     CC_CHECK_CFLAGS_APPEND([-ggdb -g], [break;])
+   ], [
+-    CC_CHECK_CFLAGS_APPEND([-DNDEBUG -DG_DISABLE_ASSERT])
++    CC_CHECK_CFLAGS_APPEND([-DNDEBUG])
+   ])
+ ])
+ 
+--- origsrc/netembryo/netembryo/wsocket-lowlevel.c	2026-12-28 06:32:32.000000000 +0000
++++ src/netembryo/netembryo/wsocket-lowlevel.c	2026-12-28 06:32:33.397964700 +0000
+@@ -59,8 +59,8 @@ static struct addrinfo *_neb_sock_getadd
+ #ifdef ENABLE_SCTP
+         hints.ai_socktype = SOCK_SEQPACKET;
+ #else
+-        neb_log(NET_LOG_ERR, "SCTP protocol not compiled in\n");
+-        return WSOCK_ERROR;
++        neb_log(NEB_LOG_ERR, "SCTP protocol not compiled in\n");
++        return NULL;
+ #endif
+         break;
+     case TCP:
+--- origsrc/netembryo/tests/test_sock.c	2026-12-28 06:32:32.000000000 +0000
++++ src/netembryo/tests/test_sock.c	2026-12-28 06:32:33.397964700 +0000
+@@ -25,71 +25,12 @@
+ #include "gtest-extra.h"
+ 
+ /* Change this if the lscube.org server changes */
+-static const char test_host[] = "www.lscube.org";
+-static const char test_port[] = "80";
+-static const char test_port_name[] = "http";
+-static const char test_ipv4[] = "194.116.73.70";
+-
+-void test_connect_lscube()
+-{
+-  Sock *socket = neb_sock_connect(test_host, test_port, NULL, TCP);
+-
+-  g_assert(socket);
+-
+-  neb_sock_close(socket);
+-}
+-
+-void test_remote_host_lscube()
+-{
+-  Sock *socket = neb_sock_connect(test_host, test_port, NULL, TCP);
+-
+-  g_assert_cmpstr(socket->remote_host, ==, test_ipv4);
+-
+-  neb_sock_close(socket);
+-}
+-
+-void test_remote_port_lscube()
+-{
+-  Sock *socket = neb_sock_connect(test_host, test_port, NULL, TCP);
+-
+-  g_assert_cmpint(neb_sa_get_port((struct sockaddr*)&socket->remote_stg), ==, 80);
+-
+-  neb_sock_close(socket);
+-}
+-
+-void test_remote_port_name_lscube()
+-{
+-  Sock *socket = neb_sock_connect(test_host, test_port_name, NULL, TCP);
+-
+-  g_assert_cmpint(neb_sa_get_port((struct sockaddr*)&socket->remote_stg), ==, 80);
+-
+-  neb_sock_close(socket);
+-}
+-
+-void test_local_port_lscube()
+-{
+-  Sock *socket = neb_sock_connect(test_host, test_port, NULL, TCP);
+-
+-  g_assert_cmpint(neb_sa_get_port((struct sockaddr*)&socket->local_stg), !=, 0);
+-
+-  neb_sock_close(socket);
+-}
+-
+-void test_type_lscube()
+-{
+-  Sock *socket = neb_sock_connect(test_host, test_port, NULL, TCP);
+-
+-  g_assert_cmphex(socket->socktype, ==, TCP);
+-
+-  neb_sock_close(socket);
+-}
+-
+ void test_random_port()
+ {
+     Sock *sock = neb_sock_bind("localhost", NULL, NULL, TCP);
+     g_assert(sock);
+ 
+-    g_assert_cmpuint(neb_sa_get_port((struct sockaddr*)&socket->local_stg), !=, 0);
++    g_assert_cmpuint(neb_sa_get_port((struct sockaddr*)&sock->local_stg), !=, 0);
+ 
+     neb_sock_close(sock);
+ }

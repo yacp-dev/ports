@@ -1,17 +1,28 @@
 HOMEPAGE="https://github.com/${PN}/${PN}"
 SRC_URI="https://github.com/${PN}/${PN}/archive/refs/tags/v${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/k/kickpass/0.2.0-9/debian/patches/10_fix_spelling_errors.patch
+	https://sources.debian.org/data/main/k/kickpass/0.2.0-9/debian/patches/20_update_cmake_minimum_required.patch
+"
 
 CATEGORY="Security"
 SUMMARY="Stupid simple password safe"
-DESCRIPTION="Kickpass is a stupid simple password safe. It keep each password in a specific
-safe, protected with modern cryptography. Its main user interface is command
-line."
+DESCRIPTION="Kickpass is a stupid simple password safe. It keep each password in
+a specific safe, protected with modern cryptography. Its main user interface is
+command line."
 
 LICENSE="ISC"
 LICENSE_SPDX="SPDX-License-Identifier: ISC"
 LICENSE_URI="${HOMEPAGE}/blob/develop/LICENCE"
 
-BUILD_REQUIRES="libbsd-devel libevent-devel libsodium-devel libX11-devel"
+BUILD_REQUIRES="
+	libbsd-devel
+	libevent-devel
+	libsodium-devel
+	libX11-devel
+	check
+	python3-pexpect
+"
 
 inherit cmake
 

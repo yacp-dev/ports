@@ -1,0 +1,84 @@
+--- origsrc/dieharder-3.31.1.4/Makefile.am	2022-12-21 13:04:02.000000000 +0000
++++ src/dieharder-3.31.1.4/Makefile.am	2026-12-28 05:42:40.113536600 +0000
+@@ -294,3 +294,8 @@ rdhprep:
+ rdh:	$(RDHPKG)
+ 	R CMD INSTALL $(RDHPKG)
+ 
++
++doc_DATA = dieharder.html
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc
+--- origsrc/dieharder-3.31.1.4/configure.ac	2022-12-21 13:04:02.000000000 +0000
++++ src/dieharder-3.31.1.4/configure.ac	2026-12-28 05:42:40.115554000 +0000
+@@ -167,7 +167,7 @@ AC_HEADER_TIME
+ # Files that configure needs to process with this so that they are
+ # all happy and macro-replaced.
+ #==================================================================
+-AC_CONFIG_FILES([
++AC_CONFIG_FILES([dieharder.pc
+  dieharder_version.h 
+  dieharder.spec
+  dieharder.html
+--- origsrc/dieharder-3.31.1.4/dieharder/Makefile.am	2022-12-21 13:04:02.000000000 +0000
++++ src/dieharder-3.31.1.4/dieharder/Makefile.am	2026-12-28 05:42:40.115554000 +0000
+@@ -45,8 +45,7 @@ dieharder_SOURCES = \
+ 	set_globals.c \
+ 	testbits.c \
+ 	time_rng.c \
+-	user_template.c \
+-	globals.c
++	user_template.c
+ 
+ #	rng_empty_random.c \
+ #	run_rgb_bitdist.c
+--- origsrc/dieharder-3.31.1.4/dieharder.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/dieharder-3.31.1.4/dieharder.pc.in	2026-12-28 05:42:40.115554000 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: dieharder
++Description: Random Number Test Suite
++Version: @VERSION@
++Libs: -L${libdir} -ldieharder
++Cflags: -I${includedir}
+--- origsrc/dieharder-3.31.1.4/include/Makefile.am	2022-12-21 13:04:02.000000000 +0000
++++ src/dieharder-3.31.1.4/include/Makefile.am	2026-12-28 05:42:40.117574500 +0000
+@@ -33,7 +33,6 @@ nobase_include_HEADERS = dieharder/copyr
+ 	dieharder/rgb_lagged_sums.h \
+ 	dieharder/rgb_lmn.h \
+ 	dieharder/rgb_minimum_distance.h \
+-	#dieharder/rgb_operm.h \
+ 	dieharder/rgb_persist.h \
+ 	dieharder/rgb_permutations.h \
+ 	dieharder/rgb_timing.h \
+--- origsrc/dieharder-3.31.1.4/libdieharder/Makefile.am	2022-12-21 13:04:02.000000000 +0000
++++ src/dieharder-3.31.1.4/libdieharder/Makefile.am	2026-12-28 05:42:40.117574500 +0000
+@@ -21,8 +21,8 @@ man3_MANS = libdieharder.3
+ # Library definitions
+ lib_LTLIBRARIES = libdieharder.la
+ libdieharder_la_LIBADD = -lgsl -lgslcblas -lm
+-libdieharder_la_LDFLAGS = -version-number @DIEHARDER_LT_VERSION@
+-libdieharder_la_CFLAGS = -std=c99 -Wall -pedantic
++libdieharder_la_LDFLAGS = -no-undefined -version-number @DIEHARDER_LT_VERSION@
++libdieharder_la_CFLAGS = -std=gnu99 -Wall -pedantic
+ 
+ # Sources
+ # The shell script is the easy way to do this, by far.  But it may not
+@@ -98,7 +98,8 @@ libdieharder_la_SOURCES = \
+ 	timing.c \
+ 	Vtest.c \
+ 	version.c \
+-	Xtest.c
++	Xtest.c \
++	globals.c
+ 
+ #	rgb_operm.c
+ #	rgb_lmn.c
+--- origsrc/dieharder-3.31.1.4/libdieharder/globals.c	1970-01-01 00:00:00.000000000 +0000
++++ src/dieharder-3.31.1.4/libdieharder/globals.c	2026-12-28 05:42:40.119595400 +0000
+@@ -0,0 +1 @@
++#include "../dieharder/globals.c"

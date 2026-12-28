@@ -1,5 +1,5 @@
---- origsrc/libdatetime/configure.ac	2024-11-20 08:30:30.000000000 +0900
-+++ src/libdatetime/configure.ac	2024-11-20 08:30:32.072432500 +0900
+--- origsrc/libdatetime/configure.ac	2026-12-28 09:38:31.000000000 +0000
++++ src/libdatetime/configure.ac	2026-12-28 09:38:32.823934000 +0000
 @@ -1,6 +1,6 @@
  AC_INIT([libdatetime], [0.0.0], [<arandes@programmers.at>])
  AC_PREREQ(2.50)
@@ -16,15 +16,15 @@
  #}}}
  # doxygen#{{{
  AC_CHECK_PROG([have_doxygen], [doxygen], [yes], [no])
---- origsrc/libdatetime/src/Makefile.am	2024-11-20 08:30:30.000000000 +0900
-+++ src/libdatetime/src/Makefile.am	2024-11-20 08:30:32.072432500 +0900
+--- origsrc/libdatetime/src/Makefile.am	2026-12-28 09:38:31.000000000 +0000
++++ src/libdatetime/src/Makefile.am	2026-12-28 09:38:32.823934000 +0000
 @@ -6,3 +6,4 @@ libdatetime_la_CPPFLAGS = -I$(top_srcdir
  # libdatetime_la_LIBADD =
  libdatetime_la_SOURCES = Date.cxx DateTime.cxx Month.cxx Time.cxx \
                           Timestamp.cxx Year.cxx
 +libdatetime_la_LDFLAGS = -no-undefined
---- origsrc/libdatetime/tests/Makefile.am	2024-11-20 08:30:30.000000000 +0900
-+++ src/libdatetime/tests/Makefile.am	2024-11-20 08:30:32.072432500 +0900
+--- origsrc/libdatetime/tests/Makefile.am	2026-12-28 09:38:31.000000000 +0000
++++ src/libdatetime/tests/Makefile.am	2026-12-28 09:38:32.825960600 +0000
 @@ -8,9 +8,9 @@ check_PROGRAMS = tests
  TESTS = tests
  tests_CPPFLAGS = -I$(top_srcdir)/include $(CPPUNIT_CFLAGS)
@@ -38,8 +38,8 @@
  tests_SOURCES = main.cxx testRegistry.cxx
  
  else
---- origsrc/libdatetime/tests/Time/Makefile.am	2024-11-20 08:30:30.000000000 +0900
-+++ src/libdatetime/tests/Time/Makefile.am	2024-11-20 08:30:32.072432500 +0900
+--- origsrc/libdatetime/tests/Time/Makefile.am	2026-12-28 09:38:31.000000000 +0000
++++ src/libdatetime/tests/Time/Makefile.am	2026-12-28 09:38:32.825960600 +0000
 @@ -1,6 +1,6 @@
  noinst_LTLIBRARIES = libTime.la
  libTime_la_CPPFLAGS = -I$(top_srcdir)/include $(CPPUNIT_CFLAGS)
@@ -48,8 +48,8 @@
 +libTime_la_LIBADD = $(top_builddir)/src/libdatetime.la
  libTime_la_SOURCES = TestTime.cxx
  noinst_HEADERS = TestTime.hxx
---- origsrc/libdatetime/tests/Year/Makefile.am	2024-11-20 08:30:30.000000000 +0900
-+++ src/libdatetime/tests/Year/Makefile.am	2024-11-20 08:30:32.072432500 +0900
+--- origsrc/libdatetime/tests/Year/Makefile.am	2026-12-28 09:38:31.000000000 +0000
++++ src/libdatetime/tests/Year/Makefile.am	2026-12-28 09:38:32.827979700 +0000
 @@ -1,6 +1,6 @@
  noinst_LTLIBRARIES = libYear.la
  libYear_la_CPPFLAGS = -I$(top_srcdir)/include $(CPPUNIT_CFLAGS)

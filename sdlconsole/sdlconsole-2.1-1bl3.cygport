@@ -1,0 +1,84 @@
+HOMEPAGE="https://wacha.ch/wiki/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+
+CATEGORY="X11"
+SUMMARY="Power of Quake as a library for SDL"
+DESCRIPTION="SDL_Console is a drop down console that can be easily added to any
+SDL application. It is similar to Quake and other games consoles. A console
+gives you the ability to interact with your program in an easy way by executing
+predefined commands. You can also have more than one console at a time."
+
+LICENSE="LGPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libSDL-devel
+	libSDL_image-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook() {
+	cd "${origsrcdir}/${SRC_DIR}"
+	sed -i "s/^AC_INIT(SDL_console)/AC_INIT([SDL_console], [${PV}])/" configure.in
+}
+
+src_test() {
+	cd "${B}"
+	cat > smoke_test.c <<'EOF'
+#undef NDEBUG
+#include <assert.h>
+#include <SDL.h>
+#include "SDL_console.h"
+
+int main(int argc, char **argv) {
+	SDL_Surface *screen;
+	SDL_Rect rect = { 0, 0, 640, 240 };
+	ConsoleInformation *con;
+
+	assert(argc == 2);
+	assert(SDL_Init(SDL_INIT_VIDEO) == 0);
+	screen = SDL_SetVideoMode(640, 480, 32, SDL_SWSURFACE);
+	assert(screen != NULL);
+
+	con = CON_Init(argv[1], screen, 32, rect);
+	assert(con != NULL);
+	assert(CON_isVisible(con) == 0);
+
+	CON_Out(con, "smoke test %d", 1);
+	CON_Show(con);
+	assert(CON_isVisible(con) == 1);
+	CON_DrawConsole(con);
+	CON_Hide(con);
+	assert(CON_isVisible(con) == 0);
+
+	CON_Destroy(con);
+	SDL_Quit();
+	return 0;
+}
+EOF
+	${CC} ${CFLAGS} -I"${S}/include" $(sdl-config --cflags) \
+		smoke_test.c -o smoke_test.exe \
+		-L"${B}/src/.libs" -lSDL_console $(sdl-config --libs)
+	PATH="${B}/src/.libs:${PATH}" SDL_VIDEODRIVER=dummy \
+		verbose ./smoke_test.exe "${S}/example/ConsoleFont.bmp"
+}
+
+PKG_NAMES="
+	${PN}
+	libSDL_console2.1_0
+	libSDL_console-devel
+"
+sdlconsole_CONTENTS="
+	usr/share
+"
+libSDL_console2_1_0_CONTENTS="
+	usr/bin/cyg*-2-1-0.dll
+"
+libSDL_console_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+sdlconsole_SUMMARY="${SUMMARY} (licensing & readmes)"
+libSDL_console2_1_0_SUMMARY="${SUMMARY} (runtime)"
+libSDL_console_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,76 @@
+HOMEPAGE="https://github.com/openca/libpki"
+SRC_URI="https://github.com/openca/libpki/archive/refs/tags/v0.9.2.tar.gz"
+
+CATEGORY="Security"
+SUMMARY="Easy-to-use high-level library for PKI-enabled applications"
+DESCRIPTION="LibPKI is an easy-to-use high-level library for PKI-enabled
+applications. It provides support for X.509 certificates, CRLs, OCSP, SCEP,
+EST, CMC, PRQP, PKCS#11 HSMs, and LDAP/HTTP/file URLs on top of OpenSSL."
+
+LICENSE="LicenseRef-OpenCA"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-OpenCA"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libmariadb-devel
+	libpq-devel
+	libpq5
+	libssl-devel
+	libxml2-devel
+	openldap-devel
+"
+
+export CFLAGS="${CFLAGS} -std=gnu17"
+
+CYGCONF_ARGS="
+	--disable-dns
+	--disable-strict
+	--with-libdir=/usr/lib
+	--with-pg-prefix=/usr
+"
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	lndirs
+	cygconf
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}/src/.libs:${PATH}" cygtest
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+	make_etc_defaults /etc/pki.conf
+}
+
+PKG_NAMES="
+	libpki
+	libpki92
+	libpki-devel
+"
+libpki_CONTENTS="
+	etc
+	usr/bin/*.exe
+	usr/share/doc
+	usr/share/libpki
+"
+libpki92_CONTENTS="
+	usr/bin/cygpki-92.dll
+"
+libpki_devel_CONTENTS="
+	usr/bin/libpki-config
+	usr/include
+	usr/lib
+"
+libpki_SUMMARY="${SUMMARY} (utilities)"
+libpki92_SUMMARY="${SUMMARY} (runtime)"
+libpki_devel_SUMMARY="${SUMMARY} (development)"

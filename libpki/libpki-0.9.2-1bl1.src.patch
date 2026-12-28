@@ -1,0 +1,274 @@
+--- origsrc/libpki-0.9.2/Makefile.am	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/Makefile.am	2026-12-28 09:21:25.642152900 +0000
+@@ -76,8 +76,8 @@ EXTRA_DIST = $(EXTRA_SCRIPTS) $(AUX_DIST
+ MAINTAINERCLEANFILES = Makefile.in aclocal.m4 acinclude.m4 configure \
+ 	$(AUX_DIST)
+ 
+-# pkgconfig_DATA  = contrib/libpki.pc contrib/openldap.pc
+-# pkgconfigdir    = @libdir@/pkgconfig
++pkgconfig_DATA  = contrib/libpki.pc
++pkgconfigdir    = $(libdir)/pkgconfig
+ 
+ # TESTS_ENVIRONMENT = \
+ # 	LD_LIBRARY_PATH="@openssl_prefix@/lib:$$LD_LIBRARY_PATH"
+--- origsrc/libpki-0.9.2/acinclude.m4	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/acinclude.m4	2026-12-28 09:21:25.642152900 +0000
+@@ -371,7 +371,7 @@ if ! [[ "$_prefix" = "" ]] ; then
+ 		AC_DEFINE(LDAP_VENDOR_OPENLDAP)
+ 		ldap_vendor="OPENLDAP"
+ 		library_ldflags=[-L$_prefix/lib]
+-		library_ldadd=[-lldap_r]
++		library_ldadd=[-lldap -llber]
+ 	else
+ 		AC_MSG_ERROR([*** LDAP::No supported vendors found in ($_prefix)***])
+ 	fi
+@@ -466,7 +466,7 @@ int main(void) {
+   		[
+ 		   AC_DEFINE(LDAP_VENDOR_OPENLDAP)
+ 		   ldap_vendor="OPENLDAP"
+-			library_ldadd="-lldap_r"
++			library_ldadd="-lldap -llber"
+ 		])
+    fi
+ fi
+--- origsrc/libpki-0.9.2/configure.ac	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/configure.ac	2026-12-28 09:21:25.644161000 +0000
+@@ -453,8 +453,6 @@ dnl check for stack protection of gcc
+ if [[ "$CC" = "gcc" ]] ; then
+ 	AC_CHECK_C_OPTION(-fstack-check)
+ 	AC_CHECK_C_OPTION(-maccumulate-outgoing-args)
+-	AC_CHECK_C_OPTION(-Werror)
+-	AC_CHECK_C_OPTION(-Wfatal-errors)
+     AC_CHECK_C_OPTION(-Wunused-variable)
+ 	AC_CHECK_C_OPTION(-Wno-switch)
+ 	if [[ "x${extra_checks}" = "xyes" ]] ; then
+--- origsrc/libpki-0.9.2/contrib/libpki.pc.in	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/contrib/libpki.pc.in	2026-12-28 09:21:25.644161000 +0000
+@@ -9,6 +9,6 @@ modules=1
+ Name: libpki
+ Version: @VERSION@
+ Description: libpki library.
+-Requires: libxml openldap openssl
+-Libs: @libpki_libs@ -lpki
+-Cflags: @libpki_cflags@
++Requires: libxml-2.0 openssl
++Libs: -L${libdir} -lpki
++Cflags: -I${includedir}
+--- origsrc/libpki-0.9.2/etc/Makefile.am	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/etc/Makefile.am	2026-12-28 09:21:25.644161000 +0000
+@@ -18,36 +18,36 @@ EXTRA_DIST = $(PROFILES) $(TOKENS) $(HSM
+ 
+ install-data-local:
+ 	@$(NORMAL_INSTALL) ; \
+-        $(mkinstalldirs) $(DESTDIR)$(exec_prefix)/etc/libpki; \
+-        $(mkinstalldirs) $(DESTDIR)$(exec_prefix)/etc/libpki/hsm.d; \
+-        $(mkinstalldirs) $(DESTDIR)$(exec_prefix)/etc/libpki/token.d; \
+-        $(mkinstalldirs) $(DESTDIR)$(exec_prefix)/etc/libpki/store.d; \
+-        $(mkinstalldirs) $(DESTDIR)$(exec_prefix)/etc/libpki/profile.d; \
++        $(mkinstalldirs) $(DESTDIR)$(sysconfdir)/libpki; \
++        $(mkinstalldirs) $(DESTDIR)$(sysconfdir)/libpki/hsm.d; \
++        $(mkinstalldirs) $(DESTDIR)$(sysconfdir)/libpki/token.d; \
++        $(mkinstalldirs) $(DESTDIR)$(sysconfdir)/libpki/store.d; \
++        $(mkinstalldirs) $(DESTDIR)$(sysconfdir)/libpki/profile.d; \
+         for file in $(PROFILES) ; do \
+             if test -f $$file; then \
+-              $(INSTALL_DATA) $$file $(DESTDIR)$(exec_prefix)/etc/libpki/profile.d; \
++              $(INSTALL_DATA) $$file $(DESTDIR)$(sysconfdir)/libpki/profile.d; \
+             fi \
+           done
+ 	@for file in $(TOKENS) ; do \
+             if test -f $$file; then \
+-              $(INSTALL_DATA) $$file $(DESTDIR)$(exec_prefix)/etc/libpki/token.d; \
++              $(INSTALL_DATA) $$file $(DESTDIR)$(sysconfdir)/libpki/token.d; \
+             fi \
+           done
+ 	@for file in $(HSMS) ; do \
+             if test -f $$file; then \
+-              $(INSTALL_DATA) $$file $(DESTDIR)$(exec_prefix)/etc/libpki/hsm.d; \
++              $(INSTALL_DATA) $$file $(DESTDIR)$(sysconfdir)/libpki/hsm.d; \
+             fi \
+           done
+ 	@for file in $(STORES) ; do \
+             if test -f $$file; then \
+-              $(INSTALL_DATA) $$file $(DESTDIR)$(exec_prefix)/etc/libpki/store.d; \
++              $(INSTALL_DATA) $$file $(DESTDIR)$(sysconfdir)/libpki/store.d; \
+             fi \
+           done
+ 	@for file in $(CONFIGS) ; do \
+             if test -f $$file; then \
+-              $(INSTALL_DATA) $$file $(DESTDIR)$(exec_prefix)/etc/libpki; \
++              $(INSTALL_DATA) $$file $(DESTDIR)$(sysconfdir)/libpki; \
+             fi \
+           done
+-	@$(INSTALL_DATA) $(PKI_CONFIG) $(DESTDIR)$(exec_prefix)/etc
++	@$(INSTALL_DATA) $(PKI_CONFIG) $(DESTDIR)$(sysconfdir)
+ 
+ 
+--- origsrc/libpki-0.9.2/src/Makefile.am	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/src/Makefile.am	2026-12-28 09:21:25.646170500 +0000
+@@ -70,6 +70,7 @@ libpki_la_SOURCES = $(SRCS)
+ 
+ libpki_la_LDFLAGS = \
+ 	$(BUILD_LIBPKI_LDFLAGS) \
++	-no-undefined \
+ 	-version-number "$(PACKAGE_VERSION)" \
+ 	-version-info "$(INTERFACE_CURRENT):$(INTERFACE_REVISION):$(INTERFACE_AGE)"
+ 
+--- origsrc/libpki-0.9.2/src/libpki/os.h	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/src/libpki/os.h	2026-12-28 09:21:25.646170500 +0000
+@@ -85,6 +85,11 @@
+ #  define LIBPKI_WIN        1
+ #  define LIBPKI_OS_BITS    LIBPKI_OS32
+ #  define LIBPKI_OS_CLASS   LIBPKI_OS_WIN
++# elif defined(__CYGWIN__)
++// Cygwin
++#  define LIBPKI_UNIX       1
++#  define LIBPKI_OS_VENDOR  LIBPKI_OS_LINUX
++#  define LIBPKI_OS_CLASS   LIBPKI_OS_POSIX
+ # elif defined(__linux) || defined(linux)
+ // Generic Linux
+ #  define LIBPKI_LINUX      1
+@@ -178,7 +183,7 @@ typedef unsigned __int64 pki_uint64_t;
+ 
+ # else
+ #  include <unistd.h>
+-#  if defined(LIBPKI_LINUX) || defined(LIBPKI_MACOS)
++#  if defined(LIBPKI_LINUX) || defined(LIBPKI_MACOS) || defined(__CYGWIN__)
+ #   include <stdint.h>
+ #  endif // LIBPKI_UNIX
+ #  include <sys/types.h>
+--- origsrc/libpki-0.9.2/src/libpki/prqp/prqp_asn1.h	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/src/libpki/prqp/prqp_asn1.h	2026-12-28 09:21:25.646170500 +0000
+@@ -73,7 +73,7 @@ typedef struct CertIdentifier_st {
+ // DECLARE_ASN1_SET_OF(CERT_IDENTIFIER)
+ 
+ DECLARE_ASN1_FUNCTIONS(CERT_IDENTIFIER)
+-CERT_IDENTIFIER *CERT_IDENTIFIER_dup( CERT_IDENTIFIER *cid );
++CERT_IDENTIFIER *CERT_IDENTIFIER_dup( const CERT_IDENTIFIER *cid );
+ 
+ /* ResourceIdentifier ::= SEQUENCE {
+  *      resourceId      OBJECT IDENTIFIER,
+@@ -128,7 +128,7 @@ typedef struct PRQPReq_st {
+ 
+ DECLARE_ASN1_FUNCTIONS(PKI_PRQP_REQ)
+ 
+-PKI_PRQP_REQ * PKI_PRQP_REQ_dup ( PKI_PRQP_REQ *x );
++PKI_PRQP_REQ * PKI_PRQP_REQ_dup ( const PKI_PRQP_REQ *x );
+ 
+ /* PKIStatus ::= INTEGER {
+  * 	ok		{0},
+@@ -207,7 +207,7 @@ typedef struct ResourceResponseToken_st
+ DECLARE_ASN1_FUNCTIONS(RESOURCE_RESPONSE_TOKEN)
+ DECLARE_STACK_OF(RESOURCE_RESPONSE_TOKEN)
+ 
+-RESOURCE_RESPONSE_TOKEN * RESOURCE_RESPONSE_TOKEN_dup ( RESOURCE_RESPONSE_TOKEN * p );
++RESOURCE_RESPONSE_TOKEN * RESOURCE_RESPONSE_TOKEN_dup ( const RESOURCE_RESPONSE_TOKEN * p );
+ 
+ /* TBSRespData ::= {
+  *	version		INTEGER { v(1) },
+@@ -239,7 +239,7 @@ typedef struct PRQPResponse_st {
+ 
+ DECLARE_ASN1_FUNCTIONS(PKI_PRQP_RESP)
+ 
+-PKI_PRQP_RESP * PKI_PRQP_RESP_dup ( PKI_PRQP_RESP *x );
++PKI_PRQP_RESP * PKI_PRQP_RESP_dup ( const PKI_PRQP_RESP *x );
+ 
+ /* Crypto Functionality */
+ /*
+--- origsrc/libpki-0.9.2/src/openssl/pki_ocsp_resp.c	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/src/openssl/pki_ocsp_resp.c	2026-12-28 09:21:25.648180600 +0000
+@@ -703,10 +703,10 @@ const void * PKI_X509_OCSP_RESP_get_data
+ 			}
+ #if OPENSSL_VERSION_NUMBER > 0x1010000fL
+ 			mem->size = (size_t)ASN1_item_i2d((void *)&(tmp_x->tbsResponseData),
+-				&(mem->data), &OCSP_RESPDATA_it );
++				&(mem->data), ASN1_ITEM_rptr(OCSP_RESPDATA) );
+ #else
+ 			mem->size = (size_t)ASN1_item_i2d((void *)tmp_x->tbsResponseData, 
+-				&(mem->data), &OCSP_RESPDATA_it );
++				&(mem->data), ASN1_ITEM_rptr(OCSP_RESPDATA) );
+ #endif
+ 			ret = mem;
+ 			break;
+--- origsrc/libpki-0.9.2/src/pki_config.c	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/src/pki_config.c	2026-12-28 09:21:25.648180600 +0000
+@@ -30,7 +30,11 @@ static char *def_conf_dirs[] = {
+ #endif
+ */
+ 
++#if LIBXML_VERSION >= 21200
++void logXmlMessages( void *userData, const xmlError *error ) {
++#else
+ void logXmlMessages( void *userData, xmlErrorPtr error ) {
++#endif
+ #if LIBXML_VERSION >= LIBXML_MIN_VERSION
+ 	PKI_log_err( "XML I/O Error: %s", error->message);
+ #else
+--- origsrc/libpki-0.9.2/src/pki_x509.c	2022-06-03 15:34:46.000000000 +0000
++++ src/libpki-0.9.2/src/pki_x509.c	2026-12-28 09:21:25.648180600 +0000
+@@ -44,7 +44,7 @@ PKI_TBS_ASN1 * __datatype_get_asn1_ref(P
+ 	switch (type) {
+ 
+ 		case PKI_DATATYPE_X509_CERT : {
+-			it = &X509_CINF_it;
++			it = ASN1_ITEM_rptr(X509_CINF);
+ #if OPENSSL_VERSION_NUMBER > 0x1010000fL
+ 			p = &(((LIBPKI_X509_CERT *)v)->cert_info);
+ #else
+@@ -53,7 +53,7 @@ PKI_TBS_ASN1 * __datatype_get_asn1_ref(P
+ 		} break;
+ 
+ 		case PKI_DATATYPE_X509_CRL : {
+-			it = &X509_CRL_INFO_it;
++			it = ASN1_ITEM_rptr(X509_CRL_INFO);
+ #if OPENSSL_VERSION_NUMBER > 0x1010000fL
+ 			p = &(((PKI_X509_CRL_VALUE *)v)->crl);
+ #else
+@@ -62,7 +62,7 @@ PKI_TBS_ASN1 * __datatype_get_asn1_ref(P
+ 		} break;
+ 
+ 		case PKI_DATATYPE_X509_REQ : {
+-			it = &X509_REQ_INFO_it;
++			it = ASN1_ITEM_rptr(X509_REQ_INFO);
+ #if OPENSSL_VERSION_NUMBER > 0x1010000fL
+ 			p = &(((LIBPKI_X509_REQ *)v)->req_info);
+ #else
+@@ -71,7 +71,7 @@ PKI_TBS_ASN1 * __datatype_get_asn1_ref(P
+ 		} break;
+ 
+ 		case PKI_DATATYPE_X509_OCSP_REQ : {
+-			it = &OCSP_REQINFO_it;
++			it = ASN1_ITEM_rptr(OCSP_REQINFO);
+ #if OPENSSL_VERSION_NUMBER > 0x1010000fL
+ 			p = &(((PKI_X509_OCSP_REQ_VALUE *)v)->tbsRequest);
+ #else
+@@ -80,7 +80,7 @@ PKI_TBS_ASN1 * __datatype_get_asn1_ref(P
+ 		} break;
+ 
+ 		case PKI_DATATYPE_X509_OCSP_RESP : {
+-			it = &OCSP_RESPDATA_it;
++			it = ASN1_ITEM_rptr(OCSP_RESPDATA);
+ #if OPENSSL_VERSION_NUMBER > 0x1010000fL
+ 			p = &(((PKI_OCSP_RESP *)v)->bs->tbsResponseData);
+ #else
+@@ -89,17 +89,17 @@ PKI_TBS_ASN1 * __datatype_get_asn1_ref(P
+ 		} break;
+ 
+ 		case PKI_DATATYPE_X509_PRQP_REQ : {
+-			it = &PKI_PRQP_REQ_it;
++			it = ASN1_ITEM_rptr(PKI_PRQP_REQ);
+ 			p = ((PKI_X509_PRQP_REQ_VALUE *)v)->requestData;
+ 		} break;
+ 
+ 		case PKI_DATATYPE_X509_PRQP_RESP : {
+-			it = &PKI_PRQP_RESP_it;
++			it = ASN1_ITEM_rptr(PKI_PRQP_RESP);
+ 			p = ((PKI_X509_PRQP_RESP_VALUE *)v)->respData;
+ 		} break;
+ 
+ 		case PKI_DATATYPE_X509_CMS : {
+-			it = &CMS_ContentInfo_it;
++			it = ASN1_ITEM_rptr(CMS_ContentInfo);
+ 			p = NULL;
+ 		}
+ 

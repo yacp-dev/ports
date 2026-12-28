@@ -1,0 +1,91 @@
+HOMEPAGE="https://sourceforge.net/projects/libvterm/"
+SRC_URI="
+	mirror://sourceforge/libvterm/libvterm-${PV}.tar.gz
+	CMakeLists.txt
+"
+SRC_DIR="libvterm"
+
+CATEGORY="Libs"
+SUMMARY="Terminal emulator library"
+DESCRIPTION="Based on ROTE, libvterm is a terminal emulator library which
+attempts to mimic both VT100 and rxvt capabilities. Although the natural
+display apparatus is curses, the API is simple enough to grow and adopt other
+mechanisms."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libglib2.0-devel
+	libncurses-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	cat <<-'EOF' > smoke_test.c
+	#include <assert.h>
+	#include <signal.h>
+	#include <stdio.h>
+	#include <sys/wait.h>
+	#include <vterm.h>
+
+	int main(void)
+	{
+		assert(vterm_create(0, 25, 0) == NULL);
+		assert(vterm_create(80, 0, 0) == NULL);
+
+		vterm_t *vt = vterm_create(80, 25, 0);
+		assert(vt != NULL);
+
+		pid_t pid = vterm_get_pid(vt);
+		assert(pid > 0);
+		assert(vterm_get_pty_fd(vt) >= 0);
+		assert(vterm_get_ttyname(vt) != NULL);
+
+		vterm_resize(vt, 100, 40);
+		vterm_erase(vt);
+		vterm_destroy(vt);
+
+		kill(pid, SIGTERM);
+		waitpid(pid, NULL, 0);
+		printf("smoke_test passed\n");
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S} $(pkg-config --cflags glib-2.0 ncurses) \
+		smoke_test.c -o smoke_test.exe -L${B} -lvterm-tragicwarrior \
+		$(pkg-config --libs glib-2.0 ncurses) ${LDFLAGS} || error "cannot link smoke_test.c"
+	PATH=${B}:${PATH} verbose ./smoke_test.exe || error "smoke_test failed"
+}
+
+DOCS="
+	API
+	CHANGELOG
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libvterm_tragicwarrior_CONTENTS="
+	usr/share
+"
+libvterm_tragicwarrior0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libvterm_tragicwarrior_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libvterm_tragicwarrior_SUMMARY="${SUMMARY} (licensing & readmes)"
+libvterm_tragicwarrior0_SUMMARY="${SUMMARY} (runtime)"
+libvterm_tragicwarrior_devel_SUMMARY="${SUMMARY} (development)"

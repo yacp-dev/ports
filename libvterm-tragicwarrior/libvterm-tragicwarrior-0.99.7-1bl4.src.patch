@@ -1,0 +1,11 @@
+--- origsrc/libvterm/vterm_read.c	2009-10-19 18:53:44.000000000 +0000
++++ src/libvterm/vterm_read.c	2026-12-28 13:37:57.161976700 +0000
+@@ -77,7 +77,7 @@ ssize_t vterm_read_pipe(vterm_t *vterm)
+ #ifdef FIONREAD
+ 	retval=ioctl(vterm->pty_fd,FIONREAD,&bytes_peek);
+ #else
+-	retval=ioclt(vterm->pty_fd,TIOCINQ,&bytes_peek);
++	retval=ioctl(vterm->pty_fd,TIOCINQ,&bytes_peek);
+ #endif
+ 
+    if(retval == -1) return 0;

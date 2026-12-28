@@ -1,0 +1,75 @@
+--- origsrc/gdsl-1.8/Makefile.am	2018-01-04 19:00:08.000000000 +0000
++++ src/gdsl-1.8/Makefile.am	2026-12-28 10:26:43.521804000 +0000
+@@ -46,3 +46,6 @@ rpm:	distcheck
+ 	$(SIG_CMD) @PACKAGE@-@VERSION@-0.i586.rpm
+ 
+ .PHONY: doc
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc
+--- origsrc/gdsl-1.8/configure.ac	2018-06-15 09:44:09.000000000 +0000
++++ src/gdsl-1.8/configure.ac	2026-12-28 10:26:43.521804000 +0000
+@@ -172,6 +172,7 @@ gfdl_license=doc/html/COPYING.gfdl
+ 
+ # Output files
+ AC_OUTPUT([                        \
++          gdsl.pc                  \
+           gdsl.spec                \
+           gdsl-config              \
+           src/Makefile             \
+--- origsrc/gdsl-1.8/doc/html/Makefile.am	2018-06-15 10:18:26.000000000 +0000
++++ src/gdsl-1.8/doc/html/Makefile.am	2026-12-28 10:26:43.523025900 +0000
+@@ -26,7 +26,6 @@
+ CLEANFILES	= *~ .*~
+ 
+ doc_DATA	= \
+-gfdl.html \
+ ftv2folderclosed.png \
+ gdsl__macros_8h_source.html \
+ globals_defs.html \
+--- origsrc/gdsl-1.8/gdsl.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/gdsl-1.8/gdsl.pc.in	2026-12-28 10:26:43.523825300 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: gdsl
++Description: Generic Data Structures Library
++Version: @VERSION@
++Libs: -L${libdir} -lgdsl
++Cflags: -I${includedir}
+--- origsrc/gdsl-1.8/src/Makefile.am	2018-01-04 15:33:09.000000000 +0000
++++ src/gdsl-1.8/src/Makefile.am	2026-12-28 10:26:43.524787200 +0000
+@@ -85,4 +85,4 @@ libgdsl_la_SOURCES	= \
+ 			gdsl.c \
+ 			gdsl.h
+ 
+-libgdsl_la_LDFLAGS 	= -version-info ${GDSL_LT_VERSION}
++libgdsl_la_LDFLAGS 	= -no-undefined -version-info ${GDSL_LT_VERSION}
+--- origsrc/gdsl-1.8/src/examples/main_hash.c	2018-04-24 15:37:00.000000000 +0000
++++ src/gdsl-1.8/src/examples/main_hash.c	2026-12-28 10:26:43.524787200 +0000
+@@ -29,8 +29,9 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#if defined(__GLIBC__)
+ #include <mcheck.h>
+-
++#endif
+ 
+ #include "gdsl_types.h"
+ #include "gdsl_hash.h"
+@@ -90,9 +91,9 @@ int main (void)
+ {
+     int         choice;
+     gdsl_hash_t ht;
+-    
++#if defined(__GLIBC__)
+     mtrace ();
+-
++#endif
+     ht = gdsl_hash_alloc ("MY HASH TABLE", my_struct_alloc, my_struct_free, my_struct_key, NULL, SIZE);
+     if (ht == NULL)
+ 	{

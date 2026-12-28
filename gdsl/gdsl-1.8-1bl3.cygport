@@ -1,0 +1,64 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Generic Data Structures Library"
+DESCRIPTION="The Generic Data Structures Library (GDSL) is a collection of
+routines for generic data structures manipulation. It is a portable and
+re-entrant library fully written from scratch in pure ANSI C. It is designed to
+offer for C programmers common data structures with powerful algorithms, and
+hidden implementation. Available structures are lists, queues, stacks, hash
+tables, binary trees, binary search trees, red-black trees, 2D arrays,
+permutations and heaps."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+export CFLAGS="${CFLAGS} -std=gnu17"
+
+PKG_IGNORE="
+	usr/share/man/man3/FALSE.3.gz
+	usr/share/man/man3/TRUE.3.gz
+	usr/share/man/man3/_home_nicolas_projets_gna_gdsl_src_.3.gz
+	usr/share/man/man3/bool.3.gz
+	usr/share/man/man3/mainpage.h.3.gz
+	usr/share/man/man3/ulong.3.gz
+	usr/share/man/man3/ushort.3.gz
+"
+
+src_test() {
+	cd ${B}
+	cygtest
+	cd ${B}/src/examples
+	PATH="${B}/src/.libs:${PATH}"
+	for t in lllist llbstree llbintree array2d sort; do
+		verbose ./${t}.exe || return 1
+	done
+	verbose ./perm.exe 5 || return 1
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+gdsl_CONTENTS="
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}/[ACNRT]*
+"
+libgdsl1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libgdsl_devel_CONTENTS="
+	usr/bin/${PN}-config
+	usr/include
+	usr/lib
+	usr/share/doc/${PN}/html
+	usr/share/doc/${PN}/refman.*
+	usr/share/man/man3/_gdsl_*
+	usr/share/man/man3/gdsl*
+"
+gdsl_SUMMARY="${SUMMARY} (licensing & readmes)"
+libgdsl1_SUMMARY="${SUMMARY} (runtime)"
+libgdsl_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,89 @@
+HOMEPAGE="https://github.com/memononen/${PN}"
+SRC_URI="
+	https://github.com/memononen/${PN}/archive/refs/tags/v${PV}.tar.gz
+	https://raw.githubusercontent.com/gentoo/guru/bbfec5a8d6f8cc7241b579be85053f6d9c1d980e/games-util/${PN}/files/meson.build
+"
+
+CATEGORY="Libs"
+SUMMARY="Game and tools oriented refactored version of GLU tesselator"
+DESCRIPTION="This is refactored version of the original libtess which comes with
+the GLU reference implementation. The code is good quality polygon tesselator
+and triangulator. The original code comes with rather horrible interface and
+its' performance suffers from lots of small memory allocations. The main point
+of the refactoring has been the interface and memory allocation scheme."
+
+LICENSE="SGI-B-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: SGI-B-2.0"
+LICENSE_URI="LICENSE.txt"
+
+inherit meson
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/^version : '0\.12\.0',/version : '${PV}',/" meson.build
+}
+
+src_test()
+{
+	cd ${S}/_build.${CHOST}
+	cat <<-'EOF' > smoke.c
+	#include <assert.h>
+	#include <stdio.h>
+	#include "tesselator.h"
+
+	int main(void)
+	{
+		static const TESSreal outer[] = {
+			0.0f, 0.0f,
+			10.0f, 0.0f,
+			10.0f, 10.0f,
+			0.0f, 10.0f
+		};
+		static const TESSreal hole[] = {
+			2.0f, 2.0f,
+			2.0f, 8.0f,
+			8.0f, 8.0f,
+			8.0f, 2.0f
+		};
+		TESStesselator *tess = tessNewTess(NULL);
+		assert(tess != NULL);
+		tessAddContour(tess, 2, outer, sizeof(TESSreal) * 2, 4);
+		tessAddContour(tess, 2, hole, sizeof(TESSreal) * 2, 4);
+		assert(tessTesselate(tess, TESS_WINDING_ODD, TESS_POLYGONS, 3, 2, NULL) == 1);
+		int nverts = tessGetVertexCount(tess);
+		int nelems = tessGetElementCount(tess);
+		printf("nverts=%d nelems=%d\n", nverts, nelems);
+		assert(nverts == 8);
+		assert(nelems == 8);
+		tessDeleteTess(tess);
+		return 0;
+	}
+	EOF
+	verbose ${CC:-gcc} ${CFLAGS} -I${S}/Include smoke.c -o smoke.exe -L${S}/_build.${CHOST} -ltess2 ${LDFLAGS} || error "cannot link smoke.c"
+	PATH=${S}/_build.${CHOST}:${PATH} verbose ./smoke.exe || error "smoke.exe failed"
+}
+
+DOCS="
+	*.md
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}_1
+	${PN}-devel
+"
+libtess2_CONTENTS="
+	usr/share
+"
+libtess2_1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libtess2_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libtess2_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtess2_1_SUMMARY="${SUMMARY} (runtime)"
+libtess2_devel_SUMMARY="${SUMMARY} (development)"

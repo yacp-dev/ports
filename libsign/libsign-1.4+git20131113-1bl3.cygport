@@ -1,20 +1,27 @@
 HOMEPAGE="https://github.com/bjorn-oivind/${PN}"
 GIT_URI="https://github.com/bjorn-oivind/${PN}.git"
+GIT_REV="ee0c58e34577c600060e8b5822676787bbdf4505"
 
 CATEGORY="Libs"
 SUMMARY="Simple library to perform common PGP operations"
-DESCRIPTION="A simple library to perform a subset of the operations defined by PGP (RFC
-#4880). Its primary use for yours truly is to verify signatures created by GPG
-and, at a later date, to generate them."
+DESCRIPTION="A simple library to perform a subset of the operations defined by
+PGP (RFC #4880). Its primary use for yours truly is to verify signatures
+created by GPG and, at a later date, to generate them."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+# Upstream ships no license file and specifies no license for libsign itself
+# (bundled sha1.{c,h} and libb64 are public domain; rsa.h notes "Lifted in
+# part from Nettle"), so LICENSE cannot be set in SPDX.
 
-BUILD_REQUIRES="libgmp-devel"
+BUILD_REQUIRES="
+	libgmp-devel
+"
 
 inherit git
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
 
 src_test()
 {

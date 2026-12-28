@@ -1,18 +1,23 @@
-HOMEPAGE="https://${PN}.sourceforge.net/index.html.en"
+HOMEPAGE="https://${PN}.sourceforge.net/"
 SRC_URI="https://${PN}.sourceforge.net/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Suffix array library and tools"
-DESCRIPTION="sary is a suffix array library and tools. It provides fast full-text search
-facilities for text files on the order of 10 to 100 MB using a data structure
-called a suffix array. It can also search specific fields in a text file by
-assigning index points to those fields."
+DESCRIPTION="sary is a suffix array library and tools. It provides fast
+full-text search facilities for text files on the order of 10 to 100 MB using a
+data structure called a suffix array. It can also search specific fields in a
+text file by assigning index points to those fields."
 
 LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libglib2.0-devel libintl-devel"
+BUILD_REQUIRES="
+	libglib2.0-devel
+	sufary
+"
+
+export CFLAGS="${CFLAGS} -std=gnu89"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -21,10 +26,6 @@ src_patch_hook()
 	rm -f aclocal.m4 configure ltmain.sh
 	find . -name Makefile.in | xargs rm -f
 }
-
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
 
 src_test()
 {
@@ -47,7 +48,7 @@ src_install()
 
 	# remove developer's guide
 	cd ${D}
-	rm -rf usr/share/${PN}
+	verbose rm -rf usr/share/${PN}
 }
 
 PKG_NAMES="

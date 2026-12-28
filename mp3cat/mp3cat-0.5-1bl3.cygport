@@ -3,8 +3,8 @@ SRC_URI="https://github.com/tomclegg/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Audio"
 SUMMARY="MP3 Concatenater"
-DESCRIPTION="mp3cat copies a byte stream, skipping everything except mp3 frames with valid
-headers."
+DESCRIPTION="mp3cat copies a byte stream, skipping everything except mp3 frames
+with valid headers."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
@@ -20,7 +20,10 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./${PN}.exe -v
+	local out
+	out=$(printf 'junk' | ./${PN}.exe -v - - 2>&1 >/dev/null)
+	printf '%s\n' "${out}"
+	printf '%s\n' "${out}" | grep -q '4 junkbytes'
 }
 
 src_install()

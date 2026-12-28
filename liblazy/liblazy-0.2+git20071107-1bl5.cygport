@@ -1,0 +1,106 @@
+HOMEPAGE="https://wiki.freedesktop.org/Software/${PN}/"
+GIT_URI="https://gitlab.freedesktop.org/archived-projects/${PN}.git"
+GIT_REV="5b5472187012670ff520707f70cf2c24658878be"
+
+CATEGORY="Libs"
+SUMMARY="D-BUS convenience routines"
+DESCRIPTION="Liblazy is a simple and easy to use library that provides
+convenient functions for sending messages over the D-Bus daemon, querying
+information from HAL or asking PolicyKit for a privilege."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libdbus1-devel
+"
+
+inherit git
+
+src_test() {
+	cd "${B}"
+	cat <<-'EOF' > unit_test.c
+	#include "liblazy.h"
+
+	#include <assert.h>
+	#include <dbus/dbus.h>
+	#include <stdio.h>
+	#include <string.h>
+
+	int main(void) {
+		DBusMessage *msg;
+		dbus_int32_t i0 = 42, i1 = -7, out_i = 0;
+		dbus_bool_t b0 = TRUE, out_b = FALSE;
+		const char *s0 = "hello", *out_s = NULL;
+		const char *arr[] = {"alpha", "beta"};
+		const char **arr_ptr = arr;
+		char **strlist = NULL;
+
+		assert(liblazy_dbus_message_get_basic_arg(NULL, DBUS_TYPE_INT32, &out_i, 0) == LIBLAZY_ERROR_INVALID_ARGUMENT);
+		assert(liblazy_dbus_message_get_strlist_arg(NULL, &strlist, 0) == LIBLAZY_ERROR_INVALID_ARGUMENT);
+
+		msg = dbus_message_new_method_call("org.example.Test", "/org/example/Test",
+						   "org.example.Test", "Ping");
+		assert(msg != NULL);
+		assert(dbus_message_append_args(msg,
+						DBUS_TYPE_INT32, &i0,
+						DBUS_TYPE_STRING, &s0,
+						DBUS_TYPE_INT32, &i1,
+						DBUS_TYPE_BOOLEAN, &b0,
+						DBUS_TYPE_ARRAY, DBUS_TYPE_STRING, &arr_ptr, 2,
+						DBUS_TYPE_INVALID));
+
+		assert(liblazy_dbus_message_get_basic_arg(msg, DBUS_TYPE_INT32, &out_i, 0) == 0);
+		assert(out_i == 42);
+		assert(liblazy_dbus_message_get_basic_arg(msg, DBUS_TYPE_INT32, &out_i, 1) == 0);
+		assert(out_i == -7);
+		assert(liblazy_dbus_message_get_basic_arg(msg, DBUS_TYPE_INT32, &out_i, 2) == LIBLAZY_ERROR_GENERAL);
+
+		assert(liblazy_dbus_message_get_basic_arg(msg, DBUS_TYPE_STRING, &out_s, 0) == 0);
+		assert(strcmp(out_s, "hello") == 0);
+
+		assert(liblazy_dbus_message_get_basic_arg(msg, DBUS_TYPE_BOOLEAN, &out_b, 0) == 0);
+		assert(out_b == TRUE);
+
+		assert(liblazy_dbus_message_get_strlist_arg(msg, &strlist, 0) == 0);
+		assert(strlist != NULL);
+		assert(strcmp(strlist[0], "alpha") == 0);
+		assert(strcmp(strlist[1], "beta") == 0);
+		assert(strlist[2] == NULL);
+		liblazy_free_strlist(strlist);
+
+		liblazy_free_string(NULL);
+		liblazy_free_strlist(NULL);
+		liblazy_dbus_system_use_private_connection(1);
+		liblazy_dbus_system_use_private_connection(0);
+
+		dbus_message_unref(msg);
+		printf("PASS: all liblazy unit tests\n");
+		return 0;
+	}
+	EOF
+	${CC:-gcc} ${CFLAGS} -I"${S}/liblazy" $(pkg-config --cflags dbus-1) \
+		unit_test.c -o unit_test.exe \
+		-L"${B}/liblazy/.libs" -llazy $(pkg-config --libs dbus-1) || error "unit test compile failed"
+	PATH="${B}/liblazy/.libs:${PATH}" verbose ./unit_test.exe || error "unit test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+"
+liblazy_CONTENTS="
+	usr/share
+"
+liblazy1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+liblazy_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+liblazy_SUMMARY="${SUMMARY} (licensing & readmes)"
+liblazy1_SUMMARY="${SUMMARY} (runtime)"
+liblazy_devel_SUMMARY="${SUMMARY} (development)"

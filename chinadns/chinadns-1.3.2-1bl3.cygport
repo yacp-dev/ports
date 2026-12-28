@@ -1,0 +1,111 @@
+HOMEPAGE="https://github.com/shadowsocks/ChinaDNS"
+SRC_URI="https://github.com/shadowsocks/ChinaDNS/archive/refs/tags/${PV}.tar.gz"
+SRC_DIR="ChinaDNS-${PV}"
+
+CATEGORY="Net"
+SUMMARY="Protect yourself against DNS poisoning in China"
+DESCRIPTION="Traditional way to bypass DNS poisoning is to send all queries to
+a foreign DNS server via VPN. However some Chinese websites will get bad
+results if they have CDNs outside the country."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	python3
+"
+
+src_test() {
+	cd "${B}"
+	verbose ./src/chinadns.exe -V
+	verbose ./src/chinadns.exe -h
+
+	python3 - "${S}" <<'EOF'
+import os
+import socket
+import struct
+import subprocess
+import sys
+import time
+
+src_dir = sys.argv[1]
+expected_ip = "93.184.216.34"
+
+def build_query(txid):
+    header = struct.pack("!HHHHHH", txid, 0x0100, 1, 0, 0, 0)
+    qname = b"\x07example\x03com\x00"
+    question = qname + struct.pack("!HH", 1, 1)  # TYPE=A, CLASS=IN
+    return header + question
+
+def build_response(query, ip):
+    txid, _, qdcount = struct.unpack("!HHH", query[:6])
+    # Header: QR=1, RD=1, RA=1, QDCOUNT=1, ANCOUNT=1
+    header = struct.pack("!HHHHHH", txid, 0x8180, qdcount, 1, 0, 0)
+    question = query[12:]
+    # Answer: pointer to qname (0xC00C), TYPE=A, CLASS=IN, TTL=60, RDLENGTH=4
+    answer = struct.pack("!HHHLH", 0xC00C, 1, 1, 60, 4) + socket.inet_aton(ip)
+    return header + question + answer
+
+upstream = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+upstream.bind(("127.0.0.1", 0))
+up_port = upstream.getsockname()[1]
+
+probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+probe.bind(("127.0.0.1", 0))
+listen_port = probe.getsockname()[1]
+probe.close()
+
+proc = subprocess.Popen(
+    [
+        "./src/chinadns.exe",
+        "-b", "127.0.0.1",
+        "-p", str(listen_port),
+        "-s", f"127.0.0.1:{up_port}",
+        "-l", os.path.join(src_dir, "iplist.txt"),
+        "-c", os.path.join(src_dir, "chnroute.txt"),
+    ],
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+)
+
+client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+try:
+    txid = 0x1234
+    query = build_query(txid)
+    upstream.settimeout(0.1)
+    req = None
+    for _ in range(30):
+        if proc.poll() is not None:
+            raise RuntimeError(f"chinadns exited early: {proc.stderr.read().decode(errors='replace')}")
+        client.sendto(query, ("127.0.0.1", listen_port))
+        try:
+            req, addr = upstream.recvfrom(512)
+            break
+        except socket.timeout:
+            continue
+    assert req is not None, "upstream did not receive DNS query from chinadns"
+
+    resp = build_response(req, expected_ip)
+    upstream.sendto(resp, addr)
+
+    client.settimeout(2.0)
+    reply, _ = client.recvfrom(512)
+    resp_txid = struct.unpack("!H", reply[:2])[0]
+    assert resp_txid == txid, f"unexpected txid: {resp_txid:#x}"
+    assert reply[-4:] == socket.inet_aton(expected_ip), "unexpected answer IP"
+    print("PASS: local UDP DNS forwarding test")
+finally:
+    client.close()
+    upstream.close()
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+EOF
+}
+

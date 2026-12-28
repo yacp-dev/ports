@@ -1,5 +1,5 @@
---- origsrc/sufary-2.3.8/Makefile.am	2002-01-23 09:29:14.000000000 +0900
-+++ src/sufary-2.3.8/Makefile.am	2024-11-23 08:19:38.006468500 +0900
+--- origsrc/sufary-2.3.8/Makefile.am	2002-01-23 00:29:14.000000000 +0000
++++ src/sufary-2.3.8/Makefile.am	2026-12-28 02:10:19.057863500 +0000
 @@ -14,17 +14,6 @@ EXTRA_DIRS = doc misc kwicview perl ruby
  
  pkgdatadir = @datadir@/@PACKAGE@
@@ -26,8 +26,8 @@
 -@MAINTAINER_MODE_TRUE@include $(srcdir)/maintMakefile
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = sufary.pc
---- origsrc/sufary-2.3.8/configure.in	2002-01-21 12:53:00.000000000 +0900
-+++ src/sufary-2.3.8/configure.in	2024-11-23 08:22:36.488241000 +0900
+--- origsrc/sufary-2.3.8/configure.in	2002-01-21 03:53:00.000000000 +0000
++++ src/sufary-2.3.8/configure.in	2026-12-28 02:10:19.058646400 +0000
 @@ -6,9 +6,9 @@ dnl Created  by Satoru Takabayashi <sato
  dnl
  
@@ -60,16 +60,16 @@
    [chmod +x src/mkdids]) 
  
  # Local Variables:
---- origsrc/sufary-2.3.8/lib/Makefile.am	2000-11-28 16:56:42.000000000 +0900
-+++ src/sufary-2.3.8/lib/Makefile.am	2024-11-23 08:19:38.006468500 +0900
+--- origsrc/sufary-2.3.8/lib/Makefile.am	2000-11-28 07:56:42.000000000 +0000
++++ src/sufary-2.3.8/lib/Makefile.am	2026-12-28 02:10:19.059885600 +0000
 @@ -16,4 +16,4 @@ noinst_PROGRAMS = test
  test_SOURCES = test.c
  test_LDADD   = libsufary.la
  
 -libsufary_la_LDFLAGS = -version-info 0:0:0
 +libsufary_la_LDFLAGS = -no-undefined -version-info 0:0:0
---- origsrc/sufary-2.3.8/src/Makefile.am	1999-12-05 08:42:06.000000000 +0900
-+++ src/sufary-2.3.8/src/Makefile.am	2024-11-23 08:19:38.006468500 +0900
+--- origsrc/sufary-2.3.8/src/Makefile.am	1999-12-04 23:42:06.000000000 +0000
++++ src/sufary-2.3.8/src/Makefile.am	2026-12-28 02:10:19.060670400 +0000
 @@ -1,25 +1,25 @@
  # $Id: Makefile.am,v 1.7 1999/12/04 23:42:06 satoru-t Exp $ 
  AUTOMAKE_OPTIONS = no-dependencies
@@ -103,8 +103,8 @@
 +# array_LDADD   = $(top_builddir)/lib/libsufary.la
  # array_LIBS    = -lm
  
---- origsrc/sufary-2.3.8/sufary.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/sufary-2.3.8/sufary.pc.in	2024-11-23 08:19:38.022100700 +0900
+--- origsrc/sufary-2.3.8/sufary.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/sufary-2.3.8/sufary.pc.in	2026-12-28 02:10:19.061653500 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@

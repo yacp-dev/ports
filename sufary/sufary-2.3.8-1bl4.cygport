@@ -9,6 +9,8 @@ DESCRIPTION="${SUMMARY}"
 # LICENSE_SPDX="SPDX-License-Identifier: GPL"
 LICENSE_URI="COPYING"
 
+export CFLAGS="${CFLAGS} -std=gnu89"
+
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
@@ -17,9 +19,14 @@ src_patch_hook()
 	find . -name Makefile.in | xargs rm -f
 }
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+src_test()
+{
+	local out rc=0
+	cd ${B}
+	out=$(PATH="${B}/lib/.libs:${PATH}" verbose ./src/sass.exe --version) || rc=$?
+	echo "${out}"
+	[ "${rc}" -eq 1 ] && echo "${out}" | grep -q "sass of SUFARY"
+}
 
 PKG_NAMES="
 	${PN}

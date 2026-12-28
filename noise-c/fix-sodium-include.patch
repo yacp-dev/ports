@@ -1,0 +1,12 @@
+--- a/src/protocol/internal.c
++++ b/src/protocol/internal.c
+@@ -23,6 +23,9 @@
+ 
+ #include "internal.h"
+ 
++#if USE_LIBSODIUM
++#include <sodium.h>
++#endif
+ #if USE_LIBSODIUM
+ NoiseCipherState *noise_aesgcm_new_sodium(void);
+ #endif

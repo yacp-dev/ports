@@ -1,0 +1,19 @@
+--- origsrc/0.4.4/LogMon-0.4.4/Makefile.am	2006-01-11 15:43:18.000000000 +0000
++++ src/0.4.4/LogMon-0.4.4/Makefile.am	2026-12-28 11:04:02.887889400 +0000
+@@ -1,3 +1,5 @@
+ bin_PROGRAMS = logmon
+ logmon_SOURCES = Main.cc Frame.cc Util.cc LineManip.cc 
++logmon_CPPFLAGS = $(NCURSES_CFLAGS)
++logmon_LDADD = $(NCURSES_LIBS)
+ AM_CXXFLAGS = -Wall
+--- origsrc/0.4.4/LogMon-0.4.4/configure.in	2006-01-11 15:43:18.000000000 +0000
++++ src/0.4.4/LogMon-0.4.4/configure.in	2026-12-28 11:04:02.887889400 +0000
+@@ -15,7 +15,7 @@ AC_PROG_LN_S
+ 
+ dnl Checks for libraries.
+ dnl Replace `main' with a function in -lncurses:
+-AC_CHECK_LIB(ncurses, initscr)
++PKG_CHECK_MODULES([NCURSES], [ncurses])
+ 
+ dnl Checks for header files.
+ AC_HEADER_STDC

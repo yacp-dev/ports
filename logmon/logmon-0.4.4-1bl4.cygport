@@ -1,11 +1,15 @@
 HOMEPAGE="https://www.edespot.com/${PN}/"
 SRC_URI="https://www.edespot.com/${PN}/files/LogMon-${PV}.tar.bz2"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/f3212fd3fa3b93e2b85b0ed3505fbb749fcc54fa/app-admin/logmon/files/logmon-0.4.4-char2int.diff
+	https://raw.githubusercontent.com/gentoo/gentoo/f3212fd3fa3b93e2b85b0ed3505fbb749fcc54fa/app-admin/logmon/files/logmon-0.4.4-gcc43.patch
+"
 SRC_DIR="${PV}/LogMon-${PV}"
 
 CATEGORY="Utils"
 SUMMARY="Monitor one or more log files"
-DESCRIPTION="This program will monitor one or more log files, updating when more data is
-available a la 'tail -f' , within a common terminal window via a 'split
+DESCRIPTION="This program will monitor one or more log files, updating when more
+data is available a la 'tail -f' , within a common terminal window via a 'split
 window'. User can scroll up/down/left/right through all the windows. A header
 displays each frames file name, and number of lines in the file. Very useful
 when watching several log files at the same time."
@@ -14,7 +18,15 @@ LICENSE="Artistic-1.0"
 LICENSE_SPDX="SPDX-License-Identifier: Artistic-1.0"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libncurses-devel"
+BUILD_REQUIRES="
+	libncurses-devel
+"
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe --version
+}
 
 src_install()
 {

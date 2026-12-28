@@ -1,0 +1,63 @@
+HOMEPAGE="https://github.com/msteinert/${PN}"
+SRC_URI="https://github.com/msteinert/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="X11"
+SUMMARY="GLTools library"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libGL-devel
+	libGLU-devel
+	libglut-devel
+"
+
+src_test()
+{
+	cd "${B}"
+	cat <<-'EOF' > test_gltools.cpp
+		#include <cassert>
+		#include <cmath>
+		#include <math3d.h>
+
+		int main() {
+			M3DVector3f u = {1.0f, 2.0f, 3.0f};
+			M3DVector3f v = {4.0f, 6.0f, 3.0f};
+			assert(std::fabs(m3dGetDistanceSquared3(u, v) - 25.0f) < 1e-5f);
+
+			M3DMatrix44f rot, inv, prod, id;
+			m3dLoadIdentity44(id);
+			m3dRotationMatrix44(rot, 0.5f, 0.0f, 1.0f, 0.0f);
+			m3dInvertMatrix44(inv, rot);
+			m3dMatrixMultiply44(prod, rot, inv);
+			for (int i = 0; i < 16; ++i)
+				assert(std::fabs(prod[i] - id[i]) < 1e-5f);
+			return 0;
+		}
+	EOF
+	verbose ${CXX} ${CXXFLAGS} -I"${S}/include" test_gltools.cpp \
+		-o test_gltools.exe -L"${B}/src/.libs" -lgltools ${LDFLAGS}
+	PATH="${B}/src/.libs:${PATH}" verbose ./test_gltools.exe
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+gltools_CONTENTS="
+	usr/share
+"
+libgltools0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libgltools_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+gltools_SUMMARY="${SUMMARY} (licensing & readmes)"
+libgltools0_SUMMARY="${SUMMARY} (runtime)"
+libgltools_devel_SUMMARY="${SUMMARY} (development)"

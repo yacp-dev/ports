@@ -1,0 +1,97 @@
+--- origsrc/libnmea/Makefile.am	2026-12-28 11:48:07.000000000 +0000
++++ src/libnmea/Makefile.am	2026-12-28 11:48:08.607588400 +0000
+@@ -8,8 +8,10 @@ ACLOCAL_AMFLAGS=-I m4
+ 
+ AM_CFLAGS = -ansi -pedantic -Wall
+ 
+-libnmea_la_LDFLAGS = -version-info 2:0:1
++libnmea_la_LDFLAGS = -no-undefined -version-info 2:0:1
+ 
+ doc::
+ 	doxygen Doxyfile
+ 
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc
+--- origsrc/libnmea/configure.in	2026-12-28 11:48:07.000000000 +0000
++++ src/libnmea/configure.in	2026-12-28 11:48:08.607588400 +0000
+@@ -23,4 +23,5 @@ AC_FUNC_MEMCMP
+ 
+ AC_CONFIG_FILES([Makefile tests/Makefile])
+ 
++AC_CONFIG_FILES([libnmea.pc])
+ AC_OUTPUT
+--- origsrc/libnmea/libnmea.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libnmea/libnmea.pc.in	2026-12-28 11:48:08.607588400 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: libnmea
++Description: Nmea 0183 stream tools
++Version: @VERSION@
++Libs: -L${libdir} -lnmea
++Cflags: -I${includedir}
+--- origsrc/libnmea/tests/Makefile.am	2026-12-28 11:48:07.000000000 +0000
++++ src/libnmea/tests/Makefile.am	2026-12-28 11:48:08.611612500 +0000
+@@ -3,22 +3,22 @@ TESTS = maint scanner parser hex cksum
+ check_PROGRAMS = maint scanner parser hex cksum
+ 
+ maint_SOURCES  = maint.c
+-maint_CPPFLAGS = -I..
++maint_CPPFLAGS = -I$(top_srcdir)
+ maint_LDFLAGS  = -L../.libs -lnmea
+ 
+ scanner_SOURCES  = scanner.c
+-scanner_CPPFLAGS = -I..
++scanner_CPPFLAGS = -I$(top_srcdir)
+ scanner_LDFLAGS  = -L../.libs -lnmea
+ 
+ parser_SOURCES  = parser.c
+-parser_CPPFLAGS = -I..
++parser_CPPFLAGS = -I$(top_srcdir)
+ parser_LDFLAGS  = -L../.libs -lnmea
+ 
+ hex_SOURCES  = hex.c
+-hex_CPPFLAGS = -I..
++hex_CPPFLAGS = -I$(top_srcdir)
+ hex_LDFLAGS  = -L../.libs -lnmea
+ 
+ cksum_SOURCES  = cksum.c
+-cksum_CPPFLAGS = -I..
++cksum_CPPFLAGS = -I$(top_srcdir)
+ cksum_LDFLAGS  = -L../.libs -lnmea
+ 
+--- origsrc/libnmea/tests/hex.c	2026-12-28 11:48:07.000000000 +0000
++++ src/libnmea/tests/hex.c	2026-12-28 11:48:08.609601200 +0000
+@@ -1,7 +1,13 @@
++#include <ctype.h>
+ #include <stdio.h>
+ #include <string.h>
+ #include "libnmea.h"
+ 
++unsigned char dtox(unsigned char c);
++unsigned char xtod(unsigned char c);
++size_t nmea_hexencode(char *wbuf, size_t maxlen, const char *rbuf, size_t rlen);
++size_t nmea_hexdecode(char *wbuf, size_t maxlen, const char *rbuf, size_t rlen);
++
+ 
+ void dbprintf(char *buf, size_t len)
+ {
+--- origsrc/libnmea/tests/maint.c	2026-12-28 11:48:07.000000000 +0000
++++ src/libnmea/tests/maint.c	2026-12-28 11:48:08.609601200 +0000
+@@ -1,4 +1,5 @@
+ 
++#include <string.h>
+ #include "libnmea.h"
+ 
+ #define BUFSZ (24)
+--- origsrc/libnmea/tests/parser.c	2026-12-28 11:48:07.000000000 +0000
++++ src/libnmea/tests/parser.c	2026-12-28 11:48:08.611612500 +0000
+@@ -1,4 +1,5 @@
+ 
++#include <string.h>
+ #include "libnmea.h"
+ 
+ #define BUFSZ (48)

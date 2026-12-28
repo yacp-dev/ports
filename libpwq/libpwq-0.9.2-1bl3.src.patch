@@ -1,0 +1,149 @@
+--- origsrc/libpwq-0.9.2/Makefile.am	2014-07-28 01:11:31.000000000 +0000
++++ src/libpwq-0.9.2/Makefile.am	2026-12-28 01:21:04.921083300 +0000
+@@ -19,19 +19,24 @@ endif
+ 
+ libpthread_workqueue_la_LIBADD = -lpthread -lrt
+ 
+-libpthread_workqueue_la_CFLAGS = -I./include -I./src -Wall -Wextra -Werror -D_XOPEN_SOURCE=600 -D__EXTENSIONS__ -D_GNU_SOURCE -std=c99 -fvisibility=hidden
++libpthread_workqueue_la_CFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/src -Wall -Wextra -Werror -D_XOPEN_SOURCE=600 -D__EXTENSIONS__ -D_GNU_SOURCE -std=c99 -fvisibility=hidden
++
++libpthread_workqueue_la_LDFLAGS = -no-undefined
+ 
+ check_PROGRAMS = test_api test_latency test_witem_cache
+ TESTS = test_api test_latency test_witem_cache
+ 
+ test_api_SOURCES = testing/api/test.c ./testing/api/posix_semaphore.h
+-test_api_CFLAGS = -I./include
++test_api_CFLAGS = -I$(top_srcdir)/include -I$(top_builddir)/testing/api
+ test_api_LDADD = libpthread_workqueue.la -lpthread -lrt
+ 
+ test_latency_SOURCES = testing/latency/latency.c ./testing/latency/latency.h
+-test_latency_CFLAGS = -I./include
++test_latency_CFLAGS = -I$(top_srcdir)/include
+ test_latency_LDADD = libpthread_workqueue.la -lpthread -lrt
+ 
+ test_witem_cache_SOURCES = testing/witem_cache/test.c
+-test_witem_cache_CFLAGS = -I./include
++test_witem_cache_CFLAGS = -I$(top_srcdir)/include -I$(top_builddir)/testing/api
+ test_witem_cache_LDADD = libpthread_workqueue.la -lpthread -lrt
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = libpwq.pc
+--- origsrc/libpwq-0.9.2/configure.ac	2014-07-28 01:11:31.000000000 +0000
++++ src/libpwq-0.9.2/configure.ac	2026-12-28 01:21:04.921083300 +0000
+@@ -7,6 +7,6 @@ AM_INIT_AUTOMAKE([foreign subdir-objects
+ AC_CONFIG_SRCDIR([configure.ac])
+ AC_CONFIG_HEADERS([config.h])
+ AC_PROG_CC
+-AC_CONFIG_FILES([Makefile])
++AC_CONFIG_FILES([Makefile libpwq.pc])
+ AM_CONDITIONAL([LINUX], [test `uname` = 'Linux'])
+ AC_OUTPUT
+--- origsrc/libpwq-0.9.2/libpwq.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libpwq-0.9.2/libpwq.pc.in	2026-12-28 01:21:04.923102500 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: libpwq
++Description: POSIX threads workqueue library
++Version: @VERSION@
++Libs: -L${libdir} -lpthread_workqueue
++Cflags: -I${includedir}
+--- origsrc/libpwq-0.9.2/src/debug.h	2014-07-28 01:11:31.000000000 +0000
++++ src/libpwq-0.9.2/src/debug.h	2026-12-28 01:21:04.923102500 +0000
+@@ -31,7 +31,7 @@ extern char *WORKQUEUE_DEBUG_IDENT;
+ # define THREAD_ID ((pid_t)  syscall(__NR_gettid))
+ #elif defined(__sun)
+ # define THREAD_ID (pthread_self())
+-#elif defined(__FreeBSD__)  /* FIXME -- could use thr_self() */
++#elif defined(__FreeBSD__)  || defined(__CYGWIN__) /* FIXME -- could use thr_self() */
+ # define THREAD_ID (0)
+ #elif defined(_WIN32)
+ # define THREAD_ID (int)(GetCurrentThreadId())
+--- origsrc/libpwq-0.9.2/src/posix/manager.c	2014-07-28 01:11:31.000000000 +0000
++++ src/libpwq-0.9.2/src/posix/manager.c	2026-12-28 01:21:04.923102500 +0000
+@@ -124,8 +124,28 @@ worker_idle_threshold_per_cpu(void)
+ 
+ #if !defined(__ANDROID__)
+ static void
++manager_prepare(void)
++{
++    pthread_mutex_lock(&wqlist_mtx);
++    pthread_mutex_lock(&ocwq_mtx);
++}
++
++static void
++manager_parent(void)
++{
++    pthread_mutex_unlock(&ocwq_mtx);
++    pthread_mutex_unlock(&wqlist_mtx);
++}
++
++static void
+ manager_reinit(void)
+ {
++    memset(&wqlist_has_work, 0, sizeof(wqlist_has_work));
++    memset(&wqlist_mtx, 0, sizeof(wqlist_mtx));
++    memset(&ocwq_has_work, 0, sizeof(ocwq_has_work));
++    memset(&ocwq_mtx, 0, sizeof(ocwq_mtx));
++    memset(&detached_attr, 0, sizeof(detached_attr));
++    memset(&scoreboard, 0, sizeof(scoreboard));
+     if (manager_init() < 0)
+         abort();
+ }
+@@ -134,6 +154,9 @@ manager_reinit(void)
+ int
+ manager_init(void)
+ {
++    static int atfork_registered = 0;
++
++    memset(wqlist, 0, sizeof(wqlist));
+     wqlist_has_manager = 0;
+     pthread_cond_init(&wqlist_has_work, NULL);
+ 
+@@ -141,13 +164,15 @@ manager_init(void)
+     wqlist_mask = 0;
+     pending_thread_create = 0;
+     
++    memset(ocwq, 0, sizeof(ocwq));
+     pthread_cond_init(&ocwq_has_work, NULL);
+     pthread_mutex_init(&ocwq_mtx, NULL);
+     ocwq_mask = 0;
+     ocwq_idle_threads = 0;
+     ocwq_signal_count = 0;
+ 
+-    witem_cache_init();
++    if (!atfork_registered)
++        witem_cache_init();
+ 
+     cpu_count = (PWQ_ACTIVE_CPU > 0) ? (PWQ_ACTIVE_CPU) : (unsigned int) sysconf(_SC_NPROCESSORS_ONLN);
+ 
+@@ -171,9 +196,12 @@ manager_init(void)
+ 
+ /* FIXME: should test for symbol instead of for Android */
+ #if !defined(__ANDROID__)
+-    if (pthread_atfork(NULL, NULL, manager_reinit) < 0) {
+-        dbg_perror("pthread_atfork()");
+-        return (-1);
++    if (!atfork_registered) {
++        if (pthread_atfork(manager_prepare, manager_parent, manager_reinit) < 0) {
++            dbg_perror("pthread_atfork()");
++            return (-1);
++        }
++        atfork_registered = 1;
+     }
+ #endif
+ 
+@@ -866,6 +894,9 @@ get_runqueue_length(void)
+ 
+     /* Fallback to using the 1-minute load average if proper run queue length can't be determined. */
+ 
++#if defined(__CYGWIN__)
++#define getloadavg(l, n) (-1)
++#endif
+     /* TODO: proper error handling */
+     if (getloadavg(&loadavg, 1) != 1) {
+         dbg_perror("getloadavg(3)");

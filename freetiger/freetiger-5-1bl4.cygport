@@ -1,28 +1,29 @@
-HOMEPAGE="https://klondike.es/${PN}/"
+HOMEPAGE="http://klondike.es/${PN}/"
 SRC_URI="
-	https://klondike.es/${PN}/${PN}-v${PV}.tar.bz
+	http://klondike.es/${PN}/${PN}-v${PV}.tar.bz
 	https://besser82.fedorapeople.org/${PN}/${PN}-v${PV}_cmake.tar.gz
 "
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/${PN}/raw/f33/f/${PN}_fix_testprog.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/51eb0f9c62ba194c9e6b592ddf73902791bd0209/f/${PN}_fix_testprog.patch
 "
 SRC_DIR="tiger"
 
 CATEGORY="Libs"
 SUMMARY="Free implementation of the tiger hash algorithm"
-DESCRIPTION="Freetiger is an implementation of the tiger hash algorithm made looking
-only at the tiger reference paper (thus ignoring the reference code until
-a working implementation was made). It also includes a modified version
+DESCRIPTION="Freetiger is an implementation of the tiger hash algorithm made
+looking only at the tiger reference paper (thus ignoring the reference code
+until a working implementation was made). It also includes a modified version
 of the main program included with the tiger reference implementation which
 was used for benchmarking purposes."
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DLIB_INSTALL_DIR:PATH=/usr/lib
 "
 
@@ -46,7 +47,7 @@ freetiger_CONTENTS="
 	usr/share
 "
 libfreetiger0_0_5_CONTENTS="
-	usr/bin
+	usr/bin/cyg*-0.0.${PV}.dll
 "
 libfreetiger_devel_CONTENTS="
 	usr/include

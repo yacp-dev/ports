@@ -1,0 +1,62 @@
+--- origsrc/libfortuna/src/internal.h	2026-12-28 13:17:27.000000000 +0000
++++ src/libfortuna/src/internal.h	2026-12-28 13:17:29.567891300 +0000
+@@ -33,7 +33,9 @@
+ #define __INTERNAL_H
+ 
+ #include <stdlib.h>
++#if defined(HAVE_MALLOC_NP_H)
+ #include <malloc_np.h>
++#endif
+ #include <time.h>
+ 
+ #include "px.h"
+--- origsrc/libfortuna/src/px.h	2026-12-28 13:17:27.000000000 +0000
++++ src/libfortuna/src/px.h	2026-12-28 13:17:29.568891400 +0000
+@@ -35,7 +35,9 @@
+ #include <stdlib.h>
+ #include <sys/types.h>
+ #include <sys/param.h>
++#if defined(HAVE_MALLOC_NP_H)
+ #include <malloc_np.h>
++#endif
+ #include "c.h"
+ 
+ /* keep debug messages? */
+--- origsrc/libfortuna/src/sha2.c	2026-12-28 13:17:27.000000000 +0000
++++ src/libfortuna/src/sha2.c	2026-12-28 13:17:29.569270800 +0000
+@@ -560,7 +560,7 @@ SHA256_Last(SHA256_CTX *context)
+ }
+ 
+ void
+-SHA256_Final(uint8 digest[], SHA256_CTX *context)
++SHA256_Final(uint8 digest[SHA256_DIGEST_LENGTH], SHA256_CTX *context)
+ {
+ 	/* If no digest buffer is passed, we don't bother doing this: */
+ 	if (digest != NULL)
+@@ -888,7 +888,7 @@ SHA512_Last(SHA512_CTX *context)
+ }
+ 
+ void
+-SHA512_Final(uint8 digest[], SHA512_CTX *context)
++SHA512_Final(uint8 digest[SHA512_DIGEST_LENGTH], SHA512_CTX *context)
+ {
+ 	/* If no digest buffer is passed, we don't bother doing this: */
+ 	if (digest != NULL)
+@@ -933,7 +933,7 @@ SHA384_Update(SHA384_CTX *context, const
+ }
+ 
+ void
+-SHA384_Final(uint8 digest[], SHA384_CTX *context)
++SHA384_Final(uint8 digest[SHA384_DIGEST_LENGTH], SHA384_CTX *context)
+ {
+ 	/* If no digest buffer is passed, we don't bother doing this: */
+ 	if (digest != NULL)
+@@ -977,7 +977,7 @@ SHA224_Update(SHA224_CTX *context, const
+ }
+ 
+ void
+-SHA224_Final(uint8 digest[], SHA224_CTX *context)
++SHA224_Final(uint8 digest[SHA224_DIGEST_LENGTH], SHA224_CTX *context)
+ {
+ 	/* If no digest buffer is passed, we don't bother doing this: */
+ 	if (digest != NULL)

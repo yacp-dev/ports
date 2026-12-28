@@ -1,5 +1,5 @@
---- origsrc/srm-1.2.15/Makefile.am	2015-02-27 01:12:03.000000000 +0900
-+++ src/srm-1.2.15/Makefile.am	2024-11-05 09:54:55.076130300 +0900
+--- origsrc/srm-1.2.15/Makefile.am	2015-02-26 16:12:03.000000000 +0000
++++ src/srm-1.2.15/Makefile.am	2026-12-28 01:51:34.781279700 +0000
 @@ -9,5 +9,5 @@ maintainer-clean-local:
  	find . -name '*~' -exec rm -f {} ';'
  	rm -rf Debug Release srm.ncb srm.suo srm.vcproj.*
@@ -8,8 +8,14 @@
 -	sh test.sh
 +check:	all
 +	sh $(top_srcdir)/test.sh
---- origsrc/srm-1.2.15/src/sunlink.c	2024-11-05 09:23:51.917820300 +0900
-+++ src/srm-1.2.15/src/sunlink.c	2024-11-05 09:53:20.785443900 +0900
+--- origsrc/srm-1.2.15/lib/Makefile.am	2015-02-26 16:12:03.000000000 +0000
++++ src/srm-1.2.15/lib/Makefile.am	2026-12-28 01:51:34.785302600 +0000
+@@ -1,2 +1,2 @@
+ noinst_LIBRARIES = libsrm.a
+-libsrm_a_SOURCES = snprintf.c getopt1.c getopt.c getopt.h
++libsrm_a_SOURCES = snprintf.c
+--- origsrc/srm-1.2.15/src/sunlink.c	2026-12-28 01:51:34.481693400 +0000
++++ src/srm-1.2.15/src/sunlink.c	2026-12-28 01:51:34.783292700 +0000
 @@ -843,7 +843,7 @@ next_ads:
  	return -1;
        }
@@ -19,8 +25,8 @@
      srm.buffer_size = fs_stats.f_bsize;
  #elif defined(__FreeBSD__) || defined(__APPLE__)
      srm.buffer_size = fs_stats.f_iosize;
---- origsrc/srm-1.2.15/test/Makefile.am	2015-02-27 01:12:03.000000000 +0900
-+++ src/srm-1.2.15/test/Makefile.am	2024-11-05 09:53:55.606270300 +0900
+--- origsrc/srm-1.2.15/test/Makefile.am	2015-02-26 16:12:03.000000000 +0000
++++ src/srm-1.2.15/test/Makefile.am	2026-12-28 01:51:34.783292700 +0000
 @@ -1,5 +1,5 @@
 -AM_CPPFLAGS = -I../lib -I../src
 +AM_CPPFLAGS = -I$(top_srcdir)/lib -I$(top_srcdir)/src

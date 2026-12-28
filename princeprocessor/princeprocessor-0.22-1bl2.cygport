@@ -21,7 +21,12 @@ src_compile()
 src_test()
 {
 	cd ${B}/src
-	./pp64.bin --version
+	local ver
+	ver=$(./pp64.bin --version || true)
+	echo "${ver}"
+	[ "${ver}" = "v${PV}" ]
+	printf 'a\nb\n' | ./pp64.bin > out.txt
+	grep -x 'ab' out.txt
 }
 
 src_install()

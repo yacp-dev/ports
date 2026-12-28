@@ -1,5 +1,5 @@
---- origsrc/asyncplusplus-1.2/CMakeLists.txt	2022-08-20 08:17:31.000000000 +0900
-+++ src/asyncplusplus-1.2/CMakeLists.txt	2024-11-13 11:25:56.027391300 +0900
+--- origsrc/asyncplusplus-1.2/CMakeLists.txt	2022-08-19 23:17:31.000000000 +0000
++++ src/asyncplusplus-1.2/CMakeLists.txt	2026-12-28 07:17:51.792340300 +0000
 @@ -127,14 +127,18 @@ if ((MSVC) AND ((MSVC_VERSION GREATER 19
      target_compile_options(Async++ PUBLIC /Zc:__cplusplus)
  endif()
@@ -30,27 +30,22 @@
  if (APPLE AND BUILD_FRAMEWORK)
  	set_target_properties(Async++ PROPERTIES OUTPUT_NAME Async++ FRAMEWORK ON)
  	set_source_files_properties(${ASYNCXX_INCLUDE} PROPERTIES MACOSX_PACKAGE_LOCATION Headers/async++)
-@@ -163,3 +167,10 @@ SET(CPACK_GENERATOR "DEB")
+@@ -163,3 +167,18 @@ SET(CPACK_GENERATOR "DEB")
  SET(CPACK_DEBIAN_PACKAGE_MAINTAINER "none") #required
  
  INCLUDE(CPack)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/async++.pc.in ${CMAKE_BINARY_DIR}/async++.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/async++.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/asyncplusplus-1.2/async++.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/asyncplusplus-1.2/async++.pc.in	2024-11-13 11:25:29.682528400 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/async++.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: async++
 +Description: Async++ concurrency framework for C++11
-+Version: @VERSION@
-+Libs: -L${libdir} -lasync++
-+Cflags: -I${includedir}
++Version: ${VERSION}
++Libs: -L\${libdir} -lasync++
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/async++.pc"
++	DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

@@ -1,5 +1,6 @@
 HOMEPAGE="https://github.com/jart/${PN}"
 GIT_URI="https://github.com/jart/${PN}.git"
+GIT_REV="af3f379e5b3ca4353f0d453f7e3415f42cbb9154"
 
 CATEGORY="Libs"
 SUMMARY="ANSI Standard X3.64 Teletypewriter Command Session Library"
@@ -9,16 +10,16 @@ LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="LICENSE"
 
-export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
-
+inherit cmake
 inherit git
+
+SRC_URI+="
+	CMakeLists.txt
+	test_bestline.c
+"
 
 DOCS="
 	${PN}.gif
-"
-
-DIFF_EXCLUDES="
-	Makefile
 "
 
 PKG_NAMES="

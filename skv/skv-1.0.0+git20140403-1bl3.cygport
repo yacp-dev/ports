@@ -1,0 +1,41 @@
+HOMEPAGE="https://github.com/rossdylan/SKV"
+GIT_URI="https://github.com/rossdylan/SKV.git"
+GIT_REV="58caa0d007c563f06078143c5edd15c4b9486403"
+SRC_DIR="SKV"
+
+CATEGORY="Libs"
+SUMMARY="Silly Key Value store"
+DESCRIPTION="${SUMMARY}"
+
+# Upstream repository has no license file, license headers, or license statement in README.
+
+BUILD_REQUIRES="
+	check
+"
+
+inherit git
+inherit cmake
+CYGCMAKE_ARGS="
+	-DBUILD_TESTS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DLIB_INSTALL_DIR:PATH=/lib
+"
+
+PKG_NAMES="
+	${PN}
+	libskv1
+	libskv-devel
+"
+skv_CONTENTS="
+	usr/share
+"
+libskv1_CONTENTS="
+	usr/bin/cygskv-1.dll
+"
+libskv_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+skv_SUMMARY="${SUMMARY} (licensing & readmes)"
+libskv1_SUMMARY="${SUMMARY} (runtime)"
+libskv_devel_SUMMARY="${SUMMARY} (development)"

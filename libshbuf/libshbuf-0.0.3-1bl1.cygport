@@ -1,0 +1,67 @@
+HOMEPAGE="https://0pointer.de/lennart/projects/libshbuf/"
+SRC_URI="https://0pointer.de/lennart/projects/libshbuf/libshbuf-0.0.3.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Shared buffer library for high-throughput, low-latency IPC"
+DESCRIPTION="libshbuf implements a shared buffer IPC mechanism, providing a
+faster and more flexible replacement for standard Unix FIFOs based on SysV
+shared memory, semaphores, and message queues."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+CYGCONF_ARGS="
+	--disable-lynx
+	--disable-doxygen
+"
+
+src_test() {
+	cd ${B}
+	cat > smoke_test.c <<'EOF'
+#include <assert.h>
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+#include "shbuferr.h"
+
+int main(void) {
+	const char *s;
+
+	assert(shbuf_get_errno() == SHBUF_NOERROR);
+	assert(strcmp(shbuf_strerror(SHBUF_NOERROR, 0), "Success") == 0);
+
+	shbuf_set_errno(SHBUF_BUSY);
+	assert(shbuf_get_errno() == SHBUF_BUSY);
+	assert(strcmp(shbuf_strerror2(), "Buffer is busy.") == 0);
+
+	s = shbuf_strerror(SHBUF_COULDNOTCREATEMSGQ, EINVAL);
+	assert(s != NULL);
+	assert(strstr(s, "Could not create message queue.") != NULL);
+	printf("smoke_test passed: %s\n", s);
+	return 0;
+}
+EOF
+	verbose ${CC:-gcc} -I${S}/src smoke_test.c -L${B}/src/.libs -lshbuf -o smoke_test.exe || error "smoke test compile failed"
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke_test.exe || error "smoke test failed"
+	rm -f smoke_test.c smoke_test.exe
+}
+
+PKG_NAMES="
+	libshbuf
+	libshbuf0
+	libshbuf-devel
+"
+libshbuf_CONTENTS="
+	usr/share
+"
+libshbuf0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libshbuf_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libshbuf_SUMMARY="${SUMMARY} (licensing & readmes)"
+libshbuf0_SUMMARY="${SUMMARY} (runtime)"
+libshbuf_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,18 +1,23 @@
 HOMEPAGE="http://avce00.maptools.org/${PN}/"
-SRC_URI="http://avce00.maptools.org/dl/${P}.tar.gz"
+SRC_URI="
+	http://avce00.maptools.org/dl/${P}.tar.gz
+	CMakeLists.txt
+"
 PATCH_URI="
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${P}-strncpy-null-term.patch
-	https://src.fedoraproject.org/rpms/${PN}/raw/rawhide/f/${P}-nDigits-unused.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/82f6809e8c4dfc99c35700bf7055d0b0ece0b55b/f/${P}-strncpy-null-term.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/82f6809e8c4dfc99c35700bf7055d0b0ece0b55b/f/${P}-nDigits-unused.patch
 "
 
 CATEGORY="Libs"
 SUMMARY="Library to Read/Write Compressed E00 Files"
-DESCRIPTION="E00compr is an ANSI C library that reads and writes Arc/Info compressed E00
-files."
+DESCRIPTION="E00compr is an ANSI C library that reads and writes Arc/Info
+compressed E00 files."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="README.TXT"
+
+inherit cmake
 
 DOCS="
 	${PN}.txt
@@ -21,10 +26,6 @@ DOCS="
 "
 HTMLDOCS="
 	${PN}.html
-"
-
-DIFF_EXCLUDES="
-	Makefile
 "
 
 PKG_NAMES="

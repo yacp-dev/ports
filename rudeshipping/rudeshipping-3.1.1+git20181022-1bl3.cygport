@@ -1,0 +1,68 @@
+HOMEPAGE="https://github.com/mflood/${PN}"
+GIT_URI="https://github.com/mflood/${PN}.git"
+GIT_REV="da75922981dcca7fda45770bd43f540af7fb96ca"
+
+CATEGORY="Libs"
+SUMMARY="C++ interface for various shipping services like UPS"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	librudeconfig-devel
+	librudesocket-devel
+"
+
+inherit git
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	cat > smoke.cpp <<'EOF'
+#include <shipping.h>
+int main()
+{
+	if (!rude::Shipping::version())
+		return 1;
+	rude::Shipping s;
+	s.setPackageLength(10.0);
+	s.setPackageWidth(5.0);
+	s.setPackageHeight(2.0);
+	s.setPackageWeight(3.5);
+	if (s.getPackageLength() != 10.0 || s.getPackageWidth() != 5.0
+	    || s.getPackageHeight() != 2.0 || s.getPackageWeight() != 3.5)
+		return 1;
+	s.resetPackage();
+	if (s.getPackageLength() != 0.0 || s.getPackageWeight() != 0.0)
+		return 1;
+	return 0;
+}
+EOF
+	verbose ./libtool --tag=CXX --mode=link ${CXX} ${CXXFLAGS} -I${S}/src smoke.cpp -o smoke.exe librudeshipping.la || error "cannot link smoke test"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe
+}
+
+PKG_NAMES="
+	rudeshipping
+	librudeshipping2
+	librudeshipping-devel
+"
+rudeshipping_CONTENTS="
+	usr/share
+"
+librudeshipping2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+librudeshipping_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+rudeshipping_SUMMARY="${SUMMARY} (licensing & readmes)"
+librudeshipping2_SUMMARY="${SUMMARY} (runtime)"
+librudeshipping_devel_SUMMARY="${SUMMARY} (development)"

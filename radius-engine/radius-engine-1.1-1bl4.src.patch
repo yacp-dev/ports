@@ -1,0 +1,30 @@
+--- origsrc/radius-engine-1.1/Makefile.am	2026-12-28 06:20:26.897402500 +0000
++++ src/radius-engine-1.1/Makefile.am	2026-12-28 06:20:27.444907800 +0000
+@@ -93,7 +93,7 @@ libradius_engine_la_SOURCES = \
+                              radius.c \
+                              radius.h
+ 
+-libradius_engine_la_LDFLAGS = -version-info $(LIBRADIUSENGINE_LIBRARY_VERSION)
++libradius_engine_la_LDFLAGS = -no-undefined -version-info $(LIBRADIUSENGINE_LIBRARY_VERSION)
+ 
+ dist_noinst_HEADERS = r_platform_defs_windows.h \
+                       r_platform_windows.h
+--- origsrc/radius-engine-1.1/configure.in	2026-12-28 06:20:26.981605000 +0000
++++ src/radius-engine-1.1/configure.in	2026-12-28 06:20:27.444907800 +0000
+@@ -1,6 +1,6 @@
+ AC_INIT([Radius Engine], [1.1], [deraj@users.sourceforge.net], [radius-engine], [http://radius-engine.sourceforge.net/])
+ AC_CANONICAL_TARGET
+-AM_INIT_AUTOMAKE([-Wall -Wno-extra-portability -Werror foreign])
++AM_INIT_AUTOMAKE([-Wall -Wno-extra-portability foreign])
+ 
+ AC_CANONICAL_BUILD
+ AC_CANONICAL_HOST
+@@ -24,7 +24,7 @@ CFLAGS="$CFLAGS $GL_CFLAGS $SDL_CFLAGS $
+ LIBS="$LUA_LIBS $PNG_LIBS $PHYSFS_LIBS $SDL_SOUND_LIBS $GL_LIBS $SDL_LIBS"
+ 
+ dnl Set up pkg-config metadata
+-RADIUS_ENGINE_CFLAGS="$CFLAGS"
++RADIUS_ENGINE_CFLAGS="$GL_CFLAGS $SDL_CFLAGS $LUA_CFLAGS $PNG_CFLAGS $PHYSFS_CFLAGS $SDL_SOUND_CFLAGS"
+ AC_SUBST([RADIUS_ENGINE_CFLAGS])
+ RADIUS_ENGINE_LIBS="-lradius-engine $LIBS"
+ AC_SUBST([RADIUS_ENGINE_LIBS])

@@ -1,0 +1,11 @@
+--- origsrc/libwcat-1.1/watchcat.c	2008-08-27 20:27:34.000000000 +0000
++++ src/libwcat-1.1/watchcat.c	2026-12-28 13:37:08.475453700 +0000
+@@ -22,7 +22,7 @@ static char DEVICE[CAT_DEVICE_SIZE] = "/
+ void cat_set_device(const char *dev)
+ {
+     strncpy(DEVICE, dev, CAT_DEVICE_SIZE);
+-    DEVICE[CAT_DEVICE_SIZE] = '\0';
++    DEVICE[CAT_DEVICE_SIZE - 1] = '\0';
+ }
+ 
+ static ssize_t safe_write(int fd, const void *buf, size_t count)

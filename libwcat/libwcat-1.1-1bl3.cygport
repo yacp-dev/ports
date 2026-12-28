@@ -1,0 +1,120 @@
+HOMEPAGE="https://oss.digirati.com.br/watchcatd/"
+SRC_URI="
+	https://web.archive.org/web/20190217234024/http://oss.digirati.com.br/watchcatd/${P}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="Library for the watchcat software watchdog"
+DESCRIPTION="libwcat is an API to watchcatd, a software watchdog that uses an
+approach not as drastic as the usual watchdog solutions. It tries to kill the
+locked process only."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	cat << 'EOF' > test_wcat.c
+#include <assert.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include "watchcat.h"
+
+int main(void)
+{
+	const char *sock_path = "./test_watchcat.sock";
+	int srv, cli, cat, status;
+	struct sockaddr_un addr;
+	pid_t pid;
+	char buf[256];
+	size_t total = 0;
+	ssize_t n;
+
+	unlink(sock_path);
+	cat_set_device(sock_path);
+	assert(cat_open() == -1);
+
+	srv = socket(PF_UNIX, SOCK_STREAM, 0);
+	assert(srv >= 0);
+	memset(&addr, 0, sizeof(addr));
+	addr.sun_family = AF_UNIX;
+	strcpy(addr.sun_path, sock_path);
+	assert(bind(srv, (struct sockaddr *)&addr, SUN_LEN(&addr)) == 0);
+	assert(listen(srv, 1) == 0);
+
+	pid = fork();
+	assert(pid >= 0);
+	if (pid == 0) {
+		close(srv);
+		cat = cat_open1(10, SIGKILL, "smoke");
+		assert(cat >= 0);
+		assert(cat_heartbeat(cat) == 0);
+		assert(cat_close(cat) == 0);
+		_exit(0);
+	}
+
+	cli = accept(srv, NULL, NULL);
+	assert(cli >= 0);
+	while (total < sizeof(buf) - 1) {
+		n = read(cli, buf + total, sizeof(buf) - 1 - total);
+		assert(n > 0);
+		total += (size_t)n;
+		buf[total] = '\0';
+		if (strstr(buf, "\n\n") != NULL)
+			break;
+	}
+	assert(strstr(buf, "version: 1\n") != NULL);
+	assert(strstr(buf, "timeout: 10\n") != NULL);
+	assert(strstr(buf, "info: smoke\n") != NULL);
+	assert(write(cli, "ok\n", 3) == 3);
+	n = read(cli, buf, 1);
+	assert(n == 1 && buf[0] == '.');
+	n = read(cli, buf, 1);
+	assert(n == 0);
+	close(cli);
+	close(srv);
+	unlink(sock_path);
+
+	assert(waitpid(pid, &status, 0) == pid);
+	assert(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+	printf("test_wcat: ok\n");
+	return 0;
+}
+EOF
+	verbose ${CC} ${CFLAGS} -I${S} test_wcat.c -o test_wcat.exe -L${B} -lwcat ${LDFLAGS} || error "cannot link test_wcat.c"
+	PATH=${B}:${PATH} ./test_wcat.exe || error "test_wcat failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libwcat_CONTENTS="
+	usr/share
+"
+libwcat0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libwcat_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libwcat_SUMMARY="${SUMMARY} (licensing & readmes)"
+libwcat0_SUMMARY="${SUMMARY} (runtime)"
+libwcat_devel_SUMMARY="${SUMMARY} (development)"

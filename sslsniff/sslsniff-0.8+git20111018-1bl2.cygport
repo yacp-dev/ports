@@ -1,0 +1,37 @@
+HOMEPAGE="https://github.com/moxie0/${PN}"
+GIT_URI="https://github.com/moxie0/${PN}.git"
+GIT_REV="01a03d2fdc496b323a6031d48036423cdebc0a7e"
+PATCH_URI="
+	https://sources.debian.org/data/main/s/sslsniff/0.8%2Bgit20111017-1/debian/patches/01-fix-compatibility-with-boost-1.48.patch
+	https://sources.debian.org/data/main/s/sslsniff/0.8%2Bgit20111017-1/debian/patches/02-fix-compatibility-with-gcc49.patch
+	https://sources.debian.org/data/main/s/sslsniff/0.8%2Bgit20111017-1/debian/patches/Add-missing-libraries-at-link-time.patch
+	https://sources.debian.org/data/main/s/sslsniff/0.8%2Bgit20111017-1/debian/patches/Fix-OpenSSL-1.1-FTBFS.patch
+	https://sources.debian.org/data/main/s/sslsniff/0.8%2Bgit20111017-1/debian/patches/boost-1.67.patch
+"
+
+CATEGORY="Security"
+SUMMARY="Tool for automated MITM attacks on SSL connections"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libboost-devel
+	liblog4cpp-devel
+	libssl-devel
+"
+
+src_test() {
+	cd "${B}"
+	local out rc=0
+	echo "./sslsniff.exe"
+	out=$(./sslsniff.exe 2>&1) || rc=$?
+	printf '%s\n' "$out"
+	if [ "$rc" -ne 1 ] || [[ "$out" != *"Usage:"* ]]; then
+		error "unexpected sslsniff.exe output (rc=$rc)"
+	fi
+}
+
+inherit git

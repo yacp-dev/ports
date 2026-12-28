@@ -11,26 +11,43 @@ CATEGORY="Science"
 SUMMARY="MRI Simulator"
 DESCRIPTION="${SUMMARY}"
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
+LICENSE="LicenseRef-MINC"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-MINC"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libminc-devel libnetcdf-devel"
+BUILD_REQUIRES="
+	libminc-devel
+	libnetcdf-devel
+	zlib-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
 {
 	cd ${origsrcdir}/${SRC_DIR}
-	mkdir -p m4
-	cp ${top}/*.m4 ${origsrcdir}/${SRC_DIR}/m4
+	verbose mkdir -p m4
+	local f src
+	for f in mni_REQUIRE_LIB.m4 mni_REQUIRE_MNILIBS.m4 smr_WITH_BUILD_PATH.m4
+	do
+		src=${top}/${f}
+		[ -f ${DISTDIR:-/nonexistent}/${f} ] && src=${DISTDIR}/${f}
+		verbose cp ${src} ${origsrcdir}/${SRC_DIR}/m4/
+	done
 }
 
 export CPPFLAGS="${CPPFLAGS} -I/usr/include/libminc"
+export CFLAGS="${CFLAGS} -std=gnu89 -Wno-int-conversion"
 export CXXFLAGS="${CXXFLAGS} -Wno-narrowing"
 
 CYGCONF_ARGS="
 	--with-minc2
 "
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe -version
+}
 
 src_install()
 {
@@ -40,6 +57,6 @@ src_install()
 	cd ${S}
 	dodoc doc/switch.txt doc/${PN}.ps
 	newman doc/${PN}.man ${PN}.1
-	mkdir -p ${D}/usr/share/${PN}
-	cp -R coils demos fields phantoms sequences ${D}/usr/share/${PN}/
+	verbose mkdir -p ${D}/usr/share/${PN}
+	verbose cp -R coils demos fields phantoms sequences ${D}/usr/share/${PN}/
 }

@@ -1,0 +1,29 @@
+--- origsrc/SKV/CMakeLists.txt	2026-12-28 00:27:21.000000000 +0000
++++ src/SKV/CMakeLists.txt	2026-12-28 00:27:22.568431200 +0000
+@@ -1,7 +1,6 @@
+ cmake_minimum_required (VERSION 2.6)
+ project (skv)
+ 
+-set( CMAKE_C_FLAGS "-g" )
+ # Shit stolen from worr
+ set( APPLICATION_VERSION_MAJOR "1" )
+ set( APPLICATION_VERSION_MINOR "0" )
+@@ -46,3 +45,18 @@ endif( BUILD_TESTS )
+ 
+ add_subdirectory (library/src)
+ 
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/skv.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: skv
++Description: Silly Key Value store
++Version: ${LIBRARY_VERSION}
++Libs: -L\${libdir} -lskv
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/skv.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

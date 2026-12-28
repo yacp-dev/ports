@@ -1,0 +1,73 @@
+HOMEPAGE="https://github.com/pedwo/${PN}"
+SRC_URI="https://github.com/pedwo/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for controlling Renesas SH-Mobile BEU (Blend/Overlay) hardware"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libuiomux-devel
+"
+
+src_test()
+{
+	cat <<-'EOF' > ${T}/smoke_test.c
+	#include <assert.h>
+	#include <stddef.h>
+	#include <shbeu/shbeu.h>
+
+	int main(void)
+	{
+		assert(is_ycbcr(REN_NV12) == 1);
+		assert(is_rgb(REN_RGB32) == 1);
+		assert(different_colorspace(REN_RGB32, REN_NV12) == 1);
+		assert(different_colorspace(REN_RGB24, REN_BGR24) == 0);
+
+		assert(shbeu_open() == NULL);
+		assert(shbeu_open_named("NONEXISTENT") == NULL);
+		shbeu_close(NULL);
+
+		assert(shbeu_start_blend(NULL, NULL, NULL, NULL, NULL) == -1);
+		assert(shbeu_blend(NULL, NULL, NULL, NULL, NULL) == -1);
+		return 0;
+	}
+	EOF
+
+	verbose ${CC:-gcc} -I${S}/include ${T}/smoke_test.c \
+		-L${B}/src/libshbeu/.libs -lshbeu -o ${B}/smoke_test.exe
+	PATH="${B}/src/libshbeu/.libs:${PATH}" verbose ${B}/smoke_test.exe
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	# remove generated docs
+	cd ${D}
+	verbose rm -rf usr/share/doc/${PN}/{html,latex}
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}2
+	${PN}-devel
+"
+libshbeu_CONTENTS="
+	usr/share/
+"
+libshbeu2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+libshbeu_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libshbeu_SUMMARY="${SUMMARY} (licensing & readmes)"
+libshbeu2_SUMMARY="${SUMMARY} (runtime)"
+libshbeu_devel_SUMMARY="${SUMMARY} (development)"
+

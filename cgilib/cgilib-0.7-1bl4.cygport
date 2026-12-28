@@ -3,10 +3,10 @@ SRC_URI="https://www.infodrom.org/projects/${PN}/download/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Lightweight CGI Library"
-DESCRIPTION="This library provides a simple and lightweight interface to the Common Gateway
-Interface (CGI) for C and C++ programs. Its purpose is to provide an easy to
-use interface to CGI for fast CGI programs written in the C or C++ programming
-language."
+DESCRIPTION="This library provides a simple and lightweight interface to the
+Common Gateway Interface (CGI) for C and C++ programs. Its purpose is to
+provide an easy to use interface to CGI for fast CGI programs written in the
+C or C++ programming language."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
@@ -32,3 +32,17 @@ libcgi_devel_CONTENTS="
 cgilib_SUMMARY="${SUMMARY} (utilities)"
 libcgi1_SUMMARY="${SUMMARY} (runtime)"
 libcgi_devel_SUMMARY="${SUMMARY} (development)"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "s/AC_INIT(cgi\.c)/AC_INIT([${PN}], [${PV}])/" \
+	       -e "s/AM_INIT_AUTOMAKE(.*)/AM_INIT_AUTOMAKE/" configure.ac
+}
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/.libs:${PATH} verbose ./cgitest.exe --version
+}

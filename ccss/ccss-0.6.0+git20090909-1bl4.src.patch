@@ -1,5 +1,5 @@
---- origsrc/ccss/configure.in	2024-11-05 22:51:04.000000000 +0900
-+++ src/ccss/configure.in	2024-11-05 23:10:24.680236200 +0900
+--- origsrc/ccss/configure.in	2026-12-28 02:00:19.000000000 +0000
++++ src/ccss/configure.in	2026-12-28 02:00:22.212392700 +0000
 @@ -103,7 +103,7 @@ AM_CONDITIONAL(ENABLE_GLIB_TEST, test "$
  
  ### ccss ###
@@ -9,8 +9,8 @@
  ccss_pkgs=
  
  # See http://bugzilla.gnome.org/show_bug.cgi?id=553937 .
---- origsrc/ccss/examples/Makefile.am	2024-11-05 22:51:04.000000000 +0900
-+++ src/ccss/examples/Makefile.am	2024-11-05 22:51:08.336439200 +0900
+--- origsrc/ccss/examples/Makefile.am	2026-12-28 02:00:19.000000000 +0000
++++ src/ccss/examples/Makefile.am	2026-12-28 02:00:22.214421300 +0000
 @@ -59,8 +59,9 @@ libexample_8_noinst_la_LDFLAGS = -module
  libexample_8_noinst_la_SOURCES = example-8.c
  
@@ -18,7 +18,7 @@
 -example_8_LDADD = libexample-8-noinst.la
 +example_8_LDADD = libexample-8-noinst.la $(top_builddir)/ccss/libccss-1.la $(top_builddir)/ccss-gtk/libccss-gtk-1.la $(top_builddir)/ccss-cairo/libccss-cairo-1.la
  
-+libexample_8_la_LIBADD = $(top_builddir)/ccss/libccss-1.la $(top_builddir)/ccss-gtk/libccss-gtk-1.la $(top_builddir)/ccss-cairo/libccss-cairo-1.la
++libexample_8_la_LIBADD = $(top_builddir)/ccss/libccss-1.la $(top_builddir)/ccss-gtk/libccss-gtk-1.la $(top_builddir)/ccss-cairo/libccss-cairo-1.la $(CCSS_EXAMPLES_LIBS)
  libexample_8_la_LDFLAGS = -avoid-version -export-dynamic -module -no-undefined
  libexample_8_la_SOURCES = example-8.c
  

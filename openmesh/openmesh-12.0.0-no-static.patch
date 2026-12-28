@@ -1,0 +1,58 @@
+Do not build static libraries on Cygwin.
+
+--- a/cmake-library/VCI/VCICommon.cmake
++++ b/cmake-library/VCI/VCICommon.cmake
+@@ -228,7 +228,7 @@ function (vci_add_library _target _libtype)
+ 
+   if (${_libtype} STREQUAL SHAREDANDSTATIC)
+     set (_type SHARED)
+-    if (NOT WIN32 OR MINGW)
++    if ((NOT WIN32 OR MINGW) AND NOT CYGWIN)
+       set (_and_static 1)
+     else ()
+       set (_and_static 0)
+--- a/src/OpenMesh/Core/CMakeLists.txt
++++ b/src/OpenMesh/Core/CMakeLists.txt
+@@ -161,9 +161,11 @@ else ()
+                                           $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../..>
+                                           $<INSTALL_INTERFACE:include>)
+ 
+-  target_include_directories(OpenMeshCoreStatic PUBLIC
+-                                          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../..>
+-                                          $<INSTALL_INTERFACE:include>)
++  if (TARGET OpenMeshCoreStatic)
++    target_include_directories(OpenMeshCoreStatic PUBLIC
++                                            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../..>
++                                            $<INSTALL_INTERFACE:include>)
++  endif ()
+ 
+   # The SONAME only contains the major version: the ABI may only change with a
+   # new major release, so applications don't need to be rebuilt for minor releases.
+--- a/src/OpenMesh/Tools/CMakeLists.txt
++++ b/src/OpenMesh/Tools/CMakeLists.txt
+@@ -128,9 +128,11 @@ else ()
+                                           $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../..>
+                                           $<INSTALL_INTERFACE:include>)
+ 
+-  target_include_directories(OpenMeshToolsStatic PUBLIC
+-                                          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../..>
+-                                          $<INSTALL_INTERFACE:include>)
++  if (TARGET OpenMeshToolsStatic)
++    target_include_directories(OpenMeshToolsStatic PUBLIC
++                                            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../..>
++                                            $<INSTALL_INTERFACE:include>)
++  endif ()
+ 
+   # The SONAME only contains the major version: the ABI may only change with a
+   # new major release, so applications don't need to be rebuilt for minor releases.
+@@ -165,8 +167,8 @@ if (MSVC)
+   target_compile_definitions(OpenMeshTools PRIVATE _CRT_SECURE_NO_WARNINGS)
+ endif ()
+ 
+-IF( NOT WIN32 )
++if (TARGET OpenMeshToolsStatic)
+   target_link_libraries (OpenMeshToolsStatic OpenMeshCoreStatic)
+-ENDIF(NOT WIN32)
++endif()
+ 
+ # Add tools as dependency before fixbundle (only created on Windows)

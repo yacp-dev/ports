@@ -1,0 +1,60 @@
+HOMEPAGE="https://www.graphics.rwth-aachen.de/software/openmesh/"
+SRC_URI="https://www.graphics.rwth-aachen.de/media/openmesh_static/Releases/${PV[1]}.${PV[2]}/OpenMesh-${PV}.tar.bz2"
+PATCH_URI="
+	openmesh-12.0.0-gtest.patch
+	openmesh-12.0.0-no-static.patch
+"
+SRC_DIR="OpenMesh-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="A generic and efficient polygon mesh data structure"
+DESCRIPTION="OpenMesh is a generic and efficient data structure for representing
+and manipulating polygonal meshes."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	eigen3
+	gmock-devel
+	gtest-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -DFIONREAD=TIOCINQ"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_APPS:BOOL=OFF
+	-DOPENMESH_BUILD_UNIT_TESTS:BOOL=ON
+	-DOPENMESH_DOCS:BOOL=OFF
+"
+
+src_test() {
+	cd "${B}"
+	PATH="${B}/Build/bin:${PATH}" ctest --output-on-failure
+}
+
+DOCS="
+	CHANGELOG.md
+"
+
+PKG_NAMES="
+	openmesh
+	libopenmesh${PV[1]}
+	libopenmesh-devel
+"
+openmesh_CONTENTS="
+	usr/share
+"
+libopenmesh12_CONTENTS="
+	usr/bin/cyg*-${PV[1]}.dll
+"
+libopenmesh_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+openmesh_SUMMARY="${SUMMARY} (licensing & readmes)"
+libopenmesh12_SUMMARY="${SUMMARY} (runtime)"
+libopenmesh_devel_SUMMARY="${SUMMARY} (development)"

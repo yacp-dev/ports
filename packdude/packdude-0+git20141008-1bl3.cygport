@@ -1,0 +1,55 @@
+HOMEPAGE="https://github.com/dimkr/${PN}"
+GIT_URI="https://github.com/dimkr/${PN}.git"
+GIT_REV="140196d5828e65a284f2ef8a1f2c97cc18c1c98c"
+
+CATEGORY="Utils"
+SUMMARY="Lightweight, permissively-licensed package manager"
+DESCRIPTION="packdude is a lightweight, permissively-licensed package manager
+for Linux (https://www.kernel.org/) distributions."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libarchive-devel
+	libcurl-devel
+	libsqlite3-devel
+	zlib-devel
+"
+
+inherit git
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake BIN_DIR=/usr/bin
+}
+
+src_test()
+{
+	local t=${T}/test
+	local rc=0
+
+	cd ${B}
+	rm -rf "${t}"
+	mkdir -p "${t}/src" "${t}/out"
+
+	printf 'hello packdude\n' > "${t}/src/hello.txt"
+	verbose tar -C "${t}/src" -cJf "${t}/test.tar.xz" ./hello.txt
+	inform "./dudepack.exe < ${t}/test.tar.xz > ${t}/test.dude"
+	./dudepack.exe < "${t}/test.tar.xz" > "${t}/test.dude" || error "dudepack failed"
+	verbose ./dudeunpack.exe "${t}/test.dude" "${t}/out" || error "dudeunpack failed"
+	verbose cmp -s "${t}/src/hello.txt" "${t}/out/hello.txt" || error "unpacked file mismatch"
+
+	./packdude.exe > "${t}/usage.txt" 2>&1 || rc=$?
+	test "${rc}" -eq 1 || error "packdude exited with ${rc}, expected 1"
+	verbose grep -q "Usage: packdude" "${t}/usage.txt" || error "unexpected packdude usage output"
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall BIN_DIR=/usr/bin
+}

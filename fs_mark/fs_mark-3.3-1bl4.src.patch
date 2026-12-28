@@ -1,0 +1,51 @@
+--- origsrc/fs_mark-3.3/Makefile	2026-12-28 11:04:01.116400400 +0000
++++ src/fs_mark-3.3/Makefile	2026-12-28 11:04:01.393570800 +0000
+@@ -6,8 +6,8 @@
+ # Modifications include using fsync after wrting to flush to disk and changes to check return
+ # values from syscalls.
+ #
+-DIR1= /test/dir1
+-DIR2= /test/dir2
++DIR1= /tmp/dir1
++DIR2= /tmp/dir2
+ 
+ COBJS= fs_mark.o lib_timing.o
+ CFLAGS+= -O2 -Wall -D_FILE_OFFSET_BITS=64
+@@ -21,9 +21,9 @@ fs_mark: fs_mark.o lib_timing.o
+ 
+ test: fs_mark
+ 	./fs_mark -d ${DIR1} -d ${DIR2} -s 51200 -n 4096
+-	./fs_mark -d ${DIR1} -d ${DIR2} -s 51200 -n 4096 -r 
++	./fs_mark -d ${DIR1} -d ${DIR2} -s 51200 -n 4096 -r 16
+ 	./fs_mark -d ${DIR1} -d ${DIR2} -s 51200 -n 4096 -D 128
+-	./fs_mark -d ${DIR1} -d ${DIR2} -s 51200 -n 4096 -r -D 128
++	./fs_mark -d ${DIR1} -d ${DIR2} -s 51200 -n 4096 -r 16 -D 128
+ 
+ clean:
+ 	rm -f ${COBJS} fs_mark fs_log.txt
+--- origsrc/fs_mark-3.3/fs_mark.c	2008-09-09 02:23:54.000000000 +0000
++++ src/fs_mark-3.3/fs_mark.c	2026-12-28 11:04:01.391553400 +0000
+@@ -42,9 +42,11 @@ char *fs_mark_version = "3.3";
+ #include <ctype.h>
+ #include <time.h>
+ 
++#if !defined(__CYGWIN__)
+ #include <linux/types.h>
+ #include <linux/limits.h>
+ #include <linux/unistd.h>
++#endif
+ 
+ #include "fs_mark.h"
+ 
+--- origsrc/fs_mark-3.3/lib_timing.c	2005-07-11 18:49:09.000000000 +0000
++++ src/fs_mark-3.3/lib_timing.c	2026-12-28 11:04:01.391553400 +0000
+@@ -24,7 +24,9 @@
+ #include <unistd.h>
+ #include <stdlib.h>
+ #include <string.h>
++#if !defined(__CYGWIN__)
+ #include <linux/types.h>
++#endif
+ 
+ #define	nz(x)	((x) == 0 ? 1 : (x))
+ 

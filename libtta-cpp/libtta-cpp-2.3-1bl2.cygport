@@ -1,0 +1,76 @@
+HOMEPAGE="https://sourceforge.net/projects/tta/"
+SRC_URI="mirror://sourceforge/tta/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/pld-linux/${PN}/82f2631556dd180ab15394a249fa6be362bf7870/${PN}-shared.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Lossless True Audio codec C++ library"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+src_test()
+{
+	local tdir="${T}/check"
+	verbose mkdir -p "${tdir}"
+	LC_ALL=C awk 'BEGIN {
+		nsamples = 1024
+		data_size = nsamples * 2
+		riff_size = 36 + data_size
+		printf "RIFF"
+		printf "%c%c%c%c", riff_size % 256, int(riff_size / 256) % 256, int(riff_size / 65536) % 256, int(riff_size / 16777216) % 256
+		printf "WAVEfmt "
+		printf "%c%c%c%c", 16, 0, 0, 0
+		printf "%c%c", 1, 0
+		printf "%c%c", 1, 0
+		printf "%c%c%c%c", 68, 172, 0, 0
+		printf "%c%c%c%c", 136, 88, 1, 0
+		printf "%c%c", 2, 0
+		printf "%c%c", 16, 0
+		printf "data"
+		printf "%c%c%c%c", data_size % 256, int(data_size / 256) % 256, int(data_size / 65536) % 256, int(data_size / 16777216) % 256
+		for (i = 0; i < nsamples; i++) {
+			v = (i * 137) % 65536
+			printf "%c%c", v % 256, int(v / 256) % 256
+		}
+	}' > "${tdir}/in.wav"
+
+	PATH="${B}/.libs:${PATH}" verbose "${B}/console/tta.exe" -e "${tdir}/in.wav" "${tdir}/out.tta"
+	PATH="${B}/.libs:${PATH}" verbose "${B}/console/tta.exe" -d "${tdir}/out.tta" "${tdir}/back.wav"
+	verbose cmp "${tdir}/in.wav" "${tdir}/back.wav"
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cd ${S}
+	doinclude libtta.h
+
+	cd ${D}
+	verbose rm usr/bin/tta.exe # the same functionality already in libtta-c
+	verbose mv usr/include/libtta.{h,hpp} # avoid header conflict with libtta-c
+}
+
+PKG_NAMES="
+	libtta-cpp
+	libtta++0
+	libtta++-devel
+"
+libtta_cpp_CONTENTS="
+	usr/share
+"
+libtta__0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libtta___devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libtta_cpp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtta__0_SUMMARY="${SUMMARY} (runtime)"
+libtta___devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,78 @@
+HOMEPAGE="https://github.com/pedwo/${PN}"
+SRC_URI="https://github.com/pedwo/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for controlling the SH-Mobile VEU"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libuiomux-devel
+"
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	# remove generated docs
+	cd ${D}
+	verbose rm -rf usr/share/doc/${PN}/{html,latex}
+}
+
+src_test()
+{
+	cd ${B}
+	cat <<'EOF' > test_shveu.c
+#include <assert.h>
+#include <stddef.h>
+#include <shveu/shveu.h>
+
+int main(void)
+{
+	char **names = NULL;
+	int count = -1;
+	SHVEU *veu;
+
+	assert(is_ycbcr(REN_NV12) == 1);
+	assert(is_ycbcr(REN_RGB24) == 0);
+	assert(is_rgb(REN_RGB24) == 1);
+	assert(is_rgb(REN_NV12) == 0);
+	assert(different_colorspace(REN_NV12, REN_RGB24) == 1);
+	assert(different_colorspace(REN_RGB24, REN_BGR24) == 0);
+	assert(size_y(REN_NV12, 16) == 16);
+	assert(size_c(REN_NV12, 16) == 8);
+
+	veu = shveu_open();
+	assert(veu == NULL);
+	shveu_close(veu);
+
+	(void)shveu_list_veu(&names, &count);
+	return 0;
+}
+EOF
+	verbose ${CC} ${CFLAGS} -I${S}/include test_shveu.c -L${B}/src/libshveu/.libs -lshveu -o test_shveu.exe
+	PATH="${B}/src/libshveu/.libs:${PATH}" verbose ./test_shveu.exe
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}5
+	${PN}-devel
+"
+libshveu_CONTENTS="
+	usr/share
+"
+libshveu5_CONTENTS="
+	usr/bin/cyg*-5.dll
+"
+libshveu_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libshveu_SUMMARY="${SUMMARY} (licensing & readmes)"
+libshveu5_SUMMARY="${SUMMARY} (runtime)"
+libshveu_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,16 +1,21 @@
 HOMEPAGE="https://github.com/priitj/${PN}"
 SRC_URI="https://github.com/priitj/${PN}/releases/download/v${PV}/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/w/whitedb/0.7.3-4/debian/patches/0001-skip-field-update-if-the-new-value-equals-the-old-value.patch
+"
 
 CATEGORY="Database"
 SUMMARY="WhiteDB memory database"
-DESCRIPTION="WhiteDB is a lightweight database library operating fully in main memory. Disk
-is used only for dumping/restoring database and logging."
+DESCRIPTION="WhiteDB is a lightweight database library operating fully in main
+memory. Disk is used only for dumping/restoring database and logging."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
-LICENSE_URI="COPYING"
+LICENSE="GPL-3.0-or-later AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND Zlib"
+LICENSE_URI="COPYING Db/crc1.h"
 
-BUILD_REQUIRES="libyajl-devel"
+BUILD_REQUIRES="
+	libyajl-devel
+"
 
 CYGCONF_ARGS="
 	--enable-logging

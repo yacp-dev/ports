@@ -1,5 +1,5 @@
---- origsrc/whitedb-0.7.3/Db/Makefile.am	2014-10-21 23:47:56.000000000 +0900
-+++ src/whitedb-0.7.3/Db/Makefile.am	2024-11-01 13:50:52.859605700 +0900
+--- origsrc/whitedb-0.7.3/Db/Makefile.am	2014-10-21 14:47:56.000000000 +0000
++++ src/whitedb-0.7.3/Db/Makefile.am	2026-12-28 00:26:49.549521900 +0000
 @@ -18,6 +18,6 @@ libDb_la_SOURCES = dbmem.c dbmem.h\
    dbschema.c dbschema.h
  
@@ -8,8 +8,21 @@
 +AM_CFLAGS += $(RAPTOR_CFLAGS)
  endif
  
---- origsrc/whitedb-0.7.3/Examples/Makefile.am	2014-10-21 23:47:56.000000000 +0900
-+++ src/whitedb-0.7.3/Examples/Makefile.am	2024-11-01 13:50:52.875265300 +0900
+--- origsrc/whitedb-0.7.3/Db/dballoc.h	2014-10-21 14:47:56.000000000 +0000
++++ src/whitedb-0.7.3/Db/dballoc.h	2026-12-28 00:26:49.548756100 +0000
+@@ -195,8 +195,8 @@ typedef __int64 gint64;    /** 64-bit fi
+ 
+ #define dbfetch(db,offset) (*((gint*)(dbmemsegbytes(db)+(offset)))) /** get gint from address */
+ #define dbstore(db,offset,data) (*((gint*)(dbmemsegbytes(db)+(offset)))=data) /** store gint to address */
+-#define dbaddr(db,realptr) ((gint)(((char*)(realptr))-dbmemsegbytes(db))) /** give offset of real adress */
+-#define offsettoptr(db,offset) ((void*)(dbmemsegbytes(db)+(offset))) /** give real address from offset */
++#define dbaddr(db,realptr) ((gint)(((uintptr_t)(realptr))-((uintptr_t)dbmemsegbytes(db)))) /** give offset of real adress */
++#define offsettoptr(db,offset) ((void*)(((uintptr_t)dbmemsegbytes(db))+(uintptr_t)(offset))) /** give real address from offset */
+ #define ptrtooffset(db,realptr) (dbaddr((db),(realptr)))
+ #define dbcheckh(dbh) (dbh!=NULL && *((gint32 *) dbh)==MEMSEGMENT_MAGIC_MARK) /** check that correct db ptr */
+ #define dbcheck(db) dbcheckh(dbmemsegh(db)) /** check that correct db ptr */
+--- origsrc/whitedb-0.7.3/Examples/Makefile.am	2014-10-21 14:47:56.000000000 +0000
++++ src/whitedb-0.7.3/Examples/Makefile.am	2026-12-28 00:26:49.550787000 +0000
 @@ -17,7 +17,7 @@ noinst_PROGRAMS = demo query
  
  LIBDEPS = -lm   # dependency from libm round() should be removed
@@ -25,8 +38,8 @@
  query_SOURCES = query.c
 -query_LDADD = ../Main/libwgdb.la ../Test/libTest.la
 +query_LDADD = ../Test/libTest.la ../Main/libwgdb.la
---- origsrc/whitedb-0.7.3/Main/Makefile.am	2014-10-21 23:47:56.000000000 +0900
-+++ src/whitedb-0.7.3/Main/Makefile.am	2024-11-01 13:50:52.875265300 +0900
+--- origsrc/whitedb-0.7.3/Main/Makefile.am	2014-10-21 14:47:56.000000000 +0000
++++ src/whitedb-0.7.3/Main/Makefile.am	2026-12-28 00:26:49.551540600 +0000
 @@ -26,22 +26,22 @@ pkginclude_HEADERS = $(dbdir)/dbapi.h  $
  
  LIBDEPS =
@@ -54,8 +67,8 @@
  if REASONER
  libwgdb_la_LIBADD += $(parserdir)/libParser.la \
    $(printerdir)/libPrinter.la $(reasonerdir)/libReasoner.la
---- origsrc/whitedb-0.7.3/Makefile.am	2014-11-05 04:24:14.000000000 +0900
-+++ src/whitedb-0.7.3/Makefile.am	2024-11-01 13:50:52.875265300 +0900
+--- origsrc/whitedb-0.7.3/Makefile.am	2014-11-04 19:24:14.000000000 +0000
++++ src/whitedb-0.7.3/Makefile.am	2026-12-28 00:26:49.552817000 +0000
 @@ -7,7 +7,7 @@
  #AUTOMAKE_OPTIONS = foreign
  AUTOMAKE_OPTIONS = subdir-objects
@@ -72,8 +85,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = whitedb.pc
---- origsrc/whitedb-0.7.3/Python/Makefile.am	2013-10-24 20:55:06.000000000 +0900
-+++ src/whitedb-0.7.3/Python/Makefile.am	2024-11-01 13:50:52.875265300 +0900
+--- origsrc/whitedb-0.7.3/Python/Makefile.am	2013-10-24 11:55:06.000000000 +0000
++++ src/whitedb-0.7.3/Python/Makefile.am	2026-12-28 00:26:49.553559300 +0000
 @@ -19,11 +19,11 @@ dbdir=../Db
  
  LIBDEPS = -lm   # dependency from libm round() should be removed
@@ -88,8 +101,8 @@
  
  # ----- all sources for the created programs -----
  
---- origsrc/whitedb-0.7.3/configure.ac	2014-11-05 04:24:14.000000000 +0900
-+++ src/whitedb-0.7.3/configure.ac	2024-11-01 13:50:52.875265300 +0900
+--- origsrc/whitedb-0.7.3/configure.ac	2014-11-04 19:24:14.000000000 +0000
++++ src/whitedb-0.7.3/configure.ac	2026-12-28 00:26:49.554840800 +0000
 @@ -72,13 +72,15 @@ AM_CONDITIONAL(PYTHON, [test "x$PYTHON"
  
  #Check for Raptor (optional)
@@ -115,8 +128,8 @@
  Python/Makefile
 +whitedb.pc
  ])
---- origsrc/whitedb-0.7.3/whitedb.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/whitedb-0.7.3/whitedb.pc.in	2024-11-01 13:50:52.875265300 +0900
+--- origsrc/whitedb-0.7.3/whitedb.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/whitedb-0.7.3/whitedb.pc.in	2026-12-28 00:26:49.555577000 +0000
 @@ -0,0 +1,11 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@

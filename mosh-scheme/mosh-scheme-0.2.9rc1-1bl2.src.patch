@@ -1,0 +1,56 @@
+--- origsrc/mosh-0.2.9-rc1/Makefile.am	2022-12-03 07:29:22.000000000 +0000
++++ src/mosh-0.2.9-rc1/Makefile.am	2026-12-28 14:15:40.111564000 +0000
+@@ -328,7 +328,7 @@ MOSH_PLUGINS+= $(top_builddir)/plugins/m
+ mosh-plugins: $(top_builddir)/plugins/mosh_opencl.mplg
+ $(top_builddir)/plugins/mosh_opencl.mplg: $(top_srcdir)/src/ext/khronos/OpenCL/mosh_opencl.c
+ 	mkdir -p $(top_builddir)/plugins
+-	$(CC) -std=c99 -Wall -fPIC $(SHLIB_SO_LDFLAGS) $(GLOBAL_CFLAGS) $(CL_CFLAGS) -DMOSHEXPORT= $(CL_LIBS) $< -o $@
++	$(CC) -std=c99 -Wall -fPIC $(SHLIB_SO_LDFLAGS) $(GLOBAL_CFLAGS) $(CL_CFLAGS) -DMOSHEXPORT= $< -o $@ $(CL_LIBS)
+ endif
+ 
+ if MOSH_CURSES
+@@ -452,8 +452,8 @@ include Generate.mk
+ check: test
+ 
+ #FIXME: use macro
+-MOSHBIN ="MOSH_LOADPATH=$(abs_top_srcdir)/lib $(abs_builddir)/mosh $(MOSH_TESTARGS)"
+-NMOSHBIN ="NMOSH_CACHEDIR=$(abs_builddir)/nmosh-cache MOSH_LOADPATH=$(abs_top_srcdir)/lib $(abs_builddir)/nmosh $(MOSH_TESTARGS)"
++MOSHBIN ="MOSH_LOADPATH=$(abs_top_builddir)/lib:$(abs_top_srcdir)/lib $(abs_builddir)/mosh $(MOSH_TESTARGS)"
++NMOSHBIN ="NMOSH_CACHEDIR=$(abs_builddir)/nmosh-cache MOSH_LOADPATH=$(abs_top_builddir)/lib:$(abs_top_srcdir)/lib $(abs_builddir)/nmosh $(MOSH_TESTARGS)"
+ 
+ run_concurrent_tests=
+ run_concurrent_ntests=
+--- origsrc/mosh-0.2.9-rc1/src/VMTest.cpp	2022-12-03 07:29:22.000000000 +0000
++++ src/mosh-0.2.9-rc1/src/VMTest.cpp	2026-12-28 14:15:40.113570900 +0000
+@@ -149,8 +149,8 @@ TEST_F(VMTest, StackTrace2) {
+                  "    1. throw: <subr>\n"
+                  "    2. (raise c):  baselib.scm:950\n"
+                  "    3. sys-display: <subr>\n"
+-                 "    4. (a):  #<transcoded-textual-input-port #<binary-input-port ././tests/stack-trace2.scm>>:14\n"
+-                 "    5. (b):  #<transcoded-textual-input-port #<binary-input-port ././tests/stack-trace2.scm>>:14\n"
++                 "    4. (a):  #<transcoded-textual-input-port #<binary-input-port " SRCDIR "./tests/stack-trace2.scm>>:14\n"
++                 "    5. (b):  #<transcoded-textual-input-port #<binary-input-port " SRCDIR "./tests/stack-trace2.scm>>:14\n"
+                  "    6. eval: <subr>\n"
+                  "    7. (<top-level>): <unknown location>\n\n",
+                  theVM_->getLastError().toString()->data().ascii_c_str());
+--- origsrc/mosh-0.2.9-rc1/src/ffitest.c	2022-12-03 07:29:22.000000000 +0000
++++ src/mosh-0.2.9-rc1/src/ffitest.c	2026-12-28 14:15:40.112806600 +0000
+@@ -235,7 +235,7 @@ void qsort(void *base, size_t num, size_
+   for (i = 0; i < num; i++) {
+     printf("[%d]=%d\n", i, ((uint8_t*)base)[i]);
+   }
+-  compare(1, 2);
++  compare((const void *)1, (const void *)2);
+ }
+ 
+ /* callouts return type functions */
+--- origsrc/mosh-0.2.9-rc1/tests/mnist/Makefile	2022-12-03 07:29:22.000000000 +0000
++++ src/mosh-0.2.9-rc1/tests/mnist/Makefile	2026-12-28 14:15:40.113570900 +0000
+@@ -5,4 +5,4 @@ run-gosh:
+ 	gosh -I ./lib  ./mnist.scm "./"
+ 
+ test:
+-	../../mosh --disable-acc --loadpath=./lib ./lib/mnist/test.scm	
+\ No newline at end of file
++	$(MOSH_TARGET) --disable-acc --loadpath=./lib ./lib/mnist/test.scm	
+\ No newline at end of file

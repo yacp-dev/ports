@@ -1,0 +1,46 @@
+HOMEPAGE="https://github.com/mariusal/${PN}"
+SRC_URI="https://github.com/mariusal/${PN}/archive/${P//./_}.tar.gz"
+SRC_DIR="${PN}-${P//./_}"
+
+CATEGORY="Libs"
+SUMMARY="Simple library for recording and playback of undo/redo information"
+DESCRIPTION="Libundo is a simple, easy-to-use library which manages recording
+and playback of undo/redo information for application developers. It is
+designed to be simple to plug in to existing applications and require only a
+minimal amount of support code be written to support multi-level undo/redo.
+Libundo handles all the details of determining what has changed after an
+undoable action is performed, recording that information and saving it for use
+when an undo is performed. Libundo makes it easy for application writers to
+give end users what they want."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook() {
+	cd "${origsrcdir}/${SRC_DIR}"
+	sed -i \
+		-e "s/^AC_INIT(include\/undo\.h)/AC_INIT([${PN}], [${PV}])/" \
+		-e "s/^AM_INIT_AUTOMAKE(libundo, .*)/AM_INIT_AUTOMAKE/" \
+		configure.in
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+"
+libundo_CONTENTS="
+	usr/share
+"
+libundo1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libundo_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libundo_SUMMARY="${SUMMARY} (licensing & readmes)"
+libundo1_SUMMARY="${SUMMARY} (runtime)"
+libundo_devel_SUMMARY="${SUMMARY} (development)"

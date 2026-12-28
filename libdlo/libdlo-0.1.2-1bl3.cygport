@@ -3,19 +3,33 @@ SRC_URI="https://people.freedesktop.org/~berniet/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="DisplayLink LGPL Library"
-DESCRIPTION="A fully open source (GPL) driver which supports all DisplayLink devices to
-date (all DL1xx devices) is in the mainline of the Linux 2.6.38 kernel, and
-can be compiled as a module for certain older kernels. It is called udlfb."
+DESCRIPTION="A fully open source (GPL) driver which supports all DisplayLink
+devices to date (all DL1xx devices) is in the mainline of the Linux 2.6.38
+kernel, and can be compiled as a module for certain older kernels. It is
+called udlfb."
 
 LICENSE="LGPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libusb-devel"
+BUILD_REQUIRES="
+	libusb-devel
+"
 
 DOCS="
 	*.pdf
 "
+
+src_test()
+{
+	local out rc=0
+
+	cd ${B}
+	out=$(./test/test1 2>&1) || rc=$?
+	printf '%s\n' "${out}"
+	test "${rc}" -eq 1 || error "expected exit code 1, got ${rc}"
+	printf '%s\n' "${out}" | grep -q "test: no DisplayLink devices found" || error "unexpected output"
+}
 
 src_install()
 {
@@ -23,7 +37,7 @@ src_install()
 	cyginstall
 
 	cd ${D}/usr/bin
-	mv test1.exe displaylink-test.exe
+	verbose mv test1.exe displaylink-test.exe
 }
 
 PKG_NAMES="

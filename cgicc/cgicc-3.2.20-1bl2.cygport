@@ -1,8 +1,8 @@
 HOMEPAGE="https://www.gnu.org/software/${PN}/"
 SRC_URI="mirror://gnu/${PN}/${P}.tar.gz"
 PATCH_URI="
-	https://gitweb.gentoo.org/repo/proj/guru.git/plain/dev-libs/${PN}/files/${PN}-3.2.19-optional-doc.patch
-	https://git.pld-linux.org/?p=packages/${PN}.git;a=blob_plain;f=${PN}-link.patch;h=4eb94b458f097c9dce31c316054a8cf8b0fa3a0e;hb=HEAD#/${PN}-link.patch
+	https://raw.githubusercontent.com/gentoo/guru/4af85f11d5d2fd092893b3bcd5c076066382c6d1/dev-libs/${PN}/files/${PN}-3.2.19-optional-doc.patch
+	https://raw.githubusercontent.com/pld-linux/${PN}/6b30652b4e84a5ebac5347553a4018c7fa63ef42/${PN}-link.patch
 "
 
 CATEGORY="Libs"
@@ -16,6 +16,14 @@ LICENSE_URI="COPYING.LIB"
 CYGCONF_ARGS="
 	--disable-doc
 "
+
+src_test() {
+	cd ${B}
+	PATH="${B}/cgicc/.libs:${PATH}" \
+	REQUEST_METHOD=GET \
+	QUERY_STRING="name=Alice&bucks=100&showForm=on" \
+		verbose bash -c 'set -o pipefail; ./demo/test.cgi.exe < /dev/null | grep "Your name is Alice\."'
+}
 
 PKG_NAMES="
 	cgicc

@@ -1,5 +1,6 @@
 HOMEPAGE="https://git.kernel.org/pub/scm/linux/kernel/git/geoff/${PN}.git"
 GIT_URI="https://git.kernel.org/pub/scm/linux/kernel/git/geoff/${PN}.git"
+GIT_REV="6d2fb1462dab8ba0eb10ad08faf50776b779ebec"
 
 CATEGORY="Libs"
 SUMMARY="Tiny Window System"
@@ -19,12 +20,17 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libfreetype-devel libjpeg-devel libpng-devel libX11-devel zlib-devel"
+BUILD_REQUIRES="
+	libfreetype-devel
+	libjpeg-devel
+	libpng-devel
+	libX11-devel
+	zlib-devel
+"
 
 inherit git
 
 CYGCONF_ARGS="
-	--enable-maintainer-mode
 	--disable-linux-joystick
 	--disable-linux-touchscreen
 "
@@ -32,6 +38,44 @@ CYGCONF_ARGS="
 DIFF_EXCLUDES="
 	twin_def.h
 "
+
+src_test() {
+	cd "${B}"
+	cat <<'EOF' > smoke_test.c
+#include <assert.h>
+#include <stdio.h>
+#include <libtwin/twin.h>
+
+int main(void) {
+	twin_pixmap_t *px;
+	twin_path_t *path;
+
+	twin_feature_init();
+	px = twin_pixmap_create(TWIN_ARGB32, 16, 16);
+	assert(px != NULL);
+
+	twin_fill(px, 0xff112233, TWIN_SOURCE, 0, 0, 16, 16);
+	assert(px->p.argb32[0] == 0xff112233);
+
+	path = twin_path_create();
+	assert(path != NULL);
+	twin_path_move(path, twin_int_to_fixed(2), twin_int_to_fixed(2));
+	twin_path_draw(path, twin_int_to_fixed(14), twin_int_to_fixed(2));
+	twin_path_draw(path, twin_int_to_fixed(14), twin_int_to_fixed(14));
+	twin_path_draw(path, twin_int_to_fixed(2), twin_int_to_fixed(14));
+	twin_paint_path(px, 0xffffffff, path);
+	assert(px->p.argb32[8 * 16 + 8] == 0xffffffff);
+
+	twin_path_destroy(path);
+	twin_pixmap_destroy(px);
+	printf("PASS: libtwin smoke test\n");
+	return 0;
+}
+EOF
+	${CC} ${CFLAGS} -I"${S}" smoke_test.c -o smoke_test.exe \
+		-L"${B}/libtwin/.libs" -ltwin || error "smoke_test compile failed"
+	PATH="${B}/libtwin/.libs:${PATH}" verbose ./smoke_test.exe || error "smoke_test failed"
+}
 
 PKG_NAMES="
 	${PN}

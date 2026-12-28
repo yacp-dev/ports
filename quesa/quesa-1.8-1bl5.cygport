@@ -1,0 +1,97 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/9d85cc385fc509a6996476a627f442da73044539/f/${P}-cxx.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/245bbc93a083153734f59a08c6078cc3757c1b3d/f/${P}-excess-libs.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Quesa QuickDraw 3D implementation"
+DESCRIPTION="Quesa is a high-level, Open Source, 3D graphics library
+that offers binary and source level compatibility with Apple's QuickDraw 3D
+API. Quesa does not contain any Apple source code, and was developed without
+access to Apple's QD3D implementation. Quesa has some APIs and capabilities
+that were not present in QD3D."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libGL-devel
+	libGLU-devel
+	libX11-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	rm -f aclocal.m4 configure INSTALL
+	find . -name Makefile.in | xargs rm -f
+}
+
+src_test()
+{
+	cat > "${T}/smoke_test.cpp" <<-'EOF'
+	#include <stdio.h>
+	#include "Quesa.h"
+
+	int main(void)
+	{
+		TQ3Uns32 major = 0, minor = 0;
+
+		if (Q3GetVersion(&major, &minor) != kQ3Success || major != 1 || minor != 8) {
+			fprintf(stderr, "Q3GetVersion failed: %lu.%lu\n",
+				(unsigned long)major, (unsigned long)minor);
+			return 1;
+		}
+		if (Q3IsInitialized() != kQ3False) {
+			fprintf(stderr, "expected uninitialized before Q3Initialize\n");
+			return 1;
+		}
+		if (Q3Initialize() != kQ3Success) {
+			fprintf(stderr, "Q3Initialize failed\n");
+			return 1;
+		}
+		if (Q3IsInitialized() != kQ3True) {
+			fprintf(stderr, "expected initialized after Q3Initialize\n");
+			return 1;
+		}
+		if (Q3Exit() != kQ3Success) {
+			fprintf(stderr, "Q3Exit failed\n");
+			return 1;
+		}
+		if (Q3IsInitialized() != kQ3False) {
+			fprintf(stderr, "expected uninitialized after Q3Exit\n");
+			return 1;
+		}
+		printf("Quesa %lu.%lu smoke test ok\n",
+			(unsigned long)major, (unsigned long)minor);
+		return 0;
+	}
+	EOF
+	${CXX:-g++} ${CXXFLAGS} -DQUESA_OS_UNIX=1 -I"${S}/APIincludes" \
+		"${T}/smoke_test.cpp" -L"${B}/.libs" -lquesa \
+		-o "${T}/smoke_test.exe" || error "smoke test compile failed"
+	PATH="${B}/.libs:${PATH}" verbose "${T}/smoke_test.exe" || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+quesa_CONTENTS="
+	usr/share
+"
+libquesa0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libquesa_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+quesa_SUMMARY="${SUMMARY} (licensing & readmes)"
+libquesa0_SUMMARY="${SUMMARY} (runtime)"
+libquesa_devel_SUMMARY="${SUMMARY} (development)"

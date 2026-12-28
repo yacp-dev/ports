@@ -1,0 +1,60 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/b0b49385ea1b4a86a98fd84c9a41f1614a6ada5c/f/${PN}-0.6-configure-lua.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/2ad518a1b692e1a207fc61027e4442f8ee7f06d3/f/${PN}-1.1-shared-libs.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/2ad518a1b692e1a207fc61027e4442f8ee7f06d3/f/${PN}-1.1-disable-extra-portability.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/a8210efb91f163399b148fc80e223db0cc1535b6/f/${PN}-1.1-compat-lua.patch
+"
+
+CATEGORY="Games"
+SUMMARY="Lua based real-time 2D graphics game engine"
+DESCRIPTION="Radius Engine is a Lua script-based real-time 2D graphics engine
+designed for rapidly prototyping games. Built on top of SDL and OpenGL, games
+made with Radius Engine are portable to both Windows and Linux."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="https://spdx.org/licenses/MIT.txt"
+
+BUILD_REQUIRES="
+	libphysfs-devel
+	libpng-devel
+	libSDL-devel
+	libSDL_sound-devel
+	lua5.1-devel
+	zlib-devel
+"
+
+src_test() {
+	cat <<-'EOF' > ${B}/test_smoke.c
+	#include <stddef.h>
+	#include "radius.h"
+
+	int main(void)
+	{
+		return radius_execute_application(NULL, NULL, NULL) != 0 ? 0 : 1;
+	}
+	EOF
+	${CC} ${CFLAGS} -I${S} ${B}/test_smoke.c ${B}/.libs/libradius-engine.dll.a -o ${B}/test_smoke.exe &&
+	PATH="${B}/.libs:${PATH}" verbose ${B}/test_smoke.exe
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+radius_engine_CONTENTS="
+	usr/share
+"
+libradius_engine1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libradius_engine_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+radius_engine_SUMMARY="${SUMMARY} (licensing & readmes)"
+libradius_engine1_SUMMARY="${SUMMARY} (runtime)"
+libradius_engine_devel_SUMMARY="${SUMMARY} (development)"

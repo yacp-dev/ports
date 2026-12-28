@@ -1,0 +1,49 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="
+	mirror://sourceforge/${PN}/${P}.tar.gz
+	CMakeLists.txt
+"
+
+CATEGORY="Libs"
+SUMMARY="Advanced method for encoding binary data as ASCII characters"
+DESCRIPTION="basE91 is an advanced method for encoding binary data as ASCII
+characters. It is similar to UUencode or base64, but is more efficient. The
+overhead produced by basE91 depends on the input data. It amounts at most to
+23% (versus 33% for base64) and can range down to 14%, which typically occurs on
+0-byte blocks. This makes basE91 very useful for transferring larger files over
+binary unsafe connections like e-mail or terminal lines."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+src_test() {
+	mkdir -p ${B}/test
+	cd ${B}/test
+	ln -sf ${B}/base91.exe b91enc
+	ln -sf ${B}/base91.exe b91dec
+	PATH="${B}:${PATH}" verbose /bin/sh ${S}/test/test.sh
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}_0
+	lib${PN}-devel
+"
+base91_CONTENTS="
+	usr/bin/b91*
+	usr/bin/*.exe
+	usr/share
+"
+libbase91_0_CONTENTS="
+	usr/bin/cygbase91-0.dll
+"
+libbase91_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+base91_SUMMARY="${SUMMARY} (utilities)"
+libbase91_0_SUMMARY="${SUMMARY} (runtime)"
+libbase91_devel_SUMMARY="${SUMMARY} (development)"

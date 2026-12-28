@@ -1,5 +1,5 @@
---- origsrc/sary-1.2.0/Makefile.am	2004-06-12 03:57:27.000000000 +0900
-+++ src/sary-1.2.0/Makefile.am	2024-11-05 05:50:53.119217400 +0900
+--- origsrc/sary-1.2.0/Makefile.am	2004-06-11 18:57:27.000000000 +0000
++++ src/sary-1.2.0/Makefile.am	2026-12-28 02:43:21.836640300 +0000
 @@ -14,6 +14,3 @@ pkgconfig_DATA = sary.pc
  
  EXTRA_DIST  =	sary.pc.in sary.spec.in sary.spec
@@ -7,8 +7,8 @@
 -##Bug in automake: Can't use `if MAINTAINER_MODE'
 -@MAINTAINER_MODE_TRUE@include $(srcdir)/maintMakefile
 -
---- origsrc/sary-1.2.0/sary/Makefile.am	2004-06-12 03:57:27.000000000 +0900
-+++ src/sary-1.2.0/sary/Makefile.am	2024-11-05 05:50:53.119217400 +0900
+--- origsrc/sary-1.2.0/sary/Makefile.am	2004-06-11 18:57:27.000000000 +0000
++++ src/sary-1.2.0/sary/Makefile.am	2026-12-28 02:43:21.836640300 +0000
 @@ -24,11 +24,11 @@ libsary_la_SOURCES = 	array.c array.h \
  			writer.c writer.h \
  			version.c
@@ -23,8 +23,8 @@
 -LDADD    = @GLIB_LIBS@
 +libsary_la_LIBADD = @GLIB_LIBS@
  
---- origsrc/sary-1.2.0/sary/builder.c	2005-01-28 17:50:24.000000000 +0900
-+++ src/sary-1.2.0/sary/builder.c	2024-11-05 06:09:28.984923100 +0900
+--- origsrc/sary-1.2.0/sary/builder.c	2005-01-28 08:50:24.000000000 +0000
++++ src/sary-1.2.0/sary/builder.c	2026-12-28 02:43:21.838654500 +0000
 @@ -45,7 +45,7 @@ struct _SaryBuilder{
      gpointer		progress_func_data;
  };
@@ -52,8 +52,8 @@
  {
      gchar *bof, *cursor;
      SaryInt count;
---- origsrc/sary-1.2.0/src/mksary.c	2004-06-12 03:57:28.000000000 +0900
-+++ src/sary-1.2.0/src/mksary.c	2024-11-05 06:11:06.263117900 +0900
+--- origsrc/sary-1.2.0/src/mksary.c	2004-06-11 18:57:28.000000000 +0000
++++ src/sary-1.2.0/src/mksary.c	2026-12-28 02:43:21.838654500 +0000
 @@ -59,7 +59,7 @@ CodesetFunc codeset_func_tab[] = {
  static SaryIpointFunc	dispatch_codeset_func	(const gchar *codeset);
  static SaryBuilder*	new_builder		(const gchar *file_name, 
@@ -90,8 +90,8 @@
  	    break;
  	case 'l':
  	    ipoint_func = sary_ipoint_line;
---- origsrc/sary-1.2.0/tests/Makefile.am	2004-06-12 03:57:28.000000000 +0900
-+++ src/sary-1.2.0/tests/Makefile.am	2024-11-05 05:50:53.119217400 +0900
+--- origsrc/sary-1.2.0/tests/Makefile.am	2004-06-11 18:57:28.000000000 +0000
++++ src/sary-1.2.0/tests/Makefile.am	2026-12-28 02:43:21.840664700 +0000
 @@ -20,10 +20,10 @@ benchmark: benchmark-search benchmark-mk
  
  benchmark-search:

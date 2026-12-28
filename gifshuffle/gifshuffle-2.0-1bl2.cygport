@@ -1,0 +1,40 @@
+HOMEPAGE="https://darkside.com.au/${PN}/"
+SRC_URI="https://darkside.com.au/${PN}/${PN}.tar.gz"
+SRC_DIR="${PN}"
+
+CATEGORY="Security"
+SUMMARY="GIF colourmap steganography"
+DESCRIPTION="${SUMMARY}"
+
+# Upstream declares gifshuffle to be public domain on HOMEPAGE (no standalone
+# license file in tarball), while gif.c contains HPND-style notices by
+# David Koblas and Jef Poskanzer.
+LICENSE="LicenseRef-Public-Domain AND HPND"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-Public-Domain AND HPND"
+LICENSE_URI="https://darkside.com.au/gifshuffle/"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	${CC} ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} *.c -o ${PN}.exe
+}
+
+src_test()
+{
+	cd ${B}
+	local out rc=0
+	out=$(./${PN}.exe -h 2>&1) || rc=$?
+	echo "./${PN}.exe -h (exit ${rc})"
+	printf '%s\n' "${out}"
+	printf '%s\n' "${out}" | grep -q "^Usage: "
+	[ "${rc}" -eq 1 ]
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+	dodoc gshuf.txt
+	doman ${PN}.1
+}

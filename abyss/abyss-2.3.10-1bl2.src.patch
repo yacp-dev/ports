@@ -1,0 +1,45 @@
+--- origsrc/abyss-2.3.10/Common/Uncompress.cpp	2024-10-18 20:51:04.000000000 +0000
++++ src/abyss-2.3.10/Common/Uncompress.cpp	2026-12-28 08:52:59.981372400 +0000
+@@ -7,6 +7,7 @@
+  * @author Shaun Jackman <sjackman@bcgsc.ca>
+  */
+ 
++#if !defined(__CYGWIN__)
+ #include "config.h"
+ #if HAVE_LIBDL
+ 
+@@ -214,12 +215,15 @@ int open(const char *path, int flags, mo
+ } // extern "C"
+ 
+ #endif // HAVE_LIBDL
++#endif // !defined(__CYGWIN__)
+ 
+ /** Initialize the uncompress module. */
+ bool uncompress_init()
+ {
+ #if HAVE_LIBDL
+ 	signalInit();
+-#endif
+ 	return HAVE_LIBDL;
++#else
++	return 0;
++#endif
+ }
+--- origsrc/abyss-2.3.10/bin/abyss-kaligner	2024-10-18 20:51:04.000000000 +0000
++++ src/abyss-2.3.10/bin/abyss-kaligner	2026-12-28 08:52:59.983381200 +0000
+@@ -1,3 +1,3 @@
+ #!/bin/bash
+ set -eu
+-exec KAligner "$@"
++exec /usr/libexec/abyss/KAligner "$@"
+--- origsrc/abyss-2.3.10/bin/abyss-pe	2024-10-18 20:51:04.000000000 +0000
++++ src/abyss-2.3.10/bin/abyss-pe	2026-12-28 08:52:59.983381200 +0000
+@@ -3,6 +3,8 @@
+ # Written by Shaun Jackman <sjackman@bcgsc.ca> and
+ # Anthony Raymond <traymond@bcgsc.ca>.
+ 
++PATH:=/usr/libexec/abyss:${PATH}
++
+ SHELL=bash -e -o pipefail
+ ifeq ($(shell zsh -e -o pipefail -c 'true' 2>/dev/null; echo $$?), 0)
+ # Set pipefail to ensure that all commands of a pipe succeed.

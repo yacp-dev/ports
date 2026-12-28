@@ -1,0 +1,59 @@
+HOMEPAGE="https://github.com/mflood/${PN}"
+SRC_URI="https://github.com/mflood/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Open Source C++ Socket Library"
+DESCRIPTION="The RudeSocket Open Source C++ Socket Library provides a simple to
+use interface for creating and using client sockets."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libssl-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DRUDESOCKET_WITH_SSL:BOOL=ON
+"
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}:${PATH}" ctest --output-on-failure
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	sed -i 's|^prefix=.*|prefix=/usr|' ${D}/usr/lib/pkgconfig/rudesocket.pc
+}
+
+DOCS="
+	README.md
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+rudesocket_CONTENTS="
+	usr/share/doc
+"
+librudesocket1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+librudesocket_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man/man3
+"
+rudesocket_SUMMARY="${SUMMARY} (licensing & readmes)"
+librudesocket1_SUMMARY="${SUMMARY} (runtime)"
+librudesocket_devel_SUMMARY="${SUMMARY} (development)"

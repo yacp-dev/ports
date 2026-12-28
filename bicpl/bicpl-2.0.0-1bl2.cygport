@@ -1,0 +1,62 @@
+HOMEPAGE="https://github.com/BIC-MNI/${PN}"
+GIT_URI="https://github.com/BIC-MNI/${PN}.git"
+GIT_TAG="release-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="The Brain Imaging Centre Programming Library"
+DESCRIPTION="This library comprises a set of functions for manipulating volumes,
+objects such as polygons and lines, some basic geometry, and some general
+programming utilities."
+
+LICENSE="LicenseRef-bicpl AND GPL-3.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-bicpl AND GPL-3.0-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libminc-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -I/usr/include/libminc"
+export CFLAGS="${CFLAGS} -std=gnu89"
+
+inherit git
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i "s/^AC_INIT(bicpl, \[[^]]*\]/AC_INIT(bicpl, [${PV}]/" configure.ac
+}
+
+src_test()
+{
+	cd ${B}
+	./libtool --tag=CC --mode=link ${CC:-gcc} ${CFLAGS} ${CPPFLAGS} \
+		-I${B} -I${S}/Include -I${S}/Testing \
+		${S}/Testing/test_rgb_io.c ./libbicpl.la -o test_rgb_io.exe || error "build test_rgb_io failed"
+	./libtool --tag=CC --mode=link ${CC:-gcc} ${CFLAGS} ${CPPFLAGS} \
+		-I${B} -I${S}/Include -I${S}/Include/bicpl -I${S}/Testing \
+		${S}/Testing/test_globals.c ./libbicpl.la -o test_globals.exe || error "build test_globals failed"
+	cp ${S}/Testing/globals.input .
+	verbose ./libtool --mode=execute ./test_rgb_io.exe ${S}/Testing/image.rgb out.rgb || error "test_rgb_io failed"
+	verbose ./libtool --mode=execute ./test_globals.exe || error "test_globals failed"
+}
+
+PKG_NAMES="
+	bicpl
+	libbicpl1
+	libbicpl-devel
+"
+bicpl_CONTENTS="
+	usr/share
+"
+libbicpl1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libbicpl_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+bicpl_SUMMARY="${SUMMARY} (licensing & readmes)"
+libbicpl1_SUMMARY="${SUMMARY} (runtime)"
+libbicpl_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,5 +1,5 @@
---- origsrc/libtta-c-2.3/Makefile.am	2024-11-04 08:39:37.069919300 +0900
-+++ src/libtta-c-2.3/Makefile.am	2024-11-04 08:47:33.022465400 +0900
+--- origsrc/libtta-c-2.3/Makefile.am	2026-12-28 00:45:42.084860000 +0000
++++ src/libtta-c-2.3/Makefile.am	2026-12-28 00:45:42.317977600 +0000
 @@ -11,6 +11,10 @@ libtta_la_LIBADD = filter_arm.o
  endif
  endif
@@ -18,16 +18,16 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libtta-c-2.3/configure.ac	2024-11-04 08:39:37.069919300 +0900
-+++ src/libtta-c-2.3/configure.ac	2024-11-04 08:47:33.022465400 +0900
+--- origsrc/libtta-c-2.3/configure.ac	2026-12-28 00:45:42.082837500 +0000
++++ src/libtta-c-2.3/configure.ac	2026-12-28 00:45:42.319988500 +0000
 @@ -71,4 +71,5 @@ AC_DEFINE(ENABLE_FRW,, [Define to enable
  fi
  
  AC_CONFIG_FILES(Makefile console/Makefile)
 +AC_CONFIG_FILES([libtta-c.pc])
  AC_OUTPUT
---- origsrc/libtta-c-2.3/console/tta.h	2015-02-20 12:49:17.000000000 +0900
-+++ src/libtta-c-2.3/console/tta.h	2024-11-04 08:44:08.303148100 +0900
+--- origsrc/libtta-c-2.3/console/tta.h	2015-02-20 03:49:17.000000000 +0000
++++ src/libtta-c-2.3/console/tta.h	2026-12-28 00:45:42.319988500 +0000
 @@ -62,7 +62,7 @@ typedef RMfile (HANDLE);
  typedef int (HANDLE);
  #define INVALID_HANDLE_VALUE (-1)
@@ -48,8 +48,8 @@
  
  #else // MSVC
  
---- origsrc/libtta-c-2.3/libtta-c.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libtta-c-2.3/libtta-c.pc.in	2024-11-04 08:47:54.232523300 +0900
+--- origsrc/libtta-c-2.3/libtta-c.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libtta-c-2.3/libtta-c.pc.in	2026-12-28 00:45:42.319988500 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -61,3 +61,14 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -ltta
 +Cflags: -I${includedir}
+--- origsrc/libtta-c-2.3/libtta.h	2015-02-19 10:20:49.000000000 +0000
++++ src/libtta-c-2.3/libtta.h	2026-12-28 00:45:42.321996600 +0000
+@@ -81,7 +81,7 @@ typedef unsigned __int64 (TTAuint64);
+ #endif
+ 
+ // boolean
+-#ifndef bool
++#if !defined(bool) && !defined(__cplusplus) && (!defined(__STDC_VERSION__) || __STDC_VERSION__ <= 201710L)
+ typedef int (bool);
+ #define false (0)
+ #define true (1)

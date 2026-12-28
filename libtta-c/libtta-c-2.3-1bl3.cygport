@@ -1,17 +1,27 @@
 HOMEPAGE="https://sourceforge.net/projects/tta/"
 SRC_URI="mirror://sourceforge/tta/${P}.tar.gz"
 PATCH_URI="
-	https://git.pld-linux.org/?p=packages/${PN}.git;a=blob_plain;f=${PN}-shared.patch;h=2a12d402d374b61120736e646e538f15750ceaea;hb=HEAD#/${PN}-shared.patch
+	https://raw.githubusercontent.com/pld-linux/${PN}/4ca27494e2862e0b44a9b3ac30f4a465f758df95/${PN}-shared.patch
 "
 
 CATEGORY="Libs"
 SUMMARY="TTA ANSI-C library"
-DESCRIPTION="This package contains a full-futured codec library for realtime encoding and
-decoding of True Audio (TTA) files."
+DESCRIPTION="This package contains a full-futured codec library for realtime
+encoding and decoding of True Audio (TTA) files."
 
 LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="COPYING"
+
+src_test() {
+	cd "${B}"
+	local rc=0 out
+	echo "+ ./console/tta.exe"
+	out=$(PATH="${B}/.libs:${PATH}" ./console/tta.exe 2>&1) || rc=$?
+	echo "$out"
+	[ "$rc" -eq 255 ] || error "unexpected exit status: $rc"
+	grep -q "TTA1 lossless audio encoder/decoder" <<<"$out" || error "unexpected output"
+}
 
 PKG_NAMES="
 	${PN}

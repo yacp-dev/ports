@@ -1,0 +1,54 @@
+HOMEPAGE="https://github.com/bbilger/${PN}"
+SRC_URI="https://github.com/bbilger/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for Tinkerforge's C/C++ bindings"
+DESCRIPTION="This project offers a shared library for Tinkerforge's C/C++
+bindings"
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+src_test() {
+	cd "${B}"
+	cat <<'EOF' > smoke_test.c
+#include <assert.h>
+#include <tinkerforge/tinkerforge.h>
+
+int main(void) {
+	IPConnection ipcon;
+	ipcon_create(&ipcon);
+	assert(ipcon_get_connection_state(&ipcon) == IPCON_CONNECTION_STATE_DISCONNECTED);
+	assert(ipcon_get_auto_reconnect(&ipcon) == true);
+	ipcon_set_auto_reconnect(&ipcon, false);
+	assert(ipcon_get_auto_reconnect(&ipcon) == false);
+	assert(ipcon_get_timeout(&ipcon) == 2500);
+	ipcon_set_timeout(&ipcon, 1000);
+	assert(ipcon_get_timeout(&ipcon) == 1000);
+	ipcon_destroy(&ipcon);
+	return 0;
+}
+EOF
+	verbose ${CC:-gcc} ${CFLAGS} -I"${S}" smoke_test.c "${B}/.libs/libtinkerforge-1.0.dll.a" -o smoke_test.exe || error "smoke test compile failed"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke_test.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}1.0_0
+	${PN}1.0-devel
+"
+libtinkerforge_CONTENTS="
+	usr/share
+"
+libtinkerforge1_0_0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libtinkerforge1_0_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libtinkerforge_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtinkerforge1_0_0_SUMMARY="${SUMMARY} (runtime)"
+libtinkerforge1_0_devel_SUMMARY="${SUMMARY} (development)"

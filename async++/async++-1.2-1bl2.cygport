@@ -1,0 +1,57 @@
+HOMEPAGE="https://github.com/Amanieu/asyncplusplus"
+SRC_URI="https://github.com/Amanieu/asyncplusplus/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="asyncplusplus-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Concurrency framework for C++11"
+DESCRIPTION="Async++ is a lightweight concurrency framework for C++11. The
+concept was inspired by the Microsoft PPL library and the N3428 C++ standard
+proposal."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DSOVERSION:STRING=${PV[1]}
+	-DVERSION:STRING=${PV}
+"
+
+src_test() {
+	cd "${B}"
+	cat > smoke.cpp <<'EOF'
+#include <async++.h>
+
+int main() {
+	auto t = async::spawn([]() { return 21; }).then([](int v) { return v * 2; });
+	int sum = async::parallel_reduce({1, 2, 3, 4}, 0, [](int a, int b) { return a + b; });
+	return (t.get() == 42 && sum == 10) ? 0 : 1;
+}
+EOF
+	${CXX} ${CXXFLAGS} -I"${S}/include" smoke.cpp -L"${B}" -lasync++ -pthread -o smoke.exe || return 1
+	PATH="${B}:${PATH}" verbose ./smoke.exe
+}
+
+PKG_NAMES="
+	async++
+	libasync++1
+	libasync++-devel
+"
+async___CONTENTS="
+	usr/share
+"
+libasync__1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libasync___devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+async___SUMMARY="${SUMMARY} (licensing & readmes)"
+libasync__1_SUMMARY="${SUMMARY} (runtime)"
+libasync___devel_SUMMARY="${SUMMARY} (development)"

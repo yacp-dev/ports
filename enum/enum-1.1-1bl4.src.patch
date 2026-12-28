@@ -1,0 +1,23 @@
+--- origsrc/enum-1.1/Makefile.am	2012-02-02 19:46:09.000000000 +0000
++++ src/enum-1.1/Makefile.am	2026-12-28 11:20:49.594680100 +0000
+@@ -17,7 +17,7 @@ if ENABLE_DOC
+ 
+ $(builddir)/man/enum.1: man/enum.1.txt man/asciidoc.conf configure.ac Makefile.am
+ 	mkdir -p "$(builddir)"/man
+-	a2x --conf-file=man/asciidoc.conf --attribute="enumversion=$(PACKAGE_VERSION)" \
++	a2x --conf-file=$(srcdir)/man/asciidoc.conf --attribute="enumversion=$(PACKAGE_VERSION)" \
+ 		--format=manpage -D "$(builddir)"/man "$<"
+ 
+ clean-local:
+--- origsrc/enum-1.1/src/parsing.c	2012-02-02 19:46:09.000000000 +0000
++++ src/enum-1.1/src/parsing.c	2026-12-28 11:20:49.594680100 +0000
+@@ -132,9 +132,6 @@ typedef struct _use_case {
+ 	unsigned int random;          /**< bool for random usefulness */
+ } use_case;
+ 
+-/** from getopt */
+-extern int opterr;
+-
+ /** @name Setter functions
+  * Functions to be used through function_pointer.
+  *

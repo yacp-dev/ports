@@ -1,0 +1,42 @@
+HOMEPAGE="https://www.complang.tuwien.ac.at/schani/${PN}/"
+SRC_URI="https://www.complang.tuwien.ac.at/schani/${PN}/files/${P}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/73ad0d3b20c4fb1579ae0738ad2b686c148e9192/f/${PN}-build-fixes.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/73ad0d3b20c4fb1579ae0738ad2b686c148e9192/f/${PN}-copyright.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/ccbe69a93c89e28b6088858266144d2e6efdc18e/f/${PN}-install.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/91cb6dbbd52d8c54c97977bf00fdca3defb50ee1/f/${PN}-giflib5.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/80952b50674915d288f1a16db40f3be354550d2f/media-gfx/${PN}/files/${P}-clang16-build-fix.patch
+"
+
+CATEGORY="Graphics"
+SUMMARY="Program for generating photomosaics"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgif-devel
+	libjpeg-devel
+	libpng-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake OPTIMIZE="${CPPFLAGS} ${CFLAGS}" LDOPTS="${LDFLAGS}"
+}
+
+src_test()
+{
+	cd ${B}
+	verbose ./${PN}.exe --version
+}
+
+src_install()
+{
+	cd ${B}
+	cyginstall BINDIR=${D}/usr/bin MANDIR=${D}/usr/share/man
+}

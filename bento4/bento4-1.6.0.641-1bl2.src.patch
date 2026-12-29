@@ -1,0 +1,42 @@
+--- origsrc/bento4-1.6.0.641/CMakeLists.txt	2023-11-25 17:51:52.000000000 +0000
++++ src/bento4-1.6.0.641/CMakeLists.txt	2026-12-29 02:50:11.477194900 +0000
+@@ -71,11 +71,18 @@ file(GLOB AP4_HEADERS
+   ${SOURCE_METADATA}/*.h
+ )
+ 
+-add_library(ap4 STATIC ${AP4_SOURCES})
++add_library(ap4 SHARED ${AP4_SOURCES})
+ target_include_directories(ap4 PUBLIC
+   ${AP4_INCLUDE_DIRS}
+ )
+ 
++if (DEFINED SOVERSION)
++  set_target_properties(ap4 PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++if (CYGWIN)
++  install(TARGETS ap4 RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++endif()
++
+ # Use the statically linked C runtime library
+ if(MSVC)
+   set_property(TARGET ap4 PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+@@ -143,3 +150,19 @@ install(
+     NAMESPACE "${namespace}"
+     DESTINATION "${config_install_dir}"
+ )
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/bento4.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: bento4
++Description: Full-featured MP4 format and MPEG DASH library and tools
++Version: ${VERSION}
++Libs: -L\${libdir} -lap4
++Cflags: -I\${includedir}/bento4
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/bento4.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

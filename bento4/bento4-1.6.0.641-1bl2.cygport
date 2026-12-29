@@ -3,8 +3,8 @@ SRC_URI="https://www.bok.net/Bento4/source/Bento4-SRC-${PV//./-}.zip"
 
 CATEGORY="Libs"
 SUMMARY="Full-featured MP4 format and MPEG DASH library and tools"
-DESCRIPTION="Bento4 is a C++ class library and tools designed to read and write ISO-MP4
-files. This format is defined in international specifications ISO/IEC
+DESCRIPTION="Bento4 is a C++ class library and tools designed to read and write
+ISO-MP4 files. This format is defined in international specifications ISO/IEC
 14496-12, 14496-14 and 14496-15. The format is a derivative of the Apple
 Quicktime file format, so Bento4 can be used to read and write most Quicktime
 files as well."
@@ -50,3 +50,15 @@ libap4_devel_CONTENTS="
 bento4_SUMMARY="${SUMMARY} (utilities)"
 libap4_1_SUMMARY="${SUMMARY} (runtime)"
 libap4_devel_SUMMARY="${SUMMARY} (development)"
+
+libap4_devel_REQUIRES="bento4"
+
+src_test()
+{
+	cd ${B}
+	local out rc=0
+	out=$(PATH="${B}:${PATH}" verbose ./mp4info.exe 2>&1) || rc=$?
+	[ ${rc} -eq 1 ] || error "mp4info.exe exited with ${rc}, expected 1"
+	printf '%s\n' "${out}"
+	printf '%s\n' "${out}" | grep -q "usage: mp4info" || error "unexpected mp4info.exe output"
+}

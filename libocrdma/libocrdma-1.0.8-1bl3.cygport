@@ -1,0 +1,48 @@
+HOMEPAGE="https://www.openfabrics.org/"
+SRC_URI="https://www.openfabrics.org/downloads/${PN}/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="User space driver for the Emulex OneConnect RDMA adapters"
+DESCRIPTION="User space driver for the Emulex OneConnect RDMA adapters. This
+driver is a plug-in module for libibverbs that allows programs to use Emulex
+RDMA hardware directly from userspace."
+
+LICENSE="BSD-2-Clause OR GPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause OR GPL-2.0-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libibverbs-devel
+"
+
+src_test()
+{
+	# smoke test: dlopen the built plugin DLL (runs constructor/destructor)
+	cd ${B}
+	local dll=$(echo src/.libs/cygocrdma-*.dll)
+	cat > smoke.c <<-'EOF'
+		#include <dlfcn.h>
+		#include <stdio.h>
+		int main(void) {
+			void *h = dlopen(DLL_PATH, RTLD_NOW);
+			if (!h) {
+				fprintf(stderr, "dlopen failed: %s\n", dlerror());
+				return 1;
+			}
+			dlclose(h);
+			puts("ok");
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -DDLL_PATH=\"${dll}\" smoke.c -o smoke.exe ${LDFLAGS} || error "cannot link smoke.c"
+	PATH=${B}/src/.libs:${PATH} verbose ./smoke.exe
+}
+
+PKG_IGNORE="
+    usr/lib/libocrdma.dll.a
+"
+PKG_CONTENTS="
+    etc
+    usr/bin
+    usr/share
+"

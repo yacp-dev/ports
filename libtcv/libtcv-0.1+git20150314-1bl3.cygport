@@ -4,17 +4,24 @@ GIT_REV="aae27b5e54893d3f1ad19eebcdbbad701d71abf6"
 
 CATEGORY="Libs"
 SUMMARY="Library Transceiver"
-DESCRIPTION="This library provide an application-independent API to get/set information
-from/to a transceiver compliant with the SFF Committee specifications."
+DESCRIPTION="This library provide an application-independent API to get/set
+information from/to a transceiver compliant with the SFF Committee
+specifications."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE.md"
 
+BUILD_REQUIRES="
+	libgtest-devel
+"
+
 inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
+	-DBUILD_TEST:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 "
 

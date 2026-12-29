@@ -1,0 +1,114 @@
+--- origsrc/libtcv/CMakeLists.txt	2026-12-29 08:21:07.000000000 +0000
++++ src/libtcv/CMakeLists.txt	2026-12-29 08:21:08.068737500 +0000
+@@ -102,8 +102,8 @@ if(${CMAKE_CXX_COMPILER_ID} MATCHES "GNU
+   message(STATUS "Using GNU compiler")
+ 
+   if (COMPILER_VERSION VERSION_GREATER 4.7 OR GCC_VERSION VERSION_EQUAL 4.7)
+-	message(STATUS "C++11 activated.")
+-	SET(CXX11 "-std=c++11" CACHE STRING "C++11 compiler standard selector" FORCE)
++	message(STATUS "C++17 activated.")
++	SET(CXX11 "-std=gnu++17" CACHE STRING "C++17 compiler standard selector" FORCE)
+   elseif (COMPILER_VERSION VERSION_GREATER 4.3 OR GCC_VERSION VERSION_EQUAL 4.3)
+ 	message(WARNING "Preview C++0x - your compiler may not have full C++11 support")
+ 	SET(CXX11 "-std=gnu++0x"  CACHE STRING "C++11 compiler standard selector" FORCE)
+@@ -157,24 +157,7 @@ find_library(THREAD_LIB pthread)
+ # http://www.kitware.com/media/html/BuildingExternalProjectsWithCMake2.8.html
+ #--------------------------------------------------------------------------------
+ if(BUILD_TEST)
+-    ExternalProject_Add(
+-	googletest
+-	SVN_REPOSITORY http://googletest.googlecode.com/svn/trunk/
+-	SVN_REVISION -r 687
+-	TIMEOUT 10
+-	# PATCH_COMMMAND "" # Thomas: empty patch we dont patch google test
+-	#PATCH_COMMAND svn patch ${CMAKE_SOURCE_DIR}/gtest.patch ${CMAKE_BINARY_DIR}/ThirdParty/src/googletest
+-	# Force separate output paths for debug and release builds to allow easy
+-	# identification of correct lib in subsequent TARGET_LINK_LIBRARIES commands
+-	#CMAKE_ARGS -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+-	# -DCMAKE_ARCHIVE_OUTPUT_DIRECTORY_DEBUG:PATH=DebugLibs
+-	# -DCMAKE_ARCHIVE_OUTPUT_DIRECTORY_RELEASE:PATH=ReleaseLibs
+-	# -Dgtest_force_shared_crt=ON
+-	# Disable install step
+-	INSTALL_COMMAND ""
+-	# Empty update command to speed up make - we don't need to constantly check
+- 	UPDATE_COMMAND ""
+- 	)
++    find_package(GTest REQUIRED)
+ endif(BUILD_TEST)
+ ################################################################################
+ # Compiler & Linker  configuration
+@@ -216,21 +199,14 @@ SET_TARGET_PROPERTIES(${LIBRARY_NAME}  P
+ #    LIBRARY_OUTPUT_DIRECTORY ${LIB_DIR})
+ #SET_TARGET_PROPERTIES(${LIBRARY_NAME}  PROPERTIES
+ #    ARCHIVE_OUTPUT_DIRECTORY ${LIB_DIR})
+-
++if (DEFINED SOVERSION)
++  set_target_properties(${LIBRARY_NAME} PROPERTIES SOVERSION ${SOVERSION})
++endif()
+ 
+ #-------------------------------------------------------------------------------
+ # Unit Test using gtest
+ #-------------------------------------------------------------------------------
+ if(BUILD_TEST)
+-    ExternalProject_Get_Property(googletest source_dir)
+-    include_directories(${source_dir}/include)
+-
+-    ExternalProject_Get_Property(googletest binary_dir)
+-    set(UNIT_TEST_LIB ${binary_dir}/libgtest.a)
+-
+-    #Could also be your own main.cpp
+-    set(RUN_TEST_MAIN ${binary_dir}/libgtest_main.a)
+-
+     if(TEST_COVERAGE)
+         SET(CMAKE_C_FLAGS     " -g -pg -O0 --coverage ${CMAKE_C_FLAGS} ")
+         SET(CMAKE_CXX_FLAGS   " -g -pg -O0 --coverage ${CMAKE_CXX_FLAGS}  ")
+@@ -239,20 +215,18 @@ if(BUILD_TEST)
+     # Note: we do not add the project as binary library (libtransmogrify.a)
+     #       to build with debug / coverage flags
+     add_executable(${TEST_BINARY_NAME} ${LIB_SRCS} ${TEST_HARNESS_SRC} )
+-    add_dependencies(${TEST_BINARY_NAME} googletest)
+ 
+     TARGET_LINK_LIBRARIES(${TEST_BINARY_NAME}  ${COVERAGE_LIB})
+     SET_TARGET_PROPERTIES(${TEST_BINARY_NAME}  PROPERTIES COMPILE_DEFINITIONS "TESTING" )
+     SET_TARGET_PROPERTIES(${TEST_BINARY_NAME}  PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${BIN_DIR})
+ 
+     # Add Test-Framework and main() to execute test
+-    TARGET_LINK_LIBRARIES(${TEST_BINARY_NAME} ${RUN_TEST_MAIN} ${UNIT_TEST_LIB} ${THREAD_LIB})
++    TARGET_LINK_LIBRARIES(${TEST_BINARY_NAME} GTest::gtest_main GTest::gtest ${THREAD_LIB})
+       
+     # enable Cmake's make test  
+     ENABLE_TESTING()
+     # Call the testBinary with junit-xml output
+-    add_test(junitout "./${BIN_DIR}/${TEST_BINARY_NAME}"
+-	--gtest_output=xml:gtestresults.xml )
++    add_test(NAME junitout COMMAND $<TARGET_FILE:${TEST_BINARY_NAME}>)
+ endif(BUILD_TEST)
+ 
+ #-------------------------------------------------------------------------------
+@@ -273,9 +247,25 @@ INSTALL(DIRECTORY
+    DESTINATION include/${TARGET_SUBDIR_NAME})
+ 
+ # library
+-INSTALL(TARGETS ${LIBRARY_NAME} LIBRARY DESTINATION  lib)
++INSTALL(TARGETS ${LIBRARY_NAME} RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+ 
+ #Demo binary
+ if(BUILD_DEMO)
+     INSTALL(TARGETS ${BINARY_NAME} RUNTIME DESTINATION  bin )
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libtcv.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libtcv
++Description: Library Transceiver
++Version: ${VERSION}
++Libs: -L\${libdir} -ltcv
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libtcv.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

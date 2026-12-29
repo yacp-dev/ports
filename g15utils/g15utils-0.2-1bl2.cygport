@@ -1,0 +1,28 @@
+HOMEPAGE="https://gitlab.com/menelkir/${PN}"
+SRC_URI="https://gitlab.com/menelkir/${PN}/-/archive/v${PV}/${PN}-v${PV}.tar.bz2"
+SRC_DIR="${PN}-v${PV}"
+
+CATEGORY="Utils"
+SUMMARY="Simple G15Daemon client"
+DESCRIPTION="G15tailf is a simple G15Daemon client that outputs the last 6
+lines of a file and writes it's output on the G15's LCD. It watches the file
+for changes and updates automatically."
+
+LICENSE="GPL-2.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libg15daemon_client-devel
+	libg15render-devel
+"
+
+src_test() {
+	# smoke test: verify g15tailf starts and reports missing g15daemon
+	local out rc=0
+	cd "${B}"
+	out=$(./g15tailf.exe 2>&1) || rc=$?
+	echo "${out}"
+	test "${rc}" -eq 255 || error "unexpected exit code ${rc}"
+	echo "${out}" | grep -q "Sorry, cant connect to the G15daemon" || error "unexpected output"
+}

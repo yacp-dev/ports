@@ -1,0 +1,50 @@
+HOMEPAGE="https://www.openfabrics.org/"
+SRC_URI="https://www.openfabrics.org/downloads/${PN}/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Intel Ethernet Connection X722 RDMA Userspace Library"
+DESCRIPTION="libi40iw provides a device-specific RDMA userspace library for
+Intel Ethernet Connection X722 for use with the libibverbs library."
+
+LICENSE="BSD-2-Clause OR GPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause OR GPL-2.0-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libibverbs-devel
+"
+
+src_test() {
+	cat > "${B}/smoke_test.c" <<'EOF'
+#include <dlfcn.h>
+#include <infiniband/verbs.h>
+#include <stdio.h>
+
+int main(int argc, char **argv)
+{
+	void *h = dlopen(argv[1], RTLD_NOW);
+	if (!h) {
+		fprintf(stderr, "dlopen(%s): %s\n", argv[1], dlerror());
+		return 1;
+	}
+	int n = 0;
+	struct ibv_device **devs = ibv_get_device_list(&n);
+	printf("loaded %s, devices=%d\n", argv[1], n);
+	if (devs)
+		ibv_free_device_list(devs);
+	dlclose(h);
+	return 0;
+}
+EOF
+	verbose ${CC} ${CFLAGS} -o "${B}/smoke_test.exe" "${B}/smoke_test.c" -libverbs || error "smoke_test compile failed"
+	verbose "${B}/smoke_test.exe" "${B}"/src/.libs/cygi40iw-*.dll || error "smoke_test failed"
+}
+
+PKG_IGNORE="
+	usr/lib/libi40iw.dll.a
+"
+PKG_CONTENTS="
+	etc
+	usr/bin
+	usr/share
+"

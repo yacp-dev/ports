@@ -1,0 +1,105 @@
+HOMEPAGE="https://github.com/mflood/${PN}"
+GIT_URI="https://github.com/mflood/${PN}.git"
+GIT_REV="88e9726821d2c703fbc5fe79d2c5a9834294b542"
+
+CATEGORY="Libs"
+SUMMARY="C++ Web Framework used by rudeserver"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	librudecgi-devel
+	librudeconfig-devel
+	librudedatabase-devel
+	librudesession-devel
+	librudesmtp-devel
+	librudesocket-devel
+"
+
+inherit git
+
+DOCS="
+	README.md
+"
+
+src_test()
+{
+	cd ${B}
+	cat > smoke.cpp <<'EOF'
+#include <Command.h>
+#include <CommandFactory.h>
+#include <View.h>
+#include <ViewFactory.h>
+#include <cstring>
+#include <ostream>
+
+struct TestCommand : public Command {
+	bool execute() override
+	{
+		setError("test error");
+		return false;
+	}
+};
+
+struct TestView : public View {
+	void display(std::ostream &) override {}
+};
+
+int main()
+{
+	CommandFactory *cf = CommandFactory::instance();
+	if (!cf)
+		return 1;
+	Command *err = cf->buildCommand("invalid/name");
+	if (!err)
+		return 1;
+	delete err;
+
+	ViewFactory *vf = ViewFactory::instance();
+	if (!vf || vf->getNumXSLTemplates() != 0)
+		return 1;
+
+	TestCommand cmd;
+	if (cmd.execute())
+		return 1;
+	if (!std::strstr(cmd.getError(), "test error"))
+		return 1;
+
+	TestView view;
+	if (std::strcmp(view.getTitle(), "Untitled") != 0)
+		return 1;
+	view.setProgramUrl("/app");
+	if (std::strcmp(view.getProgramUrl(), "/app") != 0)
+		return 1;
+	view.setCharset("UTF-8");
+	if (std::strcmp(view.getCharset(), "UTF-8") != 0)
+		return 1;
+
+	return 0;
+}
+EOF
+	verbose ./libtool --tag=CXX --mode=link ${CXX} ${CXXFLAGS} -I${S}/src smoke.cpp -o smoke.exe librudewebplatform.la || error "cannot link smoke test"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe
+}
+
+PKG_NAMES="
+	rudewebplatform
+	librudewebplatform2
+	librudewebplatform-devel
+"
+rudewebplatform_CONTENTS="
+	usr/share
+"
+librudewebplatform2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+librudewebplatform_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+rudewebplatform_SUMMARY="${SUMMARY} (licensing & readmes)"
+librudewebplatform2_SUMMARY="${SUMMARY} (runtime)"
+librudewebplatform_devel_SUMMARY="${SUMMARY} (development)"

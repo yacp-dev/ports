@@ -1,0 +1,36 @@
+HOMEPAGE="https://gitlab.com/menelkir/${PN}"
+SRC_URI="https://gitlab.com/menelkir/${PN}/-/archive/${PV}/${P}.tar.bz2"
+
+CATEGORY="Utils"
+SUMMARY="Simple macro recording/playback app for G15Daemon"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i "s/^AC_INIT(g15macro,\[${PV}, /AC_INIT([g15macro], [${PV}], /" configure.in
+}
+
+BUILD_REQUIRES="
+	libg15daemon_client-devel
+	libg15render-devel
+	libX11-devel
+	libXtst-devel
+"
+
+export CFLAGS="${CFLAGS} -std=gnu89"
+
+src_test()
+{
+	# smoke test: verify g15macro.exe runs and prints its version
+	cd ${B}
+	local out
+	out=$(verbose ./${PN}.exe --version) || error "smoke test failed"
+	echo "${out}"
+	echo "${out}" | grep -qF "${PV}" || error "unexpected --version output"
+}

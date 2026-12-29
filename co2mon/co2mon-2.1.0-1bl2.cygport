@@ -9,14 +9,27 @@ LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libhidapi-devel"
+BUILD_REQUIRES="
+	libhidapi-devel
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DVERSION:STRING=${PV}
 "
+
+src_test()
+{
+	cd "${B}"
+	PATH="${B}/libco2mon:${PATH}"
+	local out status=0
+	out=$(verbose ./co2mond/co2mond.exe -h 2>&1) || status=$?
+	echo "${out}"
+	[[ ${status} -eq 1 && ${out} == *"usage: co2mond "* ]]
+}
 
 PKG_NAMES="
 	co2mon
@@ -28,7 +41,7 @@ co2mon_CONTENTS="
 	usr/share
 "
 libco2mon1_CONTENTS="
-	usr/bin/*.dll
+	usr/bin/cygco2mon-1.dll
 "
 libco2mon_devel_CONTENTS="
 	usr/include

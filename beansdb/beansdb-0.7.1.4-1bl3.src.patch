@@ -1,13 +1,13 @@
---- origsrc/beansdb-0.7.1.4/Makefile.am	2015-06-19 22:51:10.000000000 +0900
-+++ src/beansdb-0.7.1.4/Makefile.am	2024-12-17 19:21:15.976219100 +0900
+--- origsrc/beansdb-0.7.1.4/Makefile.am	2015-06-19 13:51:10.000000000 +0000
++++ src/beansdb-0.7.1.4/Makefile.am	2026-12-29 06:04:47.980694400 +0000
 @@ -1,4 +1,4 @@
 -SUBDIRS = third-party/zlog-1.2 src doc
 +SUBDIRS = src doc
  DIST_SUBDIRS = python
  
  EXTRA_DIST = python src/crc32.c src/clock_gettime_stub.c src/ae_epoll.c src/ae_kqueue.c src/ae_select.c CREDITS AUTHORS LICENSE
---- origsrc/beansdb-0.7.1.4/configure.ac	2015-06-19 22:51:10.000000000 +0900
-+++ src/beansdb-0.7.1.4/configure.ac	2024-12-17 19:21:15.991739700 +0900
+--- origsrc/beansdb-0.7.1.4/configure.ac	2015-06-19 13:51:10.000000000 +0000
++++ src/beansdb-0.7.1.4/configure.ac	2026-12-29 06:04:47.982456600 +0000
 @@ -49,6 +49,5 @@ fi
  
  AC_C_SOCKLEN_T
@@ -15,8 +15,8 @@
 -AC_CONFIG_SUBDIRS([third-party/zlog-1.2])
  AC_CONFIG_FILES([Makefile doc/Makefile src/Makefile])
  AC_OUTPUT
---- origsrc/beansdb-0.7.1.4/src/Makefile.am	2015-06-19 22:51:10.000000000 +0900
-+++ src/beansdb-0.7.1.4/src/Makefile.am	2024-12-17 19:21:15.991739700 +0900
+--- origsrc/beansdb-0.7.1.4/src/Makefile.am	2015-06-19 13:51:10.000000000 +0000
++++ src/beansdb-0.7.1.4/src/Makefile.am	2026-12-29 06:04:47.982456600 +0000
 @@ -1,7 +1,4 @@
  bin_PROGRAMS = beansdb
  #export JEMALLOC_PATH=${HOME}/local/jemalloc-3.6.0
@@ -25,8 +25,8 @@
 -beansdb_LDFLAGS =  -L ../third-party/zlog-1.2/ # -L ${JEMALLOC_PATH}/lib -Wl,-rpath,${JEMALLOC_PATH}/lib
  LIBS += -lzlog # -ljemalloc
 -
---- origsrc/beansdb-0.7.1.4/src/ae_epoll.c	2015-06-19 22:51:10.000000000 +0900
-+++ src/beansdb-0.7.1.4/src/ae_epoll.c	2024-12-17 19:21:15.991739700 +0900
+--- origsrc/beansdb-0.7.1.4/src/ae_epoll.c	2015-06-19 13:51:10.000000000 +0000
++++ src/beansdb-0.7.1.4/src/ae_epoll.c	2026-12-29 06:04:47.984470600 +0000
 @@ -6,6 +6,10 @@
  #include <errno.h>
  #include "log.h"
@@ -38,8 +38,8 @@
  typedef struct aeApiState
  {
      int epfd;
---- origsrc/beansdb-0.7.1.4/src/thread.c	2015-06-19 22:51:10.000000000 +0900
-+++ src/beansdb-0.7.1.4/src/thread.c	2024-12-17 19:21:15.991739700 +0900
+--- origsrc/beansdb-0.7.1.4/src/thread.c	2015-06-19 13:51:10.000000000 +0000
++++ src/beansdb-0.7.1.4/src/thread.c	2026-12-29 06:04:47.986481800 +0000
 @@ -114,6 +114,9 @@ void mt_stats_unlock()
  
  /* Include the best multiplexing layer supported by this system.

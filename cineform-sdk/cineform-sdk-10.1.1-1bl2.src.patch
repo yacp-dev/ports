@@ -1,5 +1,5 @@
---- origsrc/cineform-sdk-10.1.1/CMakeLists.txt	2022-02-19 03:36:15.000000000 +0900
-+++ src/cineform-sdk-10.1.1/CMakeLists.txt	2024-12-21 08:51:48.000344500 +0900
+--- origsrc/cineform-sdk-10.1.1/CMakeLists.txt	2026-12-29 08:28:41.677608500 +0000
++++ src/cineform-sdk-10.1.1/CMakeLists.txt	2026-12-29 08:28:42.147201900 +0000
 @@ -44,6 +44,8 @@ file(GLOB PUBLIC_HEADERS "Common/*.h")
  
  # Build CFHDCodec library (static and shared rules)
@@ -23,15 +23,6 @@
  		endif (BUILD_SEPARATED)
  	endif (BUILD_STATIC)
  endif (BUILD_LIBS)
-@@ -114,7 +119,7 @@ endif (BUILD_TOOLS)
- 
- 
- # pkg-config integration
--set(PROJECT_VERSION "10.0.2")
-+set(PROJECT_VERSION "10.1.1")
- set(LIB_SUFFIX "" CACHE STRING "Define suffix of directory name (32/64)")
- set(EXEC_INSTALL_PREFIX ${CMAKE_INSTALL_PREFIX} CACHE PATH "Installation prefix for executables and object code libraries" FORCE)
- set(BIN_INSTALL_DIR ${EXEC_INSTALL_PREFIX}/bin CACHE PATH "Installation prefix for user executables" FORCE)
 @@ -136,10 +141,11 @@ else (BUILD_STATIC)
  	endif (BUILD_SEPARATED)
  endif (BUILD_STATIC)
@@ -46,8 +37,8 @@
 +install(TARGETS ${TARGET_NAMES} RUNTIME DESTINATION bin ARCHIVE DESTINATION lib/)
  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/libcineformsdk.pc DESTINATION lib/pkgconfig)
  install(FILES ${PUBLIC_HEADERS} DESTINATION ${INCLUDE_INSTALL_DIR})
---- origsrc/cineform-sdk-10.1.1/Example/TestCFHD.cpp	2022-02-19 03:36:15.000000000 +0900
-+++ src/cineform-sdk-10.1.1/Example/TestCFHD.cpp	2024-12-20 15:19:40.419361000 +0900
+--- origsrc/cineform-sdk-10.1.1/Example/TestCFHD.cpp	2022-02-18 18:36:15.000000000 +0000
++++ src/cineform-sdk-10.1.1/Example/TestCFHD.cpp	2026-12-29 08:28:42.149225700 +0000
 @@ -23,7 +23,7 @@
  #include <stdlib.h>
  #include <memory.h>

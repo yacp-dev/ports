@@ -1,16 +1,23 @@
 HOMEPAGE="https://github.com/johnezang/${PN}"
 GIT_URI="https://github.com/johnezang/${PN}.git"
+GIT_REV="d7d5bd3a20f97d46454f9e651ec6b3dd5801885e"
 
 CATEGORY="Libs"
 SUMMARY="Fast compression / decompression library"
-DESCRIPTION="pithys roots can be traced back to Googles snappy compression library, but has
-diverged quite a bit."
+DESCRIPTION="pithys roots can be traced back to Googles snappy compression
+library, but has diverged quite a bit."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="https://spdx.org/licenses/BSD-3-Clause.txt"
 
+inherit cmake
 inherit git
+
+SRC_URI+="
+	CMakeLists.txt
+	test_pithy.c
+"
 
 PKG_NAMES="
 	${PN}

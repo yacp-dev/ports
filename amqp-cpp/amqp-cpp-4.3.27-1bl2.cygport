@@ -1,0 +1,87 @@
+HOMEPAGE="https://github.com/CopernicaMarketingSoftware/AMQP-CPP"
+SRC_URI="https://github.com/CopernicaMarketingSoftware/AMQP-CPP/archive/refs/tags/v${PV}.tar.gz"
+SRC_DIR="AMQP-CPP-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="C++ library for communicating with a RabbitMQ message broker"
+DESCRIPTION="AMQP-CPP is a C++ library for communicating with a RabbitMQ
+message broker. The library can be used to parse incoming data from a RabbitMQ
+server, and to generate frames that can be sent to a RabbitMQ server."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libev-devel
+	libssl-devel
+	libuv-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DAMQP-CPP_BUILD_EXAMPLES:BOOL=ON
+	-DAMQP-CPP_BUILD_SHARED:BOOL=ON
+	-DAMQP-CPP_LINUX_TCP:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test() {
+	cat <<-'EOF' > "${B}/smoke_test.cpp"
+		#include <cassert>
+		#include <cstdint>
+		#include <string>
+		#include <amqpcpp.h>
+
+		int main() {
+			AMQP::Address addr("amqp://guest:guest@localhost:5672/vhost");
+			assert(addr.hostname() == "localhost");
+			assert(addr.port() == 5672);
+			assert(addr.vhost() == "vhost");
+			assert(addr.login().user() == "guest");
+			assert(addr.login().password() == "guest");
+
+			AMQP::Array arr;
+			arr[0] = "abc";
+			arr[1] = "xyz";
+			assert(arr.count() == 2);
+			const std::string a0 = arr[0];
+			const std::string a1 = arr[1];
+			assert(a0 == "abc");
+			assert(a1 == "xyz");
+
+			AMQP::Table table;
+			table["key"] = "value";
+			table["num"] = 42;
+			const std::string tv = table["key"];
+			assert(tv == "value");
+			assert(static_cast<int32_t>(table["num"]) == 42);
+
+			return 0;
+		}
+	EOF
+	"${CXX:-g++}" -std=gnu++17 -I"${S}/include" "${B}/smoke_test.cpp" \
+		-L"${B}/bin" -L"${B}" -lamqpcpp -o "${B}/smoke_test.exe"
+	PATH="${B}/bin:${PATH}" verbose "${B}/smoke_test.exe"
+}
+
+PKG_NAMES="
+	amqp-cpp
+	libamqpcpp${PV[1]}.${PV[2]}
+	libamqpcpp-devel
+"
+amqp_cpp_CONTENTS="
+	usr/share
+"
+libamqpcpp4_3_CONTENTS="
+	usr/bin/cyg*-4.3.dll
+"
+libamqpcpp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+amqp_cpp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libamqpcpp4_3_SUMMARY="${SUMMARY} (runtime)"
+libamqpcpp_devel_SUMMARY="${SUMMARY} (development)"

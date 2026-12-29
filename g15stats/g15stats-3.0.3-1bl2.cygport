@@ -1,0 +1,26 @@
+HOMEPAGE="https://gitlab.com/menelkir/${PN}"
+SRC_URI="https://gitlab.com/menelkir/${PN}/-/archive/${PV}/${P}.tar.bz2"
+
+CATEGORY="Utils"
+SUMMARY="A CPU/Memory/Swap usage meter for G15Daemon"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libg15daemon_client-devel
+	libg15render-devel
+	libgtop2.0-devel
+"
+
+src_test()
+{
+	# smoke test: verify g15stats.exe starts and prints usage on --help
+	local out
+	cd "${B}"
+	out=$(verbose ./${PN}.exe --help) || error "g15stats --help failed"
+	printf '%s\n' "${out}"
+	printf '%s\n' "${out}" | grep -q "Usage: ${PN}" || error "unexpected --help output"
+}

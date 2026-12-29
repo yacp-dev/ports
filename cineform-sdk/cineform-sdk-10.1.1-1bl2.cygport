@@ -5,11 +5,13 @@ CATEGORY="Libs"
 SUMMARY="GoPro® CineForm video codec SDK"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="Apache-2.0"
-LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE="Apache-2.0 OR MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 OR MIT"
 LICENSE_URI="LICENSE.txt"
 
-BUILD_REQUIRES="libuuid-devel"
+BUILD_REQUIRES="
+	libuuid-devel
+"
 
 inherit cmake
 
@@ -21,6 +23,23 @@ CYGCMAKE_ARGS="
 DOCS="
 	LICENSE-*
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/set(PROJECT_VERSION \"[^\"]*\")/set(PROJECT_VERSION \"${PV}\")/" CMakeLists.txt
+}
+
+src_test()
+{
+	# smoke test: verify TestCFHD.exe starts with cygCFHDCodec-10.dll and prints usage
+	cd "${B}"
+	local out
+	out=$(PATH="${B}:${PATH}" ./TestCFHD.exe) || error "smoke test failed"
+	printf '%s\n' "${out}"
+	printf '%s\n' "${out}" | grep -qF "usage:" || error "unexpected TestCFHD output"
+}
 
 PKG_NAMES="
 	cineform-sdk

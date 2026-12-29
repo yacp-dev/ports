@@ -9,4 +9,17 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libg15daemon_client-devel libg15render-devel"
+BUILD_REQUIRES="
+	libg15daemon_client-devel
+	libg15render-devel
+"
+
+src_test()
+{
+	# smoke test: verify g15message prints usage and exits 0 without arguments
+	cd "${B}"
+	local out
+	out=$(verbose ./g15message.exe) || error "g15message smoke test failed"
+	printf '%s\n' "${out}"
+	grep -q "Usage:" <<< "${out}" || error "unexpected g15message output"
+}

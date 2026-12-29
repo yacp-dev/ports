@@ -9,8 +9,22 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libg15daemon_client-devel libg15render-devel"
+BUILD_REQUIRES="
+	libg15daemon_client-devel
+	libg15render-devel
+"
 
 CYGCONF_ARGS="
 	--enable-ttf
 "
+
+DOCS="
+	README.rst
+"
+
+src_test() {
+	# smoke test: g15composer --help prints usage and exits 0
+	cd ${B}
+	verbose ./${PN}.exe --help || error "${PN} --help failed"
+	./${PN}.exe --help | grep -q "Usage: ${PN}" || error "unexpected --help output"
+}

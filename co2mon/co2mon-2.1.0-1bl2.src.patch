@@ -1,0 +1,38 @@
+--- origsrc/co2mon-2.1.0/CMakeLists.txt	2015-11-08 23:20:16.000000000 +0000
++++ src/co2mon-2.1.0/CMakeLists.txt	2026-12-29 00:24:05.047055600 +0000
+@@ -11,8 +11,21 @@ cmake_minimum_required(VERSION 2.8)
+ 
+ include(GNUInstallDirs)
+ 
+-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -std=c99")
+-set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -Wall -Wextra")
+-
+ add_subdirectory(libco2mon)
+ add_subdirectory(co2mond)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/co2mon.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: co2mon
++Description: CLI for MasterKit CO2 Monitor
++Version: ${VERSION}
++Requires: hidapi
++Libs: -L\${libdir} -lco2mon
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/co2mon.pc"
++	DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/co2mon-2.1.0/libco2mon/CMakeLists.txt	2015-11-08 23:20:16.000000000 +0000
++++ src/co2mon-2.1.0/libco2mon/CMakeLists.txt	2026-12-29 00:24:05.047055600 +0000
+@@ -33,7 +33,7 @@ set_target_properties(co2mon PROPERTIES
+     SOVERSION 1)
+ 
+ install(TARGETS co2mon
+-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ install(FILES include/co2mon.h
+     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

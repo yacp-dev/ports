@@ -1,0 +1,65 @@
+HOMEPAGE="https://github.com/neocturne/${PN}"
+SRC_URI="https://github.com/neocturne/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Very small Elliptic Curve Cryptography library"
+DESCRIPTION="Very small Elliptic Curve Cryptography library that is well suited
+for embedded software."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="COPYRIGHT"
+
+inherit cmake
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
+
+DOCS="
+	CHANGELOG
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libuecc_CONTENTS="
+	usr/share
+"
+libuecc0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libuecc_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libuecc_SUMMARY="${SUMMARY} (licensing & readmes)"
+libuecc0_SUMMARY="${SUMMARY} (runtime)"
+libuecc_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: link against libuecc and verify basic curve and field operations
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+	#include <libuecc/ecc.h>
+	#include <stdio.h>
+
+	int main(void) {
+		ecc_25519_work_t p;
+
+		if (!ecc_25519_is_identity(&ecc_25519_work_identity))
+			return 1;
+		if (ecc_25519_is_identity(&ecc_25519_work_default_base))
+			return 2;
+		ecc_25519_sub(&p, &ecc_25519_work_default_base, &ecc_25519_work_default_base);
+		if (!ecc_25519_is_identity(&p))
+			return 3;
+		if (!ecc_25519_gf_is_zero(&ecc_25519_gf_order))
+			return 4;
+		puts("libuecc smoke test ok");
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}/include" smoke.c -o smoke.exe src/libuecc.dll.a ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/src:${PATH}" verbose ./smoke.exe || error "smoke.exe failed"
+}

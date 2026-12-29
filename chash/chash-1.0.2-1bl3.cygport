@@ -3,16 +3,23 @@ SRC_URI="https://github.com/dailymotion/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Very fast consistent hashing library"
-DESCRIPTION="Consistent hashing is a scheme that provides hash table functionality in a way
-that the addition or removal of one slot does not significantly change the
-mapping of keys to slots. In contrast, in most traditional hash tables, a
-change in the number of array slots causes nearly all keys to be remapped. By
-using consistent hashing, only K/n keys need to be remapped on average, where
-K is the number of keys, and n is the number of slots."
+DESCRIPTION="Consistent hashing is a scheme that provides hash table
+functionality in a way that the addition or removal of one slot does not
+significantly change the mapping of keys to slots. In contrast, in most
+traditional hash tables, a change in the number of array slots causes nearly
+all keys to be remapped. By using consistent hashing, only K/n keys need to
+be remapped on average, where K is the number of keys, and n is the number of
+slots."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	sed -i "s/^AC_INIT(\\[libchash\\],\\[[^]]*\\]/AC_INIT([libchash],[${PV}]/" libchash/configure.ac
+}
 
 src_compile()
 {

@@ -2,18 +2,30 @@ HOMEPAGE="https://flaterco.com/xtide/"
 SRC_URI="https://flaterco.com/files/xtide/${P}-r2.tar.xz"
 
 CATEGORY="Libs"
-SUMMARY="C++ library for generating the speeds, equilibrium arguments, and node factors of tidal constituents"
+SUMMARY="Constants generator for tidal constituents"
 DESCRIPTION="${SUMMARY}"
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libtcd-devel"
+BUILD_REQUIRES="
+	libtcd-devel
+"
 
 PKG_IGNORE="
 	usr/share/congen/README
 "
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}/.libs:${PATH}" ./congen.exe -sp98test > /dev/null
+	PATH="${B}/.libs:${PATH}" ./congen.exe < ${S}/congen_input.txt > output.txt
+	PATH="${B}/.libs:${PATH}" verbose ./congen.exe -tcd test.tcd < ${S}/congen_input.txt
+	verbose ./diff_congen_output.exe output.txt output.txt
+	rm -f output.txt test.tcd
+}
 
 PKG_NAMES="
 	congen

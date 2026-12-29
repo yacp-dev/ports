@@ -1,5 +1,6 @@
 HOMEPAGE="https://github.com/Learath2/${PN}"
 GIT_URI="https://github.com/Learath2/${PN}.git"
+GIT_REV="fe76d326fc7c60b31f19718c7ff71b513ce0bffa"
 
 CATEGORY="Utils"
 SUMMARY="Pbo tool that utilizes libpbo"
@@ -9,6 +10,13 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libpbo-devel"
+BUILD_REQUIRES="
+	libpbo-devel
+"
 
 inherit git
+
+src_test() {
+	cd ${B}
+	verbose ./src/lpbo.exe -V
+}

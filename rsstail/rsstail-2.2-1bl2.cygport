@@ -3,14 +3,17 @@ SRC_URI="https://github.com/folkertvanheusden/${PN}/archive/refs/tags/v${PV}.tar
 
 CATEGORY="Net"
 SUMMARY="Tail-like RSS-reader"
-DESCRIPTION="RSSTail is more or less an rss reader: it monitors an rss-feed and if it
-detects a new entry it'll emit only that new entry."
+DESCRIPTION="RSSTail is more or less an rss reader: it monitors an rss-feed and
+if it detects a new entry it'll emit only that new entry."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libiconv-devel libmrss-devel"
+BUILD_REQUIRES="
+	libiconv-devel
+	libmrss-devel
+"
 
 export CFLAGS="${CFLAGS} -DVERSION=\\\"${PV}\\\""
 export LDFLAGS="${LDFLAGS} -lmrss -liconv"

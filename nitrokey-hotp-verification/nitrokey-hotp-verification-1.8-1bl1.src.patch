@@ -1,9 +1,7 @@
---- origsrc/nitrokey-hotp-verification-1.6/CMakeLists.txt	2024-05-17 19:23:57.000000000 +0900
-+++ src/nitrokey-hotp-verification-1.6/CMakeLists.txt	2024-12-06 17:17:51.735069200 +0900
-@@ -1,7 +1,8 @@
- cmake_minimum_required(VERSION 3.7)
--project(nitrokey_hotp_verification VERSION 1.4)
-+project(nitrokey_hotp_verification VERSION 1.6)
+--- origsrc/nitrokey-hotp-verification-1.8/CMakeLists.txt	2026-12-17 14:49:54.000000000 +0000
++++ src/nitrokey-hotp-verification-1.8/CMakeLists.txt	2026-12-29 00:49:53.480669900 +0000
+@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.7)
+ project(nitrokey_hotp_verification VERSION 1.4)
  
  set(CMAKE_C_STANDARD 11)
 +if (NOT CYGWIN)
@@ -61,8 +59,8 @@
      #    SET_TARGET_PROPERTIES(${testname} PROPERTIES COMPILE_FLAGS ${COMPILE_FLAGS} )
      endforeach(testsourcefile)
  ENDIF()
---- origsrc/nitrokey-hotp-verification-1.6/src/min.h	2024-05-17 19:23:57.000000000 +0900
-+++ src/nitrokey-hotp-verification-1.6/src/min.h	2024-12-06 16:54:00.646256100 +0900
+--- origsrc/nitrokey-hotp-verification-1.8/src/min.h	2026-12-17 14:49:54.000000000 +0000
++++ src/nitrokey-hotp-verification-1.8/src/min.h	2026-12-29 00:49:53.481177700 +0000
 @@ -24,7 +24,9 @@
  
  #include <stddef.h>
@@ -73,8 +71,8 @@
  //int min_i(int a, int b);
  
  
---- origsrc/nitrokey-hotp-verification-1.6/src/utils.c	2024-05-17 19:23:57.000000000 +0900
-+++ src/nitrokey-hotp-verification-1.6/src/utils.c	2024-12-06 17:00:56.606264300 +0900
+--- origsrc/nitrokey-hotp-verification-1.8/src/utils.c	2026-12-17 14:49:54.000000000 +0000
++++ src/nitrokey-hotp-verification-1.8/src/utils.c	2026-12-29 00:49:53.482678600 +0000
 @@ -20,12 +20,22 @@
  */
  
@@ -98,8 +96,8 @@
  }
  
  static int64_t g_milis = 0;
---- origsrc/nitrokey-hotp-verification-1.6/tests/test_aes_regen.cpp	2024-05-17 19:23:57.000000000 +0900
-+++ src/nitrokey-hotp-verification-1.6/tests/test_aes_regen.cpp	2024-12-06 17:09:12.491554600 +0900
+--- origsrc/nitrokey-hotp-verification-1.8/tests/test_aes_regen.cpp	2026-12-17 14:49:54.000000000 +0000
++++ src/nitrokey-hotp-verification-1.8/tests/test_aes_regen.cpp	2026-12-29 00:49:53.483185600 +0000
 @@ -19,7 +19,7 @@
   * SPDX-License-Identifier: GPL-3.0
   */
@@ -109,8 +107,8 @@
  
  extern "C" {
  #include "../src/operations.h"
---- origsrc/nitrokey-hotp-verification-1.6/tests/test_hotp.cpp	2024-05-17 19:23:57.000000000 +0900
-+++ src/nitrokey-hotp-verification-1.6/tests/test_hotp.cpp	2024-12-06 17:09:28.147563800 +0900
+--- origsrc/nitrokey-hotp-verification-1.8/tests/test_hotp.cpp	2026-12-17 14:49:54.000000000 +0000
++++ src/nitrokey-hotp-verification-1.8/tests/test_hotp.cpp	2026-12-29 00:49:53.483185600 +0000
 @@ -19,7 +19,7 @@
   * SPDX-License-Identifier: GPL-3.0
   */
@@ -120,3 +118,16 @@
  
  extern "C" {
  #include "../src/device.h"
+@@ -193,10 +193,10 @@ TEST_CASE("Try to set the HOTP secret wi
+     }
+ 
+     SECTION("actual test") {
+-        struct ResponseStatus status = {};
++        struct FullResponseStatus status = {};
+         res = device_get_status(&dev, &status);
+         REQUIRE((res == RET_NO_ERROR || res == RET_NO_PIN_ATTEMPTS));
+-        const char *PIN_status_str = status.retry_admin == 0xFF ? "unset" : "set";
++        const char *PIN_status_str = status.response_status.retry_admin == 0xFF ? "unset" : "set";
+         INFO("Current PIN status: " << PIN_status_str);
+ 
+         res = set_secret_on_device(&dev, base32_secret, "", 0);

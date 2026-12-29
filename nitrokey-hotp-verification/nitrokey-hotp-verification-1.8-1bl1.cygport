@@ -1,0 +1,47 @@
+HOMEPAGE="https://github.com/Nitrokey/${PN}"
+SRC_URI="https://github.com/Nitrokey/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Security"
+SUMMARY="App to validate HOTP codes on Heads"
+DESCRIPTION="Nitrokey HOTP Verification Tool is a command line application,
+which communicates with a HOTP USB Security Dongle (over HIDAPI/libusb or
+CCID) to configure HOTP secrets and to verify HOTP codes. The Dongle being
+used needs to support HOTP verification, which is - at the time of writing -
+supported by Nitrokey Pro, Nitrokey Storage, Nitrokey 3 and Librem Key."
+
+LICENSE="GPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libCatch2-devel
+	libhidapi-devel
+	libusb1.0-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DADD_GIT_INFO:BOOL=OFF
+	-DCOMPILE_TESTS:BOOL=ON
+	-DUSE_SYSTEM_HIDAPI:BOOL=ON
+"
+
+export CFLAGS="${CFLAGS} -DWIN32_LEAN_AND_MEAN"
+export CXXFLAGS="${CXXFLAGS} -DWIN32_LEAN_AND_MEAN"
+
+src_test()
+{
+	cd ${B}
+	verbose ./test_hotp.exe "[Helper]"
+}
+
+src_install()
+{
+	cd ${B}
+	dobin hotp_verification.exe
+}
+
+DIFF_EXCLUDES="
+	version.c
+"

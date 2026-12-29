@@ -1,0 +1,40 @@
+--- origsrc/g15composer-3.4/g15composer.c	2021-02-23 10:31:39.000000000 +0000
++++ src/g15composer-3.4/g15composer.c	2026-12-29 06:08:33.712279400 +0000
+@@ -39,6 +39,13 @@
+ #include "config.h"
+ #endif
+ 
++int yylex_init (void **scanner);
++int yylex_destroy (void *yyscanner);
++void yyset_in (FILE *in_str, void *yyscanner);
++FILE *yyget_in (void *yyscanner);
++int yyparse (void *YYPARSE_PARAM);
++void updateScreen (g15canvas *canvas, int g15screen_fd, int force);
++
+ int
+ yyerror (char *err)
+ {
+--- origsrc/g15composer-3.4/g15composer.lex.c	2021-02-23 10:31:39.000000000 +0000
++++ src/g15composer-3.4/g15composer.lex.c	2026-12-29 06:08:33.714289800 +0000
+@@ -984,7 +984,7 @@ yylval->number=atoi(yytext); return T_NU
+ case 33:
+ YY_RULE_SETUP
+ #line 68 "g15composer.l"
+-yylval->string=strdup(yytext+1); yylval->string[yyleng-2] = NULL; return T_STRING;
++yylval->string=strdup(yytext+1); yylval->string[yyleng-2] = '\0'; return T_STRING;
+ 	YY_BREAK
+ case 34:
+ /* rule 34 can match eol */
+--- origsrc/g15composer-3.4/g15composer.tab.c	2021-02-23 10:31:39.000000000 +0000
++++ src/g15composer-3.4/g15composer.tab.c	2026-12-29 06:08:33.716042600 +0000
+@@ -220,6 +220,10 @@ typedef union YYSTYPE
+ # define YYSTYPE_IS_TRIVIAL 1
+ #endif
+ 
++int yylex (YYSTYPE *yylval_param, void *yyscanner);
++void updateScreen (g15canvas *canvas, int g15screen_fd, int force);
++int getDispCol (int len, int size, int type);
++
+ 
+ 
+ /* Copy the second part of user declarations.  */

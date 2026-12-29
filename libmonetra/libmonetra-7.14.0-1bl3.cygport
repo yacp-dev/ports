@@ -1,0 +1,61 @@
+HOMEPAGE="https://www.monetra.com/support"
+SRC_URI="https://www.monetra.com/downloads/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for credit card processing through Monetra"
+DESCRIPTION="This is the library to allow connections to an Monetra Payment
+Processing Daemon via SSL and TCP/IP."
+
+LICENSE="BSD-3-Clause AND BSD-4-Clause AND ISC AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND BSD-4-Clause AND ISC AND Zlib"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libssl-devel
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}7
+	${PN}-devel
+"
+libmonetra_CONTENTS="
+	usr/share
+"
+libmonetra7_CONTENTS="
+	usr/bin/cyg*-7.dll
+"
+libmonetra_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libmonetra_SUMMARY="${SUMMARY} (licensing & readmes)"
+libmonetra7_SUMMARY="${SUMMARY} (runtime)"
+libmonetra_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	cat <<-'EOF' > smoke.c
+	#include <assert.h>
+	#include <monetra.h>
+
+	int main(void)
+	{
+		M_CONN conn;
+		M_uintptr trans;
+
+		assert(M_InitEngine_ex(M_SSLLOCK_INTERNAL) == 1);
+		M_InitConn(&conn);
+		assert(M_SetSSL(&conn, "127.0.0.1", 8666) == 1);
+		trans = M_TransNew(&conn);
+		assert(trans != 0);
+		assert(M_TransKeyVal(&conn, trans, "action", "ping") == 1);
+		M_DeleteTrans(&conn, trans);
+		M_DestroyConn(&conn);
+		M_DestroyEngine();
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S}/src smoke.c -L${B}/lib/.libs -lmonetra -o smoke.exe
+	PATH="${B}/lib/.libs:${PATH}" verbose ./smoke.exe
+}

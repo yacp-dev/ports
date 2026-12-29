@@ -1,0 +1,186 @@
+--- origsrc/stxxl-1.4.1/CMakeLists.txt	2026-12-29 01:30:16.500629400 +0000
++++ src/stxxl-1.4.1/CMakeLists.txt	2026-12-29 01:30:17.274388000 +0000
+@@ -686,11 +686,11 @@ install(FILES ${PROJECT_BINARY_DIR}/incl
+ # prepare pkg-config file
+ 
+ configure_file(misc/cmake/stxxl.pc
+-  "${PROJECT_BINARY_DIR}/${STXXL_LIBNAME}.pc" @ONLY)
++  "${PROJECT_BINARY_DIR}/stxxl.pc" @ONLY)
+ 
+ # copy the stxxl.pc file into lib/pkgconfig
+ if(INSTALL_PKGCONFIG_DIR)
+-  install(FILES ${PROJECT_BINARY_DIR}/${STXXL_LIBNAME}.pc
++  install(FILES ${PROJECT_BINARY_DIR}/stxxl.pc
+     DESTINATION ${INSTALL_PKGCONFIG_DIR})
+ endif()
+ 
+--- origsrc/stxxl-1.4.1/include/stxxl/bits/common/log.h	2014-09-14 20:29:55.000000000 +0000
++++ src/stxxl-1.4.1/include/stxxl/bits/common/log.h	2026-12-29 01:30:17.275141800 +0000
+@@ -49,6 +49,12 @@ public:
+     }
+ };
+ 
++#if defined(__CYGWIN__) && !defined(stxxl_EXPORTS)
++extern template logger* volatile singleton<logger>::instance;
++extern template logger* singleton<logger>::create_instance();
++extern template void singleton<logger>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+ 
+ #endif // !STXXL_COMMON_LOG_HEADER
+--- origsrc/stxxl-1.4.1/include/stxxl/bits/io/disk_queues.h	2014-09-14 20:29:55.000000000 +0000
++++ src/stxxl-1.4.1/include/stxxl/bits/io/disk_queues.h	2026-12-29 01:30:17.276415200 +0000
+@@ -122,6 +122,12 @@ public:
+ 
+ //! \}
+ 
++#if defined(__CYGWIN__) && !defined(stxxl_EXPORTS)
++extern template disk_queues* volatile singleton<disk_queues>::instance;
++extern template disk_queues* singleton<disk_queues>::create_instance();
++extern template void singleton<disk_queues>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+ 
+ #endif // !STXXL_IO_DISK_QUEUES_HEADER
+--- origsrc/stxxl-1.4.1/include/stxxl/bits/io/iostats.h	2014-09-26 22:47:50.000000000 +0000
++++ src/stxxl-1.4.1/include/stxxl/bits/io/iostats.h	2026-12-29 01:30:17.277159300 +0000
+@@ -641,6 +641,12 @@ inline std::string add_SI_multiplier(uin
+ 
+ //! \}
+ 
++#if defined(__CYGWIN__) && !defined(stxxl_EXPORTS)
++extern template stats* volatile singleton<stats>::instance;
++extern template stats* singleton<stats>::create_instance();
++extern template void singleton<stats>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+ 
+ #endif // !STXXL_IO_IOSTATS_HEADER
+--- origsrc/stxxl-1.4.1/include/stxxl/bits/mng/block_manager.h	2014-10-06 08:37:34.000000000 +0000
++++ src/stxxl-1.4.1/include/stxxl/bits/mng/block_manager.h	2026-12-29 01:30:17.279173700 +0000
+@@ -267,6 +267,12 @@ void block_manager::delete_blocks(
+ 
+ //! \}
+ 
++#if defined(__CYGWIN__) && !defined(stxxl_EXPORTS)
++extern template block_manager* volatile singleton<block_manager>::instance;
++extern template block_manager* singleton<block_manager>::create_instance();
++extern template void singleton<block_manager>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+ 
+ #endif // !STXXL_MNG_BLOCK_MANAGER_HEADER
+--- origsrc/stxxl-1.4.1/include/stxxl/bits/mng/config.h	2014-09-14 20:29:55.000000000 +0000
++++ src/stxxl-1.4.1/include/stxxl/bits/mng/config.h	2026-12-29 01:30:17.280016600 +0000
+@@ -270,6 +270,12 @@ public:
+ 
+ //! \}
+ 
++#if defined(__CYGWIN__) && !defined(stxxl_EXPORTS)
++extern template config* volatile singleton<config>::instance;
++extern template config* singleton<config>::create_instance();
++extern template void singleton<config>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+ 
+ #endif // !STXXL_MNG_CONFIG_HEADER
+--- origsrc/stxxl-1.4.1/lib/CMakeLists.txt	2014-09-12 17:06:26.000000000 +0000
++++ src/stxxl-1.4.1/lib/CMakeLists.txt	2026-12-29 01:30:17.282032500 +0000
+@@ -73,7 +73,7 @@ set(STXXL_EXPORTED_LIBS stxxl)
+ 
+ # we name debug library builds "stxxl_debug" and release builds "stxxl"
+ string(TOLOWER "stxxl_${CMAKE_BUILD_TYPE}" STXXL_LIBNAME)
+-if(STXXL_LIBNAME STREQUAL "stxxl_release" OR STXXL_LIBNAME STREQUAL "stxxl_")
++if(STXXL_LIBNAME STREQUAL "stxxl_release" OR STXXL_LIBNAME STREQUAL "stxxl_relwithdebinfo" OR STXXL_LIBNAME STREQUAL "stxxl_")
+   set(STXXL_LIBNAME "stxxl")
+ endif()
+ 
+@@ -83,10 +83,13 @@ if(BUILD_SHARED_LIBS)
+   add_library(stxxl SHARED ${LIBSTXXL_SOURCES})
+   set_target_properties(stxxl PROPERTIES OUTPUT_NAME "${STXXL_LIBNAME}")
+   set_target_properties(stxxl PROPERTIES VERSION "${STXXL_VERSION_STRING}")
++  if (DEFINED SOVERSION)
++    set_target_properties(stxxl PROPERTIES SOVERSION "${SOVERSION}")
++  endif()
+   install(TARGETS stxxl
+     EXPORT stxxl-targets
+     ARCHIVE DESTINATION ${INSTALL_LIB_DIR}
+-    LIBRARY DESTINATION ${INSTALL_LIB_DIR})
++    RUNTIME DESTINATION ${INSTALL_BIN_DIR})
+ 
+   if(BUILD_STATIC_LIBS)
+     # but also build STATIC library
+--- origsrc/stxxl-1.4.1/lib/common/log.cpp	2014-09-13 23:36:37.000000000 +0000
++++ src/stxxl-1.4.1/lib/common/log.cpp	2026-12-29 01:30:17.282482100 +0000
+@@ -39,4 +39,10 @@ logger::~logger()
+     delete waitlog_stream_;
+ }
+ 
++#ifdef __CYGWIN__
++template logger* volatile singleton<logger>::instance;
++template logger* singleton<logger>::create_instance();
++template void singleton<logger>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+--- origsrc/stxxl-1.4.1/lib/io/disk_queued_file.cpp	2014-09-14 20:29:55.000000000 +0000
++++ src/stxxl-1.4.1/lib/io/disk_queued_file.cpp	2026-12-29 01:30:17.284059200 +0000
+@@ -49,5 +49,11 @@ request_ptr disk_queued_file::awrite(
+     return req;
+ }
+ 
++#ifdef __CYGWIN__
++template disk_queues* volatile singleton<disk_queues>::instance;
++template disk_queues* singleton<disk_queues>::create_instance();
++template void singleton<disk_queues>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+ // vim: et:ts=4:sw=4
+--- origsrc/stxxl-1.4.1/lib/io/iostats.cpp	2014-09-26 22:47:50.000000000 +0000
++++ src/stxxl-1.4.1/lib/io/iostats.cpp	2026-12-29 01:30:17.284495600 +0000
+@@ -403,5 +403,11 @@ std::ostream& operator << (std::ostream&
+ #undef hr
+ }
+ 
++#ifdef __CYGWIN__
++template stats* volatile singleton<stats>::instance;
++template stats* singleton<stats>::create_instance();
++template void singleton<stats>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+ // vim: et:ts=4:sw=4
+--- origsrc/stxxl-1.4.1/lib/mng/block_manager.cpp	2014-09-13 23:36:37.000000000 +0000
++++ src/stxxl-1.4.1/lib/mng/block_manager.cpp	2026-12-29 01:30:17.286086100 +0000
+@@ -119,5 +119,11 @@ uint64 block_manager::get_free_bytes() c
+     return total;
+ }
+ 
++#ifdef __CYGWIN__
++template block_manager* volatile singleton<block_manager>::instance;
++template block_manager* singleton<block_manager>::create_instance();
++template void singleton<block_manager>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+ // vim: et:ts=4:sw=4
+--- origsrc/stxxl-1.4.1/lib/mng/config.cpp	2014-09-26 22:47:50.000000000 +0000
++++ src/stxxl-1.4.1/lib/mng/config.cpp	2026-12-29 01:30:17.286511500 +0000
+@@ -466,5 +466,11 @@ std::string disk_config::fileio_string()
+     return oss.str();
+ }
+ 
++#ifdef __CYGWIN__
++template config* volatile singleton<config>::instance;
++template config* singleton<config>::create_instance();
++template void singleton<config>::destroy_instance();
++#endif
++
+ STXXL_END_NAMESPACE
+ // vim: et:ts=4:sw=4

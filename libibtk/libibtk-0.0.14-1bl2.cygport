@@ -1,0 +1,79 @@
+HOMEPAGE="https://salsa.debian.org/debian/${PN}"
+SRC_URI="https://salsa.debian.org/debian/${PN}/-/archive/upstream/${PV}/${PN}-upstream-${PV}.tar.bz2"
+PATCH_URI="
+	https://sources.debian.org/data/main/libi/libibtk/0.0.14-18/debian/patches/debian.patch
+	https://sources.debian.org/data/main/libi/libibtk/0.0.14-18/debian/patches/0002-Fix-national-encoding.patch
+	https://sources.debian.org/data/main/libi/libibtk/0.0.14-18/debian/patches/0003-Add-missing-Xlib-include-in-idodad.h.patch
+"
+SRC_DIR="${PN}-upstream-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Insomnia's Basic ToolKit"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libX11-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	rm -f acinclude.m4
+}
+
+src_test()
+{
+	# smoke test: verify version API and version check against cygibtk-0.dll
+	cd ${B}
+	cat > smoke.c <<-'EOF'
+		#include <stdio.h>
+		#include <string.h>
+		#include "version.h"
+
+		int main(void)
+		{
+			char req_ok[] = "00001400";
+			char req_fail[] = "99999999";
+			const char *ver = get_ibtk_version_string();
+			const char *num = get_ibtk_version();
+
+			if (!ver || strcmp(ver, IBTK_VERSION_STRING) != 0)
+				return 1;
+			if (!num || strlen(num) != 8)
+				return 2;
+			if (ibtk_required_version(req_ok) != 1)
+				return 3;
+			if (ibtk_required_version(req_fail) != 0)
+				return 4;
+			printf("libibtk %s (%s)\n", ver, num);
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${B}/src -I${S}/src smoke.c -o smoke.exe \
+		${B}/src/.libs/libibtk.dll.a ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	libibtk
+	libibtk0
+	libibtk-devel
+"
+libibtk_CONTENTS="
+	usr/share
+"
+libibtk0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libibtk_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libibtk_SUMMARY="${SUMMARY} (licensing & readmes)"
+libibtk0_SUMMARY="${SUMMARY} (runtime)"
+libibtk_devel_SUMMARY="${SUMMARY} (development)"

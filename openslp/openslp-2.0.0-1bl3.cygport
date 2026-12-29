@@ -1,0 +1,67 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="
+	mirror://sourceforge/${PN}/${P}.tar.gz
+	https://src.fedoraproject.org/rpms/${PN}/raw/e62c923b2d75b5c68105a0a59f7291c2a969f8f8/f/slptool.1.gz
+	https://src.fedoraproject.org/rpms/${PN}/raw/e62c923b2d75b5c68105a0a59f7291c2a969f8f8/f/slpd.8.gz
+"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/f2ae2ec7919c313c2167f05c0e58789045f142eb/f/${P}-multicast-set.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/bfed816842895160c2c9dc75d93b3bf56480c87b/f/${P}-null-pointer-deref.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/827d5561792e3824988fce2af8cb2d64268bb4fb/f/${P}-openssl-1.1-fix.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/fe53ac5a86338129ea5d26ad3053b7bd35a2a369/f/${P}-cve-2016-7567.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/ec6ddd9a35e4a0ced42216b989457ed630bb45b0/f/${P}-cve-2017-17833.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/e84b8f7632e872922a0f29e4381ae16db10931c1/f/${P}-cve-2019-5544.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/008867976366ab361ca59ce9cdb53e03a89871ac/f/${P}-dhcp-integer-overflow.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/008867976366ab361ca59ce9cdb53e03a89871ac/f/${P}-cwe-843-knownda-type-confusion.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/008867976366ab361ca59ce9cdb53e03a89871ac/f/${P}-processDASrvRqst-buffer-overflow.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/008867976366ab361ca59ce9cdb53e03a89871ac/f/${P}-reply-size-truncation.patch
+	https://raw.githubusercontent.com/pld-linux/${PN}/4476dc582fdded22b7ec810dc4eeab187b56bf59/${PN}-build.patch
+	https://raw.githubusercontent.com/pld-linux/${PN}/4476dc582fdded22b7ec810dc4eeab187b56bf59/${PN}-symbol-clashes.patch
+	https://raw.githubusercontent.com/pld-linux/${PN}/4476dc582fdded22b7ec810dc4eeab187b56bf59/${PN}-CVE-2012-4428.patch
+	https://raw.githubusercontent.com/pld-linux/${PN}/4476dc582fdded22b7ec810dc4eeab187b56bf59/${PN}-srvtype-oob.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Open-source implementation of the IETF Service Location Protocol"
+DESCRIPTION="The OpenSLP project is an effort to develop an open-source
+implementation of the IETF Service Location Protocol suitable for commercial
+and non-commercial application."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+CYGCONF_ARGS="
+	--enable-async-api
+"
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	cd ${S}
+	doman ../*.[18]
+}
+
+PKG_NAMES="
+	${PN}
+	libslp1
+	libslp-devel
+"
+openslp_CONTENTS="
+	etc
+	usr/bin/*.exe
+	usr/sbin
+	usr/share
+"
+libslp1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libslp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+openslp_SUMMARY="${SUMMARY} (utilities)"
+libslp1_SUMMARY="${SUMMARY} (runtime)"
+libslp_devel_SUMMARY="${SUMMARY} (development)"

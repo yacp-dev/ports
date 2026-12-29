@@ -1,5 +1,5 @@
---- origsrc/openslp-2.0.0/Makefile.am	2012-11-29 02:07:04.000000000 +0900
-+++ src/openslp-2.0.0/Makefile.am	2024-12-17 19:03:40.553668600 +0900
+--- origsrc/openslp-2.0.0/Makefile.am	2012-11-28 17:07:04.000000000 +0000
++++ src/openslp-2.0.0/Makefile.am	2026-12-29 05:54:52.546228500 +0000
 @@ -79,3 +79,6 @@ rpms: rpmcheck dist
  	rpmbuild -ba $(rpmmacros) --nodeps --buildroot=$(PWD)/_rpm obs/$(PACKAGE).spec
  	rpmarch=`rpm --showrc | grep ^build\ arch | sed 's/\(.*: \)\(.*\)/\2/'`; \
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/openslp-2.0.0/common/slp_iface.c	2012-12-11 08:31:53.000000000 +0900
-+++ src/openslp-2.0.0/common/slp_iface.c	2024-12-17 19:03:40.553668600 +0900
+--- origsrc/openslp-2.0.0/common/slp_iface.c	2012-12-10 23:31:53.000000000 +0000
++++ src/openslp-2.0.0/common/slp_iface.c	2026-12-29 05:54:52.546228500 +0000
 @@ -50,6 +50,8 @@
  #include "slp_socket.h"
  #include "slp_debug.h"
@@ -18,8 +18,8 @@
  /** The max index for v6 address to test for valid scope ids. */
  #define MAX_INTERFACE_TEST_INDEX 255
  /** The max interface name lenght is 20 */
---- origsrc/openslp-2.0.0/common/slp_socket.h	2013-06-08 11:50:38.000000000 +0900
-+++ src/openslp-2.0.0/common/slp_socket.h	2024-12-17 19:03:40.553668600 +0900
+--- origsrc/openslp-2.0.0/common/slp_socket.h	2013-06-08 02:50:38.000000000 +0000
++++ src/openslp-2.0.0/common/slp_socket.h	2026-12-29 05:54:52.546228500 +0000
 @@ -101,7 +101,9 @@ const char * inet_ntop(int af, const voi
  # include <sys/socket.h>
  # include <sys/ioctl.h>
@@ -30,9 +30,9 @@
  # include <netdb.h>
  #if defined(LINUX) || defined (DARWIN)
  # include <ifaddrs.h>
---- origsrc/openslp-2.0.0/configure.ac	2013-06-08 13:58:54.000000000 +0900
-+++ src/openslp-2.0.0/configure.ac	2024-12-17 19:03:40.553668600 +0900
-@@ -245,7 +245,7 @@ CFLAGS="$CFLAGS $OPTFLAGS"
+--- origsrc/openslp-2.0.0/configure.ac	2026-12-29 05:54:52.019201400 +0000
++++ src/openslp-2.0.0/configure.ac	2026-12-29 05:54:52.548235800 +0000
+@@ -246,7 +246,7 @@ CFLAGS="$CFLAGS $OPTFLAGS"
  #
  # Configuration and output
  #
@@ -41,8 +41,8 @@
  		 common/Makefile
  		 libslpattr/Makefile
  		 libslp/Makefile
---- origsrc/openslp-2.0.0/libslp/Makefile.am	2012-11-29 02:07:04.000000000 +0900
-+++ src/openslp-2.0.0/libslp/Makefile.am	2024-12-17 19:03:40.553668600 +0900
+--- origsrc/openslp-2.0.0/libslp/Makefile.am	2012-11-28 17:07:04.000000000 +0000
++++ src/openslp-2.0.0/libslp/Makefile.am	2026-12-29 05:54:52.548235800 +0000
 @@ -57,5 +57,4 @@ noinst_HEADERS = \
  
  libslp_la_LIBADD = ../common/libcommonlibslp.la
@@ -50,8 +50,8 @@
 -libslp_la_LDFLAGS = -version-info 1:0:0
 -
 +libslp_la_LDFLAGS = -no-undefined -version-info 1:0:0
---- origsrc/openslp-2.0.0/openslp.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/openslp-2.0.0/openslp.pc.in	2024-12-17 19:03:40.553668600 +0900
+--- origsrc/openslp-2.0.0/openslp.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/openslp-2.0.0/openslp.pc.in	2026-12-29 05:54:52.548235800 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@

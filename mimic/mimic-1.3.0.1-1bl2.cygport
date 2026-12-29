@@ -1,0 +1,58 @@
+HOMEPAGE="https://github.com/MycroftAI/${PN}1"
+SRC_URI="https://github.com/MycroftAI/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/fd1bfbffd8644bccacd0f23da461e2ebb0ba11c3/f/${PN}-fix-pulse.patch
+	https://src.fedoraproject.org/rpms/${PN}/raw/fd1bfbffd8644bccacd0f23da461e2ebb0ba11c3/f/${PN}-gcc12.patch
+	https://raw.githubusercontent.com/gentoo/guru/f985280037cfd519f8bf8b0d74e3063c6eeb7d51/app-accessibility/${PN}1/files/${PN}1-${PV}-gcc10.patch
+	https://raw.githubusercontent.com/gentoo/guru/0589822be3601d78bad38165a9fe574e497a08f5/app-accessibility/${PN}1/files/${PN}1-${PV}-lto.patch
+"
+SRC_DIR="${PN}1-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Mycroft's TTS engine"
+DESCRIPTION="Mimic is a fast, lightweight Text-to-speech engine developed by
+Mycroft A.I. and VocalID, based on Carnegie Mellon University’s FLITE
+software. Mimic takes in text and reads it out loud to create a high quality
+voice. Mimic's low-latency, small resource footprint, and good quality voices
+set it apart from other open source text-to-speech projects."
+
+LICENSE="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT-Festival AND Spencer-86"
+LICENSE_SPDX="SPDX-License-Identifier: "
+LICENSE_URI="COPYING"
+
+# Not published on dist.yacp.dev: the source package (436.6 MiB) exceeds
+# GitHub's 100 MiB file limit.
+YACP_NO_REDISTRIBUTE=1
+
+BUILD_REQUIRES="
+	libpcre2-devel
+	libportaudio-devel
+"
+
+src_test()
+{
+	cd "${B}"
+	find "${B}" -name '*.dll' > "${B}/dlls.txt"
+	rebase -b 0x400000000 -T "${B}/dlls.txt"
+	cygmake check
+}
+
+PKG_NAMES="
+	mimic
+	libmimic0
+	libmimic-devel
+"
+mimic_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libmimic0_CONTENTS="
+	usr/bin/cyg*.dll
+"
+libmimic_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+mimic_SUMMARY="${SUMMARY} (utilities)"
+libmimic0_SUMMARY="${SUMMARY} (runtime)"
+libmimic_devel_SUMMARY="${SUMMARY} (development)"

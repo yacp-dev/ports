@@ -5,9 +5,9 @@ CATEGORY="Libs"
 SUMMARY="Parser for GPMF™ formatted telemetry data used within GoPro® cameras"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="Apache-2.0"
-LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
-LICENSE_URI="LICENSE.txt"
+LICENSE="Apache-2.0 OR MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 OR MIT"
+LICENSE_URI="LICENSE-APACHE LICENSE-MIT"
 
 inherit cmake
 
@@ -38,5 +38,16 @@ libgpmf_parser_devel_CONTENTS="
 	usr/lib
 "
 gpmf_parser_SUMMARY="${SUMMARY} (utilities)"
-libgpmf_parser0_SUMMARY="${SUMMARY} (runtime)"
+libgpmf_parser2_SUMMARY="${SUMMARY} (runtime)"
 libgpmf_parser_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}:${PATH}"
+	for f in ${S}/samples/*.mp4
+	do
+		./${PN}.exe "${f}" > /dev/null || exit 1
+		echo "PASS: ${f##*/}"
+	done
+}

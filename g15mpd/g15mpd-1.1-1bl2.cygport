@@ -1,0 +1,31 @@
+HOMEPAGE="https://gitlab.com/menelkir/${PN}"
+SRC_URI="https://gitlab.com/menelkir/${PN}/-/archive/${PV}/${P}.tar.bz2"
+
+CATEGORY="Utils"
+SUMMARY="Simple frontend for the MPD Media Player Daemon, for use with g15daemon"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libg15daemon_client-devel
+	libg15render-devel
+	libmpd-devel
+	libX11-devel
+	libXtst-devel
+"
+
+export CFLAGS="${CFLAGS} -std=gnu89"
+
+src_test() {
+	# smoke test: g15mpd.exe starts, reports missing g15daemon, and exits 1
+	cd "${B}"
+	local out rc=0
+	out=$(./g15mpd.exe 2>&1) || rc=$?
+	printf '%s\n' "${out}"
+	[ "${rc}" -eq 1 ] || error "expected exit 1, got ${rc}"
+	printf '%s\n' "${out}" | grep -Fq "Sorry, cant connect to the G15daemon" \
+		|| error "unexpected output: ${out}"
+}

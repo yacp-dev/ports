@@ -1,0 +1,62 @@
+--- origsrc/libi40iw-0.5.227/Makefile.am	2016-08-01 16:29:14.000000000 +0000
++++ src/libi40iw-0.5.227/Makefile.am	2026-12-29 06:32:24.676141100 +0000
+@@ -13,7 +13,7 @@ src_libi40iw_la_SOURCES = src/i40iw_umai
+ 	src/i40iw-abi.h src/i40iw_d.h src/i40iw_osdep.h src/i40iw-register.h \
+ 	src/i40iw-status.h src/i40iw_umain.h src/i40iw_user.h
+ 
+-src_libi40iw_la_LDFLAGS = -avoid-version -module -release @IBV_DEVICE_LIBRARY_EXTENSION@\
++src_libi40iw_la_LDFLAGS = -no-undefined -avoid-version -release @IBV_DEVICE_LIBRARY_EXTENSION@\
+     $(i40iw_version_script)
+ 
+ i40iw_confdir = $(sysconfdir)/libibverbs.d
+--- origsrc/libi40iw-0.5.227/src/i40iw_osdep.h	2016-08-01 16:29:14.000000000 +0000
++++ src/libi40iw-0.5.227/src/i40iw_osdep.h	2026-12-29 06:32:24.676141100 +0000
+@@ -39,19 +39,30 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <infiniband/arch.h>
++#if defined(__CYGWIN__)
++#include <asm/types.h>
++#include <stdint.h>
++typedef uint16_t BE16;
++typedef uint32_t BE32;
++typedef uint64_t BE64;
++typedef uint16_t LE16;
++typedef uint32_t LE32;
++typedef uint64_t LE64;
++#else
+ #include <linux/types.h>
+-typedef unsigned char u8;
+-typedef unsigned long long u64;
+-typedef unsigned int u32;
+-typedef unsigned short u16;
+-typedef unsigned long i40iw_uintptr;
+-typedef unsigned long *i40iw_bits_t;
+ typedef __be16 BE16;
+ typedef __be32 BE32;
+ typedef __be64 BE64;
+ typedef __le16 LE16;
+ typedef __le32 LE32;
+ typedef __le64 LE64;
++#endif
++typedef unsigned char u8;
++typedef unsigned long long u64;
++typedef unsigned int u32;
++typedef unsigned short u16;
++typedef unsigned long i40iw_uintptr;
++typedef unsigned long *i40iw_bits_t;
+ 
+ #define STATS_TIMER_DELAY 1000
+ #define INLINE inline
+--- origsrc/libi40iw-0.5.227/src/i40iw_uverbs.c	2016-08-01 16:29:14.000000000 +0000
++++ src/libi40iw-0.5.227/src/i40iw_uverbs.c	2026-12-29 06:32:24.678149800 +0000
+@@ -46,7 +46,9 @@
+ #include <malloc.h>
+ #include <sys/mman.h>
+ #include <netinet/in.h>
++#if !defined(__CYGWIN__)
+ #include <linux/if_ether.h>
++#endif
+ #include <sys/stat.h>
+ #include <fcntl.h>
+ 

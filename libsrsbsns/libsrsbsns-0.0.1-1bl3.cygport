@@ -1,0 +1,60 @@
+HOMEPAGE="https://github.com/srsbsns/${PN}"
+SRC_URI="https://github.com/srsbsns/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library providing some basic functions for sockets, I/O, etc."
+DESCRIPTION="Award winning unique innovative solution for cutting edge
+revolutionary business application. Feature rich robust scalable platform
+provides seamless and user-friendly out-of-box experience. State of art next
+generation cloud ecosystem leverages best practices for sustainable real-time
+performance. De-facto industry standard and 42% more serious..."
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="COPYING"
+
+src_test() {
+	cd "${B}"
+	PATH="${B}/libsrsbsns/.libs:${PATH}" verbose ./src/srstest.exe
+	cat <<-'EOF' > "${T}/smoke.c"
+	#include <assert.h>
+	#include <string.h>
+	#include <libsrsbsns/ringbuf.h>
+	int main(void) {
+		ringbuf_t rb = ringbuf_init(16);
+		assert(rb != NULL);
+		assert(ringbuf_empty(rb));
+		unsigned char in[] = "srsbsns";
+		unsigned char out[8] = {0};
+		ringbuf_put(rb, in, sizeof(in) - 1);
+		assert(!ringbuf_empty(rb));
+		assert(ringbuf_get(rb, out, sizeof(out)) == sizeof(in) - 1);
+		assert(memcmp(in, out, sizeof(in) - 1) == 0);
+		assert(ringbuf_empty(rb));
+		ringbuf_dispose(rb);
+		return 0;
+	}
+	EOF
+	verbose gcc -I"${S}/include" "${T}/smoke.c" -L"${B}/libsrsbsns/.libs" -lsrsbsns -o "${T}/smoke.exe" || error "smoke test compile failed"
+	PATH="${B}/libsrsbsns/.libs:${PATH}" verbose "${T}/smoke.exe"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libsrsbsns_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libsrsbsns0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsrsbsns_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libsrsbsns_SUMMARY="${SUMMARY} (utilities)"
+libsrsbsns0_SUMMARY="${SUMMARY} (runtime)"
+libsrsbsns_devel_SUMMARY="${SUMMARY} (development)"

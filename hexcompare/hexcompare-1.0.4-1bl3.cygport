@@ -1,0 +1,42 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/4152ee38b5fc05b8c5d71c00d7769e0c0a7d518a/app-misc/${PN}/files/${P}-Makefile.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Console-mode visual binary diff"
+DESCRIPTION="hexcompare is a curses-based utility to compare and identify
+differences between two binary files. These differences are then represented
+visually with an interactive block diagram."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/GPL-3.0-or-later.html"
+
+BUILD_REQUIRES="
+	libncurses-devel
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake PKG_CONFIG=pkg-config
+}
+
+src_test()
+{
+	cd ${B}
+	local out rc=0
+	inform "Running ./${PN}.exe (expecting exit 1)"
+	out=$(./${PN}.exe) || rc=$?
+	[ "${rc}" -eq 1 ] || error "expected exit code 1, got ${rc}"
+	printf '%s\n' "${out}" | grep -q "hexcompare v${PV}" || error "unexpected output: ${out}"
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

@@ -1,0 +1,83 @@
+HOMEPAGE="https://github.com/sile-typesetter/${PN}"
+GIT_URI="https://github.com/sile-typesetter/${PN}.git"
+GIT_REV="1891bee5e0b73165e4a259f910d3ea3fe1df0b42"
+
+CATEGORY="Libs"
+SUMMARY="PDF library extracted from TeX's dvipdfmx"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libpng-devel
+	zlib-devel
+"
+
+inherit git
+
+DIFF_EXCLUDES="
+	Makefile.in
+"
+
+PKG_IGNORE="
+	usr/share/licenses/libtexpdf/LICENSE
+"
+
+src_test()
+{
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+	#undef NDEBUG
+	#include <assert.h>
+	#include <stdio.h>
+	#include <string.h>
+	#include "libtexpdf.h"
+
+	int main(void)
+	{
+		pdf_rect mediabox = { 0.0, 0.0, 595.275597, 841.8897728999999 };
+		pdf_doc *p = texpdf_open_document("smoke.pdf", 0, 595.275597, 841.8897728999999, 0, 0, 0);
+		assert(p != NULL);
+		texpdf_init_device(p, 1.0, 2, 0);
+		texpdf_init_fontmaps();
+		texpdf_doc_set_mediabox(p, 0, &mediabox);
+		texpdf_doc_begin_page(p, 1.0, 72.0, 770.0);
+		texpdf_doc_end_page(p);
+		texpdf_close_document(p);
+		texpdf_close_device();
+		texpdf_close_fontmaps();
+
+		FILE *f = fopen("smoke.pdf", "rb");
+		assert(f != NULL);
+		char hdr[5] = {0};
+		assert(fread(hdr, 1, 4, f) == 4);
+		fclose(f);
+		assert(strcmp(hdr, "%PDF") == 0);
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}" -I"${B}" smoke.c -L"${B}/.libs" -ltexpdf ${LDFLAGS} -o smoke.exe || error "cannot link smoke.c"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe || error "smoke.exe failed"
+	verbose rm -f smoke.c smoke.exe smoke.pdf
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libtexpdf_CONTENTS="
+	usr/share/doc
+"
+libtexpdf0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libtexpdf_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libtexpdf_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtexpdf0_SUMMARY="${SUMMARY} (runtime)"
+libtexpdf_devel_SUMMARY="${SUMMARY} (development)"

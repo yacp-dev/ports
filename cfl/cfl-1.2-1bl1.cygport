@@ -1,0 +1,57 @@
+HOMEPAGE="https://github.com/ndarnis/${PN}"
+SRC_URI="https://github.com/ndarnis/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Configuration File Library"
+DESCRIPTION="The Configuration File Library (CFL) is a collection of routines
+for manipulating configuration files. It is a portable library fully written
+from scratch in pure ANSI C. It is designed to offer for C programmers common
+routines for manipulating configuration text files."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+export CFLAGS="${CFLAGS} -std=gnu17"
+
+BUILD_REQUIRES="
+	libgdsl-devel
+"
+
+src_test() {
+	cd "${B}"
+	cygmake check
+	local cfg
+	cfg=$(mktemp)
+	cat > "${cfg}" <<'EOF'
+[test]
+str = "hello"
+num = 42
+flag = true
+EOF
+	PATH="${B}/src/.libs:${PATH}" verbose ./src/cfl.exe -f "${cfg}"
+	rm -f "${cfg}" "${B}/toto"
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+cfl_CONTENTS="
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}/[ACNRT]*
+"
+libcfl1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libcfl_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/doc/${PN}/html
+	usr/share/doc/${PN}/latex
+	usr/share/man
+"
+cfl_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcfl1_SUMMARY="${SUMMARY} (runtime)"
+libcfl_devel_SUMMARY="${SUMMARY} (development)"

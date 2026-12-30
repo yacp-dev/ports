@@ -1,0 +1,60 @@
+HOMEPAGE="https://github.com/garsaud/${PN}"
+SRC_URI="https://github.com/garsaud/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Command to stop your computer from going to sleep or locking screen"
+DESCRIPTION="Terminal-based command for Linux to stop your computer from
+going to sleep (or locking the screen) until the command is stopped"
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libX11-devel
+	libXtst-devel
+	xorg-server-extra
+"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	${CC} ${CPPFLAGS} ${CFLAGS} ${LDFLAGS} -o ${PN} main.c -lX11 -lXtst
+}
+
+src_test()
+{
+	# smoke test: run caffeinate against Xvfb and verify clean exit on SIGINT
+	local xvfb_pid caff_pid status=0
+
+	cd ${B}
+	Xvfb :99 -screen 0 640x480x24 >/dev/null 2>&1 &
+	xvfb_pid=$!
+	sleep 2
+	kill -0 ${xvfb_pid} || error "Xvfb failed to start"
+
+	DISPLAY=:99 ./${PN}.exe &
+	caff_pid=$!
+	sleep 2
+	if ! kill -0 ${caff_pid} 2>/dev/null; then
+		kill ${xvfb_pid} 2>/dev/null || true
+		wait ${xvfb_pid} 2>/dev/null || true
+		error "${PN}.exe exited prematurely"
+	fi
+
+	verbose kill -INT ${caff_pid}
+	wait ${caff_pid} || status=$?
+	echo "PASS: ${PN}.exe exited with status ${status} on SIGINT"
+
+	kill ${xvfb_pid} 2>/dev/null || true
+	wait ${xvfb_pid} 2>/dev/null || true
+
+	return ${status}
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}

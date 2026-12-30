@@ -3,18 +3,32 @@ SRC_URI="https://github.com/maciejczyzewski/${PN}/archive/refs/tags/v${PV}.tar.g
 
 CATEGORY="Libs"
 SUMMARY="Advanced library for randomization, hashing and statistical analysis"
-DESCRIPTION="Libchaos is a computing library written in the C++ language to help with the
-development of software for scientific research. The library tries to be as
-general as possible, modern and easy-to-use."
+DESCRIPTION="Libchaos is a computing library written in the C++ language to help
+with the development of software for scientific research. The library tries to
+be as general as possible, modern and easy-to-use."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="LICENSE"
 
+BUILD_REQUIRES="
+	libbenchmark-devel
+	libgmock-devel
+	libgtest-devel
+"
+
 inherit cmake
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "/^SET(PACKAGE_VERSION/s/\"[^\"]*\"/\"${PV}\"/" CMakeLists.txt
+}
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 "
 

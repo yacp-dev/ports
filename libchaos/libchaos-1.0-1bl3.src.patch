@@ -1,25 +1,20 @@
---- origsrc/libchaos-1.0/CMakeLists.txt	2016-12-29 10:26:13.000000000 +0900
-+++ src/libchaos-1.0/CMakeLists.txt	2025-01-15 17:00:26.773682500 +0900
-@@ -9,8 +9,7 @@ IF(POLICY CMP0050)
- 	CMAKE_POLICY(SET CMP0050 OLD)
- ENDIF()
+--- origsrc/libchaos-1.0/CMakeLists.txt	2026-12-30 13:40:03.265269200 +0000
++++ src/libchaos-1.0/CMakeLists.txt	2026-12-30 13:40:03.752950300 +0000
+@@ -5,12 +5,7 @@ SET(CMAKE_BUILD_TYPE Release ... FORCE)
+ OPTION(LIBCHAOS_ENABLE_TESTING
+ 	"Enable testing & benchmarking of the libchaos library." ON)
  
+-IF(POLICY CMP0050)
+-	CMAKE_POLICY(SET CMP0050 OLD)
+-ENDIF()
+-
 -# Setting C++11 standard as default.
 -SET(CMAKE_CXX_STANDARD 11)
 +# Setting C++ standard as default.
  SET(CMAKE_CXX_STANDARD_REQUIRED ON)
  SET(CMAKE_DISABLE_SOURCE_CHANGES ON)
  SET(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
-@@ -27,7 +26,7 @@ PROJECT(libchaos C CXX ASM)
- 
- # Package information.
- SET(PACKAGE_NAME      "libchaos")
--SET(PACKAGE_VERSION   "1.0-dev")
-+SET(PACKAGE_VERSION   "1.0")
- SET(PACKAGE_STRING    "${PACKAGE_NAME} ${PACKAGE_VERSION}")
- SET(PACKAGE_TARNAME   "${PACKAGE_NAME}-${PACKAGE_VERSION}")
- SET(PACKAGE_BUGREPORT "https://github.com/maciejczyzewski/libchaos/issues")
-@@ -73,7 +72,6 @@ ADD_CUSTOM_TARGET(dist COMMAND ${CMAKE_M
+@@ -73,11 +68,10 @@ ADD_CUSTOM_TARGET(dist COMMAND ${CMAKE_M
  # == FLAGS =====================================================================
  
  ADD_COMPILE_OPTIONS(
@@ -27,7 +22,12 @@
  	-Wall -Wextra
  	-Wstrict-aliasing
  	-Wunreachable-code
-@@ -158,6 +156,10 @@ TARGET_COMPILE_FEATURES(chaos
+-	-O3 -flto
++	-O3
+ 	-mtune=native
+ 	-march=native
+ 	)
+@@ -158,6 +152,10 @@ TARGET_COMPILE_FEATURES(chaos
  	PUBLIC cxx_auto_type
  	PRIVATE cxx_variadic_templates)
  
@@ -38,7 +38,7 @@
  # Installation 'make install' to the correct location.
  INSTALL(TARGETS chaos
  	ARCHIVE DESTINATION lib
-@@ -192,9 +194,12 @@ IF(LIBCHAOS_ENABLE_TESTING) ############
+@@ -192,9 +190,12 @@ IF(LIBCHAOS_ENABLE_TESTING) ############
  	SET(GMOCK_BUILD_TESTS OFF CACHE BOOL
  		"Enable testing of the testing library.")
  
@@ -54,7 +54,7 @@
  
  	# All files containing tests should be listed here.
  	FILE(GLOB FILES tests/t_*.cc)
-@@ -215,9 +220,13 @@ IF(LIBCHAOS_ENABLE_TESTING) ############
+@@ -215,9 +216,13 @@ IF(LIBCHAOS_ENABLE_TESTING) ############
  	SET(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL
  		"Enable testing of the benchmarking library.")
  
@@ -71,27 +71,23 @@
  
  	# All files containing tests should be listed here.
  	FILE(GLOB FILES tests/b_*.cc)
-@@ -231,3 +240,10 @@ IF(LIBCHAOS_ENABLE_TESTING) ############
+@@ -231,3 +236,19 @@ IF(LIBCHAOS_ENABLE_TESTING) ############
  	ADD_TEST(bchaos bchaos)
  
  ENDIF() ############################################################# TESTING ##
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libchaos.pc.in ${CMAKE_BINARY_DIR}/libchaos.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libchaos.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libchaos-1.0/libchaos.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libchaos-1.0/libchaos.pc.in	2025-01-15 17:01:19.263618500 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libchaos.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libchaos
 +Description: Advanced library for randomization, hashing and statistical analysis
-+Version: @PACKAGE_VERSION@
-+Libs: -L${libdir} -lchaos
-+Cflags: -I${includedir}
++Version: ${PACKAGE_VERSION}
++Libs: -L\${libdir} -lchaos
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libchaos.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

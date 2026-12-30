@@ -1,0 +1,61 @@
+--- origsrc/Skeltrack-0.1.14/skeltrack/Makefile.am	2013-06-26 22:51:59.000000000 +0000
++++ src/Skeltrack-0.1.14/skeltrack/Makefile.am	2026-12-30 02:43:40.912672600 +0000
+@@ -72,8 +72,8 @@ introspection_sources = $(skeltrack_HEAD
+ 
+ @PRJ_GIR_API_NAME@.gir: lib@PRJ_API_NAME@.la Makefile
+ @PRJ_GIR_TARGET_NAME@_INCLUDES = GObject-2.0 Gio-2.0
+-@PRJ_GIR_TARGET_NAME@_CFLAGS = $(INCLUDES)
+-@PRJ_GIR_TARGET_NAME@_LIBS = @PRJ_API_NAME@ m
++@PRJ_GIR_TARGET_NAME@_CFLAGS = $(INCLUDES) -I$(top_srcdir)/skeltrack
++@PRJ_GIR_TARGET_NAME@_LIBS = @PRJ_API_NAME@
+ @PRJ_GIR_TARGET_NAME@_NAMESPACE = @PRJ_GIR_NAMESPACE@
+ @PRJ_GIR_TARGET_NAME@_FILES = $(addprefix $(srcdir)/,$(introspection_sources))
+ @PRJ_GIR_TARGET_NAME@_SCANNERFLAGS = \
+--- origsrc/Skeltrack-0.1.14/tests/Makefile.am	2013-06-26 22:51:59.000000000 +0000
++++ src/Skeltrack-0.1.14/tests/Makefile.am	2026-12-30 02:43:40.914696700 +0000
+@@ -5,6 +5,7 @@ tests_dir = `pwd`/
+ 
+ AM_CFLAGS = \
+ 	$(GLIB_CFLAGS) \
++	-DRESOURCES_FOLDER=\"$(srcdir)/resources/\" \
+ 	-I$(top_srcdir)/@PRJ_NAME@
+ 
+ if ENABLE_DEBUG
+--- origsrc/Skeltrack-0.1.14/tests/test-skeleton.c	2013-06-26 22:51:59.000000000 +0000
++++ src/Skeltrack-0.1.14/tests/test-skeleton.c	2026-12-30 02:43:40.914696700 +0000
+@@ -31,7 +31,9 @@
+ #define HEIGHT 480
+ 
+ #define NUMBER_OF_FILES 12
++#ifndef RESOURCES_FOLDER
+ #define RESOURCES_FOLDER "./resources/"
++#endif
+ static gchar *DEPTH_FILES[NUMBER_OF_FILES] = {
+   RESOURCES_FOLDER "depth-data-1028894671",
+   RESOURCES_FOLDER "depth-data-1045879925",
+@@ -355,19 +357,23 @@ main (gint argc, gchar **argv)
+ 
+   for (i = 0; i < NUMBER_OF_FILES; i++)
+     {
+-      g_test_add ("/skeltrack/skeleton/track_joints_number",
++      gchar *path = g_strdup_printf ("/skeltrack/skeleton/track_joints_number/%u", i);
++      g_test_add (path,
+                   Fixture,
+                   DEPTH_FILES[i],
+                   fixture_setup_main_loop,
+                   test_track_joints_number,
+                   fixture_teardown_main_loop);
++      g_free (path);
+ 
+-      g_test_add ("/skeltrack/skeleton/track_joints_number_sync",
++      path = g_strdup_printf ("/skeltrack/skeleton/track_joints_number_sync/%u", i);
++      g_test_add (path,
+                   Fixture,
+                   DEPTH_FILES[i],
+                   fixture_setup,
+                   test_track_joints_number_sync,
+                   fixture_teardown);
++      g_free (path);
+     }
+ 
+   g_test_add ("/skeltrack/skeleton/pending_operation",

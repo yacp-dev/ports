@@ -1,0 +1,33 @@
+HOMEPAGE="https://dist.epipe.com/${PN}/"
+SRC_URI="https://dist.epipe.com/${PN}/${P}.tar.xz"
+
+CATEGORY="Utils"
+SUMMARY="System downtime monitoring and reporting tool"
+DESCRIPTION="downtimed is a program for monitoring operating system downtime,
+uptime, shutdowns and crashes and for keeping record of such events."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+KEEPDIRS="/var/lib/${PN}"
+export CFLAGS="${CFLAGS} -D_GNU_SOURCE"
+
+src_install()
+{
+	cd ${B}
+	cyginstall
+
+	insinto /etc/rc.d/init.d
+	newins ${S}/startup-scripts/redhat-startup.sh ${PN}
+}
+
+src_test()
+{
+	# smoke test: verify downtimed and downtimes report their version
+	cd ${B}
+	verbose ./downtimed.exe -v || error "downtimed -v failed"
+	./downtimed.exe -v | grep -q "downtimed ${PV}" || error "unexpected downtimed -v output"
+	verbose ./downtimes.exe -v || error "downtimes -v failed"
+	./downtimes.exe -v | grep -q "downtimes ${PV}" || error "unexpected downtimes -v output"
+}

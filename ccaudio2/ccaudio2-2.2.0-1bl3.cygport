@@ -3,16 +3,30 @@ SRC_URI="mirror://gnu/ccaudio/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++ class framework for manipulating audio data"
-DESCRIPTION="GNU ccAudio2 is a stand-alone portable C++ class framework for manipulating
-audio data. It has existed for some time as GNU GPL licensed package and has
-most recently been designated a GNU package. It is commonly used in GNU
-Bayonne."
+DESCRIPTION="GNU ccAudio2 is a stand-alone portable C++ class framework for
+manipulating audio data. It has existed for some time as GNU GPL licensed
+package and has most recently been designated a GNU package. It is commonly
+used in GNU Bayonne."
 
 LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libgsm-devel libucommon-devel speex-devel"
+BUILD_REQUIRES="
+	libgsm-devel
+	libucommon-devel
+	speex-devel
+"
+
+src_test()
+{
+	# smoke test: verify audiotool.exe starts with cygccaudio2-2.dll and prints version
+	cd "${B}"
+	local out
+	out=$(PATH="${B}/src/.libs:${PATH}" ./utils/audiotool.exe --version) || error "smoke test failed"
+	printf '%s\n' "${out}"
+	printf '%s\n' "${out}" | grep -qF "${PV}" || error "unexpected audiotool output"
+}
 
 PKG_NAMES="
 	${PN}

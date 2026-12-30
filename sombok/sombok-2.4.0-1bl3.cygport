@@ -4,12 +4,13 @@ GIT_TAG="${P}"
 PATCH_URI="
 	https://sources.debian.org/data/main/s/sombok/2.4.0-2/debian/patches/fix_FTCBFS
 	https://sources.debian.org/data/main/s/sombok/2.4.0-2/debian/patches/fix_tests_suite
+	https://sources.debian.org/data/main/s/sombok/2.4.0-2/debian/patches/add_tests_suite_data
 "
 
 CATEGORY="Text"
 SUMMARY="Unicode Text Segmentation Package"
-DESCRIPTION="Sombok library performs Line Breaking Algorithm described in Unicode
-Standards Annex #14 (UAX #14). East_Asian_Width informative properties
+DESCRIPTION="Sombok library performs Line Breaking Algorithm described in
+Unicode Standards Annex #14 (UAX #14). East_Asian_Width informative properties
 defined by Annex #11 (UAX #11) may be concerned to determin breaking
 positions. This library also implements 'default' Grapheme Cluster
 segmentation described in Annex #29 (UAX #29)."
@@ -18,13 +19,22 @@ LICENSE="GPL-1.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-1.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libthai-devel"
+BUILD_REQUIRES="
+	gettext-devel
+	libthai-devel
+"
 
 inherit git
 
 CYGCONF_ARGS="
 	--disable-doc
 "
+
+src_test() {
+	cd ${B}
+	verbose cp -r ${S}/tests ${S}/test-data ${B}/
+	cygtest
+}
 
 PKG_NAMES="
 	${PN}

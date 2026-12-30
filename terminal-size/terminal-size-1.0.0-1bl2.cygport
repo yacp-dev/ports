@@ -10,6 +10,10 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="license"
 
+BUILD_REQUIRES="
+	util-linux
+"
+
 export CPPFLAGS="-DO_EVTONLY=0"
 
 src_compile()
@@ -22,7 +26,7 @@ src_compile()
 src_test()
 {
 	cd ${B}
-	./term-size.exe
+	verbose script -qec "./term-size.exe" /dev/null
 }
 
 DOCS="

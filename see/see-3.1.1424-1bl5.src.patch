@@ -1,0 +1,171 @@
+--- origsrc/see-3.1.1424/configure.ac	2026-12-30 05:35:03.112422500 +0000
++++ src/see-3.1.1424/configure.ac	2026-12-30 05:35:03.663071500 +0000
+@@ -4,7 +4,7 @@ AC_INIT([see],
+         [3.1.1424],
+ 	[leonard@users.sourceforge.net])
+ AC_PREREQ(2.52)
+-AM_INIT_AUTOMAKE
++AM_INIT_AUTOMAKE([serial-tests])
+ AM_CONFIG_HEADER(include/config.h)
+ AC_CONFIG_FILES([Makefile
+ 		 include/Makefile
+@@ -30,11 +30,9 @@ AC_PROG_CC
+ AM_PROG_CC_C_O
+ AC_PROG_SED
+ 
+-AC_LIBLTDL_CONVENIENCE([libltdl])
+-AC_LIBTOOL_DLOPEN
+ AC_PROG_LIBTOOL
++LTDL_INIT([installable])
+ dnl AC_LIB_LTDL
+-AC_CONFIG_SUBDIRS([libltdl])
+ AC_SUBST([LIBLTDL])
+ AC_SUBST([LTDLINCL])
+ AC_SUBST([LIBSEE_LIBS])
+@@ -213,8 +211,8 @@ SEE_ARG_ENABLE(longjmperror,[yes],
+         [Define if you want SEE to catch longjmp corruption])
+ ])
+ 
+-SEE_ARG_ENABLE(native-dtoa,[auto],
+-    [dtoa from libc],
++SEE_ARG_ENABLE(native-dtoa,[no],
++    [dtoa from libc],,
+     [enable_native_dtoa=yes
+      AC_CHECK_FUNCS([strtod dtoa freedtoa],,[enable_native_dtoa=no])
+ ])
+@@ -383,6 +381,7 @@ dnl
+ 
+ AC_CACHE_CHECK([for constant NaN], [ac_cv_cc_constant_NaN_div],
+ 	[AC_TRY_RUN([#include <math.h>
++		     #include <stdlib.h>
+ 		     #if SIZEOF_FLOAT == 8
+ 		     float nan = 0.0 / 0.0;
+ 		     int main() { exit( isnanf(nan) && !finitef(nan) ? 0:1 ); }
+@@ -400,6 +399,7 @@ test $ac_cv_cc_constant_NaN_div = yes &&
+ 
+ AC_CACHE_CHECK([for constant Inf], [ac_cv_cc_constant_Inf_div],
+ 	[AC_TRY_RUN([#include <math.h>
++		     #include <stdlib.h>
+ 		     #if SIZEOF_FLOAT == 8
+ 		     float inf = 1.0 / 0.0;
+ 		     int main() { exit( !isnanf(inf) && !finitef(inf) ? 0:1 ); }
+@@ -421,7 +421,8 @@ dnl everywhere it seems.
+ dnl
+ 
+ AC_CACHE_CHECK([for hex float constants], [ac_cv_cc_constant_hex_float],
+-	[AC_TRY_RUN([#if SIZEOF_FLOAT == 8
++	[AC_TRY_RUN([#include <stdlib.h>
++		     #if SIZEOF_FLOAT == 8
+ 		      float 
+ 		     #elif SIZEOF_DOUBLE == 8
+ 		      double
+@@ -442,6 +443,7 @@ dnl
+ 
+ AC_CACHE_CHECK([for variadic macros], [ac_cv_cc_variadic_macros],
+ 	[AC_TRY_COMPILE([
++#include <stdlib.h>
+ void f(void);
+ #define f(a, b...) g(a, 5 , ## b)
+ int g(v, w, x, y, z) int v,w,x,y,z; { return v*w*x*y*z; }
+@@ -458,6 +460,7 @@ dnl
+ AC_CHECK_HEADERS([setjmp.h],,,[;])
+ AC_CACHE_CHECK([for working _longjmp()], [ac_cv_cc__longjmp_works],
+ 	[AC_TRY_RUN([#include <setjmp.h>
++		     #include <stdlib.h>
+ 		     int main () {
+ 			jmp_buf b; volatile int c = 0;
+ 
+@@ -474,6 +477,7 @@ test $ac_cv_cc__longjmp_works = yes && A
+ 
+ AC_CACHE_CHECK([for working longjmp()], [ac_cv_cc_longjmp_works],
+ 	[AC_TRY_RUN([#include <setjmp.h>
++		     #include <stdlib.h>
+ 		     int main () {
+ 			jmp_buf b; volatile int c = 0;
+ 
+@@ -506,6 +510,7 @@ dnl
+ AC_CACHE_CHECK([for working vsnprintf(0,0,,)], [ac_cv_libc_vsnprintf_works],
+ 	[AC_TRY_RUN([#include <stdio.h>
+ 		     #include <stdarg.h>
++		     #include <stdlib.h>
+ 
+ 		     int a(fmt, ap)
+ 			const char *fmt;
+@@ -536,6 +541,7 @@ dnl
+ 
+ AC_CACHE_CHECK([for 64-bit IEEE754 fp], [ac_cv_cc_ieee754],
+     [AC_TRY_RUN([
++	#include <stdlib.h>
+ 	int main() {
+ #if SIZEOF_FLOAT == 8
+ 	    float 
+@@ -571,7 +577,7 @@ fi
+ 
+ AC_CACHE_CHECK([platform class], [ac_cv_see_platform], [
+ case "$build_os" in
+-	cygwin*|mingw*|pw32)	ac_cv_see_platform=win32;;
++	mingw*|pw32)		ac_cv_see_platform=win32;;
+ 	*)			ac_cv_see_platform=posix;;
+ esac])
+ AM_CONDITIONAL(PLATFORM_POSIX, test x"$ac_cv_see_platform" = x"posix")
+--- origsrc/see-3.1.1424/libsee/Makefile.am	2009-04-26 21:04:58.000000000 +0000
++++ src/see-3.1.1424/libsee/Makefile.am	2026-12-30 05:35:03.663688400 +0000
+@@ -59,8 +59,8 @@ if PLATFORM_POSIX
+ libsee_la_SOURCES += platform_posix.c
+ endif
+ 
+-libsee_la_LIBADD=  @LIBOBJS@
+-libsee_la_LDFLAGS= -version-info $(libsee_version_info)
++libsee_la_LIBADD=  @LIBOBJS@ $(LIBSEE_LIBS)
++libsee_la_LDFLAGS= -no-undefined -version-info $(libsee_version_info)
+ 
+ EXTRA_DIST=	   string.pl string.defs
+ PERL=		   @PERL@
+--- origsrc/see-3.1.1424/libsee/regex_pcre.c	2009-04-26 21:04:58.000000000 +0000
++++ src/see-3.1.1424/libsee/regex_pcre.c	2026-12-30 05:35:03.665704200 +0000
+@@ -57,7 +57,7 @@
+ #include "dprint.h"
+ 
+ #ifndef NDEBUG
+-int SEE_regex_debug;
++extern int SEE_regex_debug;
+ #endif
+ 
+ struct regex_pcre {
+--- origsrc/see-3.1.1424/libsee/string.c	2009-04-26 21:04:58.000000000 +0000
++++ src/see-3.1.1424/libsee/string.c	2026-12-30 05:35:03.665704200 +0000
+@@ -652,7 +652,7 @@ simple_concat(interp, a, b)
+ 	/* Copy a to cp, carefully moving the SEE_growable structure  */
+ 	cp = SEE_NEW(interp, struct simple_string);
+ 	memcpy(cp, a, sizeof (struct simple_string));
+-	cp->grow.data_ptr = /* (void**) */&cp->string.data;
++	cp->grow.data_ptr = (void **)&cp->string.data;
+ 	cp->grow.length_ptr = &cp->string.length;
+ 
+ 	/* Invalidate a so that it can no longer grow */
+--- origsrc/see-3.1.1424/shell/Makefile.am	2009-04-26 21:04:58.000000000 +0000
++++ src/see-3.1.1424/shell/Makefile.am	2026-12-30 05:35:03.667723800 +0000
+@@ -24,7 +24,8 @@ see_shell_static_LDFLAGS=	 -static
+ 
+ pkglib_LTLIBRARIES=		libFile.la
+ libFile_la_SOURCES=		mod_File.c
+-libFile_la_LDFLAGS=		-module
++libFile_la_LDFLAGS=		-module -no-undefined -avoid-version
++libFile_la_LIBADD = $(top_builddir)/libsee/libsee.la
+ 
+ #-- the following DEFS line tries to avoid the -I../include/see
+ DEFS = @DEFS@ -I. -I$(srcdir)
+--- origsrc/see-3.1.1424/shell/module.c	2009-04-26 21:04:58.000000000 +0000
++++ src/see-3.1.1424/shell/module.c	2026-12-30 05:35:03.667723800 +0000
+@@ -45,7 +45,11 @@ load_module(name)
+ 	if (!handle && strchr(name, '/') == 0 && 
+ 		strlen(name) + 3 < FILENAME_MAX)
+ 	{
++#if defined(__CYGWIN__)
++	    memcpy(libname, "cyg", 3);
++#else
+ 	    memcpy(libname, "lib", 3);
++#endif
+ 	    strcpy(libname + 3, name);
+ 	    handle = lt_dlopenext(libname);
+ 	}

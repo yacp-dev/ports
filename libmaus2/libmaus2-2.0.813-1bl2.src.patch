@@ -1,5 +1,5 @@
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/configure.ac	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/configure.ac	2025-01-03 08:27:39.264756600 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/configure.ac	2026-12-30 03:21:24.224672500 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/configure.ac	2026-12-30 03:21:26.257633000 +0000
 @@ -90,12 +90,16 @@ AC_CHECK_SIZEOF([unsigned long])
  LIBMAUS2_SIZEOF_UNSIGNED_LONG="#define LIBMAUS2_SIZEOF_UNSIGNED_LONG $ac_cv_sizeof_unsigned_long"
  
@@ -17,7 +17,16 @@
  AC_CHECK_HEADER(unistd.h, [LIBMAUS2_HAVE_UNISTD_H="#define LIBMAUS2_HAVE_UNISTD_H"], [LIBMAUS2_HAVE_UNISTD_H=])
  AC_CHECK_HEADER(linux/sysctl.h, [LIBMAUS2_HAVE_LINUX_SYSCTL_H="#define LIBMAUS2_HAVE_LINUX_SYSCTL_H"], [LIBMAUS2_HAVE_LINUX_SYSCTL_H=])
  AC_CHECK_HEADER(features.h, [LIBMAUS2_HAVE_FEATURES_H="#define LIBMAUS2_HAVE_FEATURES_H"], [LIBMAUS2_HAVE_FEATURES_H=])
-@@ -2870,7 +2874,7 @@ if test "$have_unsigned_int128" = "yes"
+@@ -2173,7 +2177,7 @@ AC_LANG_PUSH([C++])
+ AC_CHECK_HEADER(boost/smart_ptr/atomic_shared_ptr.hpp, [boost_smart_ptr_atomic_shared_ptr_h=yes], [boost_smart_ptr_atomic_shared_ptr_h=no])
+ AC_LANG_POP
+ 
+-if test "${boost_smart_ptr_atomic_shared_ptr_h}" ; then
++if test "${boost_smart_ptr_atomic_shared_ptr_h}" = "yes" ; then
+ 	LIBMAUS2_HAVE_BOOST_SMART_PTR_ATOMIC_SHARED_PTR="#define LIBMAUS2_HAVE_BOOST_SMART_PTR_ATOMIC_SHARED_PTR"
+ else
+ 	LIBMAUS2_HAVE_BOOST_SMART_PTR_ATOMIC_SHARED_PTR=
+@@ -2842,7 +2846,7 @@ if test "$have_unsigned_int128" = "yes"
  fi
  
  case $host_os in
@@ -26,8 +35,8 @@
      LIBMAUSLDFLAGS="${LIBMAUSLDFLAGS} -no-undefined" # -avoid-version
      ;;
    *)
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/Makefile.am	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/Makefile.am	2025-01-03 13:05:01.272284700 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/Makefile.am	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/Makefile.am	2026-12-30 03:21:26.267677800 +0000
 @@ -241,7 +241,7 @@ libmaus2_la_SOURCES = libmaus2/StaticIni
  libmaus2_la_CPPFLAGS = ${AM_CPPFLAGS} @LIBMAUSCPPFLAGS@ @SNAPPYCPPFLAGS@ @ZLIBCPPFLAGS@ @NETTLECPPFLAGS@ @IGZIPCPPFLAGS@ @GMPCPPFLAGS@ @LIBMAUS2_LZMA_CPPFLAGS@ @LIBDEFLATECPPFLAGS@ @LIBMAUS2_LIBCURL_CPPFLAGS@ @LIBMAUS2_LIBSECRECY_CPPFLAGS@ @LIBMAUS2_PARASAIL_CPPFLAGS@ @IOLIBCPPFLAGS@
  libmaus2_la_CXXFLAGS = @LIBMAUSCXXFLAGS@ ${AM_CXXFLAGS} @WARNCXXFLAGS@
@@ -37,8 +46,8 @@
  
  noinst_HEADERS = libmaus2/lz/lz4.h
  
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/bambam/BamAlignmentDecoderBase.hpp	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/bambam/BamAlignmentDecoderBase.hpp	2025-01-03 08:38:57.766441400 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/bambam/BamAlignmentDecoderBase.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/bambam/BamAlignmentDecoderBase.hpp	2026-12-30 03:21:26.259642700 +0000
 @@ -38,6 +38,8 @@
  #include <libmaus2/bambam/PileQualityVectorElement.hpp>
  #include <libmaus2/math/IntegerInterval.hpp>
@@ -48,8 +57,8 @@
  namespace libmaus2
  {
  	namespace bambam
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/bambam/MdStringComputationContext.hpp	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/bambam/MdStringComputationContext.hpp	2025-01-03 08:41:33.220961600 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/bambam/MdStringComputationContext.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/bambam/MdStringComputationContext.hpp	2026-12-30 03:21:26.259642700 +0000
 @@ -23,6 +23,8 @@
  #include <libmaus2/bambam/BamAuxFilterVector.hpp>
  #include <libmaus2/bambam/CigarOperation.hpp>
@@ -59,8 +68,8 @@
  namespace libmaus2
  {
  	namespace bambam
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/math/IntegerInterval.hpp	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/math/IntegerInterval.hpp	2025-01-03 09:16:14.219900500 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/math/IntegerInterval.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/math/IntegerInterval.hpp	2026-12-30 03:21:26.261652300 +0000
 @@ -30,6 +30,10 @@
  #include <cstring>
  #include <libmaus2/exception/LibMausException.hpp>
@@ -72,8 +81,8 @@
  namespace libmaus2
  {
  	namespace math
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/math/Rational.hpp	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/math/Rational.hpp	2025-01-03 21:08:03.725654900 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/math/Rational.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/math/Rational.hpp	2026-12-30 03:21:26.261652300 +0000
 @@ -24,6 +24,10 @@
  #include <cassert>
  #include <cmath>
@@ -85,8 +94,8 @@
  namespace libmaus2
  {
  	namespace math
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/serialize/Serialize.hpp	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/serialize/Serialize.hpp	2025-01-03 08:37:23.053995300 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/serialize/Serialize.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/serialize/Serialize.hpp	2026-12-30 03:21:26.261652300 +0000
 @@ -29,6 +29,10 @@
  #include <sstream>
  #include <libmaus2/demangle/Demangle.hpp>
@@ -98,8 +107,18 @@
  namespace libmaus2
  {
  	namespace serialize
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/DynamicWaveletTree.hpp	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/DynamicWaveletTree.hpp	2025-01-03 13:22:55.279714000 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/sorting/RankSearch.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/sorting/RankSearch.hpp	2026-12-30 03:21:26.263659900 +0000
+@@ -18,6 +18,7 @@
+ #if ! defined(LIBMAUS2_SORTING_RANKSEARCH_HPP)
+ #define LIBMAUS2_SORTING_RANKSEARCH_HPP
+ 
++#include <algorithm>
+ #include <libmaus2/parallel/threadpool/ThreadPool.hpp>
+ 
+ namespace libmaus2
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/DynamicWaveletTree.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/DynamicWaveletTree.hpp	2026-12-30 03:21:26.263659900 +0000
 @@ -26,6 +26,8 @@
  
  #include <libmaus2/LibMausWindows.hpp>
@@ -109,8 +128,8 @@
  namespace libmaus2
  {
  	namespace wavelet
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/ImpCompactHuffmanWaveletTree.hpp	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/ImpCompactHuffmanWaveletTree.hpp	2025-01-03 08:52:18.427431300 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/ImpCompactHuffmanWaveletTree.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/ImpCompactHuffmanWaveletTree.hpp	2026-12-30 03:21:26.265667600 +0000
 @@ -27,6 +27,8 @@
  #include <libmaus2/math/numbits.hpp>
  #include <libmaus2/aio/InputStreamFactoryContainer.hpp>
@@ -120,8 +139,8 @@
  namespace libmaus2
  {
  	namespace wavelet
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/ImpHuffmanWaveletTree.hpp	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/ImpHuffmanWaveletTree.hpp	2025-01-03 15:55:11.198083200 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/ImpHuffmanWaveletTree.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/ImpHuffmanWaveletTree.hpp	2026-12-30 03:21:26.265667600 +0000
 @@ -28,6 +28,8 @@
  #include <libmaus2/math/numbits.hpp>
  #include <libmaus2/aio/InputStreamFactoryContainer.hpp>
@@ -131,8 +150,8 @@
  namespace libmaus2
  {
  	namespace wavelet
---- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/WaveletTree.hpp	2022-12-11 02:30:10.000000000 +0900
-+++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/WaveletTree.hpp	2025-01-03 13:40:25.617375300 +0900
+--- origsrc/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/WaveletTree.hpp	2022-12-10 17:30:10.000000000 +0000
++++ src/libmaus2-libmaus2_experimental_2_0_813/src/libmaus2/wavelet/WaveletTree.hpp	2026-12-30 03:21:26.267677800 +0000
 @@ -41,6 +41,8 @@
  
  #include <iostream>

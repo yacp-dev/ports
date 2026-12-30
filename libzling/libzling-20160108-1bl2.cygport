@@ -7,11 +7,12 @@ DESCRIPTION="${SUMMARY}"
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
-# LICENSE_URI=""
+LICENSE_URI="https://spdx.org/licenses/BSD-3-Clause.html"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=0
 	-DVERSION:STRING=${PV}
 "
@@ -23,6 +24,17 @@ src_compile()
 	CYGCMAKE_SOURCE="${S}/build"
 	cygcmake
 	cygninja
+}
+
+src_test()
+{
+	# smoke test: compress and decompress README.md with zling_demo.exe
+	cd "${B}"
+	PATH="${B}:${PATH}"
+	verbose ./zling_demo.exe e "${S}/README.md" smoke.zlng || error "compress failed"
+	verbose ./zling_demo.exe d smoke.zlng smoke.out || error "decompress failed"
+	cmp -s "${S}/README.md" smoke.out || error "round-trip mismatch"
+	rm -f smoke.zlng smoke.out
 }
 
 PKG_NAMES="

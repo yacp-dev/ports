@@ -1,18 +1,30 @@
 HOMEPAGE="https://gitlab.com/german.tischler/${PN}"
 SRC_URI="https://gitlab.com/german.tischler/${PN}/-/archive/${PN}_experimental_${PV//./_}/${PN}-${PN}_experimental_${PV//./_}.tar.bz2"
+PATCH_URI="
+	https://sources.debian.org/data/main/libm/libmaus2/2.0.813+ds-7/debian/patches/gcc-15.patch
+	https://sources.debian.org/data/main/libm/libmaus2/2.0.813+ds-7/debian/patches/unlock-stdc++.patch
+"
 SRC_DIR="${PN}-${PN}_experimental_${PV//./_}"
 
 CATEGORY="Libs"
 SUMMARY="Collection of data structures and algorithms"
 DESCRIPTION="libmaus2 is a collection of data structures and algorithms."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
+LICENSE="GPL-3.0-or-later AND MIT AND BSD-2-Clause AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND MIT AND BSD-2-Clause AND Zlib"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libcurl-devel libdeflate-devel libgmp-devel libparasail-devel libsnappy-devel zlib-devel"
+BUILD_REQUIRES="
+	libcurl-devel
+	libdeflate-devel
+	libgmp-devel
+	libparasail-devel
+	libsnappy-devel
+	zlib-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+export CXXFLAGS="${CXXFLAGS} -std=gnu++20"
 
 PKG_NAMES="
 	libmaus2

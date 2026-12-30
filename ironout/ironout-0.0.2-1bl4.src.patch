@@ -1,0 +1,55 @@
+--- origsrc/ironout-0.0.2/Makefile	2008-09-23 12:06:11.000000000 +0000
++++ src/ironout-0.0.2/Makefile	2026-12-30 00:59:49.103252400 +0000
+@@ -2,8 +2,8 @@ CC = cc
+ YACC = bison
+ LEX = flex
+ 
+-CFLAGS = -std=c89 -pedantic -Wall -O2 -g
+-LDFLAGS =
++#CFLAGS = -std=c89 -pedantic -Wall -O2 -g
++#LDFLAGS =
+ LFLAGS =
+ YFLAGS = -d
+ 
+--- origsrc/ironout-0.0.2/ironout.c	2008-09-23 12:06:11.000000000 +0000
++++ src/ironout-0.0.2/ironout.c	2026-12-30 00:59:49.103252400 +0000
+@@ -127,7 +127,7 @@ static char *version =
+ 
+ static void print_version(int argc, char **argv)
+ {
+-	printf(version);
++	printf("%s", version);
+ }
+ 
+ int main(int argc, char **argv)
+--- origsrc/ironout-0.0.2/project.c	2008-09-23 12:06:11.000000000 +0000
++++ src/ironout-0.0.2/project.c	2026-12-30 00:59:49.105268300 +0000
+@@ -7,10 +7,10 @@
+ 
+ #define MAXFILES	128
+ 
+-static int cfile_cmp(void *o1, void *o2)
++static int cfile_cmp(const void *o1, const void *o2)
+ {
+-	struct cfile *c1 = *(struct cfile **) o1;
+-	struct cfile *c2 = *(struct cfile **) o2;
++	const struct cfile *c1 = *(const struct cfile * const *) o1;
++	const struct cfile *c2 = *(const struct cfile * const *) o2;
+ 	return -strcmp(c1->name, c2->name);
+ }
+ 
+--- origsrc/ironout-0.0.2/tests/Makefile	2008-09-23 12:06:11.000000000 +0000
++++ src/ironout-0.0.2/tests/Makefile	2026-12-30 00:59:49.106042400 +0000
+@@ -1,9 +1,9 @@
+-CFLAGS = -std=c89 -pedantic -Wall -O2 -I..
+-LDFLAGS = -s
++#CFLAGS = -std=c89 -pedantic -Wall -O2 -I..
++#LDFLAGS = -s
+ 
+ all: runtests test_hash
+ .c.o:
+-	$(CC) -c $(CFLAGS) $<
++	$(CC) -c -I.. $(CFLAGS) $<
+ runtests: runtests.o ../strutils.o
+ 	$(CC) $(LDFLAGS) -o $@ $^
+ test_hash: test_hash.o ../hash.o ../utils.o

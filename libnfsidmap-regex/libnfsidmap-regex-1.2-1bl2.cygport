@@ -1,0 +1,63 @@
+HOMEPAGE="https://github.com/isginf/${PN}"
+SRC_URI="https://github.com/isginf/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="libnfsidmap plugin using regex based mapping"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libnfsidmap-devel
+"
+
+src_test()
+{
+	# smoke test: load regex.dll plugin and verify its trans_func name
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+		#include <dlfcn.h>
+		#include <stdio.h>
+		#include <string.h>
+
+		struct trans_func_head {
+			char *name;
+			int (*init)(void);
+		};
+
+		int main(void)
+		{
+			void *h = dlopen("./.libs/regex.dll", RTLD_NOW);
+			struct trans_func_head *(*init_fn)(void);
+			struct trans_func_head *tf;
+
+			if (!h) {
+				fprintf(stderr, "dlopen: %s\n", dlerror());
+				return 1;
+			}
+			init_fn = dlsym(h, "libnfsidmap_plugin_init");
+			if (!init_fn) {
+				fprintf(stderr, "dlsym: %s\n", dlerror());
+				dlclose(h);
+				return 1;
+			}
+			tf = init_fn();
+			if (!tf || !tf->name || strcmp(tf->name, "regex") != 0 || !tf->init) {
+				fprintf(stderr, "unexpected plugin descriptor\n");
+				dlclose(h);
+				return 1;
+			}
+			printf("smoke ok: %s\n", tf->name);
+			dlclose(h);
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} smoke.c -o smoke.exe || error "cannot link smoke.c"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+DOCS="
+	README.md
+"

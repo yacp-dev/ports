@@ -3,14 +3,18 @@ SRC_URI="https://storage.googleapis.com/google-code-archive-downloads/v2/code.go
 
 CATEGORY="Libs"
 SUMMARY="Just Another C++ User Interface Library"
-DESCRIPTION="jacui is intended to be a simple, lightweight, cross-platform, modern C++ user
-interface library."
+DESCRIPTION="jacui is intended to be a simple, lightweight, cross-platform,
+modern C++ user interface library."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libSDL-devel libSDL_image-devel libSDL_ttf-devel"
+BUILD_REQUIRES="
+	libSDL-devel
+	libSDL_image-devel
+	libSDL_ttf-devel
+"
 
 PKG_NAMES="
 	${PN}
@@ -30,3 +34,8 @@ libjacui_sdl1_2_devel_CONTENTS="
 jacui_SUMMARY="${SUMMARY} (licensing & readmes)"
 libjacui_sdl1_2_0_SUMMARY="${SUMMARY} (runtime)"
 libjacui_sdl1_2_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd "${B}"
+	SDL_VIDEODRIVER=dummy cygmake check
+}

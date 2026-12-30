@@ -1,5 +1,5 @@
---- origsrc/jacui-0.2.2/Makefile.am	2011-05-15 02:40:45.000000000 +0900
-+++ src/jacui-0.2.2/Makefile.am	2025-01-10 10:43:58.250646600 +0900
+--- origsrc/jacui-0.2.2/Makefile.am	2011-05-14 17:40:45.000000000 +0000
++++ src/jacui-0.2.2/Makefile.am	2026-12-30 05:21:14.159297400 +0000
 @@ -11,7 +11,7 @@ AM_CXXFLAGS =
  
  AUTOMAKE_OPTIONS = subdir-objects
@@ -25,17 +25,25 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/jacui-0.2.2/configure.ac	2011-05-15 01:57:34.000000000 +0900
-+++ src/jacui-0.2.2/configure.ac	2025-01-10 10:43:58.250646600 +0900
-@@ -21,5 +21,5 @@ AC_ARG_WITH([sdl-lib-path],
+--- origsrc/jacui-0.2.2/configure.ac	2011-05-14 16:57:34.000000000 +0000
++++ src/jacui-0.2.2/configure.ac	2026-12-30 05:21:14.159297400 +0000
+@@ -3,6 +3,7 @@ AC_INIT([jacui], [0.2.2], [perlkoenig@gm
+ AC_PROG_CXX
+ 
+ AM_INIT_AUTOMAKE([1.10 -Wall -Werror foreign])
++AM_PROG_AR
+ LT_INIT
+ 
+ AC_SUBST([SO_VERSION], [1:2:1])
+@@ -21,5 +22,5 @@ AC_ARG_WITH([sdl-lib-path],
          [SDL_LIBS="-lSDL_ttf -lSDL_image -lSDL"])
  AC_SUBST([SDL_LIBS])
  
 -AC_CONFIG_FILES([Makefile])
 +AC_CONFIG_FILES([jacui.pc Makefile])
  AC_OUTPUT
---- origsrc/jacui-0.2.2/jacui.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/jacui-0.2.2/jacui.pc.in	2025-01-10 11:14:32.414652000 +0900
+--- origsrc/jacui-0.2.2/jacui.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/jacui-0.2.2/jacui.pc.in	2026-12-30 05:21:14.161318000 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@

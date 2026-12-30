@@ -1,5 +1,5 @@
---- origsrc/gibson-1.2.1/CMakeLists.txt	2015-05-17 23:24:26.000000000 +0900
-+++ src/gibson-1.2.1/CMakeLists.txt	2025-01-15 13:26:52.191709400 +0900
+--- origsrc/gibson-1.2.1/CMakeLists.txt	2015-05-17 14:24:26.000000000 +0000
++++ src/gibson-1.2.1/CMakeLists.txt	2026-12-30 16:03:12.337151400 +0000
 @@ -5,6 +5,7 @@ project(gibson)
  OPTION( WITH_DEBUG "enable debug module" OFF )
  
@@ -8,8 +8,13 @@
  include_directories("${PROJECT_SOURCE_DIR}/src")
  include(CheckIncludeFiles)
  include(CheckLibraryExists)
-@@ -93,6 +94,9 @@ endif ( HAVE_JEMALLOC EQUAL 1 )
+@@ -91,8 +92,14 @@ if ( HAVE_JEMALLOC EQUAL 1 )
+ 	target_link_libraries( ${PROJECT} jemalloc )
+ endif ( HAVE_JEMALLOC EQUAL 1 )
  
++find_library( LZF_LIB lzf REQUIRED )
++target_link_libraries( ${PROJECT} ${LZF_LIB} )
++
  install( TARGETS ${PROJECT} DESTINATION ${PREFIX}/bin )
  install( FILES debian/etc/${PROJECT}/${PROJECT}.conf DESTINATION /etc/${PROJECT}/ )
 +if ( CYGWIN )
@@ -18,7 +23,7 @@
  install( FILES debian/etc/init.d/${PROJECT} DESTINATION /etc/init.d/
  		 PERMISSIONS
  		 OWNER_READ
-@@ -103,6 +107,7 @@ install( FILES debian/etc/init.d/${PROJE
+@@ -103,6 +110,7 @@ install( FILES debian/etc/init.d/${PROJE
  		 WORLD_READ
  		 WORLD_EXECUTE
  )
@@ -26,8 +31,8 @@
  
  ## tests
  
---- origsrc/gibson-1.2.1/src/config.h	2015-05-17 23:24:26.000000000 +0900
-+++ src/gibson-1.2.1/src/config.h	2025-01-15 13:30:40.296798600 +0900
+--- origsrc/gibson-1.2.1/src/config.h	2015-05-17 14:24:26.000000000 +0000
++++ src/gibson-1.2.1/src/config.h	2026-12-30 16:03:12.339167400 +0000
 @@ -31,6 +31,7 @@
  
  #include "trie.h"
@@ -36,8 +41,8 @@
  
  void 		  gbConfigLoad( trie_t *config, char *filename );
  void          gbConfigMerge( trie_t *config, char *skip, struct option *options, int argc, char **argv );
---- origsrc/gibson-1.2.1/src/gibson.c	2015-05-17 23:24:26.000000000 +0900
-+++ src/gibson-1.2.1/src/gibson.c	2025-01-15 13:33:13.010077000 +0900
+--- origsrc/gibson-1.2.1/src/gibson.c	2015-05-17 14:24:26.000000000 +0000
++++ src/gibson-1.2.1/src/gibson.c	2026-12-30 16:03:12.339167400 +0000
 @@ -119,8 +119,8 @@ void gbHelpMenu( char **argv, int exitco
  
      printf("\n");

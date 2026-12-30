@@ -1,0 +1,87 @@
+HOMEPAGE="https://github.com/oyranos-cms/${PN}"
+SRC_URI="https://github.com/oyranos-cms/${PN}/archive/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Reference implementation of the X Color Management specification"
+DESCRIPTION="The libXcm library contains the a reference implementation of the X
+Color Management specification. The X Color Management specification allows to
+attach colour regions to X windows to communicate with colour servers."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="docs/COPYING.md"
+
+BUILD_REQUIRES="
+	libX11-devel
+	libXfixes-devel
+	libXmu-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	rm -f config.status
+}
+
+src_test()
+{
+	# smoke test: verify XcmEdidParse/XcmEdidErrorToString and XcmeContext_New/Release
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+		#include <stdio.h>
+		#include "XcmEdidParse.h"
+		#include "XcmEvents.h"
+
+		int main(void)
+		{
+			const char *err = XcmEdidErrorToString(XCM_EDID_WRONG_SIGNATURE);
+			if (!err || !err[0]) {
+				fprintf(stderr, "XcmEdidErrorToString returned empty\n");
+				return 1;
+			}
+
+			unsigned char bad_edid[128] = {0};
+			XcmEdidKeyValue_s *list = NULL;
+			int count = 0;
+			if (XcmEdidParse(bad_edid, &list, &count) != XCM_EDID_WRONG_SIGNATURE) {
+				fprintf(stderr, "XcmEdidParse accepted invalid EDID\n");
+				return 1;
+			}
+
+			XcmeContext_s *ctx = XcmeContext_New();
+			if (!ctx) {
+				fprintf(stderr, "XcmeContext_New failed\n");
+				return 1;
+			}
+			XcmeContext_Release(&ctx);
+
+			printf("smoke test ok: %s\n", err);
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S}/include -I${B}/include smoke.c -o smoke.exe \
+		${B}/src/.libs/libXcmEDID.dll.a ${B}/src/.libs/libXcmX11.dll.a ${B}/src/.libs/libXcm.dll.a \
+		${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	libXcm0
+	libXcm-devel
+"
+libxcm_CONTENTS="
+	usr/share/doc
+"
+libXcm0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libXcm_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man
+"
+libxcm_SUMMARY="${SUMMARY} (licensing & readmes)"
+libXcm0_SUMMARY="${SUMMARY} (runtime)"
+libXcm_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,23 @@
+HOMEPAGE="https://packages.debian.org/sid/source/${PN}"
+SRC_URI="http://deb.debian.org/debian/pool/main/x/${PN}/${PN}_${PV}.orig.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Makes XML and HTML more amenable to classic UNIX text tools"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libxml2-devel
+"
+
+src_test() {
+	# smoke test: verify xml2 converts XML on stdin to line-oriented output
+	cd ${B}
+	printf '<root>hello</root>\n' > test.xml
+	./xml2.exe < test.xml > test.out || error "xml2 failed"
+	verbose cat test.out
+	grep -q '^/root=hello$' test.out || error "xml2 output mismatch"
+}

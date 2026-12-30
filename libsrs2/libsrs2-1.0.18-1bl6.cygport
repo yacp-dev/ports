@@ -1,0 +1,64 @@
+HOMEPAGE="https://www.${PN}.net/"
+SRC_URI="https://www.${PN}.net/srs/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/e56541512b0bf5d25fd0b4b5ca47bac3424bb988/mail-filter/${PN}/files/${P}-parallel-make.diff
+"
+
+CATEGORY="Libs"
+SUMMARY="The next generation SRS library from the original designer of SRS"
+DESCRIPTION="libsrs2 is the next generation SRS library from the original
+designer of SRS. It implements the Sender Rewriting Scheme, a part of the
+SPF/SRS protocol pair. Libsrs2 has been written from an entirely clean codebase
+with compliance, speed and versatility in mind. It is platform independent and
+has no external dependencies. It is thread-safe and heap-safe, and is suitable
+for large scale applications and embedded systems and can operate without many
+standard system facilities."
+
+LICENSE="BSD-3-Clause AND GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	rm -f aclocal.m4 configure
+	find . -name Makefile.in | xargs rm -f
+	sed -i "s|^AC_INIT(libsrs2/srs2\.h)$|AC_INIT([libsrs2], [${PV}])|; s|^AM_INIT_AUTOMAKE(libsrs2, .*)$|AM_INIT_AUTOMAKE|" configure.ac
+}
+
+CYGCONF_ARGS="
+	--program-suffix=2
+"
+
+src_test()
+{
+	cd ${B}/tools
+	PATH="${B}/libsrs2/.libs:${PATH}"
+	local fwd rev
+	fwd=$(./srs.exe -k testsecret -i example.com user@example.net)
+	echo "Forward: ${fwd}"
+	rev=$(./srs.exe -k testsecret -v "${fwd}")
+	echo "Reverse: ${rev}"
+	[ "${rev}" = "user@example.net" ]
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}_0
+	${PN}-devel
+"
+libsrs2_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libsrs2_0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsrs2_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libsrs2_SUMMARY="${SUMMARY} (utilities)"
+libsrs2_0_SUMMARY="${SUMMARY} (runtime)"
+libsrs2_devel_SUMMARY="${SUMMARY} (development)"

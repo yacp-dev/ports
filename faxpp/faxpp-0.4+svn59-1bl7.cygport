@@ -1,0 +1,59 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SVN_URI="svn://svn.code.sf.net/p/${PN}/code/trunk/${PN}"
+
+CATEGORY="Libs"
+SUMMARY="Fast XML Pull Parser"
+DESCRIPTION="Faxpp is a small, fast and conformant XML pull parser written in C
+with an API that can return strings in any encoding including UTF-8 and UTF-16."
+
+LICENSE="Apache-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE_URI="LICENSE"
+
+inherit svn
+
+PKG_NAMES="
+	${PN}
+	lib${PN}2
+	lib${PN}-devel
+"
+faxpp_CONTENTS="
+	usr/share
+"
+libfaxpp2_CONTENTS="
+	usr/bin/cyg*-2.dll
+"
+libfaxpp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+faxpp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libfaxpp2_SUMMARY="${SUMMARY} (runtime)"
+libfaxpp_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: create a parser, parse an empty element, and free it
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+	#include <stdio.h>
+	#include <faxpp/parser.h>
+	int main(void) {
+		char xml[] = "<root/>";
+		int seen = 0;
+		FAXPP_Parser *p = FAXPP_create_parser(WELL_FORMED_PARSE_MODE, FAXPP_utf8_transcoder);
+		if (!p) { fprintf(stderr, "create failed\n"); return 1; }
+		if (FAXPP_init_parse(p, xml, sizeof(xml) - 1, 1) != NO_ERROR) { fprintf(stderr, "init failed\n"); return 2; }
+		while (FAXPP_next_event(p) == NO_ERROR) {
+			FAXPP_EventType t = FAXPP_get_current_event(p)->type;
+			if (t == SELF_CLOSING_ELEMENT_EVENT) seen = 1;
+			if (t == END_DOCUMENT_EVENT) break;
+		}
+		FAXPP_free_parser(p);
+		if (!seen) { fprintf(stderr, "element not seen\n"); return 3; }
+		puts("smoke ok");
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}/include" smoke.c -o smoke.exe "${B}/.libs/libfaxpp.dll.a" ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}

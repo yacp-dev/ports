@@ -4,17 +4,25 @@ GIT_REV="0f184438ab8cecb89f07e0593ce54533b02d4fab"
 
 CATEGORY="Libs"
 SUMMARY="Library for reading Riven MHK archives"
-DESCRIPTION="This is an early version of libvaht, a Mohawk archive and resource reader.
-Mohawk is used as the engine of Riven, versions of Myst, and some other
+DESCRIPTION="This is an early version of libvaht, a Mohawk archive and resource
+reader. Mohawk is used as the engine of Riven, versions of Myst, and some other
 games. Vaht is d'ni for five, as Riven is Gehn's fifth age."
 
 LICENSE="LGPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libpng-devel"
+BUILD_REQUIRES="
+	libpng-devel
+"
 
 inherit git
+
+src_test() {
+	# smoke test: vahttool starts and prints its version
+	cd "${B}"
+	PATH="${B}/src/.libs:${PATH}" verbose ./src/vahttool/vahttool.exe --version
+}
 
 PKG_NAMES="
 	${PN}

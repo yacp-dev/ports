@@ -1,21 +1,21 @@
---- origsrc/libvaht/Makefile.am	2025-01-01 21:45:58.000000000 +0900
-+++ src/libvaht/Makefile.am	2025-01-01 21:55:11.656222400 +0900
+--- origsrc/libvaht/Makefile.am	2026-12-30 00:56:10.000000000 +0000
++++ src/libvaht/Makefile.am	2026-12-30 00:56:11.679783900 +0000
 @@ -7,3 +7,5 @@ include $(top_srcdir)/am/doxygen.am
  
  MOSTLYCLEANFILES = -r $(DX_DOCDIR)
  
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libvaht/configure.ac	2025-01-01 21:45:58.000000000 +0900
-+++ src/libvaht/configure.ac	2025-01-01 21:56:32.705607400 +0900
+--- origsrc/libvaht/configure.ac	2026-12-30 00:56:10.000000000 +0000
++++ src/libvaht/configure.ac	2026-12-30 00:56:11.681796200 +0000
 @@ -38,4 +38,4 @@ DX_PS_FEATURE(OFF)
  DX_INIT_DOXYGEN([$PACKAGE_NAME],[include/doxygen.cfg])
  
  # substitute our stuff!
 -AC_OUTPUT(Makefile src/Makefile include/Makefile src/vahttool/Makefile)
 +AC_OUTPUT(Makefile src/Makefile include/Makefile src/vahttool/Makefile libvaht.pc)
---- origsrc/libvaht/libvaht.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libvaht/libvaht.pc.in	2025-01-01 21:55:04.154827400 +0900
+--- origsrc/libvaht/libvaht.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libvaht/libvaht.pc.in	2026-12-30 00:56:11.681796200 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -27,8 +27,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lvaht
 +Cflags: -I${includedir}
---- origsrc/libvaht/src/Makefile.am	2025-01-01 21:45:58.000000000 +0900
-+++ src/libvaht/src/Makefile.am	2025-01-01 21:51:20.198216700 +0900
+--- origsrc/libvaht/src/Makefile.am	2026-12-30 00:56:10.000000000 +0000
++++ src/libvaht/src/Makefile.am	2026-12-30 00:56:11.681796200 +0000
 @@ -5,5 +5,5 @@ lib_LTLIBRARIES = libvaht.la
  
  libvaht_la_SOURCES = vaht_swap.c vaht_archive.c vaht_resource.c vaht_bmp.c vaht_mov.c vaht_wav.c vaht_name.c vaht_card.c vaht_plst.c vaht_script.c vaht_blst.c vaht_hspt.c vaht_rmap.c vaht_slst.c
@@ -37,8 +37,8 @@
 -libvaht_la_LDFLAGS = -version-info 0:0:0
 +libvaht_la_CFLAGS = -I@top_srcdir@/include/ -fpack-struct=1 -Wall
 +libvaht_la_LDFLAGS = -no-undefined -version-info 0:0:0
---- origsrc/libvaht/src/vahttool/Makefile.am	2025-01-01 21:45:58.000000000 +0900
-+++ src/libvaht/src/vahttool/Makefile.am	2025-01-01 21:51:27.040058700 +0900
+--- origsrc/libvaht/src/vahttool/Makefile.am	2026-12-30 00:56:10.000000000 +0000
++++ src/libvaht/src/vahttool/Makefile.am	2026-12-30 00:56:11.683807600 +0000
 @@ -4,5 +4,5 @@ bin_PROGRAMS = vahttool
  
  vahttool_SOURCES = main.c options.c mode-list.c mode-extract.c convert-tBMP.c convert-tMOV.c convert-tWAV.c convert-NAME.c convert-CARD.c convert-PLST.c convert-script.c convert-BLST.c convert-HSPT.c convert-RMAP.c convert-SLST.c

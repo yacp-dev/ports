@@ -1,6 +1,6 @@
---- origsrc/libzling-20160108/build/CMakeLists.txt	2015-12-25 23:28:51.000000000 +0900
-+++ src/libzling-20160108/build/CMakeLists.txt	2025-01-12 10:04:08.069751800 +0900
-@@ -3,25 +3,40 @@ project(libzling)
+--- origsrc/libzling-20160108/build/CMakeLists.txt	2015-12-25 14:28:51.000000000 +0000
++++ src/libzling-20160108/build/CMakeLists.txt	2026-12-30 07:19:17.632702000 +0000
+@@ -3,25 +3,49 @@ project(libzling)
  cmake_minimum_required(VERSION 2.8)
  
  # source path
@@ -45,22 +45,18 @@
 +install(TARGETS zling                       RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
 +install(TARGETS zling_demo                  DESTINATION bin)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/libzling.pc.in ${CMAKE_BINARY_DIR}/libzling.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/libzling.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libzling-20160108/build/libzling.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libzling-20160108/build/libzling.pc.in	2025-01-12 10:02:29.444040600 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libzling.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: libzling
 +Description: Fast and niubility compression library
-+Version: @VERSION@
-+Libs: -L${libdir} -lzling
-+Cflags: -I${includedir}
++Version: ${VERSION}
++Libs: -L\${libdir} -lzling
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libzling.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

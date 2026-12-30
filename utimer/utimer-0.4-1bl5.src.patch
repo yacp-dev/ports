@@ -1,0 +1,110 @@
+--- origsrc/utimer-0.4/configure.ac	2009-12-18 03:50:22.000000000 +0000
++++ src/utimer-0.4/configure.ac	2026-12-30 16:42:38.559537300 +0000
+@@ -1,5 +1,5 @@
+ AC_INIT([utimer], [0.4], [bugs@utimer.codealpha.net])
+-AM_INIT_AUTOMAKE([-Wall -Werror foreign])
++AM_INIT_AUTOMAKE([-Wall foreign])
+ AC_PROG_CC
+ AC_CONFIG_HEADERS([config.h])
+ 
+--- origsrc/utimer-0.4/src/log.h	2009-05-30 16:53:25.000000000 +0000
++++ src/utimer-0.4/src/log.h	2026-12-30 16:42:38.559537300 +0000
+@@ -25,8 +25,8 @@
+ 
+ #ifndef g_info
+ #define g_info(format...) g_log(G_LOG_DOMAIN, G_LOG_LEVEL_INFO, format)
+-#endif 
+-
++#endif
+ 
++void setup_log_handler (void);
+ 
+ #endif /* LOG_H */
+--- origsrc/utimer-0.4/src/tests/maintests.c	2009-06-01 14:31:26.000000000 +0000
++++ src/utimer-0.4/src/tests/maintests.c	2026-12-30 16:42:38.561562800 +0000
+@@ -32,6 +32,11 @@
+ #include <glib-object.h>
+ #include "../utimer.h"
+ 
++GMainLoop         *loop;
++gboolean          paused;
++struct termios    savedttystate;
++Config            ut_config;
++
+ #define TEST_DURATION_MAX_OFFSET_MSECONDS 100
+ 
+ /**
+--- origsrc/utimer-0.4/src/timer.c	2009-06-01 14:16:30.000000000 +0000
++++ src/utimer-0.4/src/timer.c	2026-12-30 16:42:38.561562800 +0000
+@@ -348,7 +348,7 @@ ut_timer* timer_new (guint seconds,
+   }
+   
+   ut_timer* t;
+-  t = g_new (ut_timer, 1);
++  t = g_new0 (ut_timer, 1);
+   t->seconds = seconds;
+   t->mseconds = mseconds;
+   t->mode = mode;
+--- origsrc/utimer-0.4/src/utimer.c	2009-06-01 14:23:45.000000000 +0000
++++ src/utimer-0.4/src/utimer.c	2026-12-30 16:42:38.563590400 +0000
+@@ -22,6 +22,12 @@
+  */
+ 
+ #include "utimer.h"
++#include <glib-object.h>
++
++GMainLoop         *loop;
++gboolean          paused;
++struct termios    savedttystate;
++Config            ut_config;
+ 
+ //~ static    char            **remaining_args;
+ static ut_timer        *ttimer;
+@@ -149,6 +155,12 @@ static void clean_up (void)
+   }
+ }
+ 
++static void
++signal_error_quitloop (int sig G_GNUC_UNUSED)
++{
++  error_quitloop ();
++}
++
+ int main (int argc, char *argv[])
+ {        /* ================== MAIN STARTS ==================== */
+   GError          *error = NULL;
+@@ -191,12 +203,12 @@ int main (int argc, char *argv[])
+    * we need to stop the main loop to exit correctly, but
+    * with error code!
+    */
+-  signal (SIGALRM,  error_quitloop);
+-  signal (SIGHUP,   error_quitloop);
+-  signal (SIGINT,   error_quitloop);
+-  signal (SIGPIPE,  error_quitloop);
+-  signal (SIGQUIT,  error_quitloop);
+-  signal (SIGTERM,  error_quitloop);
++  signal (SIGALRM,  signal_error_quitloop);
++  signal (SIGHUP,   signal_error_quitloop);
++  signal (SIGINT,   signal_error_quitloop);
++  signal (SIGPIPE,  signal_error_quitloop);
++  signal (SIGQUIT,  signal_error_quitloop);
++  signal (SIGTERM,  signal_error_quitloop);
+   
+   /* Set up the log handler */
+   setup_log_handler ();
+--- origsrc/utimer-0.4/src/utimer.h	2009-12-18 03:44:46.000000000 +0000
++++ src/utimer-0.4/src/utimer.h	2026-12-30 16:42:38.563590400 +0000
+@@ -66,9 +66,9 @@
+ #define TIMER_PRINT_RATE_MSEC  79
+ #define TIMER_CHECK_RATE_MSEC  500
+ 
+-GMainLoop         *loop;
+-gboolean          paused;
+-struct termios    savedttystate;
+-Config            ut_config;
++extern GMainLoop         *loop;
++extern gboolean          paused;
++extern struct termios    savedttystate;
++extern Config            ut_config;
+ 
+ #endif /* UTIMER_H */

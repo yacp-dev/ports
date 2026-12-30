@@ -1,20 +1,22 @@
 HOMEPAGE="https://www.teuniz.net/${PN}/"
 SRC_URI="https://gitlab.com/Teuniz/EDFlib/-/archive/v${PV}/EDFlib-v${PV}.tar.bz2"
-SRC_DIR="EDFlib-v${PV}"
 PATCH_URI="
 	https://sources.debian.org/data/main/e/edflib/1.27-1/debian/patches/addcmake.patch
 "
+SRC_DIR="EDFlib-v${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Programming library for C/C++ to read/write EDF+/BDF+ files"
-DESCRIPTION="EDFlib is a programming library for C/C++ to read/write EDF+/BDF+ files. (It
-also reads old-type EDF/BDF files.)"
+DESCRIPTION="EDFlib is a programming library for C/C++ to read/write EDF+/BDF+
+files. (It also reads old-type EDF/BDF files.)"
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
 inherit cmake
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -25,6 +27,16 @@ src_patch_hook()
 }
 
 export CPPFLAGS="${CPPFLAGS} -Dfopen64=fopen -Dfseeko64=fseek -Dftello64=ftell"
+
+src_test()
+{
+	rm -rf ${B}/unittest
+	cp -a ${S}/unittest ${B}/unittest
+	cp ${S}/edflib.h ${B}/edflib.h
+	cd ${B}/unittest
+	verbose ${CC} ${CFLAGS} ${CPPFLAGS} -I${S} -D_LARGEFILE64_SOURCE -D_LARGEFILE_SOURCE unittest.c -o edflib_test.exe -L${B} -ledf || error "cannot build unittest"
+	PATH="${B}:${PATH}" verbose ./edflib_test.exe || error "unittest failed"
+}
 
 PKG_NAMES="
 	${PN}

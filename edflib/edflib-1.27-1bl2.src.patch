@@ -1,0 +1,31 @@
+--- origsrc/EDFlib-v1.27/CMakeLists.txt	2026-12-30 02:33:19.835768000 +0000
++++ src/EDFlib-v1.27/CMakeLists.txt	2026-12-30 02:33:20.077573400 +0000
+@@ -8,7 +8,7 @@ add_definitions(
+ add_library(edf SHARED edflib.c)
+ 
+ set(VERSION_MAJOR 1)
+-set(VERSION_MINOR 23)
++set(VERSION_MINOR 27)
+ set(VERSION_FULL "${VERSION_MAJOR}.${VERSION_MINOR}")
+ 
+ set(API_VERSION "${VERSION_MAJOR}")
+@@ -50,3 +50,19 @@ if(UNIX)
+   target_link_libraries(test_generator m)
+   target_link_libraries(sweep_generator m)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/edflib.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: edflib
++Description: Programming library for C/C++ to read/write EDF+/BDF+ files
++Version: ${VERSION_FULL}
++Libs: -L\${libdir} -ledf
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/edflib.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

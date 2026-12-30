@@ -1,0 +1,74 @@
+HOMEPAGE="https://github.com/tynn/${PN}"
+GIT_URI="https://github.com/tynn/${PN}.git"
+GIT_REV="9223a78252887ad052ff93af11d11315dc00a9b5"
+
+CATEGORY="Libs"
+SUMMARY="Render SVG animation as series of PNG images"
+DESCRIPTION="libsvg2fps is a library to render an SVG animation as PNG frames."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libcairo-devel
+	libgdk_pixbuf2.0-devel
+	libglib2.0-devel
+	libgtk3-devel
+	libwebkitgtk3.0-devel
+"
+
+inherit git
+
+src_test() {
+	# smoke test: verify error state round-trip and invalid-argument guards
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+	#include <stdio.h>
+	#include <string.h>
+	#include "svg2fps.h"
+	#include "svg2fps_error.h"
+	int main(void) {
+		const char *msg = "smoke test error";
+		char *buf = NULL;
+		unsigned long size = 0;
+		svg2fps_error_set_msg(msg);
+		if (!svg2fps_error_get_msg() || strcmp(svg2fps_error_get_msg(), msg) != 0) {
+			fprintf(stderr, "error message round-trip failed\n");
+			return 1;
+		}
+		if (svg2fps_load_document("nonexistent.svg", 0, NULL) != NULL) {
+			fprintf(stderr, "expected NULL for invalid fps\n");
+			return 2;
+		}
+		if (svg2fps_render_frame_as_png(0, &buf, &size, NULL)) {
+			fprintf(stderr, "expected false for NULL document\n");
+			return 3;
+		}
+		svg2fps_unload_document(NULL);
+		puts("smoke ok");
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}" smoke.c -o smoke.exe "${B}/.libs/libsvg2fps.dll.a" ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libsvg2fps_CONTENTS="
+	usr/share
+"
+libsvg2fps0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsvg2fps_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libsvg2fps_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsvg2fps0_SUMMARY="${SUMMARY} (runtime)"
+libsvg2fps_devel_SUMMARY="${SUMMARY} (development)"

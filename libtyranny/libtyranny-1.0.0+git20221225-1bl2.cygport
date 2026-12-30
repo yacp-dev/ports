@@ -10,17 +10,31 @@ LICENSE="MPL-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libyaml-devel"
+BUILD_REQUIRES="
+	libyaml-devel
+"
 
 inherit git
 inherit meson
+
+src_test()
+{
+	# smoke test: run tyranny.exe on upstream sample YAML files
+	cd ${S}/_build.${CHOST}
+	local f out
+	for f in ${S}/tests/*.yaml; do
+		PATH=${S}/_build.${CHOST}:${PATH} verbose ./tyranny.exe "$f" || error "smoke test failed on $f"
+		out=$(PATH=${S}/_build.${CHOST}:${PATH} ./tyranny.exe "$f")
+		[[ "$out" == *"Parsed structure as:"* ]] || error "unexpected output on $f"
+	done
+}
 
 src_install()
 {
 	cd ${S}
 	meson_install
 
-	cd ${CHOST}
+	cd ${S}/_build.${CHOST}
 	dobin tyranny.exe
 }
 

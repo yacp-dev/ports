@@ -1,5 +1,5 @@
---- origsrc/libsrsirc-0.0.14.1/configure.ac	2024-04-28 07:47:18.000000000 +0900
-+++ src/libsrsirc-0.0.14.1/configure.ac	2024-12-07 18:44:26.896737300 +0900
+--- origsrc/libsrsirc-0.0.14.1/configure.ac	2024-04-27 22:47:18.000000000 +0000
++++ src/libsrsirc-0.0.14.1/configure.ac	2026-12-30 00:52:57.026618200 +0000
 @@ -20,7 +20,10 @@ AC_PROG_MAKE_SET
  
  AC_HEADER_STDC
@@ -27,8 +27,8 @@
  --------------------------------------------------"
 -scripts/gentests.sh
 +${srcdir}/scripts/gentests.sh
---- origsrc/libsrsirc-0.0.14.1/libsrsirc/Makefile.am	2024-04-28 07:47:18.000000000 +0900
-+++ src/libsrsirc-0.0.14.1/libsrsirc/Makefile.am	2024-12-07 16:03:53.277377500 +0900
+--- origsrc/libsrsirc-0.0.14.1/libsrsirc/Makefile.am	2024-04-27 22:47:18.000000000 +0000
++++ src/libsrsirc-0.0.14.1/libsrsirc/Makefile.am	2026-12-30 00:52:57.028888400 +0000
 @@ -1,5 +1,5 @@
  lib_LTLIBRARIES = libsrsirc.la
  libsrsirc_la_SOURCES = io.c conn.c irc.c util.c px.c msg.c common.c irc_msghnd.c irc_track.c irc_getset.c bucklist.c skmap.c ucbase.c cmap.c common.h conn.h intdefs.h bucklist.h msg.h io.h cmap.h irc_msghnd.h px.h irc_track_int.h skmap.h ucbase.h
@@ -37,20 +37,20 @@
 +libsrsirc_la_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)
 +libsrsirc_la_LIBADD = $(top_builddir)/platform/libsrsircbase.la $(top_builddir)/logger/libsrsirclog.la
  libsrsirc_la_LDFLAGS = -no-undefined
---- origsrc/libsrsirc-0.0.14.1/logger/Makefile.am	2024-04-28 07:47:18.000000000 +0900
-+++ src/libsrsirc-0.0.14.1/logger/Makefile.am	2024-12-07 16:04:07.916256700 +0900
+--- origsrc/libsrsirc-0.0.14.1/logger/Makefile.am	2024-04-27 22:47:18.000000000 +0000
++++ src/libsrsirc-0.0.14.1/logger/Makefile.am	2026-12-30 00:52:57.028888400 +0000
 @@ -1,2 +1,3 @@
  noinst_LTLIBRARIES = libsrsirclog.la
 +libsrsirclog_la_CPPFLAGS = -I$(top_srcdir)
  libsrsirclog_la_SOURCES = intlog.c intlog.h
---- origsrc/libsrsirc-0.0.14.1/platform/Makefile.am	2024-04-28 07:47:18.000000000 +0900
-+++ src/libsrsirc-0.0.14.1/platform/Makefile.am	2024-12-07 16:04:20.917906500 +0900
+--- origsrc/libsrsirc-0.0.14.1/platform/Makefile.am	2024-04-27 22:47:18.000000000 +0000
++++ src/libsrsirc-0.0.14.1/platform/Makefile.am	2026-12-30 00:52:57.030898700 +0000
 @@ -1,2 +1,3 @@
  noinst_LTLIBRARIES = libsrsircbase.la
 +libsrsircbase_la_CPPFLAGS = -I$(top_srcdir)
  libsrsircbase_la_SOURCES = base_io.c base_net.c base_string.c base_misc.c base_time.c base_log.c base_log.h base_io.h base_misc.h base_net.h base_string.h base_time.h
---- origsrc/libsrsirc-0.0.14.1/src/Makefile.am	2024-04-28 07:47:18.000000000 +0900
-+++ src/libsrsirc-0.0.14.1/src/Makefile.am	2024-12-07 18:38:44.245186500 +0900
+--- origsrc/libsrsirc-0.0.14.1/src/Makefile.am	2024-04-27 22:47:18.000000000 +0000
++++ src/libsrsirc-0.0.14.1/src/Makefile.am	2026-12-30 00:52:57.030898700 +0000
 @@ -2,13 +2,13 @@ bin_PROGRAMS = icat iwat
  noinst_PROGRAMS = helloworld
  
@@ -71,8 +71,8 @@
 -helloworld_LDADD = $(top_srcdir)/libsrsirc/libsrsirc.la
 +helloworld_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)
 +helloworld_LDADD = $(top_builddir)/libsrsirc/libsrsirc.la
---- origsrc/libsrsirc-0.0.14.1/src/iwat.c	2024-04-28 07:47:18.000000000 +0900
-+++ src/libsrsirc-0.0.14.1/src/iwat.c	2024-12-07 18:46:57.792781600 +0900
+--- origsrc/libsrsirc-0.0.14.1/src/iwat.c	2024-04-27 22:47:18.000000000 +0000
++++ src/libsrsirc-0.0.14.1/src/iwat.c	2026-12-30 00:52:57.032908800 +0000
 @@ -67,7 +67,7 @@ static void usage(FILE *str, const char
  static void cleanup(void);
  int main(int argc, char **argv);
@@ -90,21 +90,22 @@
  
  static bool
  tryconnect(void)
---- origsrc/libsrsirc-0.0.14.1/unittests/Makefile.am	2024-04-28 07:47:18.000000000 +0900
-+++ src/libsrsirc-0.0.14.1/unittests/Makefile.am	2024-12-07 21:57:02.019644700 +0900
-@@ -1,4 +1,4 @@
+--- origsrc/libsrsirc-0.0.14.1/unittests/Makefile.am	2024-04-27 22:47:18.000000000 +0000
++++ src/libsrsirc-0.0.14.1/unittests/Makefile.am	2026-12-30 00:52:57.032908800 +0000
+@@ -1,4 +1,5 @@
  noinst_PROGRAMS = test_bucklist
 -test_bucklist_SOURCES = run_test_bucklist.c unittests_common.h
 -test_bucklist_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/libsrsirc
 -test_bucklist_LDADD = $(top_srcdir)/libsrsirc/libsrsirc.la
++TESTS = test_bucklist
 +test_bucklist_SOURCES = test_bucklist.c unittests_common.h
 +test_bucklist_CPPFLAGS = -I$(top_srcdir)/include -I$(top_srcdir)/libsrsirc -I$(top_srcdir)
 +test_bucklist_LDADD = $(top_builddir)/libsrsirc/libsrsirc.la
---- origsrc/libsrsirc-0.0.14.1/unittests/test_bucklist.c	2024-04-28 07:47:18.000000000 +0900
-+++ src/libsrsirc-0.0.14.1/unittests/test_bucklist.c	2024-12-07 21:59:50.263411000 +0900
+--- origsrc/libsrsirc-0.0.14.1/unittests/test_bucklist.c	2024-04-27 22:47:18.000000000 +0000
++++ src/libsrsirc-0.0.14.1/unittests/test_bucklist.c	2026-12-30 00:52:57.034918600 +0000
 @@ -52,3 +52,5 @@ test_basic(void)
  
  	return NULL;
  }
 +
-+int main() { test_basic(); }
++int main(void) { return test_basic() != NULL; }

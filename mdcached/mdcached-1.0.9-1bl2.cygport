@@ -1,0 +1,56 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tgz"
+
+CATEGORY="Net"
+SUMMARY="Bullet Cache / MultiDomain Cache Daemon"
+DESCRIPTION="Bullet cache is an innovative solution to Web application cache
+problems. Where other cache servers fail by not providing the application enough
+control over its data, Bullet cache offers a unique interface which enables
+complex interactions between the application and its cached data."
+
+LICENSE="BSD-2-Clause AND BSD-3-Clause AND MIT AND CC-BY-ND-3.0"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause AND BSD-3-Clause AND MIT AND CC-BY-ND-3.0"
+LICENSE_URI="mdcached/COPYRIGHT.txt"
+
+inherit cmake
+CYGCMAKE_ARGS="
+	-DVERSION:STRING=${PV}
+"
+
+src_test() {
+	cd "${B}"
+	ctest --output-on-failure
+	PATH="${B}:${PATH}" ./mdcached.exe -d > "${B}/mdcached-test.log" 2>&1 &
+	local srv_pid=$!
+	local status=0
+	sleep 1
+	PATH="${B}:${PATH}" ./mdcached_test.exe || status=$?
+	kill "${srv_pid}" 2>/dev/null || true
+	wait "${srv_pid}" 2>/dev/null || true
+	return "${status}"
+}
+
+DOCS="
+	CHANGELOG.txt
+	mdcached/doc/*.txt
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+mdcached_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libmdcached1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libmdcached_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+mdcached_SUMMARY="${SUMMARY} (utilities)"
+libmdcached1_SUMMARY="${SUMMARY} (runtime)"
+libmdcached_devel_SUMMARY="${SUMMARY} (development)"

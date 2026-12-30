@@ -1,0 +1,67 @@
+HOMEPAGE="https://github.com/389ds/${PN}/"
+SRC_URI="https://github.com/389ds/${PN}/archive/refs/tags/${P}.tar.gz"
+SRC_DIR="${PN}-${P}"
+
+CATEGORY="Security"
+SUMMARY="Secure PIN handling using NSS crypto"
+DESCRIPTION="svrcore provides applications with several ways to handle secure
+PIN storage e.g. in an application that must be restarted, but needs the PIN to
+unlock the private key and other crypto material, without user intervention.
+svrcore uses the facilities provided by NSS."
+
+LICENSE="MPL-2.0"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-2.0"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libnspr-devel
+	libnss-devel
+"
+
+src_test()
+{
+	# smoke test: create, register, and destroy a standard PIN object
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+		#include <stdio.h>
+		#include <svrcore.h>
+
+		int main(void)
+		{
+			SVRCOREStdPinObj *obj = NULL;
+			if (SVRCORE_CreateStdPinObj(&obj, NULL, PR_FALSE) != SVRCORE_Success || !obj)
+				return 1;
+			SVRCORE_RegisterPinObj((SVRCOREPinObj *)obj);
+			if (SVRCORE_GetRegisteredPinObj() != (SVRCOREPinObj *)obj)
+				return 2;
+			SVRCORE_DestroyRegisteredPinObj();
+			if (SVRCORE_GetRegisteredPinObj() != NULL)
+				return 3;
+			puts("smoke ok");
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}/src" $(pkg-config --cflags nss nspr) \
+		smoke.c -o smoke.exe "${B}/src/.libs/libsvrcore.dll.a" \
+		${LDFLAGS} $(pkg-config --libs nss nspr) || error "cannot link smoke.c"
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	lib${PN}0
+	lib${PN}-devel
+"
+svrcore_CONTENTS="
+	usr/share
+"
+libsvrcore0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsvrcore_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+svrcore_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsvrcore0_SUMMARY="${SUMMARY} (runtime)"
+libsvrcore_devel_SUMMARY="${SUMMARY} (development)"

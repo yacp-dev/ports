@@ -1,5 +1,5 @@
---- origsrc/libdynd-0.7.2/CMakeLists.txt	2016-03-17 04:34:36.000000000 +0900
-+++ src/libdynd-0.7.2/CMakeLists.txt	2025-01-12 19:03:43.791464500 +0900
+--- origsrc/libdynd-0.7.2/CMakeLists.txt	2016-03-16 19:34:36.000000000 +0000
++++ src/libdynd-0.7.2/CMakeLists.txt	2026-12-30 09:01:45.371269400 +0000
 @@ -82,7 +82,7 @@ else()
      if(WIN32)
          set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -std=c++14 -fomit-frame-pointer -fstrict-aliasing -Wall -Wextra -Werror -Wno-missing-field-initializers")
@@ -73,3 +73,43 @@
          LIBRARY DESTINATION lib${LIB_SUFFIX}
          ARCHIVE DESTINATION lib${LIB_SUFFIX}${DYND_STATIC_LIB_DIR})
      # Install the libdynd headers
+@@ -603,4 +609,20 @@ if (DYND_INSTALL_LIB)
+         install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/libdynd-config"
+             DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+     endif()
++    include(GNUInstallDirs)
++    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libdynd.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libdynd
++Description: C++ dynamic ndarray library
++Version: ${DYND_VERSION_STRING}
++Requires: fftw3 fftw3f
++Libs: -L\${libdir} -ldynd -ldyndt
++Cflags: -I\${includedir}
++")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libdynd.pc"
++            DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+ endif()
+--- origsrc/libdynd-0.7.2/benchmarks/CMakeLists.txt	2016-03-16 19:34:36.000000000 +0000
++++ src/libdynd-0.7.2/benchmarks/CMakeLists.txt	2026-12-30 09:01:45.371269400 +0000
+@@ -6,8 +6,6 @@
+ cmake_minimum_required(VERSION 2.6)
+ project(benchmark_libdynd)
+ 
+-add_subdirectory(${CMAKE_SOURCE_DIR}/thirdparty/benchmark ${CMAKE_CURRENT_BINARY_DIR}/thirdparty/benchmark)
+-
+ set(benchmarks_SRC
+     benchmark_libdynd.cpp
+     dispatcher.cpp
+@@ -19,7 +17,6 @@ set(benchmarks_SRC
+     )
+ 
+ include_directories(
+-    ${CMAKE_SOURCE_DIR}/thirdparty/benchmark/include
+     .
+     )
+ 

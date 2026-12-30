@@ -3,8 +3,8 @@ SRC_URI="https://github.com/evilsocket/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Web"
 SUMMARY="High performance tree-based cache server"
-DESCRIPTION="Gibson is a high efficiency, tree based memory cache server. Normal key-value
-stores ( memcache, Redis, etc ) uses a hash table as their main data
+DESCRIPTION="Gibson is a high efficiency, tree based memory cache server. Normal
+key-value stores ( memcache, Redis, etc ) uses a hash table as their main data
 structure, so every key is hashed with a specific algorithm and the resulting
 hash is used to identify the given value in memory. This approach, although
 very fast, doesn't allow the user to execute globbing expressions/selections
@@ -21,7 +21,20 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
+BUILD_REQUIRES="
+	liblzf-devel
+"
+
 inherit cmake
+
+CYGCMAKE_ARGS="-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose rm -f src/lzf_c.c src/lzf_d.c src/lzf.h src/lzfP.h
+}
 
 src_test()
 {

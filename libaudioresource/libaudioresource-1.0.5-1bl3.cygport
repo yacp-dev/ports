@@ -1,0 +1,64 @@
+HOMEPAGE="https://github.com/nemomobile/${PN}"
+SRC_URI="https://github.com/nemomobile/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Nemo Mobile Audio Resource API"
+DESCRIPTION="This library provides a way to acquire audio resources for playback
+on Nemo Mobile and Sailfish, as well as a way to get notified when audio
+resources have been released, in which case audio playback must be stopped."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING.LGPL"
+
+BUILD_REQUIRES="
+	libresource-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test() {
+	# smoke test: link against libaudioresource and verify audioresource_init rejects AUDIO_RESOURCE_INVALID
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+		#include <stdio.h>
+		#include "audioresource.h"
+
+		int main(void) {
+			if (audioresource_init(AUDIO_RESOURCE_INVALID, NULL, NULL) != NULL) {
+				return 1;
+			}
+			puts("smoke ok");
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}/include" smoke.c -o smoke.exe "${B}/libaudioresource.dll.a" ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+DOCS="
+	COPYING.LGPL
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}1
+	${PN}-devel
+"
+libaudioresource_CONTENTS="
+	usr/share
+"
+libaudioresource1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libaudioresource_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libaudioresource_SUMMARY="${SUMMARY} (licensing & readmes)"
+libaudioresource1_SUMMARY="${SUMMARY} (runtime)"
+libaudioresource_devel_SUMMARY="${SUMMARY} (development)"

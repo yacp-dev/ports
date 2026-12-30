@@ -1,0 +1,36 @@
+--- origsrc/ipcgull-0.1/CMakeLists.txt	2023-05-02 05:14:50.000000000 +0000
++++ src/ipcgull-0.1/CMakeLists.txt	2026-12-30 07:24:05.736535300 +0000
+@@ -27,6 +27,33 @@ add_library(ipcgull
+         ${IPCGULL_BACKEND_SRC})
+ target_link_libraries(ipcgull ${IPCGULL_BACKEND_LIBRARIES})
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(ipcgull PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
++install(TARGETS ipcgull
++        ARCHIVE DESTINATION lib
++        RUNTIME DESTINATION bin)
++file(GLOB HEADERS src/include/ipcgull/*.h)
++install(FILES ${HEADERS} DESTINATION include/ipcgull)
++
+ if(${BUILD_TESTS})
+     add_subdirectory(tests/server_test)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ipcgull.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ipcgull
++Description: GDBus-based IPC library for modern C++
++Version: ${VERSION}
++Requires.private: gio-2.0 glib-2.0
++Libs: -L\${libdir} -lipcgull
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ipcgull.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

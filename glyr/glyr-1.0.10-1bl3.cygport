@@ -1,0 +1,62 @@
+HOMEPAGE="https://github.com/sahib/${PN}"
+SRC_URI="https://github.com/sahib/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/g/glyr/1.0.10-3/debian/patches/0001-Don-t-strip-binaries.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/51addb56510c82d88ebac65d9ca4c8ca8e005693/media-libs/glyr/files/glyr-1.0.10-curl.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="Music related metadata searchengine, both with commandline interface and C API"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LGPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND MIT"
+LICENSE_URI="COPYING lib/jsmn/LICENSE"
+
+BUILD_REQUIRES="
+	check
+	libcurl-devel
+	libglib2.0-devel
+	libsqlite3-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DTEST:BOOL=ON
+"
+
+DOCS="
+	CHANGELOG
+	README.*
+	state_of_providers.txt
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+glyr_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libglyr1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libglyr_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+glyr_SUMMARY="${SUMMARY} (utilities)"
+libglyr1_SUMMARY="${SUMMARY} (runtime)"
+libglyr_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd "${B}"
+	PATH="${B}/bin:${PATH}"
+	# check_opt queries live external providers
+	verbose ./bin/check_api.exe || error "check_api failed"
+	verbose ./bin/check_dbc.exe || error "check_dbc failed"
+}

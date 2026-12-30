@@ -1,5 +1,5 @@
-HOMEPAGE="https://www.adaptive-enterprises.com.au/~d/software/${PN}/"
-SRC_URI="https://www.adaptive-enterprises.com.au/~d/software/${PN}/${P}.tar.gz"
+HOMEPAGE="https://adaptive-enterprises.com/~d/software/${PN}/"
+SRC_URI="https://adaptive-enterprises.com/~d/software/${PN}/${P}.tar.gz"
 
 CATEGORY="Interpreters"
 SUMMARY="Simple ECMAScript Engine"
@@ -9,13 +9,23 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libgc-devel libpcre-devel"
+BUILD_REQUIRES="
+	libgc-devel
+	libpcre-devel
+"
 
 CYGCONF_ARGS="
 	--enable-native-dtoa=yes
 	--with-readline=yes
 	--with-pcre=yes
 "
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/\[3\.1\.\]esyscmd(.*),/[${PV}],/" configure.ac
+}
 
 HTMLDOCS="
 	doc/*.html

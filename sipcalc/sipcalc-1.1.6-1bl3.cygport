@@ -9,6 +9,14 @@ LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="COPYING"
 
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "s|^AC_INIT(include/sub.h)|AC_INIT([${PN}], [${PV}])|" \
+		-e "s|^AM_INIT_AUTOMAKE(${PN},${PV})|AM_INIT_AUTOMAKE|" configure.ac
+}
+
 src_test()
 {
 	cd ${B}/src

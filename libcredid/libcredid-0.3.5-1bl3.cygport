@@ -1,0 +1,70 @@
+HOMEPAGE="https://github.com/Credid/${PN}-client"
+SRC_URI="
+	https://github.com/Credid/${PN}-client/archive/refs/tags/v${PV}.tar.gz
+	CMakeLists.txt
+"
+SRC_DIR="${PN}-client-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Credid client API implementation"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+
+src_test()
+{
+	# smoke test: verify libcredid links and basic API calls succeed
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+		#include "credid.h"
+		#include <stdio.h>
+		#include <string.h>
+
+		int main(void) {
+			credid_api_t api = {
+				.socket = -1,
+				.last_command_result = "success ok",
+				.logs_enabled = 0,
+				.logs = NULL,
+				.logs_end = NULL
+			};
+			if (credid_api_success(&api) != 1)
+				return 1;
+			if (strcmp(credid_api_last_result(&api), "ok") != 0)
+				return 2;
+			if (credid_api_setup_logs(&api, 1) != 0 || api.logs_enabled != 1)
+				return 3;
+			if (credid_api_fetch_log(&api) != NULL)
+				return 4;
+			if (credid_api_free_logs(&api) != 0)
+				return 5;
+			puts("smoke ok");
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}" smoke.c -o smoke.exe "${B}/libcredid.dll.a" ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	libcredid
+	libcredid0
+	libcredid-devel
+"
+libcredid_CONTENTS="
+	usr/share
+"
+libcredid0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libcredid_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libcredid_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcredid0_SUMMARY="${SUMMARY} (runtime)"
+libcredid_devel_SUMMARY="${SUMMARY} (development)"

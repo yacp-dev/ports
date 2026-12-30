@@ -1,0 +1,22 @@
+--- origsrc/gringotts-1.2.10/src/Makefile.am	2026-12-30 16:33:58.854689800 +0000
++++ src/gringotts-1.2.10/src/Makefile.am	2026-12-30 16:33:59.108312600 +0000
+@@ -32,8 +32,3 @@ gringotts_SOURCES = 						\
+ 	grg_defs.h
+ 
+ gringotts_LDADD = @POPT@ @GTK2_LIBS@ @GDKPIX_LIBS@ @LIBGRG_LIBS@
+-
+-install-exec-local:
+-	strip $(DESTDIR)$(bindir)/gringotts
+-	chmod u+s $(DESTDIR)$(bindir)/gringotts
+-	
+--- origsrc/gringotts-1.2.10/src/grg_entries_vis.c	2008-01-04 13:08:44.000000000 +0000
++++ src/gringotts-1.2.10/src/grg_entries_vis.c	2026-12-30 16:33:59.108312600 +0000
+@@ -342,7 +342,7 @@ GtkWidget
+ 				  hasData ? grg_entries_get_Body () : "",
+ 				  -1);
+ 		g_signal_handler_unblock (entryBuf, simpleSigID);
+-		return simpleSheet;
++		return GTK_WIDGET (simpleSheet);
+ 	/*} else {
+ 		GtkTreeIter iter;
+ 		

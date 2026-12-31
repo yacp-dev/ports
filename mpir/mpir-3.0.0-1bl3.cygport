@@ -4,16 +4,19 @@ SRC_DIR="${PN}-${P}"
 
 CATEGORY="Libs"
 SUMMARY="Multiple Precision Integers and Rationals"
-DESCRIPTION="MPIR is an open source multiprecision integer (bignum) library forked from the
-GMP (GNU Multi Precision) project. It consists of much code from past GMP
-releases, in combination with much original contributed code."
+DESCRIPTION="MPIR is an open source multiprecision integer (bignum) library
+forked from the GMP (GNU Multi Precision) project. It consists of much code
+from past GMP releases, in combination with much original contributed code."
 
-LICENSE="LGPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE="LGPL-3.0-or-later AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND BSD-2-Clause"
 LICENSE_URI="COPYING.LIB"
 
+BUILD_REQUIRES="
+	yasm
+"
+
 CYGCONF_ARGS="
-	--enable-maintainer-mode
 	--enable-cxx
 "
 
@@ -21,6 +24,9 @@ DIFF_EXCLUDES="
 	config.in
 	doc
 "
+
+# cygport check takes ~9m20s, close to the default 10m limit
+YACP_CHECK_TIMEOUT_MINUTES=15
 
 PKG_NAMES="
 	${PN}

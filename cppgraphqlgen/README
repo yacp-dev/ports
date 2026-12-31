@@ -3,23 +3,22 @@ cppgraphqlgen
 C++ GraphQL schema service generator
 
 Runtime requirements:
-  cygwin-3.5.7-1
+  cygwin-3.6.12-1
   libboost_program_options1.66-1.66.0-1
-  libgcc1-12.4.0-3
-  libgraphql4-4.5.9-1bl1
-  libstdc++6-12.4.0-3
+  libgcc1-14.4.0-1
+  libgraphql4-4.5.9-1bl2
+  libstdc++6-14.4.0-1
 
 Build requirements:
 (besides corresponding -devel packages)
-  PEGTL-3.2.8-1bl1
-  binutils-2.43.1-1
-  cmake-3.28.3-1
-  cygport-0.36.9-1
-  gcc-core-12.4.0-3
-  gcc-g++-12.4.0-3
+  binutils-2.47-1
+  cmake-4.4.5-1
+  cygport-0.37.13-1
+  gcc-g++-14.4.0-1
   libboost-devel-1.66.0-1
-  libgtest-devel-1.15.2-1bl1
-  ninja-1.12.1-1
+  libgtest-devel-1.18.0-1bl1
+  ninja-1.13.2-1
+  rapidjson-devel-1.1.0p577-1
 
 Canonical website:
   https://github.com/microsoft/cppgraphqlgen
@@ -52,6 +51,7 @@ Files included in the binary package:
   /usr/share/doc/Cygwin/cppgraphqlgen.README
   /usr/share/doc/cppgraphqlgen/LICENSE
   /usr/share/doc/cppgraphqlgen/README.md
+  /usr/share/doc/cppgraphqlgen/pegtl/LICENSE
 
 (libgraphql4)
   /usr/bin/cyggraphqlclient-4.dll
@@ -61,6 +61,196 @@ Files included in the binary package:
   /usr/bin/cyggraphqlservice-4.dll
 
 (libgraphql-devel)
+  /usr/include/cppgraphqlgen/tao/pegtl.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/apply_mode.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/argv_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/ascii.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/buffer_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/change_action.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/change_action_and_state.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/change_action_and_states.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/change_control.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/change_state.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/change_states.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/config.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/abnf.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/add_state.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/alphabet.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/analyze.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/analyze_traits.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/check_bytes.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/control_action.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/coverage.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/forward.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/function.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/http.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/icu/internal.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/icu/utf16.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/icu/utf32.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/icu/utf8.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/if_then.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/instantiate.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/integer.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/endian.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/endian_gcc.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/endian_win.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/peek_mask_uint.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/peek_mask_uint8.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/peek_uint.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/peek_uint8.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/peek_utf16.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/peek_utf32.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/read_uint.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/set_stack_guard.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/internal/vector_stack_guard.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/iri.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/json.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/json_pointer.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/limit_bytes.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/limit_depth.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/parse_tree.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/parse_tree_to_dot.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/peg.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/predicates.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/print.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/print_coverage.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/proto3.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/raw_string.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/remove_first_state.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/remove_last_states.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/rep_one_min_max.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/rep_string.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/separated_seq.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/shuffle_states.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/state_control.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/to_string.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/trace.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/uint16.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/uint32.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/uint64.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/uint8.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/unescape.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/uri.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/utf16.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/contrib/utf32.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/cstream_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/demangle.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/disable_action.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/discard_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/discard_input_on_failure.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/discard_input_on_success.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/enable_action.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/eol.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/eol_pair.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/file_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/action.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/action_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/any.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/apply.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/apply0.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/apply0_single.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/apply_single.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/at.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/bof.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/bol.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/bump.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/bump_help.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/bytes.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/control.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/cr_crlf_eol.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/cr_eol.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/crlf_eol.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/cstream_reader.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/cstring_reader.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/dependent_false.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/disable.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/discard.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/enable.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/enable_control.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/eof.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/eol.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/eolf.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/failure.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/file_mapper_posix.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/file_mapper_win32.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/file_reader.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/filesystem.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/has_apply.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/has_apply0.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/has_match.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/has_unwind.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/identifier.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/if_apply.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/if_must.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/if_must_else.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/if_then_else.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/input_pair.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/istream_reader.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/istring.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/iterator.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/lf_crlf_eol.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/lf_eol.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/list.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/list_must.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/list_tail.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/list_tail_pad.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/marker.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/minus.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/missing_apply.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/missing_apply0.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/must.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/not_at.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/one.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/opt.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/pad.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/pad_opt.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/path_to_string.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/peek_char.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/peek_utf8.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/pegtl_string.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/plus.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/raise.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/range.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/ranges.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/rematch.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/rep.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/rep_min.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/rep_min_max.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/rep_opt.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/require.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/result_on_found.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/rules.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/seq.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/sor.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/star.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/star_must.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/state.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/string.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/success.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/try_catch_type.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/until.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/internal/unwind_guard.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/istream_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/match.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/memory_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/mmap_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/must_if.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/normal.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/nothing.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/parse.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/parse_error.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/position.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/read_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/require_apply.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/require_apply0.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/rewind_mode.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/rules.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/string_input.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/tracking_mode.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/type_list.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/utf8.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/version.hpp
+  /usr/include/cppgraphqlgen/tao/pegtl/visit.hpp
   /usr/include/graphqlservice/GraphQLClient.h
   /usr/include/graphqlservice/GraphQLParse.h
   /usr/include/graphqlservice/GraphQLResponse.h
@@ -84,10 +274,12 @@ Files included in the binary package:
   /usr/lib/cmake/cppgraphqlgen/cppgraphqlgen-config-version.cmake
   /usr/lib/cmake/cppgraphqlgen/cppgraphqlgen-config.cmake
   /usr/lib/cmake/cppgraphqlgen/cppgraphqlgen-functions.cmake
-  /usr/lib/cmake/cppgraphqlgen/cppgraphqlgen-targets-release.cmake
+  /usr/lib/cmake/cppgraphqlgen/cppgraphqlgen-targets-relwithdebinfo.cmake
   /usr/lib/cmake/cppgraphqlgen/cppgraphqlgen-targets.cmake
   /usr/lib/cmake/cppgraphqlgen/cppgraphqlgen-update-client-files.cmake
   /usr/lib/cmake/cppgraphqlgen/cppgraphqlgen-update-schema-files.cmake
+  /usr/lib/cmake/cppgraphqlgen/pegtl/pegtl-config-version.cmake
+  /usr/lib/cmake/cppgraphqlgen/pegtl/pegtl-config.cmake
   /usr/lib/libgraphqlclient.dll.a
   /usr/lib/libgraphqljson.dll.a
   /usr/lib/libgraphqlpeg.dll.a
@@ -97,6 +289,9 @@ Files included in the binary package:
 ------------------
 
 Port Notes:
+
+----- version 4.5.9-1bl2 -----
+Rebuild with gcc-14.4.0
 
 ----- version 4.5.9-1bl1 -----
 Initial release by fd0 <https://github.com/fd00/>

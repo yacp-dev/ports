@@ -10,13 +10,21 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="PEGTL libboost-devel libgtest-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libgtest-devel
+	rapidjson-devel
+"
 
 inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DPEGTL_INSTALL_CMAKE_DIR:STRING=lib/cmake/cppgraphqlgen/pegtl
+	-DPEGTL_INSTALL_DOC_DIR:STRING=share/doc/cppgraphqlgen/pegtl
+	-DPEGTL_INSTALL_INCLUDE_DIR:STRING=include/cppgraphqlgen
 	-DSOVERSION:STRING=${PV[1]}
 "
 
@@ -35,7 +43,7 @@ src_install()
 	pushd usr/bin/${PN}
 		for i in *.exe
 		do
-			mv $i ../${PN}-$i
+			verbose mv $i ../${PN}-$i
 		done
 	popd
 }

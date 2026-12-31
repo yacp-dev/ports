@@ -1,0 +1,21 @@
+HOMEPAGE="https://github.com/mattn/${PN}"
+SRC_URI="https://github.com/mattn/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Web"
+SUMMARY="Tiny Tiny HTTPD"
+DESCRIPTION="tiny tiny httpd written in C."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+src_test()
+{
+    # smoke test: tthttpd -h prints usage to stderr and returns -1 (exit 255)
+    cd ${B}
+    local out rc=0
+    out=$(verbose ./tthttpd.exe -h 2>&1) || rc=$?
+    printf '%s\n' "$out"
+    test "$rc" -eq 255 || error "tthttpd -h exited with $rc (expected 255)"
+    printf '%s\n' "$out" | grep -q 'usage: tthttpd' || error "unexpected tthttpd -h output"
+}

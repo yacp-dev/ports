@@ -1,0 +1,48 @@
+--- origsrc/mcache-client-1.0.15/meson.build	2026-07-21 13:56:48.000000000 +0000
++++ src/mcache-client-1.0.15/meson.build	2026-12-31 06:50:13.493868900 +0000
+@@ -22,8 +22,7 @@ dependencies = [
+   dependency('dl', required: false),
+   dependency('zlib'),
+   dependency('tbb', required: false),
+-  dependency('python3'),
+-  dependency('boost', modules: ['python3', 'system', 'thread']),
++  dependency('boost', modules: ['system', 'thread']),
+ ]
+ 
+ includes = include_directories(
+@@ -165,13 +164,13 @@ add_project_arguments(
+   language: 'cpp'
+ )
+ 
+-lib = static_library(
++lib = shared_library(
+   'mcache',
+   [sources],
+   dependencies: dependencies,
+   install: true,
+   include_directories: includes,
+-  link_args: '-rdynamic'
++  soversion: '0',
+ )
+ 
+ install_headers(
+--- origsrc/mcache-client-1.0.15/src/io/connection.cc	2026-07-21 13:56:48.000000000 +0000
++++ src/mcache-client-1.0.15/src/io/connection.cc	2026-12-31 06:50:13.495882700 +0000
+@@ -107,7 +107,7 @@ public:
+         auto addrs = asio::ip::tcp::resolver(executor).resolve(host, service);
+         auto iendpoint = addrs.begin();
+ #else
+-        asio::ip::tcp::resolver::query query(dest.first, dest.second);
++        asio::ip::tcp::resolver::query query(host, service);
+         auto iendpoint = asio::ip::tcp::resolver(ios).resolve(query);
+         auto &addrs = iendpoint; // for compatibility with asio::async_connect
+ #endif
+@@ -365,7 +365,7 @@ public:
+         auto addrs = asio::ip::udp::resolver(executor).resolve(host, service);
+         auto iendpoint = addrs.begin();
+ #else
+-        asio::ip::udp::resolver::query query(dest.first, dest.second);
++        asio::ip::udp::resolver::query query(host, service);
+         auto iendpoint = asio::ip::udp::resolver(ios).resolve(query);
+         auto &addrs = iendpoint; // for compatibility with asio::async_connect
+ #endif

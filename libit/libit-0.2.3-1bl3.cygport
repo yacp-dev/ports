@@ -3,11 +3,11 @@ SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Information Theory and Signal Processing Library"
-DESCRIPTION="libit provides easy to use yet efficient tools related to information theory
-and signal processing. It includes basic vector, matrix and function types,
-some common source, channel coding and signal processing tools such as
-quantization, entropy coding, modulation, error correcting codes, wavelets,
-etc..."
+DESCRIPTION="libit provides easy to use yet efficient tools related to
+information theory and signal processing. It includes basic vector, matrix and
+function types, some common source, channel coding and signal processing tools
+such as quantization, entropy coding, modulation, error correcting codes,
+wavelets, etc..."
 
 LICENSE="LGPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.0-or-later"
@@ -54,3 +54,29 @@ libit_devel_CONTENTS="
 libit_SUMMARY="${SUMMARY} (licensing & readmes)"
 libit0_2_3_SUMMARY="${SUMMARY} (runtime)"
 libit_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	local fail=0
+	rm -rf "${B}/examples"
+	cp -a "${S}/examples" "${B}/examples"
+	export PATH="${B}/src/.libs:${PATH}"
+	for d in "${B}"/examples/test_*; do
+		[ -f "${d}/Makefile" ] || continue
+		make -C "${d}" clean || fail=1
+		make -C "${d}" \
+			CC="${CC}" \
+			FLAGS="${CFLAGS} -I${S}/include" \
+			LIBS="${B}/src/.libs/libit.dll.a -lm" || { fail=1; continue; }
+		if [ "$(basename "${d}")" = "test_fourier" ]; then
+			(
+				cd "${d}" &&
+				./test_fourier > test.out &&
+				sed -i 's/[+-]0\.0000/0.0000/g' test.out test_fourier.out &&
+				diff -c test.out test_fourier.out
+			) || fail=1
+		else
+			make -C "${d}" check || fail=1
+		fi
+	done
+	[ "${fail}" -eq 0 ] || error "examples tests failed"
+}

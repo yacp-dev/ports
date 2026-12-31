@@ -1,18 +1,24 @@
 HOMEPAGE="https://github.com/ariya/FastLZ"
 GIT_URI="https://github.com/ariya/FastLZ.git"
+GIT_REV="01d7a2e7f67ee98afa1832748c5525c31682de30"
 
 CATEGORY="Archive"
 SUMMARY="Free, open-source, portable real-time compression library"
-DESCRIPTION="FastLZ is a lossless data compression library designed for real-time
-compression and decompression. It favors speed over compression ratio.
-Decompression requires no memory. Decompression algorithm is very simple, and
-thus extremely fast."
+DESCRIPTION="FastLZ is a lossless data compression library designed for
+real-time compression and decompression. It favors speed over compression
+ratio. Decompression requires no memory. Decompression algorithm is very simple,
+and thus extremely fast."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE.MIT"
 
+inherit cmake
 inherit git
+
+SRC_URI+="
+	CMakeLists.txt
+"
 
 src_test()
 {
@@ -20,20 +26,20 @@ src_test()
 	./6pack.exe -v
 	./6unpack.exe -v
 
-	cp Makefile tmpin
+	cp ${S}/fastlz.c tmpin
 
 	./6pack.exe -1 tmpin tmpout1
 	./6pack.exe -2 tmpin tmpout2
 
 	rm tmpin
 	./6unpack.exe tmpout1
-	diff Makefile tmpin
+	diff ${S}/fastlz.c tmpin
 
 	rm tmpin
 	./6unpack.exe tmpout2
-	diff Makefile tmpin
+	diff ${S}/fastlz.c tmpin
 
-	rm tmpin
+	rm tmpin tmpout1 tmpout2
 }
 
 DOCS="

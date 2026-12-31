@@ -1,0 +1,65 @@
+--- origsrc/mstch/CMakeLists.txt	2026-12-31 13:17:50.946954900 +0000
++++ src/mstch/CMakeLists.txt	2026-12-31 13:17:51.853710300 +0000
+@@ -23,6 +23,26 @@ if(WITH_UNIT_TESTS)
+ endif()
+ 
+ if(WITH_BENCHMARK)
+-  add_subdirectory(vendor/benchmark)
++  find_package(pkgconfig)
++  pkg_check_modules(BENCHMARK benchmark)
++  if (NOT BENCHMARK_FOUND)
++    add_subdirectory(vendor/benchmark)
++  endif()
+   add_subdirectory(benchmark)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mstch.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: mstch
++Description: Complete implementation of mustache templates using modern C++
++Version: ${mstch_VERSION}
++Libs: -L\${libdir} -lmstch
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mstch.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/mstch/benchmark/CMakeLists.txt	2026-12-31 13:17:35.000000000 +0000
++++ src/mstch/benchmark/CMakeLists.txt	2026-12-31 13:17:51.851696400 +0000
+@@ -1,6 +1,7 @@
+-include_directories(
+-  ${CMAKE_SOURCE_DIR}/include
+-  ${CMAKE_SOURCE_DIR}/vendor/benchmark/include)
++include_directories(${CMAKE_SOURCE_DIR}/include)
++if (NOT BENCHMARK_FOUND)
++  include_directories(${CMAKE_SOURCE_DIR}/vendor/benchmark/include)
++endif()
+ 
+ add_executable(mstch_benchmark benchmark_main.cpp)
+ target_link_libraries(mstch_benchmark mstch benchmark)
+--- origsrc/mstch/src/CMakeLists.txt	2026-12-31 13:17:35.000000000 +0000
++++ src/mstch/src/CMakeLists.txt	2026-12-31 13:17:51.853710300 +0000
+@@ -22,13 +22,17 @@ set(SRC
+     token.cpp
+     utils.cpp)
+ 
+-add_library(mstch STATIC ${SRC})
++add_library(mstch SHARED ${SRC})
+ 
+ set_property(TARGET mstch PROPERTY VERSION ${mstch_VERSION})
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(mstch PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ install(
+     TARGETS mstch EXPORT mstchTargets
+-    LIBRARY DESTINATION lib
++    RUNTIME DESTINATION bin
+     ARCHIVE DESTINATION lib)
+ 
+ install(

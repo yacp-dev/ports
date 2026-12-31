@@ -4,12 +4,19 @@ GIT_REV="v${PV}"
 
 CATEGORY="Libs"
 SUMMARY="C library for creating QML bindings"
-DESCRIPTION="libqmlbind is a C library for creating QML bindings for other languages easily
-through exporting objects and classes to QML."
+DESCRIPTION="libqmlbind is a C library for creating QML bindings for other
+languages easily through exporting objects and classes to QML."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE.txt"
+
+BUILD_REQUIRES="
+	libGL-devel
+	libQt5Core-devel
+	libQt5Gui-devel
+	libQt5Quick-devel
+"
 
 inherit qt5-qmake
 inherit git
@@ -42,3 +49,28 @@ libqmlbind_devel_CONTENTS="
 libqmlbind_SUMMARY="${SUMMARY} (licensing & readmes)"
 libqmlbind0_SUMMARY="${SUMMARY} (runtime)"
 libqmlbind_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}/test
+	ln -sfn ${S}/test/fixtures ${B}/test/fixtures
+	PATH="${B}/qmlbind:${B}/testplugin:${PATH}" verbose ./test.exe -platform offscreen
+}
+
+src_install() {
+	cd ${B}
+	qt5_qmake_install
+
+	cat > ${PN}.pc <<-EOF
+		prefix=/usr
+		exec_prefix=\${prefix}
+		libdir=\${exec_prefix}/lib
+		includedir=\${prefix}/include
+
+		Name: ${PN}
+		Description: ${SUMMARY}
+		Version: ${PV}
+		Libs: -L\${libdir} -lqmlbind
+		Cflags: -I\${includedir}
+	EOF
+	dopkgconfig ${PN}.pc
+}

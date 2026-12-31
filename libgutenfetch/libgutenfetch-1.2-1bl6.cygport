@@ -1,0 +1,79 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.bz2"
+
+CATEGORY="Libs"
+SUMMARY="Project Gutenberg Library"
+DESCRIPTION="libgutenfetch is a library which provides a clean and consistent
+interface for application developers who wish to query and fetch electronic
+texts from Project Gutenberg."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext-devel
+	libcurl-devel
+	libintl-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	rm -f aclocal.m4 configure
+	find . -name Makefile.in | xargs rm -f
+}
+
+src_test()
+{
+	# smoke test: init/shutdown, version, error string, and newline stripping
+	cd ${B}
+	cat > smoke.c <<-'EOF'
+	#include <assert.h>
+	#include <stdio.h>
+	#include <string.h>
+	#include "gutenfetch.h"
+
+	int main(void) {
+		char buf[] = "hello\r\nworld\r\n";
+		const char *ver;
+		const char *err;
+
+		assert(gutenfetch_init() == GUTENFETCH_OK);
+		ver = gutenfetch_version();
+		assert(ver != NULL && ver[0] != '\0');
+		err = gutenfetch_error_to_string(GUTENFETCH_OK);
+		assert(err != NULL && err[0] != '\0');
+		assert(gutenfetch_ms_strip_text_buffer(buf) == GUTENFETCH_OK);
+		assert(strcmp(buf, "hello\nworld\n") == 0);
+		gutenfetch_shutdown();
+		printf("libgutenfetch %s smoke test passed\n", ver);
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S}/src smoke.c -o smoke.exe \
+		${B}/src/.libs/libgutenfetch.dll.a ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libgutenfetch_CONTENTS="
+	usr/share/doc
+	usr/share/${PN}
+"
+libgutenfetch0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libgutenfetch_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/man
+"
+libgutenfetch_SUMMARY="${SUMMARY} (licensing & readmes)"
+libgutenfetch0_SUMMARY="${SUMMARY} (runtime)"
+libgutenfetch_devel_SUMMARY="${SUMMARY} (development)"

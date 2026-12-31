@@ -1,6 +1,6 @@
---- origsrc/liblaxjson-1.0.5/CMakeLists.txt	2025-01-20 13:56:59.580678900 +0900
-+++ src/liblaxjson-1.0.5/CMakeLists.txt	2025-01-20 14:01:24.561348700 +0900
-@@ -12,33 +12,28 @@ message("Configuring laxjson version ${V
+--- origsrc/liblaxjson-1.0.5/CMakeLists.txt	2026-12-31 03:28:53.968043300 +0000
++++ src/liblaxjson-1.0.5/CMakeLists.txt	2026-12-31 03:28:54.360711400 +0000
+@@ -12,33 +12,36 @@ message("Configuring laxjson version ${V
  file(GLOB_RECURSE SOURCES ${PROJECT_SOURCE_DIR}/src/*.c)
  file(GLOB_RECURSE HEADERS ${PROJECT_SOURCE_DIR}/src/*.h)
  
@@ -37,22 +37,17 @@
 -install(TARGETS laxjson laxjson_static DESTINATION ${CMAKE_INSTALL_LIBDIR})
 +install(TARGETS laxjson RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/liblaxjson.pc.in ${CMAKE_BINARY_DIR}/liblaxjson.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/liblaxjson.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/liblaxjson-1.0.5/liblaxjson.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/liblaxjson-1.0.5/liblaxjson.pc.in	2025-01-20 14:01:17.412689900 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/liblaxjson.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: liblaxjson
 +Description: Relaxed Streaming JSON Parser C Library
-+Version: @VERSION@
-+Libs: -L${libdir} -llaxjson
-+Cflags: -I${includedir}
++Version: ${VERSION}
++Libs: -L\${libdir} -llaxjson
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/liblaxjson.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

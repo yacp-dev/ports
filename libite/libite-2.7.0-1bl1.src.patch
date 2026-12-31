@@ -1,0 +1,96 @@
+--- origsrc/libite-2.7.0/src/Makefile.am	2026-12-27 17:45:11.000000000 +0000
++++ src/libite-2.7.0/src/Makefile.am	2026-12-31 16:31:05.995962600 +0000
+@@ -2,7 +2,7 @@ lib_LTLIBRARIES       = libite.la
+ 
+ libite_la_CPPFLAGS    = -D_GNU_SOURCE
+ libite_la_CFLAGS      = -W -Wall -Wextra
+-libite_la_LDFLAGS     = $(AM_LDFLAGS) -version-info 10:0:5
++libite_la_LDFLAGS     = $(AM_LDFLAGS) -no-undefined -version-info 10:0:5
+ libite_la_SOURCES     = chomp.c		copyfile.c			\
+ 			conio.c		conio.h		dir.c		\
+ 			erasef.c	fopenf.c	fremove.c	\
+--- origsrc/libite-2.7.0/src/ismnt.c	2026-12-27 17:45:11.000000000 +0000
++++ src/libite-2.7.0/src/ismnt.c	2026-12-31 16:31:05.993945400 +0000
+@@ -28,6 +28,31 @@
+ 
+ #include "lite.h"
+ 
++#ifdef __CYGWIN__
++static char *hasmntopt(const struct mntent *mnt, const char *opt)
++{
++	char *p;
++	size_t len;
++
++	if (!mnt || !mnt->mnt_opts || !opt)
++		return NULL;
++
++	len = strlen(opt);
++	for (p = mnt->mnt_opts; *p; ) {
++		if (strncmp(p, opt, len) == 0 &&
++		    (p[len] == '\0' || p[len] == ',' || p[len] == '='))
++			return p;
++
++		p = strchr(p, ',');
++		if (!p)
++			break;
++		p++;
++	}
++
++	return NULL;
++}
++#endif
++
+ /**
+  * Check if a directory is listed as a mount point
+  * @param file  File to check, in fstab(5) format, e.g., @c /proc/mounts
+--- origsrc/libite-2.7.0/test/copyfile.c	2026-12-27 17:45:11.000000000 +0000
++++ src/libite-2.7.0/test/copyfile.c	2026-12-31 16:31:05.997979300 +0000
+@@ -8,9 +8,9 @@
+ #define ERRX(fmt, args...) { printf(fmt "\n", ##args); rc = 1; }
+ 
+ static char *files[] = {
+-	"/etc/passwd", "/tmp/mypwd", "/tmp/mypwd",
+-	"/etc/passwd", "/tmp/",      "/tmp/passwd",
+-	"/etc/passwd", "/tmp",       "/tmp/passwd",
++	"/etc/fstab", "/tmp/mypwd", "/tmp/mypwd",
++	"/etc/fstab", "/tmp/",      "/tmp/fstab",
++	"/etc/fstab", "/tmp",       "/tmp/fstab",
+ 	NULL
+ };
+ 
+--- origsrc/libite-2.7.0/test/fsendfile.c	2026-12-27 17:45:11.000000000 +0000
++++ src/libite-2.7.0/test/fsendfile.c	2026-12-31 16:31:05.997979300 +0000
+@@ -39,9 +39,9 @@ int main(void)
+ {
+ 	int i = 0;
+ 	char *files[] = {
+-		"/etc/passwd", "/tmp/tok",
+-		"/etc/passwd", "/tmp/passwd",
+-		"/etc/passwd", "/tmp/passwd",
++		"/etc/fstab", "/tmp/tok",
++		"/etc/fstab", "/tmp/passwd",
++		"/etc/fstab", "/tmp/passwd",
+ 		NULL
+ 	};
+ 	FILE *src, *dst;
+--- origsrc/libite-2.7.0/test/pid.c	2026-12-27 17:45:11.000000000 +0000
++++ src/libite-2.7.0/test/pid.c	2026-12-31 16:31:05.997979300 +0000
+@@ -1,4 +1,6 @@
++#ifdef __linux__
+ #include <sys/prctl.h>
++#endif
+ #include "check.h"
+ 
+ #define NOPID 0x7ffffffe	/* Above any pid_max the kernel allows */
+@@ -12,7 +14,11 @@ int main(void)
+ 	if (!fexist("/proc/self/comm"))
+ 		return 77;	/* Skip, no /proc */
+ 
++#ifdef __linux__
+ 	prctl(PR_GET_NAME, self);
++#else
++	return 77;
++#endif
+ 
+ 	result += test(!pid_alive(getpid()), "pid_alive() of ourselves");
+ 	result += test(pid_alive(NOPID), "pid_alive() of a PID that cannot exist");

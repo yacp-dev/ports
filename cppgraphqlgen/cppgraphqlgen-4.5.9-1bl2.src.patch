@@ -1,5 +1,5 @@
---- origsrc/cppgraphqlgen/CMakeLists.txt	2025-01-30 18:36:52.000000000 +0900
-+++ src/cppgraphqlgen/CMakeLists.txt	2025-01-30 18:49:06.834235700 +0900
+--- origsrc/cppgraphqlgen/CMakeLists.txt	2026-12-31 15:30:59.000000000 +0000
++++ src/cppgraphqlgen/CMakeLists.txt	2026-12-31 15:31:04.451478600 +0000
 @@ -99,8 +99,6 @@ endif()
  # Enable more warnings, and treat warnings as errors.
  if(MSVC)
@@ -9,8 +9,18 @@
  endif()
  
  function(add_bigobj_flag target)
---- origsrc/cppgraphqlgen/src/CMakeLists.txt	2025-01-30 18:36:52.000000000 +0900
-+++ src/cppgraphqlgen/src/CMakeLists.txt	2025-01-30 19:19:52.992500100 +0900
+--- origsrc/cppgraphqlgen/cmake/cppgraphqlgen-config.cmake	2026-12-31 15:30:59.000000000 +0000
++++ src/cppgraphqlgen/cmake/cppgraphqlgen-config.cmake	2026-12-31 15:31:04.453489600 +0000
+@@ -29,6 +29,6 @@ The following functions are defined to h
+ 
+ include(CMakeFindDependencyMacro)
+ find_package(Threads REQUIRED)
+-find_package(pegtl 3.2.7 CONFIG REQUIRED)
++find_package(pegtl 3.2.7 CONFIG REQUIRED PATHS "${CMAKE_CURRENT_LIST_DIR}/pegtl" NO_DEFAULT_PATH)
+ include("${CMAKE_CURRENT_LIST_DIR}/cppgraphqlgen-targets.cmake")
+ include("${CMAKE_CURRENT_LIST_DIR}/cppgraphqlgen-functions.cmake")
+--- origsrc/cppgraphqlgen/src/CMakeLists.txt	2026-12-31 15:30:59.000000000 +0000
++++ src/cppgraphqlgen/src/CMakeLists.txt	2026-12-31 15:31:04.453489600 +0000
 @@ -140,6 +140,10 @@ if(WIN32 AND BUILD_SHARED_LIBS)
    add_version_rc(graphqlpeg)
  endif()

@@ -1,0 +1,35 @@
+--- origsrc/NoLifeNx-1.0.0/CMakeLists.txt	2014-01-02 20:38:42.000000000 +0000
++++ src/NoLifeNx-1.0.0/CMakeLists.txt	2026-12-31 03:29:49.391812900 +0000
+@@ -5,8 +5,11 @@ if("${CMAKE_CXX_COMPILER_ID}" MATCHES "C
+ endif()
+ aux_source_directory(. NOLIFENX_SOURCES)
+ add_library(NoLifeNx ${NOLIFENX_SOURCES})
++if(DEFINED SOVERSION)
++    set_target_properties(NoLifeNx PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ if(${BUILD_SHARED_LIBS})
+-    install(TARGETS NoLifeNx LIBRARY DESTINATION lib)
++    install(TARGETS NoLifeNx RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+ else()
+     install(TARGETS NoLifeNx LIBRARY ARCHIVE DESTINATION lib)
+ endif()
+@@ -20,3 +23,19 @@ nxfwd.hpp
+ nx.hpp
+ DESTINATION include/nx)
+ target_link_libraries(NoLifeNx lz4)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/NoLifeNx.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: NoLifeNx
++Description: Library to read NX files
++Version: ${VERSION}
++Libs: -L\${libdir} -lNoLifeNx
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/NoLifeNx.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

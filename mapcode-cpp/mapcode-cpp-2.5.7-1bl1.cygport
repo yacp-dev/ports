@@ -21,16 +21,16 @@ CYGCMAKE_ARGS="
 
 src_test()
 {
-	cd ${B}
-	./unittest.exe
+	cd ${S}/test
+	PATH=${B}:${PATH} ${B}/unittest.exe
 }
 
 PKG_NAMES="
-	mapcode
+	mapcode-cpp
 	libmapcodelib2
 	libmapcodelib-devel
 "
-mapcode_CONTENTS="
+mapcode_cpp_CONTENTS="
 	usr/bin/*.exe
 	usr/share
 "
@@ -41,6 +41,6 @@ libmapcodelib_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
-mapcode_SUMMARY="${SUMMARY} (utilities)"
+mapcode_cpp_SUMMARY="${SUMMARY} (utilities)"
 libmapcodelib2_SUMMARY="${SUMMARY} (runtime)"
 libmapcodelib_devel_SUMMARY="${SUMMARY} (development)"

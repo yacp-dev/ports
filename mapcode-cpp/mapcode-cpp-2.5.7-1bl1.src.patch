@@ -1,0 +1,61 @@
+--- origsrc/mapcode-cpp-2.5.7/CMakeLists.txt	2026-05-28 06:50:47.000000000 +0000
++++ src/mapcode-cpp-2.5.7/CMakeLists.txt	2026-12-31 07:24:17.919279300 +0000
+@@ -27,20 +27,20 @@ project(mapcode_cpp)
+ # NO_FAST_ENCODE        - Drop fast encoding support - only for internal use.
+ 
+ set(MAPCODE_OPTIONS "")
+-set(MAPCODE_WARNING_OPTIONS "-Wall -Werror -Wextra -Wno-pointer-to-int-cast -Wno-deprecated-declarations -Wno-unused-but-set-variable")
++set(MAPCODE_WARNING_OPTIONS "-Wall -Wextra -Wno-pointer-to-int-cast -Wno-deprecated-declarations -Wno-unused-but-set-variable")
+ set(MAPCODE_SANITIZER_COMPILER_OPTIONS "-fsanitize=address -fno-common -fno-optimize-sibling-calls -fno-omit-frame-pointer")
+ set(MAPCODE_SANITIZER_LINKER_OPTIONS "-fsanitize=address")
+ 
+ set(CMAKE_C_FLAGS_DEBUG "${MAPCODE_OPTIONS} ${MAPCODE_WARNING_OPTIONS} ${MAPCODE_SANITIZER_COMPILER_OPTIONS} -O0 -g -DDEBUG")
+-set(CMAKE_C_FLAGS_RELWITHDEBINFO "${MAPCODE_OPTIONS} ${MAPCODE_WARNING_OPTIONS} ${MAPCODE_SANITIZER_COMPILER_OPTIONS} -O2 -g -DNDEBUG")
++set(CMAKE_C_FLAGS_RELWITHDEBINFO "${MAPCODE_OPTIONS} ${MAPCODE_WARNING_OPTIONS} -O2 -g -DNDEBUG")
+ set(CMAKE_C_FLAGS_RELEASE "${MAPCODE_OPTIONS} ${MAPCODE_WARNING_OPTIONS} -O3 -DNDEBUG")
+ 
+ set(CMAKE_CXX_FLAGS_DEBUG "${MAPCODE_OPTIONS} ${MAPCODE_WARNING_OPTIONS} ${MAPCODE_SANITIZER_COMPILER_OPTIONS} -O0 -g -DDEBUG -std=c++11")
+-set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${MAPCODE_OPTIONS} ${MAPCODE_WARNING_OPTIONS} ${MAPCODE_SANITIZER_COMPILER_OPTIONS} -O2 -g -DNDEBUG -std=c++11")
++set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${MAPCODE_OPTIONS} ${MAPCODE_WARNING_OPTIONS} -O2 -g -DNDEBUG -std=c++11")
+ set(CMAKE_CXX_FLAGS_RELEASE "${MAPCODE_OPTIONS} ${MAPCODE_WARNING_OPTIONS} -O3 -DNDEBUG -std=c++11")
+ 
+ set(CMAKE_EXE_LINKER_FLAGS_DEBUG "${MAPCODE_SANITIZER_LINKER_OPTIONS}")
+-set(CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO "${MAPCODE_SANITIZER_LINKER_OPTIONS}")
++set(CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO "")
+ set(CMAKE_EXE_LINKER_FLAGS_RELEASE "")
+ 
+ set(SOURCE_FILES_MAPCODELIB
+@@ -99,6 +99,9 @@ add_library(mapcodelib ${SOURCE_FILES_MA
+ target_include_directories(mapcodelib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+ target_link_libraries(mapcodelib Threads::Threads)
+ target_link_libraries(mapcodelib ${M_LIB})
++if (DEFINED SOVERSION)
++        set_target_properties(mapcodelib PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ 
+ add_executable(unittest ${SOURCE_FILES_TEST})
+ target_link_libraries(unittest LINK_PUBLIC mapcodelib)
+@@ -110,4 +113,22 @@ target_link_libraries(mapcode LINK_PUBLI
+ target_link_libraries(mapcode LINK_PUBLIC Threads::Threads)
+ target_link_libraries(mapcode LINK_PUBLIC ${M_LIB})
+ 
+-install(TARGETS mapcode DESTINATION /usr/local/bin)
++install(TARGETS mapcode DESTINATION bin)
++install(TARGETS mapcodelib RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++install(FILES mapcodelib/mapcode_alphabets.h mapcodelib/mapcode_legacy.h mapcodelib/mapcode_territories.h mapcodelib/mapcoder.h DESTINATION include/mapcodelib)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mapcode-cpp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: mapcode-cpp
++Description: Mapcode Library for C/C++
++Version: ${VERSION}
++Libs: -L\${libdir} -lmapcodelib
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mapcode-cpp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

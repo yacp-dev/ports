@@ -10,10 +10,20 @@ LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libboost-devel libtprl-devel libtpproto-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libtprl-devel
+	libtpproto-devel
+	boost.m4
+"
 
 inherit git
 
-CYGCONF_ARGS="
-	--enable-maintainer-mode
-"
+src_test() {
+	# smoke test: feed help and quit commands on stdin and check output
+	cd "${B}"
+	local out
+	out=$(printf 'help\nquit\n' | verbose timeout 10 ./tpadmin/${PN}.exe) || error "${PN} smoke test failed"
+	echo "${out}"
+	echo "${out}" | grep -qF "Quit tpadmin-cpp" || error "unexpected output"
+}

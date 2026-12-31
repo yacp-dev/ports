@@ -2,24 +2,28 @@ HOMEPAGE="https://github.com/lindes/${PN}"
 GIT_URI="https://github.com/lindes/${PN}.git"
 GIT_REV="2c5ac56de00652ce68ce4f9cc8f3380d073f4492"
 PATCH_URI="
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/app-text/${PN}/files/sablotron-1.0.3-cxx11.patch
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/app-text/${PN}/files/sablotron-1.0.3-drop-register-keyword.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/2dc1d5534a2c067fc129497905211bc0d0cf89db/app-text/${PN}/files/sablotron-1.0.3-cxx11.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/2dc1d5534a2c067fc129497905211bc0d0cf89db/app-text/${PN}/files/sablotron-1.0.3-drop-register-keyword.patch
 "
 
 CATEGORY="Libs"
 SUMMARY="XML toolkit implementing XSLT 1.0, XPath 1.0 and DOM Level2"
-DESCRIPTION="Sablotron: The project Sablotron is an ongoing project available to the
-general public. Its builders encourage assistance from users to add to the
+DESCRIPTION="Sablotron: The project Sablotron is an ongoing project available to
+the general public. Its builders encourage assistance from users to add to the
 effectiveness of the toolkit. Sablotron is a neat and movable XML toolkit that
 uses XSLT 1.0 DOM level 2 with X Path 1.0. The intention of the designers of
 Sablotron is to make a light and quick XML library processor that conforms to
 W3C specification to be used to perform multi platform XML functions."
 
-# LICENSE="MPL"
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI="README"
+LICENSE="MPL-1.1 OR GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: MPL-1.1 OR GPL-2.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/MPL-1.1.txt"
 
-BUILD_REQUIRES="libexpat-devel libiconv-devel"
+BUILD_REQUIRES="
+	libexpat-devel
+	libiconv-devel
+	perl-XML-Parser
+"
 
 inherit git
 
@@ -32,6 +36,13 @@ DIFF_EXCLUDES="
 	*.css
 	*.html
 "
+
+src_test() {
+	# smoke test: sabcmd --version starts and exits 0
+	cd ${B}
+	PATH="${B}/src/engine/.libs:${PATH}"
+	verbose ./src/command/sabcmd.exe --version || error "sabcmd --version failed"
+}
 
 PKG_NAMES="
 	${PN}

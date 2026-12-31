@@ -1,0 +1,71 @@
+HOMEPAGE="https://github.com/NoLifeDev/${PN}"
+SRC_URI="https://github.com/NoLifeDev/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library to read NX files"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="AGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: AGPL-3.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/AGPL-3.0-or-later.html"
+
+BUILD_REQUIRES="
+	liblz4-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=on
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DSOVERSION:STRING=${PV[1]}
+	-DVERSION:STRING=${PV}
+"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}${PV[1]}
+	lib${PN}-devel
+"
+NoLifeNx_CONTENTS="
+	usr/share
+"
+libNoLifeNx1_CONTENTS="
+	usr/bin/cyg*-${PV[1]}.dll
+"
+libNoLifeNx_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+NoLifeNx_SUMMARY="${SUMMARY} (licensing & readmes)"
+libNoLifeNx1_SUMMARY="${SUMMARY} (runtime)"
+libNoLifeNx_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: link against libNoLifeNx and check null node defaults
+	cd "${B}"
+	cat > smoke.cpp <<-'EOF'
+		#include <iostream>
+		#include "file.hpp"
+		#include "node.hpp"
+
+		int main() {
+			nl::file f;
+			nl::node n;
+			if (static_cast<bool>(n))
+				return 1;
+			if (n.data_type() != nl::node::type::none)
+				return 1;
+			if (n.size() != 0)
+				return 1;
+			if (n.get_integer(42) != 42)
+				return 1;
+			if (n.get_string("ok") != "ok")
+				return 1;
+			std::cout << "smoke test passed\n";
+			return 0;
+		}
+	EOF
+	verbose ${CXX} ${CXXFLAGS} -I"${S}" smoke.cpp -o smoke.exe "${B}/libNoLifeNx.dll.a" ${LDFLAGS} || error "cannot link smoke.cpp"
+	PATH="${B}:${PATH}" verbose ./smoke.exe || error "smoke.exe failed"
+}

@@ -1,0 +1,30 @@
+--- origsrc/covered-0.7.10/src/Makefile.am	2026-12-31 06:34:10.792852200 +0000
++++ src/covered-0.7.10/src/Makefile.am	2026-12-31 06:34:11.326259700 +0000
+@@ -12,7 +12,6 @@ covered_SOURCES = arc.c \
+                   enumerate.c \
+                   exclude.c \
+ 		  expr.c \
+-                  fastlz.c \
+ 		  fsm.c \
+                   fsm_arg.c \
+ 		  fsm_var.c \
+@@ -69,7 +68,7 @@ covered_SOURCES = arc.c \
+ 		  vector.c \
+ 		  vsignal.c
+ 
+-covered_LDADD = $(TCLTK_LIBS)
++covered_LDADD = $(TCLTK_LIBS) -lfastlz
+ 
+ INCLUDES=	-I..
+ AM_CPPFLAGS=-DINSTALL_DIR=\"@datadir@/covered\" $(TCLTK_CPPFLAGS) $(DEBUGDEF) $(PROFILEDEF) $(TESTMODEDEF)
+--- origsrc/covered-0.7.10/src/fstapi.c	2010-12-01 02:41:43.000000000 +0000
++++ src/covered-0.7.10/src/fstapi.c	2026-12-31 06:34:11.326259700 +0000
+@@ -23,7 +23,7 @@
+ #include <config.h>
+ 
+ #include "fstapi.h"
+-#include "fastlz.h"
++#include <fastlz.h>
+ 
+ 
+ /* this define is to force writer backward compatibility with old readers */

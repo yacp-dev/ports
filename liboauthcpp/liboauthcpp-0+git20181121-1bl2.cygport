@@ -4,15 +4,15 @@ GIT_REV="2893f1bf42e1dfd5acf0dd849519cf27ac9c7395"
 
 CATEGORY="Libs"
 SUMMARY="Pure C++ OAuth library"
-DESCRIPTION="liboauthcpp is a pure C++ library for performing OAuth requests. It doesn't
-contain any networking code -- you provide for performing HTTP requests
-yourself, however you like -- instead focusing on performing OAuth-specific
-functionality and providing a nice interface for it. If you already have
-infrastructure for making HTTP requests and are looking to add OAuth support,
-liboauthcpp is for you."
+DESCRIPTION="liboauthcpp is a pure C++ library for performing OAuth requests.
+It doesn't contain any networking code -- you provide for performing HTTP
+requests yourself, however you like -- instead focusing on performing
+OAuth-specific functionality and providing a nice interface for it. If you
+already have infrastructure for making HTTP requests and are looking to add
+OAuth support, liboauthcpp is for you."
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="MIT AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND Zlib"
 LICENSE_URI="LICENSE"
 
 CYGCMAKE_SOURCE="${top}/${PF}.${ARCH}/src/${PN}/build"
@@ -21,6 +21,7 @@ inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=0
 	-DVERSION:STRING=0
 "

@@ -1,0 +1,39 @@
+--- origsrc/liboauthcpp/build/CMakeLists.txt	2026-12-31 06:48:03.000000000 +0000
++++ src/liboauthcpp/build/CMakeLists.txt	2026-12-31 06:48:04.475285700 +0000
+@@ -79,11 +79,14 @@ SET(LIBOAUTHCPP_LIB_SOURCES
+   ${LIBOAUTHCPP_SRC}/SHA1.cpp
+   ${LIBOAUTHCPP_SRC}/urlencode.cpp
+   )
+-ADD_LIBRARY(oauthcpp STATIC ${LIBOAUTHCPP_LIB_SOURCES})
++ADD_LIBRARY(oauthcpp SHARED ${LIBOAUTHCPP_LIB_SOURCES})
++if (DEFINED SOVERSION)
++  set_target_properties(oauthcpp PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ INSTALL(TARGETS oauthcpp
+   ARCHIVE DESTINATION lib
+   LIBRARY DESTINATION lib
+-  RUNTIME DESTINATION lib
++  RUNTIME DESTINATION bin
+ )
+ INSTALL(DIRECTORY
+   ${LIBOAUTHCPP_INCLUDE}/ DESTINATION include
+@@ -142,3 +145,19 @@ IF(LIBOAUTHCPP_BUILD_DEMOS)
+   TARGET_LINK_LIBRARIES(simple_request oauthcpp)
+ 
+ ENDIF() #LIBOAUTHCPP_BUILD_DEMOS
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/liboauthcpp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: liboauthcpp
++Description: Pure C++ OAuth library
++Version: ${VERSION}
++Libs: -L\${libdir} -loauthcpp
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/liboauthcpp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

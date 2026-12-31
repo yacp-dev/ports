@@ -3,13 +3,21 @@ SRC_URI="https://github.com/seznam/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++&Python memcache client"
-DESCRIPTION="C++ implementation of memcache client"
+DESCRIPTION="C++ implementation of memcache client."
 
-LICENSE="LGPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later"
+LICENSE="LGPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-3.0-or-later AND MIT"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libboost-devel libtbb-devel zlib-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libtbb-devel
+	zlib-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit meson
 
 PKG_NAMES="
 	${PN}

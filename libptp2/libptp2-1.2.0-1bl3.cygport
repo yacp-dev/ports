@@ -1,0 +1,68 @@
+HOMEPAGE="https://sourceforge.net/projects/libptp/"
+SRC_URI="mirror://sourceforge/libptp/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library and client for communicating with PTP enabled devices"
+DESCRIPTION="libptp2 is a library used to communicate with PTP devices like
+still imaging cameras or MP3 players (KODAK mc3). You can download files or
+tweak camera properties using ptpcam program boundled with libptp2."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+export CFLAGS="${CFLAGS} -std=gnu89"
+
+CYGCONF_ARGS="
+	--disable-ptpcam
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}_1
+	${PN}-devel
+"
+libptp2_CONTENTS="
+	usr/share
+"
+libptp2_1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libptp2_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libptp2_SUMMARY="${SUMMARY} (licensing & readmes)"
+libptp2_1_SUMMARY="${SUMMARY} (runtime)"
+libptp2_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: verify ptp_get_datatype_name and ptp_get_operation_name return expected names
+	local out
+	cd ${B}
+	cat > smoke.c <<-'EOF'
+		#include <stdio.h>
+		#include <string.h>
+		#include <ptp.h>
+
+		int main(void) {
+			PTPParams params;
+			const char *dt;
+			const char *op;
+
+			memset(&params, 0, sizeof(params));
+			dt = ptp_get_datatype_name(&params, PTP_DTC_UINT16);
+			op = ptp_get_operation_name(&params, PTP_OC_GetDeviceInfo);
+			if (!dt || strcmp(dt, "UINT16") != 0)
+				return 1;
+			if (!op || strcmp(op, "GetDeviceInfo") != 0)
+				return 2;
+			printf("%s %s\n", dt, op);
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${B}/src -I${S}/src smoke.c -o smoke.exe ${B}/src/.libs/libptp2.dll.a ${LDFLAGS} || error "cannot link smoke.c"
+	out=$(PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe) || error "smoke test failed"
+	echo "${out}"
+	echo "${out}" | grep -q "UINT16 GetDeviceInfo" || error "unexpected smoke output: ${out}"
+}

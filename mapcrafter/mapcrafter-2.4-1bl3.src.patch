@@ -1,0 +1,64 @@
+--- origsrc/mapcrafter-v.2.4/CMakeLists.txt	2017-06-21 09:38:58.000000000 +0000
++++ src/mapcrafter-v.2.4/CMakeLists.txt	2026-12-31 08:26:37.484130200 +0000
+@@ -75,3 +75,19 @@ find_package(JPEG REQUIRED)
+ include_directories(${JPEG_INCLUDE_DIR})
+ 
+ add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/src")
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mapcrafter.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: mapcrafter
++Description: High Performance Minecraft Map Renderer
++Version: ${VERSION}
++Libs: -L\${libdir} -lmapcraftercore
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mapcrafter.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/mapcrafter-v.2.4/src/CMakeLists.txt	2017-06-21 09:38:58.000000000 +0000
++++ src/mapcrafter-v.2.4/src/CMakeLists.txt	2026-12-31 08:26:37.485104200 +0000
+@@ -3,7 +3,7 @@ add_subdirectory("${CMAKE_CURRENT_SOURCE
+ add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/tools")
+ 
+ add_custom_target(runtests
+-    ./test_all --log_level=test_suite
++    ${CMAKE_CURRENT_BINARY_DIR}/test/test_all --log_level=test_suite
+     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/test" VERBATIM
+ )
+ 
+--- origsrc/mapcrafter-v.2.4/src/mapcraftercore/CMakeLists.txt	2017-06-21 09:38:58.000000000 +0000
++++ src/mapcrafter-v.2.4/src/mapcraftercore/CMakeLists.txt	2026-12-31 08:26:37.485104200 +0000
+@@ -88,7 +88,11 @@ if(OPT_LINK_BOOST_STATICALLY)
+     endif()
+ endif()
+ 
+-install(TARGETS mapcraftercore DESTINATION lib)
++if (DEFINED SOVERSION)
++    set_target_properties(mapcraftercore PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
++install(TARGETS mapcraftercore RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
+ 
+ if(OPT_INSTALL_HEADERS)
+     foreach(HEADER ${HEADERS})
+--- origsrc/mapcrafter-v.2.4/src/tools/gen_texture_code.py	2017-06-21 09:38:58.000000000 +0000
++++ src/mapcrafter-v.2.4/src/tools/gen_texture_code.py	2026-12-31 08:26:37.485104200 +0000
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python2
++#!/usr/bin/env python
+ 
+ # developer stuff:
+ # lists the block textures in the 'blocks' dir and generates the c++ texture code
+--- origsrc/mapcrafter-v.2.4/src/tools/mapcrafter_png-it.py	2017-06-21 09:38:58.000000000 +0000
++++ src/mapcrafter-v.2.4/src/tools/mapcrafter_png-it.py	2026-12-31 08:26:37.487113100 +0000
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python2
++#!/usr/bin/env python
+ 
+ # From Minecraft Overviewer (https://github.com/overviewer/Minecraft-Overviewer)
+ # png-it.py script -- modified version which works with mapcrafter maps

@@ -4,20 +4,28 @@ SRC_DIR="${PN}-v.${PV}"
 
 CATEGORY="Games"
 SUMMARY="High Performance Minecraft Map Renderer"
-DESCRIPTION="Mapcrafter is a high performance Minecraft map renderer written in C++ which
-renders your Minecraft worlds to fancy maps viewable in any webbrowser."
+DESCRIPTION="Mapcrafter is a high performance Minecraft map renderer written in
+C++ which renders your Minecraft worlds to fancy maps viewable in any
+webbrowser."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE="GPL-3.0-or-later AND BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND BSD-2-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libboost-devel libjpeg-devel libpng-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libjpeg-devel
+	libpng-devel
+	python3
+	python312-imaging
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 	-DVERSION:STRING=${PV}
 "

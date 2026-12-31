@@ -1,0 +1,22 @@
+HOMEPAGE="http://www.librevisa.org/"
+SRC_URI="mirror://debian/pool/main/${PN:0:1}/${PN}/${PN}_${PV}.orig.tar.gz"
+
+CATEGORY="Utils"
+SUMMARY="Commandline interface for Virtual Instrument Software Architecture"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/GPL-3.0-or-later.html"
+
+BUILD_REQUIRES="
+	libvisa-devel
+"
+
+src_test()
+{
+	# smoke test: vish starts and prints its version
+	cd "${B}"
+	verbose ./${PN}.exe --version || error "vish --version failed"
+	./${PN}.exe --version | grep -Fq "${PN} ${PV}" || error "unexpected --version output"
+}

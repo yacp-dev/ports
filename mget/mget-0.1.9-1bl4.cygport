@@ -5,11 +5,34 @@ CATEGORY="Libs"
 SUMMARY="Multithreaded metalink/file/website downloader (like Wget) and C library"
 DESCRIPTION="This is a multithreaded Wget-like tool and library written in C."
 
-LICENSE="GPL-3.0-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
-LICENSE_URI="COPYING"
+LICENSE="GPL-3.0-or-later AND LGPL-3.0-or-later AND BSD-4-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND LGPL-3.0-or-later AND BSD-4-Clause"
+LICENSE_URI="COPYING COPYING.LESSER"
 
-BUILD_REQUIRES="libbz2-devel libgnutls-devel libiconv-devel libidn2-devel libintl-devel liblzma-devel libpsl-devel libunistring-devel zlib-devel"
+BUILD_REQUIRES="
+	flex
+	gettext-devel
+	libbz2-devel
+	libgnutls-devel
+	libiconv-devel
+	libidn2-devel
+	libintl-devel
+	liblzma-devel
+	libnghttp2-devel
+	libpsl-devel
+	libunistring-devel
+	zlib-devel
+"
+
+src_compile()
+{
+	cd ${S}
+	rm -f INSTALL
+	cygautoreconf
+	cd ${B}
+	cygconf
+	cygmake
+}
 
 src_test()
 {
@@ -19,6 +42,7 @@ src_test()
 
 DOCS="
 	COPYING.LESSER
+	README.md
 	todo.txt
 "
 

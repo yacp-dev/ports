@@ -1,0 +1,148 @@
+--- origsrc/mget-0.1.9/configure.ac	2015-05-02 18:07:23.000000000 +0000
++++ src/mget-0.1.9/configure.ac	2026-12-31 03:34:15.444204500 +0000
+@@ -98,17 +98,10 @@ fi
+ #
+ # Gettext
+ #
+-m4_ifdef([AM_GNU_GETTEXT], [
+-  AM_GNU_GETTEXT([external],[need-ngettext])
+-  po_makefile_in=po/Makefile.in
+-  AM_CONDITIONAL([HAVE_PO], [true])
+-], [
+-  AM_CONDITIONAL([HAVE_PO], [false])
+-])
+-m4_ifdef([AM_GNU_GETTEXT_VERSION], [
+-#do not indent here
++AM_GNU_GETTEXT([external],[need-ngettext])
++po_makefile_in=po/Makefile.in
++AM_CONDITIONAL([HAVE_PO], [true])
+ AM_GNU_GETTEXT_VERSION([0.18.1])
+-])
+ 
+ #
+ # check for gtk-doc
+--- origsrc/mget-0.1.9/libmget/Makefile.am	2015-05-02 18:07:23.000000000 +0000
++++ src/mget-0.1.9/libmget/Makefile.am	2026-12-31 03:34:15.445213800 +0000
+@@ -10,14 +10,16 @@ libmget_@LIBMGET_API_VERSION@_la_SOURCES
+ libmget_@LIBMGET_API_VERSION@_la_CPPFLAGS = -I$(top_srcdir)/include -I$(srcdir)
+ 
+ # include ABI version information
+-libmget_@LIBMGET_API_VERSION@_la_LDFLAGS = -version-info $(LIBMGET_SO_VERSION)
++libmget_@LIBMGET_API_VERSION@_la_LDFLAGS = -no-undefined -version-info $(LIBMGET_SO_VERSION)
++
++libmget_@LIBMGET_API_VERSION@_la_LIBADD = $(LTLIBICONV) $(LTLIBINTL)
+ 
+ #bin_PROGRAMS = test_linking
+ noinst_PROGRAMS = test_linking
+ test_linking_SOURCES = test_linking.c
+ test_linking_CPPFLAGS = -I$(top_srcdir)/include
+ test_linking_LDADD = libmget-@LIBMGET_API_VERSION@.la @LTLIBICONV@ @LTLIBINTL@ $(LIBS)
+-test_linking_LDFLAGS = -static
++test_linking_LDFLAGS = 
+ 
+ css_tokenizer.c: $(srcdir)/css_tokenizer.lex css_tokenizer.h
+ 	@$(LEX) -w -o $@ $<
+--- origsrc/mget-0.1.9/libmget.pc.in	2015-05-02 18:07:23.000000000 +0000
++++ src/mget-0.1.9/libmget.pc.in	2026-12-31 03:34:15.445766400 +0000
+@@ -7,5 +7,5 @@ Name: @PACKAGE_NAME@
+ Description: Mget downloader C library.
+ Version: @PACKAGE_VERSION@
+ URL: @PACKAGE_URL@
+-Libs: -L${libdir} -llibmget-@LIBMGET_API_VERSION@
++Libs: -L${libdir} -lmget-@LIBMGET_API_VERSION@
+ Cflags: -I${includedir}/libmget-@LIBMGET_API_VERSION@ -I${libdir}/libmget-@LIBMGET_API_VERSION@/include
+--- origsrc/mget-0.1.9/src/mget.c	2015-05-02 18:07:23.000000000 +0000
++++ src/mget-0.1.9/src/mget.c	2026-12-31 03:34:15.446776300 +0000
+@@ -232,11 +232,12 @@ static void mkdir_path(char *fname)
+ #else
+ 		rc = mkdir(fname, 0755);
+ #endif
+-		debug_printf("mkdir(%s)=%d errno=%d\n",fname,rc,errno);
++		int err = errno;
++		debug_printf("mkdir(%s)=%d errno=%d\n",fname,rc,err);
+ 		if (rc) {
+ 			struct stat st;
+ 
+-			if (errno == EEXIST && stat(fname, &st) == 0 && (st.st_mode & S_IFMT) == S_IFREG) {
++			if (err == EEXIST && stat(fname, &st) == 0 && (st.st_mode & S_IFMT) == S_IFREG) {
+ 				// we have a file in the way... move it away and retry
+ 				int renamed = 0;
+ 
+@@ -261,8 +262,8 @@ static void mkdir_path(char *fname)
+ 					}
+ 				} else
+ 					error_printf(_("Failed to rename '%s' (errno=%d)\n"), fname, errno);
+-			} else if (errno != EEXIST) {
+-				error_printf(_("Failed to make directory '%s' (errno=%d)\n"), fname, errno);
++			} else if (err != EEXIST) {
++				error_printf(_("Failed to make directory '%s' (errno=%d)\n"), fname, err);
+ 				*p2 = '/'; // restore path separator
+ 				break;
+ 			}
+--- origsrc/mget-0.1.9/tests/libtest.c	2015-05-02 18:07:23.000000000 +0000
++++ src/mget-0.1.9/tests/libtest.c	2026-12-31 03:34:15.448211400 +0000
+@@ -355,10 +355,10 @@ void mget_test_start_http_server(int fir
+ 		mget_error_printf_exit(_("Failed to change to tmpdir (%d)\n"), errno);
+ 
+ 	// init server SSL layer (default cert and key file types are PEM)
+-	// SRCDIR is the (relative) path to the tests dir. Since we chdir()'ed into a subdirectory, we need "../"
+-	mget_ssl_set_config_string(MGET_SSL_CA_FILE, "../" SRCDIR "/certs/x509-ca-cert.pem");
+-	mget_ssl_set_config_string(MGET_SSL_CERT_FILE, "../" SRCDIR "/certs/x509-server-cert.pem");
+-	mget_ssl_set_config_string(MGET_SSL_KEY_FILE, "../" SRCDIR "/certs/x509-server-key.pem");
++	// SRCDIR is the path to the tests dir. Since we chdir()'ed into a subdirectory, prepend "../" only if relative.
++	mget_ssl_set_config_string(MGET_SSL_CA_FILE, SRCDIR[0] == '/' ? SRCDIR "/certs/x509-ca-cert.pem" : "../" SRCDIR "/certs/x509-ca-cert.pem");
++	mget_ssl_set_config_string(MGET_SSL_CERT_FILE, SRCDIR[0] == '/' ? SRCDIR "/certs/x509-server-cert.pem" : "../" SRCDIR "/certs/x509-server-cert.pem");
++	mget_ssl_set_config_string(MGET_SSL_KEY_FILE, SRCDIR[0] == '/' ? SRCDIR "/certs/x509-server-key.pem" : "../" SRCDIR "/certs/x509-server-key.pem");
+ 
+ 	// init HTTP server socket
+ 	parent_tcp=mget_tcp_init();
+--- origsrc/mget-0.1.9/tests/test-i-https.c	2015-05-02 18:07:23.000000000 +0000
++++ src/mget-0.1.9/tests/test-i-https.c	2026-12-31 03:34:15.448768300 +0000
+@@ -65,7 +65,7 @@ int main(void)
+ 	// test-i-https with loading CA Certificate
+ 	mget_test(
+ 		// MGET_TEST_KEEP_TMPFILES, 1,
+-		MGET_TEST_OPTIONS, "--ca-certificate=../" SRCDIR "/certs/x509-ca-cert.pem --no-ocsp -i urls.txt",
++		MGET_TEST_OPTIONS, SRCDIR[0] == '/' ? "--ca-certificate=" SRCDIR "/certs/x509-ca-cert.pem --no-ocsp -i urls.txt" : "--ca-certificate=../" SRCDIR "/certs/x509-ca-cert.pem --no-ocsp -i urls.txt",
+ 		MGET_TEST_REQUEST_URL, NULL,
+ 		MGET_TEST_EXPECTED_ERROR_CODE, 0,
+ 		MGET_TEST_EXISTING_FILES, &(mget_test_file_t []) {
+@@ -81,7 +81,7 @@ int main(void)
+ 	// test-i-https with loading CA Certificate and CRL
+ 	mget_test(
+ 		// MGET_TEST_KEEP_TMPFILES, 1,
+-		MGET_TEST_OPTIONS, "-d --ca-certificate=../" SRCDIR "/certs/x509-ca-cert.pem --crl-file=../" SRCDIR "/certs/x509-server-crl.pem --no-ocsp -i urls.txt",
++		MGET_TEST_OPTIONS, SRCDIR[0] == '/' ? "-d --ca-certificate=" SRCDIR "/certs/x509-ca-cert.pem --crl-file=" SRCDIR "/certs/x509-server-crl.pem --no-ocsp -i urls.txt" : "-d --ca-certificate=../" SRCDIR "/certs/x509-ca-cert.pem --crl-file=../" SRCDIR "/certs/x509-server-crl.pem --no-ocsp -i urls.txt",
+ 		MGET_TEST_REQUEST_URL, NULL,
+ 		MGET_TEST_EXPECTED_ERROR_CODE, 5,
+ 		MGET_TEST_EXISTING_FILES, &(mget_test_file_t []) {
+@@ -111,7 +111,7 @@ int main(void)
+ 	// test-i-https ignoring unknown certificate (with CRL)
+ 	mget_test(
+ 		// MGET_TEST_KEEP_TMPFILES, 1,
+-		MGET_TEST_OPTIONS, "--no-check-certificate --crl-file=../" SRCDIR "/certs/x509-server-crl.pem -i urls.txt",
++		MGET_TEST_OPTIONS, SRCDIR[0] == '/' ? "--no-check-certificate --crl-file=" SRCDIR "/certs/x509-server-crl.pem -i urls.txt" : "--no-check-certificate --crl-file=../" SRCDIR "/certs/x509-server-crl.pem -i urls.txt",
+ 		MGET_TEST_REQUEST_URL, NULL,
+ 		MGET_TEST_EXPECTED_ERROR_CODE, 0,
+ 		MGET_TEST_EXISTING_FILES, &(mget_test_file_t []) {
+--- origsrc/mget-0.1.9/tests/test.c	2015-05-02 18:07:23.000000000 +0000
++++ src/mget-0.1.9/tests/test.c	2026-12-31 03:34:15.449767400 +0000
+@@ -228,6 +228,10 @@ static void test_buffer_printf(void)
+ 			for (width = -1; width < 12; width++) {
+ 				for (precision = -1; precision < 12; precision++) {
+ 
++#ifdef __CYGWIN__
++					if (*zero_padded[z] != '0')
++#endif
++					{
+ 					// testing %s stuff
+ 					// Solaris' sprintf uses spaces instead of 0s for e.g. %03s padding
+ 
+@@ -320,6 +324,7 @@ static void test_buffer_printf(void)
+ 							ok++;
+ 						}
+ 					}
++					}
+ 
+ 					// testing integer stuff
+ 

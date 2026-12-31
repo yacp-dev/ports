@@ -1,5 +1,5 @@
---- origsrc/sablotron/Makefile.am	2025-01-25 23:34:42.000000000 +0900
-+++ src/sablotron/Makefile.am	2025-01-25 23:34:48.199384300 +0900
+--- origsrc/sablotron/Makefile.am	2026-12-31 07:30:50.000000000 +0000
++++ src/sablotron/Makefile.am	2026-12-31 07:30:52.983868400 +0000
 @@ -1,6 +1,9 @@
  SUBDIRS = src doc utils
  EXTRA_DIST = makefile.msvc makefile_include.msvc makefile_rules.msvc sabcmd.msvc sablot_config.msvc INSTALL_WIN RELEASE README_JS
@@ -10,9 +10,18 @@
  dist-hook:
  	if test ! -d $(distdir)/autocfg; then mkdir $(distdir)/autocfg; fi
  	@cp autocfg/config.h.in $(distdir)/autocfg
---- origsrc/sablotron/configure.in	2025-01-25 23:34:42.000000000 +0900
-+++ src/sablotron/configure.in	2025-01-25 23:34:48.199384300 +0900
-@@ -729,7 +729,7 @@ dnl ------------------------------------
+--- origsrc/sablotron/configure.in	2026-12-31 07:30:50.000000000 +0000
++++ src/sablotron/configure.in	2026-12-31 07:30:52.985886000 +0000
+@@ -32,6 +32,8 @@ dnl GPL.
+ dnl 
+ 
+ AC_INIT()
++m4_pattern_allow([^PKG_NAME$])
++m4_pattern_allow([^PKG_VERSION$])
+ 
+ PKG_NAME=Sablot
+ PKG_VERSION=1.0.3
+@@ -729,7 +731,7 @@ dnl ------------------------------------
  dnl output files
  dnl vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
  
@@ -21,8 +30,8 @@
  	   Makefile src/Makefile src/engine/Makefile 
  	   src/command/Makefile src/command/sablot-config
   	   doc/Makefile doc/man/Makefile doc/misc/Makefile 
---- origsrc/sablotron/sablotron.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/sablotron/sablotron.pc.in	2025-01-26 00:27:18.851382400 +0900
+--- origsrc/sablotron/sablotron.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/sablotron/sablotron.pc.in	2026-12-31 07:30:52.985886000 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -34,8 +43,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lsablot @EXPAT_LIBS@ @ICONV_LIB@
 +Cflags: -I${includedir}
---- origsrc/sablotron/src/command/sablot-config.in	2025-01-25 23:34:42.000000000 +0900
-+++ src/sablotron/src/command/sablot-config.in	2025-01-26 00:29:37.718273800 +0900
+--- origsrc/sablotron/src/command/sablot-config.in	2026-12-31 07:30:50.000000000 +0000
++++ src/sablotron/src/command/sablot-config.in	2026-12-31 07:30:52.987127200 +0000
 @@ -58,7 +58,7 @@ while test $# -gt 0; do
         	;;
  
@@ -45,8 +54,8 @@
         	;;
  
      *)
---- origsrc/sablotron/src/engine/Makefile.am	2025-01-25 23:34:42.000000000 +0900
-+++ src/sablotron/src/engine/Makefile.am	2025-01-25 23:34:48.214960900 +0900
+--- origsrc/sablotron/src/engine/Makefile.am	2026-12-31 07:30:50.000000000 +0000
++++ src/sablotron/src/engine/Makefile.am	2026-12-31 07:30:52.987904800 +0000
 @@ -1,6 +1,6 @@
  EXPATH = @EXPATH@
  

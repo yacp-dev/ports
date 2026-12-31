@@ -1,4 +1,4 @@
-HOMEPAGE="https://www.daemon.de/projects/pcrepp/"
+HOMEPAGE="https://www.daemon.de/projects/archive/"
 SRC_URI="https://www.daemon.de/idisk/Apps/${PN}/${P}.tar.gz"
 
 CATEGORY="Libs"
@@ -9,7 +9,9 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libpcre-devel"
+BUILD_REQUIRES="
+	libpcre-devel
+"
 
 CYGPORT_USE_UNSTABLE_API=1
 src_patch_hook()
@@ -31,7 +33,7 @@ src_install()
 	cyginstall
 
 	cd ${D}/usr/share/man/man3
-	mv Pcre.3 pcre++.3
+	verbose mv Pcre.3 pcre++.3
 }
 
 PKG_NAMES="

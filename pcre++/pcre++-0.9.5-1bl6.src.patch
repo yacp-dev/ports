@@ -1,5 +1,5 @@
---- origsrc/pcre++-0.9.5/Makefile.am	2003-06-27 22:34:50.000000000 +0900
-+++ src/pcre++-0.9.5/Makefile.am	2025-01-24 14:58:35.640485900 +0900
+--- origsrc/pcre++-0.9.5/Makefile.am	2003-06-27 13:34:50.000000000 +0000
++++ src/pcre++-0.9.5/Makefile.am	2026-12-31 06:36:17.541091800 +0000
 @@ -1,9 +1,7 @@
  
 -
@@ -12,12 +12,12 @@
 -
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = pcre++.pc
---- origsrc/pcre++-0.9.5/configure.in	2003-06-27 22:34:24.000000000 +0900
-+++ src/pcre++-0.9.5/configure.in	2025-01-24 15:01:26.126187400 +0900
+--- origsrc/pcre++-0.9.5/configure.in	2003-06-27 13:34:24.000000000 +0000
++++ src/pcre++-0.9.5/configure.in	2026-12-31 06:36:17.542853300 +0000
 @@ -1,7 +1,7 @@
  # -*-sh-*-
 -AC_INIT(libpcre++/pcre++.h)
-+AC_INIT([pcrepp], [0.9.5])
++AC_INIT([pcrepp], [m4_esyscmd_s([cat VERSION])])
  AM_CONFIG_HEADER(libpcre++/config.h)
 -AM_INIT_AUTOMAKE(libpcre++, `cat VERSION`)
 +AM_INIT_AUTOMAKE
@@ -50,8 +50,8 @@
 -
 -
 -
---- origsrc/pcre++-0.9.5/doc/Makefile.am	2003-02-24 01:37:03.000000000 +0900
-+++ src/pcre++-0.9.5/doc/Makefile.am	2025-01-24 14:58:35.656128800 +0900
+--- origsrc/pcre++-0.9.5/doc/Makefile.am	2003-02-23 16:37:03.000000000 +0000
++++ src/pcre++-0.9.5/doc/Makefile.am	2026-12-31 06:36:17.542853300 +0000
 @@ -1,8 +1,2 @@
  man_MANS = Pcre.3
  EXTRA_DIST = $(man_MANS)
@@ -62,16 +62,16 @@
 -	$(INSTALL) -m 755 -d $(prefix)/doc/libpcre++-$(VERSION)
 -	$(INSTALL) -m 644 $(DOC_FILES) $(prefix)/doc/libpcre++-$(VERSION)/
 \ No newline at end of file
---- origsrc/pcre++-0.9.5/examples/Makefile.am	2003-06-27 06:04:35.000000000 +0900
-+++ src/pcre++-0.9.5/examples/Makefile.am	2025-01-24 14:58:35.656128800 +0900
+--- origsrc/pcre++-0.9.5/examples/Makefile.am	2003-06-26 21:04:35.000000000 +0000
++++ src/pcre++-0.9.5/examples/Makefile.am	2026-12-31 06:36:17.544867700 +0000
 @@ -1,4 +1,4 @@
 -pcre_linklib    = ../libpcre++/.libs/libpcre++.a
 +pcre_linklib    = ../libpcre++/libpcre++.la
  noinst_PROGRAMS = demo replace_demo search_demo
  
  demo_SOURCES    = demo.cc
---- origsrc/pcre++-0.9.5/libpcre++/Makefile.am	2003-06-25 06:58:52.000000000 +0900
-+++ src/pcre++-0.9.5/libpcre++/Makefile.am	2025-01-24 14:58:35.656128800 +0900
+--- origsrc/pcre++-0.9.5/libpcre++/Makefile.am	2003-06-24 21:58:52.000000000 +0000
++++ src/pcre++-0.9.5/libpcre++/Makefile.am	2026-12-31 06:36:17.544867700 +0000
 @@ -2,7 +2,7 @@ lib_LTLIBRARIES      = libpcre++.la
  
  libpcre___la_SOURCES = pcre++.h pcre++.cc get.cc replace.cc search.cc split.cc
@@ -82,8 +82,8 @@
  
  CXXFLAGS             = -Wall -Wstrict-prototypes -O -g
 \ No newline at end of file
---- origsrc/pcre++-0.9.5/pcre++.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/pcre++-0.9.5/pcre++.pc.in	2025-01-24 14:58:35.656128800 +0900
+--- origsrc/pcre++-0.9.5/pcre++.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/pcre++-0.9.5/pcre++.pc.in	2026-12-31 06:36:17.546882000 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -95,8 +95,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lpcre++
 +Cflags: -I${includedir}
---- origsrc/pcre++-0.9.5/test/Makefile.am	2003-06-27 22:33:48.000000000 +0900
-+++ src/pcre++-0.9.5/test/Makefile.am	2025-01-24 14:58:35.656128800 +0900
+--- origsrc/pcre++-0.9.5/test/Makefile.am	2003-06-27 13:33:48.000000000 +0000
++++ src/pcre++-0.9.5/test/Makefile.am	2026-12-31 06:36:17.546882000 +0000
 @@ -1,4 +1,4 @@
 -pcre_linklib    = ../libpcre++/.libs/libpcre++.a
 +pcre_linklib    = ../libpcre++/libpcre++.la

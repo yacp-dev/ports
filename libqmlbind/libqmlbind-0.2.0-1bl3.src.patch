@@ -1,0 +1,11 @@
+--- origsrc/libqmlbind/test/plugin_test.cpp	2026-12-31 16:24:40.000000000 +0000
++++ src/libqmlbind/test/plugin_test.cpp	2026-12-31 16:24:50.055364500 +0000
+@@ -10,6 +10,8 @@ TEST_CASE("plugin")
+     {
+ #ifdef Q_OS_MAC
+         auto path = "../testplugin/libtestplugin.dylib";
++#elif defined(__CYGWIN__)
++        auto path = "../testplugin/cygtestplugin.dll";
+ #else
+         auto path = "../testplugin/libtestplugin.so";
+ #endif

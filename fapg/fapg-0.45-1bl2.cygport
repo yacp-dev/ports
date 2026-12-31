@@ -1,0 +1,40 @@
+HOMEPAGE="https://royale.zerezo.com/${PN}/"
+SRC_URI="http://royale.zerezo.com/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/f/fapg/0.44-3/debian/patches/1000-no-lzma-automake.patch
+"
+
+CATEGORY="Audio"
+SUMMARY="Fast Audio Playlist Generator"
+DESCRIPTION="It is a tool to generate list of audio files (Wav, MP3, Ogg, etc)
+in various formats (M3U, PLS, HTML, etc)."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	liburiparser-devel
+"
+
+src_test() {
+	local tdir out
+	tdir=$(mktemp -d) || error "mktemp failed"
+	out="${tdir}/out.txt"
+	touch "${tdir}/Artist-Track_One.wav"
+
+	cd "${B}"
+	./fapg -f m3u "${tdir}" > "${out}" || error "fapg m3u failed"
+	grep -q "Artist-Track_One.wav" "${out}" || error "m3u output mismatch"
+	echo "PASS: m3u"
+
+	./fapg -f pls "${tdir}" > "${out}" || error "fapg pls failed"
+	grep -q "Title1=Artist - Track One" "${out}" || error "pls output mismatch"
+	echo "PASS: pls"
+
+	./fapg -f xspf "${tdir}" > "${out}" || error "fapg xspf failed"
+	grep -q "<title>Track One</title>" "${out}" || error "xspf output mismatch"
+	echo "PASS: xspf"
+
+	rm -rf "${tdir}"
+}

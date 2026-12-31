@@ -1,0 +1,265 @@
+--- origsrc/mysql-proxy-rel-0.8.5/configure.ac	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/configure.ac	2026-12-31 15:39:01.520945000 +0000
+@@ -372,7 +372,7 @@ case $host_os in
+ 	*darwin* )
+ 		ARCH=macosx
+ 		;;
+-	*linux* )
++	*linux*|*cygwin* )
+ 		ARCH=linux
+ 		;;
+ 	*freebsd* )
+--- origsrc/mysql-proxy-rel-0.8.5/lib/Makefile.am	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/lib/Makefile.am	2026-12-31 15:39:01.522959900 +0000
+@@ -51,27 +51,31 @@ dist_luaext_DATA = \
+ 
+ luaext_LTLIBRARIES = lfs.la glib2.la chassis.la mysql.la lpeg.la posix.la
+ 
++AM_LDFLAGS = -no-undefined
++
+ lfs_la_SOURCES  = lfs.c
+ ## get libtool to build a shared-lib
+ lfs_la_CPPFLAGS = ${LUA_CFLAGS}
++lfs_la_LIBADD   = $(LUA_LIBS)
+ lfs_la_LDFLAGS  = $(AM_LDFLAGS) -module -avoid-version
+ 
+ posix_la_SOURCES  = posix.c
+ ## get libtool to build a shared-lib
+ posix_la_CPPFLAGS = ${LUA_CFLAGS}
++posix_la_LIBADD   = $(LUA_LIBS)
+ posix_la_LDFLAGS  = $(AM_LDFLAGS) -module -avoid-version
+ 
+ glib2_la_SOURCES  = glib2.c
+ ## get libtool to build a shared-lib
+ glib2_la_CPPFLAGS = ${LUA_CFLAGS} ${GLIB_CFLAGS}
+ glib2_la_LDFLAGS  = $(AM_LDFLAGS) -module -avoid-version
+-glib2_la_LIBADD   = $(GLIB_LIBS)
++glib2_la_LIBADD   = $(GLIB_LIBS) $(LUA_LIBS)
+ 
+ chassis_la_SOURCES  = chassis.c
+ ## get libtool to build a shared-lib
+ chassis_la_CPPFLAGS = ${LUA_CFLAGS} ${GLIB_CFLAGS} -I${top_srcdir}/src/
+ chassis_la_LDFLAGS  = $(AM_LDFLAGS) -module -avoid-version
+-chassis_la_LIBADD   = ${GLIB_LIBS} ${top_builddir}/src/libmysql-chassis.la
++chassis_la_LIBADD   = ${GLIB_LIBS} ${LUA_LIBS} ${top_builddir}/src/libmysql-chassis.la
+ 
+ mysql_la_SOURCES  = \
+ 	mysql-proto.c \
+@@ -83,10 +87,11 @@ mysql_la_SOURCES  = \
+ ## get libtool to build a shared-lib
+ mysql_la_CPPFLAGS = ${LUA_CFLAGS} ${GLIB_CFLAGS} -I${top_srcdir}/src/ ${MYSQL_CFLAGS} -I${top_builddir}/lib/
+ mysql_la_LDFLAGS  = $(AM_LDFLAGS) -module -avoid-version
+-mysql_la_LIBADD   = ${GLIB_LIBS} ${top_builddir}/src/libmysql-proxy.la
++mysql_la_LIBADD   = ${GLIB_LIBS} ${LUA_LIBS} ${top_builddir}/src/libmysql-proxy.la ${top_builddir}/src/libmysql-chassis-glibext.la
+ 
+ lpeg_la_SOURCES  = lpeg.c
+ lpeg_la_CPPFLAGS = ${LUA_CFLAGS}
++lpeg_la_LIBADD   = $(LUA_LIBS)
+ lpeg_la_LDFLAGS  = $(AM_LDFLAGS) -module -avoid-version
+ 
+ 
+@@ -118,7 +123,7 @@ sql_tokenizer_gen_LDADD=${GLIB_LIBS}
+ 
+ sql-tokenizer.c: sql-tokenizer-keywords.c
+ 
+-sql-tokenizer-keywords.c: sql-tokenizer-gen
++sql-tokenizer-keywords.c: sql-tokenizer-gen$(EXEEXT)
+ 	${builddir}/sql-tokenizer-gen > ${builddir}/sql-tokenizer-keywords.c
+ 
+ 
+--- origsrc/mysql-proxy-rel-0.8.5/plugins/admin/Makefile.am	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/plugins/admin/Makefile.am	2026-12-31 15:39:01.522959900 +0000
+@@ -19,11 +19,11 @@
+ #  $%ENDLICENSE%$
+ plugindir = ${pkglibdir}/plugins
+ 
+-plugin_LTLIBRARIES = libadmin.la
+-libadmin_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic
+-libadmin_la_SOURCES  = admin-plugin.c
+-libadmin_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la
+-libadmin_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
++plugin_LTLIBRARIES = admin.la
++admin_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic -module
++admin_la_SOURCES  = admin-plugin.c
++admin_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(LUA_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la $(top_builddir)/src/libmysql-chassis.la $(top_builddir)/src/libmysql-chassis-glibext.la
++admin_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
+ 
+ EXTRA_DIST=CMakeLists.txt
+ 
+--- origsrc/mysql-proxy-rel-0.8.5/plugins/cli/Makefile.am	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/plugins/cli/Makefile.am	2026-12-31 15:39:01.522959900 +0000
+@@ -19,11 +19,11 @@
+ #  $%ENDLICENSE%$
+ plugindir = ${pkglibdir}/plugins
+ 
+-plugin_LTLIBRARIES = libcli.la
+-libcli_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic
+-libcli_la_SOURCES  = cli-plugin.c
+-libcli_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la -lreadline
+-libcli_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
++plugin_LTLIBRARIES = cli.la
++cli_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic -module
++cli_la_SOURCES  = cli-plugin.c
++cli_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la $(top_builddir)/src/libmysql-chassis.la -lreadline
++cli_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
+ 
+ EXTRA_DIST=CMakeLists.txt
+ 
+--- origsrc/mysql-proxy-rel-0.8.5/plugins/debug/Makefile.am	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/plugins/debug/Makefile.am	2026-12-31 15:39:01.524976700 +0000
+@@ -19,11 +19,11 @@
+ #  $%ENDLICENSE%$
+ plugindir = ${pkglibdir}/plugins
+ 
+-plugin_LTLIBRARIES = libdebug.la
+-libdebug_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic
+-libdebug_la_SOURCES  = debug-plugin.c
+-libdebug_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la
+-libdebug_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
++plugin_LTLIBRARIES = debug.la
++debug_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic -module
++debug_la_SOURCES  = debug-plugin.c
++debug_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(LUA_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la $(top_builddir)/src/libmysql-chassis.la
++debug_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
+ 
+ EXTRA_DIST=CMakeLists.txt
+ 
+--- origsrc/mysql-proxy-rel-0.8.5/plugins/proxy/Makefile.am	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/plugins/proxy/Makefile.am	2026-12-31 15:39:01.524976700 +0000
+@@ -19,11 +19,11 @@
+ #  $%ENDLICENSE%$
+ plugindir = ${pkglibdir}/plugins
+ 
+-plugin_LTLIBRARIES = libproxy.la
+-libproxy_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic
+-libproxy_la_SOURCES  = proxy-plugin.c
+-libproxy_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la
+-libproxy_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
++plugin_LTLIBRARIES = proxy.la
++proxy_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic -module
++proxy_la_SOURCES  = proxy-plugin.c
++proxy_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(LUA_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la $(top_builddir)/src/libmysql-chassis.la $(top_builddir)/src/libmysql-chassis-glibext.la $(top_builddir)/src/libmysql-chassis-timing.la
++proxy_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
+ noinst_HEADERS = proxy-plugin.h
+ 
+ EXTRA_DIST=CMakeLists.txt
+--- origsrc/mysql-proxy-rel-0.8.5/plugins/replicant/Makefile.am	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/plugins/replicant/Makefile.am	2026-12-31 15:39:01.526423600 +0000
+@@ -19,11 +19,11 @@
+ #  $%ENDLICENSE%$
+ plugindir = ${pkglibdir}/plugins
+ 
+-plugin_LTLIBRARIES = libreplicant.la
+-libreplicant_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic
+-libreplicant_la_SOURCES  = replicant-plugin.c
+-libreplicant_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la
+-libreplicant_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
++plugin_LTLIBRARIES = replicant.la
++replicant_la_LDFLAGS  = -export-dynamic -no-undefined -avoid-version -dynamic -module
++replicant_la_SOURCES  = replicant-plugin.c
++replicant_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(GMODULE_LIBS) $(top_builddir)/src/libmysql-proxy.la $(top_builddir)/src/libmysql-chassis.la $(top_builddir)/src/libmysql-chassis-glibext.la
++replicant_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS) -I$(top_srcdir)/src/
+ 
+ EXTRA_DIST=CMakeLists.txt
+ 
+--- origsrc/mysql-proxy-rel-0.8.5/src/Makefile.am	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/src/Makefile.am	2026-12-31 15:39:01.526949100 +0000
+@@ -130,13 +130,13 @@ libmysql_proxy_la_SOURCES = \
+ 
+ libmysql_proxy_la_LDFLAGS  = -export-dynamic -no-undefined -dynamic
+ libmysql_proxy_la_CPPFLAGS = $(MYSQL_CFLAGS) $(GLIB_CFLAGS) $(LUA_CFLAGS) $(GMODULE_CFLAGS)
+-libmysql_proxy_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(GMODULE_LIBS) libmysql-chassis.la libmysql-chassis-timing.la libmysql-chassis-glibext.la
++libmysql_proxy_la_LIBADD   = $(EVENT_LIBS) $(GLIB_LIBS) $(LUA_LIBS) $(GMODULE_LIBS) libmysql-chassis.la libmysql-chassis-timing.la libmysql-chassis-glibext.la
+ 
+ ## should be packaged, but not installed
+ noinst_HEADERS=\
+ 	network-debug.h
+ 
+-include_HEADERS=\
++pkginclude_HEADERS=\
+ 	network-mysqld.h \
+ 	network-mysqld-lua.h \
+ 	network-mysqld-proto.h \
+--- origsrc/mysql-proxy-rel-0.8.5/src/chassis-frontend.c	2026-12-31 15:39:01.033184800 +0000
++++ src/mysql-proxy-rel-0.8.5/src/chassis-frontend.c	2026-12-31 15:39:01.526949100 +0000
+@@ -344,6 +344,8 @@ int chassis_frontend_load_plugins(GPtrAr
+ 		chassis_plugin *p;
+ #ifdef WIN32
+ #define G_MODULE_PREFIX "plugin-" /* we build the plugins with a prefix on win32 to avoid name-clashing in bin/ */
++#elif defined(__CYGWIN__)
++#define G_MODULE_PREFIX ""
+ #else
+ #define G_MODULE_PREFIX "lib"
+ #endif
+--- origsrc/mysql-proxy-rel-0.8.5/src/chassis-mainloop.c	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/src/chassis-mainloop.c	2026-12-31 15:39:01.528453900 +0000
+@@ -92,6 +92,9 @@ int chassis_check_version(const char *li
+ 	return -1;
+ }
+ 
++#if !defined(_EVENT_VERSION) && defined(EVENT__VERSION)
++#define _EVENT_VERSION EVENT__VERSION
++#endif
+ 
+ /**
+  * create a global context
+--- origsrc/mysql-proxy-rel-0.8.5/tests/unit/check_loadscript.c	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/tests/unit/check_loadscript.c	2026-12-31 15:39:01.528969300 +0000
+@@ -19,6 +19,10 @@
+  $%ENDLICENSE%$ */
+  
+ 
++#ifdef HAVE_CONFIG_H
++#include "config.h"
++#endif
++
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -36,10 +40,6 @@
+ 
+ #include <errno.h>
+ 
+-#ifdef HAVE_CONFIG_H
+-#include "config.h"
+-#endif
+-
+ #ifdef HAVE_LUA_H
+ #include <lua.h>
+ #include <lualib.h>
+--- origsrc/mysql-proxy-rel-0.8.5/tests/unit/lua/Makefile.am	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/tests/unit/lua/Makefile.am	2026-12-31 15:39:01.528969300 +0000
+@@ -29,8 +29,9 @@ TESTS=proxy-test.lua \
+ TESTS_ENVIRONMENT = \
+ 	LUA_PATH="${top_srcdir}/lib/?.lua" \
+ 	LUA_CPATH=".libs/?.@DYNLIB_LUA_SUFFIX@;${top_builddir}/lib/.libs/?.@DYNLIB_LUA_SUFFIX@" \
+-	@DYNLIB_PATH_VAR@="${top_builddir}/src/.libs/:${@DYNLIB_PATH_VAR@}" \
+-	${builddir}/lua-runner
++	@DYNLIB_PATH_VAR@="${top_builddir}/src/.libs/:${@DYNLIB_PATH_VAR@}"
++
++LOG_COMPILER = ${builddir}/lua-runner
+ 
+ 
+ check_PROGRAMS=lua-runner
+--- origsrc/mysql-proxy-rel-0.8.5/tests/unit/t_network_address.c	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/tests/unit/t_network_address.c	2026-12-31 15:39:01.530483200 +0000
+@@ -152,7 +152,7 @@ t_network_address_tostring_ipv4_with_por
+ 	addr = network_address_new();
+ 
+ 	g_assert_cmpint(network_address_set_address(addr, "127.0.0.1:3307"), ==, 0);
+-	g_assert_cmpstr(addr->name->len, >, 0);
++	g_assert_cmpint(addr->name->len, >, 0);
+ 	g_assert_cmpstr(addr->name->str, ==, "127.0.0.1:3307");
+ 
+ 	network_address_free(addr);
+--- origsrc/mysql-proxy-rel-0.8.5/tests/unit/t_network_asn1.c	2014-08-19 07:21:07.000000000 +0000
++++ src/mysql-proxy-rel-0.8.5/tests/unit/t_network_asn1.c	2026-12-31 15:39:01.530989200 +0000
+@@ -119,7 +119,7 @@ main(int argc, char **argv) {
+ 
+ 	g_test_add_func("/asn1/get_id", t_asn1_get_id);
+ 	g_test_add_func("/asn1/get_length", t_asn1_get_length);
+-	g_test_add_func("/asn1/get_id", t_asn1_get_oid);
++	g_test_add_func("/asn1/get_oid", t_asn1_get_oid);
+ 
+ 	return g_test_run();
+ 

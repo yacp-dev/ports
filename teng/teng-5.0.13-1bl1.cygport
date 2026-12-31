@@ -5,13 +5,21 @@ CATEGORY="Libs"
 SUMMARY="General purpose templating system"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="LGPL-2.1-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE="LGPL-2.1-or-later AND Zlib"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later AND Zlib"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libglib2.0-devel libpcre2-devel"
+BUILD_REQUIRES="
+	bison
+	flex
+	libCatch2-devel
+	libglib2.0-devel
+	libpcre2-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit meson
 
 PKG_NAMES="
 	${PN}

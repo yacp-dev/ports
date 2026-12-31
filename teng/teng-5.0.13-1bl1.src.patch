@@ -1,0 +1,83 @@
+--- origsrc/teng-5.0.13/meson.build	2026-09-24 20:24:14.000000000 +0000
++++ src/teng-5.0.13/meson.build	2026-12-31 07:20:49.608770000 +0000
+@@ -7,7 +7,6 @@ project(
+     'warning_level=2',
+     'buildtype=debugoptimized',
+     'wrap_mode=nofallback',
+-    'force_fallback_for=catch2-with-main',
+   ],
+   meson_version: '>= 1.1.0'
+ )
+@@ -314,12 +313,13 @@ add_project_arguments(
+   language: 'cpp'
+ )
+ 
+-lib = static_library(
++lib = shared_library(
+   'teng',
+   [generated_sources, sources],
+   dependencies: dependencies,
+   install: install_files,
+   include_directories: includes,
++  soversion: meson.project_version().split('.')[0],
+   link_args: '-rdynamic'
+ )
+ 
+@@ -341,8 +341,7 @@ libteng_dep = declare_dependency(
+ )
+ meson.override_dependency('libteng', libteng_dep)
+ 
+-catch2_with_main = subproject('catch2-with-main', default_options: ['install=false'])
+-catch2_with_main_dep = catch2_with_main.get_variable('catch2_with_main_dep')
++catch2_with_main_dep = dependency('catch2-with-main')
+ 
+ test(
+   'test-teng',
+--- origsrc/teng-5.0.13/src/instruction.h	2026-09-24 20:24:14.000000000 +0000
++++ src/teng-5.0.13/src/instruction.h	2026-12-31 07:20:49.609282700 +0000
+@@ -37,6 +37,7 @@
+ #ifndef TENGINSTRUCTION_H
+ #define TENGINSTRUCTION_H
+ 
++#include <algorithm>
+ #include <cstdio>
+ #include <string>
+ #include <vector>
+@@ -1028,7 +1029,16 @@ public:
+     ~InstrBox_t() noexcept;
+ 
+ protected:
+-    static constexpr auto p_size = sizeof(PushAttr_t) - sizeof(Instruction_t);
++    static constexpr auto p_size = std::max({
++        sizeof(PushAttr_t),
++        sizeof(Val_t),
++        sizeof(Call_t),
++        sizeof(OpenErrorFrag_t),
++        sizeof(Func_t),
++        sizeof(Var_t),
++        sizeof(PushFrag_t),
++        sizeof(MatchRegex_t),
++    }) - sizeof(Instruction_t);
+     char padding[p_size]; //!< ensure enough space for the biggest instr
+ };
+ 
+--- origsrc/teng-5.0.13/src/semanticinheritance.cc	2026-09-24 20:24:14.000000000 +0000
++++ src/teng-5.0.13/src/semanticinheritance.cc	2026-12-31 07:20:49.610958300 +0000
+@@ -240,7 +240,7 @@ void reg_override_block(Context_t *ctx,
+ 
+     // close override block and remember its source code range
+     auto &extends_block = ctx->extends_block;
+-    auto &name = extends_block.override_block().name;
++    auto name = std::move(extends_block.override_block().name);
+     auto block = extends_block.close_override(end_block.token_view.begin());
+     ctx->overridden_blocks.reg_block(std::move(name), std::move(block));
+ }
+@@ -275,7 +275,7 @@ void reg_define_block(Context_t *ctx, co
+     generate<Return_t>(ctx, end_block.pos);
+ 
+     // the code for the base implementation has been generated
+-    auto &name = override_block.name;
++    auto name = std::move(override_block.name);
+     auto &blocks = ctx->overridden_blocks;
+     auto block = extends_block.close_override(end_block.token_view.begin());
+     auto &entry = blocks.reg_block(std::move(name), std::move(block));

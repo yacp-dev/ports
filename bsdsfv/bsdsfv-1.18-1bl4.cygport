@@ -1,0 +1,45 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/2d25fad95cbaa525c8945d8e582c749d49524f49/app-arch/bsdsfv/files/bsdsfv-1.18-64bit.patch
+"
+SRC_DIR="${PN}"
+
+CATEGORY="Utils"
+SUMMARY="Flexible SFV checksum utility"
+DESCRIPTION="Have you been looking for an all-in-one SFV utility you can use on
+your own computer as well as on your site? Had problems with other SFV utils
+because they were too inflexible and you couldn't check some files? No matter
+whether you are siteop, packager or just downloaded some stuff, this is your
+solution if you need to handle SFV files!"
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="https://spdx.org/licenses/BSD-3-Clause.html"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	# smoke test: verify bsdsfv prints version and exits 0
+	cd ${B}
+	local out
+	out=$(verbose ./${PN}.exe -v) || error "${PN}.exe -v failed"
+	printf '%s\n' "${out}"
+	grep -q 'BSDSFV for UNiX' <<< "${out}" || error "unexpected -v output"
+}
+
+src_install()
+{
+	cd ${B}
+	dobin ${PN}.exe
+}
+
+DOCS="
+	MANUAL
+"

@@ -1,0 +1,47 @@
+HOMEPAGE="https://www.openfabrics.org/"
+SRC_URI="https://www.openfabrics.org/downloads/cxgb3/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Chelsio T3 iWARP HCA Userspace Driver"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-2-Clause OR GPL-2.0-only"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause OR GPL-2.0-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libibverbs-devel
+"
+
+src_test() {
+	# smoke test: dlopen cygcxgb3-rdmav2.dll and run its driver constructor
+	cat > "${T}/smoke_test.c" <<-'EOF'
+	#include <dlfcn.h>
+	#include <stdio.h>
+
+	int main(void)
+	{
+		void *drv = dlopen("cygcxgb3-rdmav2.dll", RTLD_NOW);
+		if (!drv) {
+			fprintf(stderr, "dlopen failed: %s\n", dlerror());
+			return 1;
+		}
+		dlclose(drv);
+		puts("smoke test ok");
+		return 0;
+	}
+	EOF
+	verbose ${CC:-gcc} ${CFLAGS} "${T}/smoke_test.c" -o "${T}/smoke_test.exe" \
+		|| error "smoke test compile failed"
+	PATH="${B}/src/.libs:${PATH}" verbose "${T}/smoke_test.exe" \
+		|| error "smoke test failed"
+}
+
+PKG_IGNORE="
+    usr/lib/libcxgb3.dll.a
+"
+PKG_CONTENTS="
+    etc
+    usr/bin
+    usr/share
+"

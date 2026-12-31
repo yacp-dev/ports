@@ -1,0 +1,39 @@
+--- origsrc/msgpuck-2.0/CMakeLists.txt	2026-12-31 01:27:37.482027100 +0000
++++ src/msgpuck-2.0/CMakeLists.txt	2026-12-31 01:27:37.715678900 +0000
+@@ -12,7 +12,7 @@ endif()
+ include(CheckCCompilerFlag)
+ check_c_compiler_flag("-mno-unaligned-access" CC_HAS_MNO_UNALIGNED_ACCESS)
+ 
+-add_library(msgpuck STATIC msgpuck.c hints.c)
++add_library(msgpuck SHARED msgpuck.c hints.c)
+ set_target_properties(msgpuck PROPERTIES VERSION 1.0 SOVERSION 1)
+ set_target_properties(msgpuck PROPERTIES OUTPUT_NAME "msgpuck")
+ 
+@@ -33,11 +33,27 @@ add_subdirectory(test)
+ 
+ include(GNUInstallDirs)
+ install(TARGETS msgpuck
++    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+     COMPONENT library)
+ install(FILES msgpuck.h DESTINATION include)
+ 
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/msgpuck.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: msgpuck
++Description: Simple and efficient MsgPack binary serialization library
++Version: ${VERSION}
++Libs: -L\${libdir} -lmsgpuck
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/msgpuck.pc"
++    DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+ find_package(Doxygen)
+ if(NOT DOXYGEN_FOUND)
+     return()

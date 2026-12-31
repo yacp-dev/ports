@@ -1,5 +1,8 @@
 HOMEPAGE="https://github.com/rtsisyk/${PN}"
 SRC_URI="https://github.com/rtsisyk/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/m/msgpuck/2.0-2/debian/patches/cmake4.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Simple and efficient MsgPack binary serialization library"
@@ -18,7 +21,7 @@ CYGCMAKE_ARGS="
 src_test()
 {
 	cd ${B}
-	ninja_test
+	PATH=${B}:${PATH} ninja_test
 }
 
 PKG_NAMES="

@@ -1,5 +1,5 @@
---- origsrc/safestr-1.0.3/Makefile.am	2005-01-31 02:55:39.000000000 +0900
-+++ src/safestr-1.0.3/Makefile.am	2025-01-19 18:58:33.038628300 +0900
+--- origsrc/safestr-1.0.3/Makefile.am	2005-01-30 17:55:39.000000000 +0000
++++ src/safestr-1.0.3/Makefile.am	2026-12-31 00:50:10.492892600 +0000
 @@ -13,7 +13,7 @@ DIST_SUBDIRS			= xxl-1.0.1
  endif
  
@@ -24,8 +24,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/safestr-1.0.3/configure.ac	2005-01-31 03:04:16.000000000 +0900
-+++ src/safestr-1.0.3/configure.ac	2025-01-19 18:58:33.038628300 +0900
+--- origsrc/safestr-1.0.3/configure.ac	2005-01-30 18:04:16.000000000 +0000
++++ src/safestr-1.0.3/configure.ac	2026-12-31 00:50:10.490884300 +0000
 @@ -1,10 +1,10 @@
  AC_PREREQ(2.57)
  AC_COPYRIGHT([(c) Copyright 2003-2005 Matt Messier and John Viega])
@@ -46,8 +46,8 @@
 -AC_CONFIG_SUBDIRS([xxl-1.0.1])
 +AC_CONFIG_FILES([safestr.pc Makefile], [chmod -w Makefile])
  AC_OUTPUT
---- origsrc/safestr-1.0.3/safestr.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/safestr-1.0.3/safestr.pc.in	2025-01-19 18:58:33.038628300 +0900
+--- origsrc/safestr-1.0.3/safestr.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/safestr-1.0.3/safestr.pc.in	2026-12-31 00:50:10.492892600 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -59,3 +59,17 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lsafestr
 +Cflags: -I${includedir}
+--- origsrc/safestr-1.0.3/safetest.c	2004-10-13 15:40:35.000000000 +0000
++++ src/safestr-1.0.3/safetest.c	2026-12-31 00:50:10.492892600 +0000
+@@ -554,7 +554,11 @@ static sprintf_int_t int_tests[] =
+     { "%#.x",     "0x2a",            42 },  /* 41 */
+     { "%#.8x",    "0x0000002a",      42 },  /* 42 */
+     { "%c",       "*",               42 },  /* 43 */
++#if __SIZEOF_POINTER__ == 8
++    { "%p",       "0x0000000000007a69", 31337 }, /* 44 */
++#else
+     { "%p",       "0x00007a69",   31337 },  /* 44 */
++#endif
+     { NULL,       NULL,               0 },
+ };
+ 

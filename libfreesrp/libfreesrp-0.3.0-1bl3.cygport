@@ -1,0 +1,55 @@
+HOMEPAGE="https://github.com/myriadrf/${PN}"
+SRC_URI="https://github.com/myriadrf/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libf/libfreesrp/0.3.0-5/debian/patches/support-multiarch
+	https://sources.debian.org/data/main/libf/libfreesrp/0.3.0-5/debian/patches/spelling
+"
+
+CATEGORY="Libs"
+SUMMARY="Small C++ library to interface with the FreeSRP"
+DESCRIPTION="libfreesrp is a small C++ library that uses libusb to program and
+configure the FreeSRP hardware and both receive and transmit RF signals."
+
+LICENSE="GPL-3.0-or-later AND BSD-2-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later AND BSD-2-Clause AND MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libusb1.0-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+export CXXFLAGS="${CXXFLAGS//-Werror=return-type/}"
+
+inherit cmake
+
+src_test() {
+	# smoke test: run freesrp-ctl --help against the built cygfreesrp-0.dll
+	cd ${B}
+	PATH="${B}:${PATH}"
+	local out
+	verbose ./freesrp-ctl.exe --help
+	out=$(./freesrp-ctl.exe --help) || error "freesrp-ctl --help failed"
+	echo "${out}" | grep -q "usage: freesrp-ctl" || error "unexpected freesrp-ctl --help output"
+}
+
+PKG_NAMES="
+	libfreesrp
+	libfreesrp0
+	libfreesrp-devel
+"
+libfreesrp_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libfreesrp0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libfreesrp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libfreesrp_SUMMARY="${SUMMARY} (utilities)"
+libfreesrp0_SUMMARY="${SUMMARY} (runtime)"
+libfreesrp_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,27 @@
+--- origsrc/libfreesrp-0.3.0/CMakeLists.txt	2027-01-01 06:34:47.565942000 +0000
++++ src/libfreesrp-0.3.0/CMakeLists.txt	2027-01-01 06:34:47.959950200 +0000
+@@ -60,8 +60,23 @@ add_executable(freesrp-ctl ${FREESRP_CTL
+ target_link_libraries(freesrp-ctl freesrp)
+ 
+ # Install library
+-install(TARGETS freesrp LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
++install(TARGETS freesrp RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ install(FILES ${LIBFREESRP_INCLUDE_FILES} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+ 
+ # Install freesrp-ctl and freesrp-io utilities
+ install(TARGETS freesrp-ctl freesrp-io RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libfreesrp.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libfreesrp
++Description: Small C++ library to interface with the FreeSRP
++Version: ${VERSION}
++Libs: -L\${libdir} -lfreesrp
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libfreesrp.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

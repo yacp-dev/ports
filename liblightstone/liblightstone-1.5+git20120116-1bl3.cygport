@@ -4,18 +4,21 @@ GIT_REV="11ac02eba7966ad786484ad6d63ff03d86e81e7e"
 
 CATEGORY="Libs"
 SUMMARY="Open Source Library for communicating with the Lightstone USB Biometrics Widget"
-DESCRIPTION="This is a C-based development library for the Lightstone, a Biometric USB
-device distributed with the Journey to Wild Divine Relaxation Software
-(https://wilddivine.com/)"
+DESCRIPTION="This is a C-based development library for the Lightstone, a
+Biometric USB device distributed with the Journey to Wild Divine Relaxation
+Software (https://wilddivine.com/)"
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE.txt"
 
-BUILD_REQUIRES="libusb1.0-devel"
+BUILD_REQUIRES="
+	libusb1.0-devel
+"
 
 CYGCMAKE_ARGS="
 	-DBUILD_STATIC:BOOL=OFF
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 "
 
 inherit cmake
@@ -45,3 +48,13 @@ liblightstone_devel_CONTENTS="
 liblightstone_SUMMARY="${SUMMARY} (utilities)"
 liblightstone1_5_0_SUMMARY="${SUMMARY} (runtime)"
 liblightstone_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: lightstone_test.exe loads cyglightstone-1.5.0.dll and reports no device
+	cd ${B}/bin
+	local out rc=0
+	out=$(PATH="${B}/lib:${B}/bin:${PATH}" ./lightstone_test.exe 2>&1) || rc=$?
+	inform "lightstone_test.exe (exit ${rc}): ${out}"
+	[ "${rc}" -eq 1 ] || error "unexpected exit status: ${rc}"
+	printf '%s\n' "${out}" | grep -q "No lightstones connected!" || error "unexpected output"
+}

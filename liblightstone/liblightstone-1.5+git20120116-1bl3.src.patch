@@ -1,5 +1,5 @@
---- origsrc/liblightstone/BuildSysCMakeLib.cmake	2025-02-09 07:11:28.000000000 +0900
-+++ src/liblightstone/BuildSysCMakeLib.cmake	2025-02-09 07:11:30.075261000 +0900
+--- origsrc/liblightstone/BuildSysCMakeLib.cmake	2027-01-01 00:36:59.000000000 +0000
++++ src/liblightstone/BuildSysCMakeLib.cmake	2027-01-01 00:37:00.324861000 +0000
 @@ -327,12 +327,12 @@ FUNCTION(BUILDSYS_BUILD_LIB)
  
      # Installation commands
@@ -15,29 +15,25 @@
      ENDIF()
  
      # Rewrite of install_name_dir in apple binaries
---- origsrc/liblightstone/CMakeLists.txt	2025-02-09 07:11:28.000000000 +0900
-+++ src/liblightstone/CMakeLists.txt	2025-02-09 07:12:58.053235400 +0900
-@@ -74,3 +74,10 @@ ENDIF(BUILD_STATIC AND APPLE)
+--- origsrc/liblightstone/CMakeLists.txt	2027-01-01 00:36:59.000000000 +0000
++++ src/liblightstone/CMakeLists.txt	2027-01-01 00:37:00.324861000 +0000
+@@ -74,3 +74,19 @@ ENDIF(BUILD_STATIC AND APPLE)
  ADD_SUBDIRECTORY(include)
  ADD_SUBDIRECTORY(src)
  ADD_SUBDIRECTORY(examples)
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/liblightstone.pc.in ${CMAKE_BINARY_DIR}/liblightstone.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/liblightstone.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/liblightstone/liblightstone.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/liblightstone/liblightstone.pc.in	2025-02-09 07:11:30.075261000 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/liblightstone.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/lib
++includedir=\${prefix}/include
 +
 +Name: liblightstone
 +Description: Open Source Library for communicating with the Lightstone USB Biometrics Widget
-+Version: @LIBLIGHTSTONE_VERSION@
-+Libs: -L${libdir} -llightstone
-+Cflags: -I${includedir}
++Version: ${LIBLIGHTSTONE_VERSION}
++Requires: libusb-1.0
++Libs: -L\${libdir} -llightstone
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/liblightstone.pc"
++        DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)

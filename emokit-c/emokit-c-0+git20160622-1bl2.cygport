@@ -1,0 +1,78 @@
+HOMEPAGE="https://github.com/openyou/${PN}"
+GIT_URI="https://github.com/openyou/${PN}.git"
+GIT_REV="b0cbc4ccc6885b2ef1b64433ca660a843cd0db5c"
+
+CATEGORY="Libs"
+SUMMARY="C library for accessing the emotiv epoc headset"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause AND ISC"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND ISC"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libhidapi-devel
+	libmcrypt-devel
+"
+
+export EMOKIT_BUILD_SHARED_LIBS=1
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DSOVERSION:STRING=0
+	-DVERSION:STRING=0
+"
+
+DOCS="
+	doc/*
+"
+
+PKG_NAMES="
+	emokit-c
+	libemokit0
+	libemokit-devel
+"
+emokit_c_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libemokit0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libemokit_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+emokit_c_SUMMARY="${SUMMARY} (utilities)"
+libemokit0_SUMMARY="${SUMMARY} (runtime)"
+libemokit_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: create/delete emokit_device via cygemokit-0.dll
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+		#include <stdio.h>
+		#include "emokit/emokit.h"
+
+		int main(void) {
+			struct emokit_device *d = emokit_create();
+			int count;
+			if (!d) {
+				fprintf(stderr, "emokit_create failed\n");
+				return 1;
+			}
+			count = emokit_get_count(d, EMOKIT_VID, EMOKIT_PID);
+			printf("emokit_get_count=%d\n", count);
+			emokit_delete(d);
+			if (count < 0) {
+				return 1;
+			}
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}/include" smoke.c -o smoke.exe "${B}/lib/libemokit.dll.a" ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/lib:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}

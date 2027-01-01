@@ -1,0 +1,83 @@
+--- origsrc/libcloudstorage-1.10/CMakeLists.txt	2020-06-27 17:45:19.000000000 +0000
++++ src/libcloudstorage-1.10/CMakeLists.txt	2027-01-01 04:56:59.033786400 +0000
+@@ -113,3 +113,19 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_N
+         add_subdirectory(test)
+     endif()
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libcloudstorage.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libcloudstorage
++Description: C++ library providing access to files located in various cloud services
++Version: ${VERSION}
++Libs: -L\${libdir} -lcloudstorage
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libcloudstorage.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libcloudstorage-1.10/bin/CMakeLists.txt	2020-06-27 17:45:19.000000000 +0000
++++ src/libcloudstorage-1.10/bin/CMakeLists.txt	2027-01-01 04:56:59.035813800 +0000
+@@ -21,6 +21,6 @@ cloudstorage_find_library(fuse INCLUDE_P
+ cloudstorage_find_library(fuse-legacy INCLUDE_PATH_SUFFIXES osxfuse/fuse fuse INCLUDE fuse.h NAMES fuse ${osxfuse_LIBRARY_NAME})
+ cloudstorage_find_library(dokan2 INCLUDE_PATH_SUFFIXES dokan INCLUDE dokan.h NAMES dokan2)
+ cloudstorage_find_library(winfsp INCLUDE winfsp/winfsp.h NAMES winfsp)
+-if(fuse_LIBRARY OR fuse-legacy_LIBRARY OR dokan2_LIBRARY OR winfsp_LIBRARY)
++if(BUILD_FUSE AND (fuse_LIBRARY OR fuse-legacy_LIBRARY OR dokan2_LIBRARY OR winfsp_LIBRARY))
+     add_subdirectory(fuse)
+ endif()
+\ No newline at end of file
+--- origsrc/libcloudstorage-1.10/src/CMakeLists.txt	2020-06-27 17:45:19.000000000 +0000
++++ src/libcloudstorage-1.10/src/CMakeLists.txt	2027-01-01 04:56:59.035813800 +0000
+@@ -90,6 +90,10 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE
+ 
+ add_library(cloudstorage)
+ 
++if (DEFINED SOVERSION)
++    set_target_properties(cloudstorage PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ set(cloudstorage_PUBLIC_HEADERS
+     IAuth.h
+     ICloudAccess.h
+--- origsrc/libcloudstorage-1.10/test/CMakeLists.txt	2020-06-27 17:45:19.000000000 +0000
++++ src/libcloudstorage-1.10/test/CMakeLists.txt	2027-01-01 04:56:59.037839600 +0000
+@@ -1,9 +1,12 @@
+-include(GoogleTest)
++find_package(GTest)
+ 
+-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
++if (NOT GTEST_FOUND)
++    include(GoogleTest)
+ 
+-add_subdirectory(googletest EXCLUDE_FROM_ALL)
++    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+ 
++    add_subdirectory(googletest EXCLUDE_FROM_ALL)
++endif()
+ add_executable(cloudstorage-test)
+ 
+ target_sources(cloudstorage-test PRIVATE
+@@ -18,10 +21,16 @@ set_target_properties(cloudstorage-test
+ 
+ target_include_directories(cloudstorage-test PRIVATE "." ${CMAKE_CURRENT_SOURCE_DIR}/../src)
+ 
+-target_link_libraries(cloudstorage-test PRIVATE gtest gmock gtest_main cloudstorage)
++if (TARGET GTest::gmock)
++    target_link_libraries(cloudstorage-test PRIVATE GTest::gtest GTest::gmock GTest::gtest_main cloudstorage)
++else()
++    target_link_libraries(cloudstorage-test PRIVATE gtest gmock gtest_main cloudstorage)
++endif()
+ cloudstorage_target_link_library(cloudstorage-test jsoncpp)
+ 
+-gtest_discover_tests(cloudstorage-test)
++if (NOT GTEST_FOUND)
++    gtest_discover_tests(cloudstorage-test)
++endif()
+ 
+ if(TOKEN_FILE)
+     target_compile_definitions(cloudstorage-test PRIVATE TOKEN_FILE=${TOKEN_FILE})

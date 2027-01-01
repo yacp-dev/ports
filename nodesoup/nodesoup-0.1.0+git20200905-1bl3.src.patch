@@ -1,0 +1,38 @@
+--- origsrc/nodesoup/CMakeLists.txt	2027-01-01 12:26:21.000000000 +0000
++++ src/nodesoup/CMakeLists.txt	2027-01-01 12:26:24.021204800 +0000
+@@ -26,11 +26,15 @@ endif()
+ 
+ add_subdirectory(src)
+ 
++if (DEFINED SOVERSION)
++  set_target_properties(nodesoup PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ include(GNUInstallDirs)
+ install(
+   TARGETS nodesoup
+   EXPORT nodesoup-targets
+-  LIBRARY DESTINATION lib
++  RUNTIME DESTINATION bin 
+   ARCHIVE DESTINATION lib
+   INCLUDES
+   DESTINATION include
+@@ -67,3 +71,18 @@ if((CMAKE_PROJECT_NAME STREQUAL PROJECT_
+    AND BUILD_DEMO)
+   add_subdirectory(demo)
+ endif()
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/nodesoup.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: nodesoup
++Description: Force-directed graph layout with Fruchterman-Reingold
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lnodesoup
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/nodesoup.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

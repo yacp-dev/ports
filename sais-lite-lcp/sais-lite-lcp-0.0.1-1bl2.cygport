@@ -1,0 +1,63 @@
+HOMEPAGE="https://github.com/elventear/sais-lite-lcp"
+SRC_URI="
+	https://ae.iti.kit.edu/download/sais-lite-LCP-${PV}.tgz
+	CMakeLists.txt
+"
+SRC_DIR="sais-lite-LCP-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Induced Suffix Array with LCP construction"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+inherit cmake
+
+src_test()
+{
+	cd ${B}
+	cat <<-'EOF' > smoke.c
+	#include <stdio.h>
+	#include "sais.h"
+	int main(void) {
+		const unsigned char T[] = "banana";
+		int SA[6], LCP[6];
+		const int expected[6] = {5, 3, 1, 0, 4, 2};
+		int i;
+		if (sais(T, SA, LCP, 6) != 0) {
+			fprintf(stderr, "sais failed\n");
+			return 1;
+		}
+		for (i = 0; i < 6; ++i) {
+			if (SA[i] != expected[i]) {
+				fprintf(stderr, "SA[%d]=%d != %d\n", i, SA[i], expected[i]);
+				return 1;
+			}
+		}
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S} smoke.c -o smoke.exe -L${B} -lsais-lite-lcp ${LDFLAGS} || error "cannot link smoke.c"
+	PATH=${B}:${PATH} verbose ./smoke.exe || error "smoke.exe failed"
+}
+
+PKG_NAMES="
+	sais-lite-lcp
+	libsais-lite-lcp0
+	libsais-lite-lcp-devel
+"
+sais_lite_lcp_CONTENTS="
+	usr/share
+"
+libsais_lite_lcp0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsais_lite_lcp_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+sais_lite_lcp_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsais_lite_lcp0_SUMMARY="${SUMMARY} (runtime)"
+libsais_lite_lcp_devel_SUMMARY="${SUMMARY} (development)"

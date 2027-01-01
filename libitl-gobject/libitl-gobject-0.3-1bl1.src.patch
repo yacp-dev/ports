@@ -1,0 +1,20 @@
+--- origsrc/libitl-gobject-0.3/libitl-gobject.pc.in	2017-10-28 01:56:49.000000000 +0000
++++ src/libitl-gobject-0.3/libitl-gobject.pc.in	2027-01-01 02:13:27.025650800 +0000
+@@ -9,5 +9,5 @@ Name: @PACKAGE_NAME@
+ Description: GObject bindings for libitl
+ Requires: glib-2.0, gobject-2.0
+ Version: @VERSION@
+-Libs: -L${libdir} -litl-gobject -litl
++Libs: -L${libdir} -litl_gobject -litl
+ Cflags: -I${includedir}/itl
+--- origsrc/libitl-gobject-0.3/src/Makefile.am	2017-10-28 01:56:49.000000000 +0000
++++ src/libitl-gobject-0.3/src/Makefile.am	2027-01-01 02:13:27.025650800 +0000
+@@ -3,7 +3,7 @@ DISTCHECK_CONFIGURE_FLAGS = --enable-int
+ 
+ lib_LTLIBRARIES = libitl_gobject.la
+ libitl_gobject_la_CFLAGS = $(GOBJECT_CFLAGS) -I/usr/include/itl -DITL_GOBJECT_COMPILATION
+-libitl_gobject_la_LDFLAGS = -version-info $(LTVERSION)
++libitl_gobject_la_LDFLAGS = -no-undefined -version-info $(LTVERSION)
+ libitl_gobject_la_LIBADD= $(GOBJECT_LIBS) -litl
+ libitl_gobject_la_SOURCES =	itl-gobject.c itl-gobject-enums.c
+ libitl_gobject_la_HEADERS =	itl-gobject.h itl-gobject-enums.h

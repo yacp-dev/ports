@@ -1,0 +1,92 @@
+HOMEPAGE="https://mcnp.lanl.gov"
+SRC_URI="https://github.com/lanl/mcnptools/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Science"
+SUMMARY="C++ library, utilities, and Python bindings for MCNP"
+DESCRIPTION="MCNPTools is a C++ software library with SWIG-generated Python
+bindings and utility programs for reading and manipulating output files from
+the MCNP (Monte Carlo N-Particle) radiation transport code."
+
+LICENSE="BSD-3-Clause AND HPND"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause AND HPND"
+LICENSE_URI="https://spdx.org/licenses/BSD-3-Clause.txt"
+
+BUILD_REQUIRES="
+	hdf5
+	libaec-devel
+	libboost-devel
+	libhdf5-devel
+	libtiff-devel
+	python3-devel
+	python312-pip
+	python312-setuptools
+	python312-wheel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DINSTALL_GTEST:BOOL=OFF
+	-DPython_EXECUTABLE:FILEPATH=/usr/bin/python3.12
+	-DSOVERSION:STRING=${PV[1]}
+	-Dgit.submodule.packages:BOOL=OFF
+	-Dmcnptools.python_install:STRING=Prefix
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/libmcnptools:${B}/lib:${B}/bin:${PATH} ninja_test
+}
+
+src_install()
+{
+	cd ${B}
+	ninja_install
+	dodir /usr/lib
+	verbose mv ${D}/usr/share/cmake ${D}/usr/lib/cmake || error "mv cmake failed"
+	verbose python3.12 -m pip --disable-pip-version-check wheel --no-deps --no-build-isolation -w ${B}/dist ${B}/python || error "pip wheel failed"
+	verbose python3.12 -m pip --disable-pip-version-check install -I ${B}/dist/*.whl --root ${D} --prefix /usr --no-compile --no-deps --no-warn-script-location || error "pip install failed"
+}
+
+DOCS="
+	utils/cyclops-0.1.5/cyclops_license.txt
+"
+
+PKG_NAMES="
+	mcnptools
+	libmcnptools5
+	libmcnptools-devel
+	python312-mcnptools
+"
+mcnptools_CONTENTS="
+	usr/bin/*.exe
+	usr/share/doc
+"
+libmcnptools5_CONTENTS="
+	usr/bin/cyg*-5.dll
+"
+libmcnptools_devel_CONTENTS="
+	usr/include
+	usr/lib/cmake
+	usr/lib/lib*
+	usr/lib/pkgconfig
+"
+python312_mcnptools_CONTENTS="
+	usr/lib/python3.12
+"
+mcnptools_SUMMARY="${SUMMARY} (utilities)"
+libmcnptools5_SUMMARY="${SUMMARY} (runtime)"
+libmcnptools_devel_SUMMARY="${SUMMARY} (development)"
+python312_mcnptools_SUMMARY="${SUMMARY} (python312 bindings)"
+
+libmcnptools_devel_REQUIRES="
+	hdf5
+	libaec-devel
+	libboost-devel
+	libhdf5-devel
+	zlib-devel
+"

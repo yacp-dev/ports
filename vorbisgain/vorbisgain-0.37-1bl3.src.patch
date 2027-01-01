@@ -1,0 +1,32 @@
+--- origsrc/vorbisgain-0.37/misc.c	2027-01-01 02:30:51.195406600 +0000
++++ src/vorbisgain-0.37/misc.c	2027-01-01 02:30:51.526301600 +0000
+@@ -32,7 +32,7 @@
+ #include <termios.h>
+ #endif
+ 
+-#if GWINSZ_IN_SYS_IOCTL
++#if GWINSZ_IN_SYS_IOCTL || defined(__CYGWIN__)
+ #include <sys/ioctl.h>
+ #endif
+ 
+--- origsrc/vorbisgain-0.37/vorbisgain.c	2027-01-01 02:30:50.854389600 +0000
++++ src/vorbisgain-0.37/vorbisgain.c	2027-01-01 02:30:51.527075500 +0000
+@@ -26,15 +26,15 @@
+ 
+ #ifdef WIN32
+ #include <windows.h>
+-#endif
+-
++#endif
++
+ #ifdef ENABLE_RECURSIVE
+ #include "recurse.h"
+ #endif
+ 
+ 
+ /* Some version numbers */
+-#define VG_VERSION     "0.36"
++#define VG_VERSION     "0.37"
+ #define VORBIS_VERSION "1.0"
+ 
+ 

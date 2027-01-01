@@ -1,0 +1,44 @@
+--- origsrc/libthorax-0.3.0/CMakeLists.txt	2015-11-19 22:55:56.000000000 +0000
++++ src/libthorax-0.3.0/CMakeLists.txt	2027-01-01 04:04:46.544355500 +0000
+@@ -38,6 +38,10 @@ set (LIBTHORAX_SOURCEFILES
+ add_library (thorax ${LIBTHORAX_SOURCEFILES})
+ target_link_libraries (thorax ${EXTERNAL_LIBRARIES})
+ 
++if (DEFINED SOVERSION)
++    set_target_properties (thorax PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ add_executable (thorax_test ${CMAKE_CURRENT_SOURCE_DIR}/thorax_test.c)
+ target_link_libraries (thorax_test thorax ${EXTERNAL_LIBRARIES})
+ 
+@@ -50,3 +54,19 @@ pbuilder_install_executables (thorax_tes
+ 
+ message(STATUS "calling variables for parents from libthorax")
+ pbuilder_variables_for_parent()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libthorax.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libthorax
++Description: Place for common simple routines that get used in analysis
++Version: ${PROJECT_VERSION}
++Libs: -L\${libdir} -lthorax
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libthorax.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/libthorax-0.3.0/PackageBuilder.cmake	2015-11-19 22:55:56.000000000 +0000
++++ src/libthorax-0.3.0/PackageBuilder.cmake	2027-01-01 04:04:46.544355500 +0000
+@@ -99,7 +99,7 @@ macro (pbuilder_add_submodule_libraries)
+ endmacro ()
+ 
+ macro (pbuilder_install_libraries)
+-    install (TARGETS ${ARGN} EXPORT ${PROJECT_NAME}Targets DESTINATION ${LIB_INSTALL_DIR})
++    install (TARGETS ${ARGN} EXPORT ${PROJECT_NAME}Targets RUNTIME DESTINATION ${BIN_INSTALL_DIR} ARCHIVE DESTINATION ${LIB_INSTALL_DIR})
+     #list (APPEND ${PROJECT_NAME}_LIBRARIES ${ARGN})
+     set_property (GLOBAL APPEND PROPERTY ${PROJECT_NAME}_LIBRARIES ${ARGN})
+     set_target_properties (${ARGN} PROPERTIES INSTALL_NAME_DIR ${LIB_INSTALL_DIR})

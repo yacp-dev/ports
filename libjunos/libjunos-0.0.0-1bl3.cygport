@@ -1,0 +1,62 @@
+HOMEPAGE="https://github.com/tokkee/${PN}"
+SRC_URI="https://github.com/tokkee/${PN}/archive/refs/tags/${P}.tar.gz"
+SRC_DIR="${PN}-${P}"
+
+CATEGORY="Libs"
+SUMMARY="JUNOScript client library"
+DESCRIPTION="This is a C client library to access routers running JUNOS
+software. It offeres an API to connect to the device and issue JUNOScript
+commands."
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	asciidoc
+	docbook-xml45
+	libssh2-devel
+	libxml2-devel
+	libxslt
+"
+
+DIFF_EXCLUDES="
+	*.1
+	version
+"
+
+PKG_NAMES="
+	libjunos
+	libjunos0
+	libjunos-devel
+"
+libjunos_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libjunos0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libjunos_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libjunos_SUMMARY="${SUMMARY} (utilities)"
+libjunos0_SUMMARY="${SUMMARY} (runtime)"
+libjunos_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: run junosc -V and check version output
+	local out
+	cd ${B}
+	PATH="${B}/src/.libs:${PATH}"
+	out=$(verbose ./src/junosc.exe -V) || error "junosc -V failed"
+	printf '%s\n' "${out}"
+	printf '%s\n' "${out}" | grep -q "junosc version" || error "unexpected junosc -V output"
+}
+
+src_install() {
+	cd ${B}
+	cyginstall
+	sed -i "s/^Version: .*/Version: ${PV}/" ${D}/usr/lib/pkgconfig/libjunos.pc
+}

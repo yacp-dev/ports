@@ -1,0 +1,60 @@
+HOMEPAGE="https://github.com/OpenSC/${PN}"
+SRC_URI="https://github.com/OpenSC/${PN}/archive/refs/tags/${P}.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/172ec8686ec636231878b8ee74661863626b5f71/dev-libs/openct/files/openct-0.6.20-automake.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/172ec8686ec636231878b8ee74661863626b5f71/dev-libs/openct/files/openct-0.6.20-incompatible-pointers.patch
+"
+SRC_DIR="${PN}-${P}"
+
+CATEGORY="Libs"
+SUMMARY="Drivers for several smart card readers"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="LGPL-2.1"
+
+BUILD_REQUIRES="
+	doxygen
+	libpcsclite-devel
+	libusb-devel
+"
+
+CYGCONF_ARGS="
+	--enable-pcsc
+	--enable-usb
+"
+
+src_test() {
+	# smoke test: openct-tool -v loads cygopenct-1.dll and prints OpenCT version
+	cd "${B}"
+	PATH="${B}/src/ct/.libs:${PATH}" verbose ./src/tools/.libs/openct-tool.exe -v || error "openct-tool -v failed"
+	local out
+	out=$(PATH="${B}/src/ct/.libs:${PATH}" ./src/tools/.libs/openct-tool.exe -v) || error "openct-tool -v failed"
+	grep -q "^OpenCT ${PV}$" <<< "${out}" || error "unexpected openct-tool -v output: ${out}"
+}
+
+PKG_NAMES="
+	openct
+	libopenct1
+	libopenct-devel
+"
+openct_CONTENTS="
+	etc
+	usr/bin/*.exe
+	usr/lib/*.dll
+	usr/sbin
+	usr/share
+"
+libopenct1_CONTENTS="
+	usr/bin/cygopenct-1.dll
+	usr/bin/cygopenctapi-1.dll
+"
+libopenct_devel_CONTENTS="
+	usr/include
+	usr/lib/lib*.dll.a
+	usr/lib/pkgconfig
+"
+openct_SUMMARY="${SUMMARY} (utilities)"
+libopenct1_SUMMARY="${SUMMARY} (runtime)"
+libopenct_devel_SUMMARY="${SUMMARY} (development)"

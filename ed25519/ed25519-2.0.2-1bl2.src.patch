@@ -1,0 +1,47 @@
+--- origsrc/iroha-ed25519-2.0.2/CMakeLists.txt	2019-04-11 10:24:40.000000000 +0000
++++ src/iroha-ed25519-2.0.2/CMakeLists.txt	2027-01-01 00:29:33.503178300 +0000
+@@ -169,3 +169,19 @@ endif ()
+ if (FUZZING)
+   add_subdirectory(fuzzing)
+ endif ()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/ed25519.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ed25519
++Description: RFC8032 compatible Ed25519 implementation
++Version: ${VERSION}
++Libs: -L\${libdir} -led25519
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ed25519.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/iroha-ed25519-2.0.2/cmake/ed25519_add_test.cmake	2019-04-11 10:24:40.000000000 +0000
++++ src/iroha-ed25519-2.0.2/cmake/ed25519_add_test.cmake	2027-01-01 00:29:33.503702900 +0000
+@@ -1,8 +1,9 @@
+ function(ed25519_add_test test_name)
+   add_executable(${test_name} ${ARGN})
++  set_target_properties(${test_name} PROPERTIES CXX_STANDARD 17)
+   target_link_libraries(${test_name} PRIVATE
+-    GTest::main
+-    GTest::gtest
++    gtest
++    gtest_main
+     )
+   add_test(
+     NAME    ${test_name}
+--- origsrc/iroha-ed25519-2.0.2/cmake/functions.cmake	2019-04-11 10:24:40.000000000 +0000
++++ src/iroha-ed25519-2.0.2/cmake/functions.cmake	2027-01-01 00:29:33.503702900 +0000
+@@ -127,7 +127,7 @@ endfunction(print_target_properties)
+ 
+ 
+ function(test_build_amd64 OUT)
+-  if (UNIX AND CMAKE_SYSTEM_PROCESSOR MATCHES "amd64.*|AMD64.*|x86_64.*")
++  if (UNIX AND NOT CYGWIN AND CMAKE_SYSTEM_PROCESSOR MATCHES "amd64.*|AMD64.*|x86_64.*")
+     set(${OUT} TRUE PARENT_SCOPE)
+   else()
+     set(${OUT} FALSE PARENT_SCOPE)

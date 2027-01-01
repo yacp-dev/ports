@@ -4,12 +4,16 @@ SRC_DIR="iroha-ed25519-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="RFC8032 compatible Ed25519 implementation"
-DESCRIPTION="Ed25519 digital signature algorithm is described in RFC8032. This repository
-aims to provide modularized implementation of this algorithm."
+DESCRIPTION="Ed25519 digital signature algorithm is described in RFC8032. This
+repository aims to provide modularized implementation of this algorithm."
 
-LICENSE="Apache-2.0"
-LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
+LICENSE="Apache-2.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND MIT"
 LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libgtest-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_POSIX_SOURCE"
 
@@ -17,7 +21,9 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DBUILD:STRING=SHARED
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DHUNTER_ENABLED:BOOL=OFF
+	-DTESTING:BOOL=ON
 	-DVERSION:STRING=${PV}
 "
 
@@ -39,3 +45,8 @@ libed25519_devel_CONTENTS="
 ed25519_SUMMARY="${SUMMARY} (licensing & readmes)"
 libed25519_2_0_0_SUMMARY="${SUMMARY} (runtime)"
 libed25519_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	cd ${B}
+	PATH="${B}:${PATH}" ctest --output-on-failure
+}

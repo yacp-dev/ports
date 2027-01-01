@@ -1,0 +1,49 @@
+--- origsrc/mcnptools-5.3.1/libmcnptools/CMakeLists.txt	2022-09-09 19:13:54.000000000 +0000
++++ src/mcnptools-5.3.1/libmcnptools/CMakeLists.txt	2027-01-01 14:47:32.459280200 +0000
+@@ -5,6 +5,9 @@ set_target_properties(mcnptools PROPERTI
+   CXX_EXTENSIONS ${mcnptools.cxx_extensions}
+   POSITION_INDEPENDENT_CODE ${mcnptools.PIC}
+ )
++if(DEFINED SOVERSION)
++  set_target_properties(mcnptools PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ 
+ # configure the MCNPTools_Config.hpp file
+ CONFIGURE_FILE(MCNPTools_Config.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/include/mcnptools/MCNPTools_Config.hpp @ONLY)
+@@ -80,6 +83,23 @@ install(FILES "${CMAKE_CURRENT_BINARY_DI
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/cmake/mcnptools"
+ )
+ 
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mcnptools.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: mcnptools
++Description: C++ library, utilities, and Python bindings for MCNP
++Version: ${PROJECT_VERSION}
++Requires: hdf5
++Libs: -L\${libdir} -lmcnptools -lboost_regex
++Cflags: -I\${includedir} -D__MCNPTOOLS_BOOST_REGEX__
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/mcnptools.pc"
++        DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
++)
++
+ if(mcnptools.testing)
+   add_subdirectory(tests)
+ endif()
+--- origsrc/mcnptools-5.3.1/python/CMakeLists.txt	2022-09-09 19:13:54.000000000 +0000
++++ src/mcnptools-5.3.1/python/CMakeLists.txt	2027-01-01 14:47:32.459280200 +0000
+@@ -61,9 +61,5 @@ INSTALL(CODE "
+         \"${CMAKE_CURRENT_BINARY_DIR}/setup.py\"
+     )
+   endif()
+-
+-  execute_process(
+-    COMMAND ${Python_EXECUTABLE} -m pip install ${Python_LOCATION_COMMAND} ${CMAKE_CURRENT_BINARY_DIR}
+-  )
+   "
+ )
+\ No newline at end of file

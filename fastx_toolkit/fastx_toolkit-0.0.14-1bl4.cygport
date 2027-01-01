@@ -1,0 +1,43 @@
+HOMEPAGE="https://github.com/agordon/${PN}"
+SRC_URI="https://github.com/agordon/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/fastx_toolkit/raw/94f448ac32c50bc17af9f6f53a0df59dd7bdef1f/f/fastx_toolkit-gcc47.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/091e3c0764394fa9a5df97cc0a6b1314a906f5ef/sci-biology/fastx_toolkit/files/fastx_toolkit-0.0.14-fix-build-system.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/091e3c0764394fa9a5df97cc0a6b1314a906f5ef/sci-biology/fastx_toolkit/files/fastx_toolkit-0.0.14-gcc7.patch
+"
+
+CATEGORY="Science"
+SUMMARY="FASTA/FASTQ pre-processing programs"
+DESCRIPTION="The FASTX-Toolkit is a collection of command line tools for
+Short-Reads FASTA/FASTQ files preprocessing."
+
+LICENSE="AGPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: AGPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgtextutils-devel
+"
+
+src_test()
+{
+    # smoke test: run fasta_formatter -h and format a small FASTA input
+    cd ${B}
+    verbose ./src/fasta_formatter/fasta_formatter.exe -h || error "fasta_formatter -h failed"
+    cat > smoke.fa <<-'EOF'
+	>seq1
+	ACGT
+	ACGT
+	EOF
+    verbose ./src/fasta_formatter/fasta_formatter.exe -t -i smoke.fa -o smoke.out || error "fasta_formatter -t failed"
+    grep -q "^seq1	ACGTACGT$" smoke.out || error "unexpected fasta_formatter output"
+}
+
+src_install()
+{
+    cd ${B}
+    cyginstall
+
+    cd ${D}
+    verbose rm -fr usr/share/aclocal
+}

@@ -1,0 +1,44 @@
+--- origsrc/libmimeapps/CMakeLists.txt	2027-01-01 07:58:35.000000000 +0000
++++ src/libmimeapps/CMakeLists.txt	2027-01-01 07:58:37.135316300 +0000
+@@ -5,12 +5,15 @@ project(mimeapps)
+ set(mimeapps_VERSION_MAJOR 0)
+ set(mimeapps_VERSION_MINOR 3)
+ 
+-add_library(mimeapps
++add_library(mimeapps SHARED
+ 	ConfigReader.cpp
+ 	DesktopEntry.cpp
+ 	Index.cpp
+ 	Tools.cpp
+ )
++if (DEFINED SOVERSION)
++	set_target_properties(mimeapps PROPERTIES SOVERSION "${SOVERSION}")
++endif()
+ 
+ add_executable(test
+ 	main.cpp
+@@ -19,3 +22,24 @@ add_executable(test
+ target_link_libraries (test mimeapps)
+ 
+ set_property(TARGET test PROPERTY CXX_STANDARD 11)
++
++file(GLOB headers "*.h")
++install(FILES ${headers} DESTINATION include/libmimeapps)
++
++install(TARGETS mimeapps RUNTIME DESTINATION bin ARCHIVE DESTINATION lib)
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libmimeapps.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: libmimeapps
++Description: Library of Association between MIME types and applications
++Version: ${mimeapps_VERSION_MAJOR}.${mimeapps_VERSION_MINOR}
++Libs: -L\${libdir} -lmimeapps
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libmimeapps.pc"
++	DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)

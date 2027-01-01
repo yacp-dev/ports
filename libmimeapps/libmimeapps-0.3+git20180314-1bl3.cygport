@@ -1,0 +1,82 @@
+HOMEPAGE="https://github.com/Chocimier/${PN}"
+GIT_URI="https://github.com/Chocimier/${PN}.git"
+GIT_REV="78d8d0b8c4e63a78a66d668661c8911e344d9d0e"
+
+CATEGORY="Libs"
+SUMMARY="Library of Association between MIME types and applications"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-2-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE_URI="LICENSE"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DSOVERSION:STRING=${PV[1]}
+"
+
+src_test() {
+	# smoke test (DesktopEntry::parseExec and Index::appsForMime)
+	cd ${B}
+	verbose mkdir -p "${B}/smoke-xdg/applications"
+	cat > "${B}/smoke-xdg/applications/smoke.desktop" <<-'EOF'
+		[Desktop Entry]
+		Type=Application
+		Name=Smoke App
+		Exec=smoke-app %f
+		MimeType=text/plain;
+	EOF
+	cat > smoke.cpp <<-'EOF'
+		#include <cassert>
+		#include <iostream>
+		#include "Index.h"
+
+		int main()
+		{
+			std::vector<std::string> args = LibMimeApps::DesktopEntry::parseExec(
+				"viewer %u", {"https://example.com/a.txt"});
+			assert(args.size() == 2);
+			assert(args[0] == "viewer");
+			assert(args[1] == "https://example.com/a.txt");
+
+			LibMimeApps::Index index;
+			std::vector<LibMimeApps::DesktopEntry> apps = index.appsForMime("text/plain");
+			assert(apps.size() == 1);
+			assert(apps[0].name() == "Smoke App");
+			assert(apps[0].executable() == "smoke-app %f");
+
+			std::cout << "smoke test passed: " << apps[0].name() << std::endl;
+			return 0;
+		}
+	EOF
+	verbose ${CXX} ${CXXFLAGS} -std=c++11 -I${S} smoke.cpp -o smoke.exe \
+		${B}/libmimeapps.dll.a ${LDFLAGS} || error "cannot link smoke.cpp"
+	PATH="${B}:${PATH}" \
+		XDG_DATA_HOME="${B}/smoke-xdg" \
+		XDG_DATA_DIRS="${B}/smoke-xdg" \
+		XDG_CONFIG_HOME="${B}/smoke-xdg" \
+		XDG_CONFIG_DIRS="${B}/smoke-xdg" \
+		verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	libmimeapps
+	libmimeapps0
+	libmimeapps-devel
+"
+libmimeapps_CONTENTS="
+	usr/share
+"
+libmimeapps0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libmimeapps_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libmimeapps_SUMMARY="${SUMMARY} (licensing & readmes)"
+libmimeapps0_SUMMARY="${SUMMARY} (runtime)"
+libmimeapps_devel_SUMMARY="${SUMMARY} (development)"

@@ -1,0 +1,43 @@
+--- origsrc/apophenia-1.0/Makefile.am	2015-11-30 17:04:24.000000000 +0000
++++ src/apophenia-1.0/Makefile.am	2027-01-01 07:00:55.013185400 +0000
+@@ -84,7 +84,7 @@ libapopkernel_la_CFLAGS = \
+ 	$(GSL_CFLAGS)
+ 
+ libapophenia_la_LDFLAGS = \
+-	-version-info $(LIBAPOPHENIA_LT_VERSION) \
++	-no-undefined -version-info $(LIBAPOPHENIA_LT_VERSION) \
+ 	$(libapophenia_la_LD_VERSION_SCRIPT)
+ 
+ libapophenia_la_LIBADD = \
+--- origsrc/apophenia-1.0/apop_arms.c	2015-11-30 17:04:24.000000000 +0000
++++ src/apophenia-1.0/apop_arms.c	2027-01-01 07:00:55.015212900 +0000
+@@ -37,11 +37,13 @@ Apop_settings_free(apop_arms,
+ )
+ 
+ Apop_settings_init(apop_arms,
++    double default_xinit_range[3] = {in.xl+GSL_DBL_EPSILON, (in.xl+in.xr)/2., in.xr-GSL_DBL_EPSILON};
++    double default_xinit[3] = {-1, 0, 1};
+     if ((in.xl || in.xr) && !in.xinit)
+-        out->xinit = (double []) {in.xl+GSL_DBL_EPSILON, (in.xl+in.xr)/2., in.xr-GSL_DBL_EPSILON};
++        out->xinit = default_xinit_range;
+     else{
+         //Apop_varad_set(xinit, ((double []) {0, 0.5, 1}));
+-        Apop_varad_set(xinit, ((double []) {-1, 0, 1}));
++        Apop_varad_set(xinit, default_xinit);
+     }
+     Apop_varad_set(ninit, 3);
+     Apop_varad_set(xl, GSL_MIN(out->xinit[0]/10., out->xinit[0]*10)-.1);
+--- origsrc/apophenia-1.0/apop_conversions.c	2027-01-01 07:00:54.266046800 +0000
++++ src/apophenia-1.0/apop_conversions.c	2027-01-01 07:00:55.013185400 +0000
+@@ -215,9 +215,8 @@ void apop_crosstab_to_db(apop_data *in,
+     apop_name *n = in->names;
+     char *colname, *rowname;
+     Get_vmsizes(in); //msize1, msize2
+-    int maxcol= GSL_MAX(msize2, in->textsize[1]);
+-    char sparerow[msize1 > 0 ? (int)log10(msize1)+1 : 0];
+-    char sparecol[maxcol > 0 ? (int)log10(maxcol)+1 : 0];
++    char sparerow[32];
++    char sparecol[32];
+ #define DbType apop_opts.db_engine=='m' ? "text" : "character"
+ #define DbType2 apop_opts.db_engine=='m' ? "double" : "numeric"
+ 	apop_query("CREATE TABLE %s (%s %s, %s %s, %s %s)", tabname, 

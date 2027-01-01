@@ -1,0 +1,83 @@
+HOMEPAGE="https://github.com/intel/${PN}"
+SRC_URI="https://github.com/intel/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/cmrt/raw/93de57a27e8115ac5060813153f12840190d250a/f/cmrt-1.0.6_replace_obsolete_AC_PROG_LIBTOOL.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/2d25fad95cbaa525c8945d8e582c749d49524f49/x11-libs/cmrt/files/cmrt-1.0.6-musl-fix.patch
+"
+
+CATEGORY="Libs"
+SUMMARY="C for Media Runtime"
+DESCRIPTION="Media GPU kernel manager for Intel G45 & HD Graphics family.
+Allows to interface between Intel GPU's driver and a host program through a
+high level language."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libdrm-devel
+	libdrm_intel-devel
+	libva-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D__USE_LINUX_IOCTL_DEFS"
+
+PKG_NAMES="
+	${PN}
+	lib${PN}1
+	lib${PN}-devel
+"
+cmrt_CONTENTS="
+	etc
+	usr/share
+"
+libcmrt1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libcmrt_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+cmrt_SUMMARY="${SUMMARY} (licensing & readmes)"
+libcmrt1_SUMMARY="${SUMMARY} (runtime)"
+libcmrt_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: link against libcmrt and query monotonic clock frequency/counter
+	cd "${B}"
+	cat > smoke.cpp <<-'EOF'
+		#include <stdio.h>
+		#include "cm_rt.h"
+
+		int main(int argc, char **argv) {
+			(void)argv;
+			LARGE_INTEGER freq = {};
+			LARGE_INTEGER count = {};
+			if (argc > 999) {
+				CmDevice *dev = nullptr;
+				UINT ver = 0;
+				CreateCmDevice(dev, ver);
+				DestroyCmDevice(dev);
+			}
+			if (QueryPerformanceFrequency(&freq) != 1 || freq.QuadPart <= 0) {
+				fprintf(stderr, "QueryPerformanceFrequency failed: %lld\n",
+					(long long)freq.QuadPart);
+				return 1;
+			}
+			if (QueryPerformanceCounter(&count) != 1 || count.QuadPart <= 0) {
+				fprintf(stderr, "QueryPerformanceCounter failed: %lld\n",
+					(long long)count.QuadPart);
+				return 1;
+			}
+			printf("smoke ok: freq=%lld count=%lld\n",
+			       (long long)freq.QuadPart, (long long)count.QuadPart);
+			return 0;
+		}
+	EOF
+	verbose ${CXX} ${CXXFLAGS} ${CPPFLAGS} -I${S}/src \
+		$(pkg-config --cflags libdrm libdrm_intel libva) \
+		smoke.cpp -o smoke.exe ${B}/src/.libs/libcmrt.dll.a ${LDFLAGS} \
+		|| error "cannot link smoke.cpp"
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe || error "smoke.exe failed"
+}

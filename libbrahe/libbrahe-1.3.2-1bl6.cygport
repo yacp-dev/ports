@@ -1,17 +1,22 @@
 HOMEPAGE="https://web.archive.org/web/20191102085924/http://coyotegulch.scottrobertladd.net:80/products/brahe/index.html"
 SRC_URI="mirror://debian/pool/main/${PN:0:4}/${PN}/${PN}_${PV}.orig.tar.gz"
 PATCH_URI="
-	https://sources.debian.org/data/main/${PN:0:4}/${PN}/1.3.2-9/debian/patches/foreign
+	https://sources.debian.org/data/main/libb/libbrahe/1.3.2-9/debian/patches/foreign
 "
 
 CATEGORY="Libs"
 SUMMARY="Heterogeneous C library of numeric functions"
-DESCRIPTION="Brahe is where I put all sorts of useful mathematic functions that don't seem
-to fit anywhere else."
+DESCRIPTION="Brahe is where I put all sorts of useful mathematic functions that
+don't seem to fit anywhere else."
 
 LICENSE="BSD-2-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
 LICENSE_URI="LicenseOpenSource.txt"
+
+src_patch_hook()
+{
+	sed -i "s/^AC_INIT(.*/AC_INIT([libbrahe], [${PV}])/" configure.ac
+}
 
 src_test()
 {

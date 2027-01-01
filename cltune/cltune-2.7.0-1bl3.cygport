@@ -1,13 +1,16 @@
-HOMEPAGE="https://github.com/CNugteren/${PN}"
-SRC_URI="https://github.com/CNugteren/${PN}/archive/refs/tags/${PV}.tar.gz"
+HOMEPAGE="https://github.com/CNugteren/CLTune"
+SRC_URI="https://github.com/CNugteren/CLTune/archive/refs/tags/${PV}.tar.gz"
+SRC_DIR="CLTune-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Automatic OpenCL & CUDA kernel tuner"
-DESCRIPTION="CLTune is a C++ library which can be used to automatically tune your OpenCL
-and CUDA kernels. The only thing you'll need to provide is a tuneable kernel
-and a list of allowed parameters and values."
+DESCRIPTION="CLTune is a C++ library which can be used to automatically tune
+your OpenCL and CUDA kernels. The only thing you'll need to provide is a
+tuneable kernel and a list of allowed parameters and values."
 
-BUILD_REQUIRES="libOpenCL-devel"
+BUILD_REQUIRES="
+	libOpenCL-devel
+"
 
 LICENSE="Apache-2.0"
 LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0"
@@ -16,6 +19,7 @@ LICENSE_URI="LICENSE"
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSOVERSION:STRING=${PV[1]}
 	-DTESTS:BOOL=ON
 "
@@ -26,11 +30,11 @@ DOCS="
 "
 
 PKG_NAMES="
-	CLTune
+	cltune
 	libcltune2
 	libcltune-devel
 "
-CLTune_CONTENTS="
+cltune_CONTENTS="
 	usr/share
 "
 libcltune2_CONTENTS="
@@ -40,6 +44,6 @@ libcltune_devel_CONTENTS="
 	usr/include
 	usr/lib
 "
-CLTune_SUMMARY="${SUMMARY} (licensing & readmes)"
+cltune_SUMMARY="${SUMMARY} (licensing & readmes)"
 libcltune2_SUMMARY="${SUMMARY} (runtime)"
 libcltune_devel_SUMMARY="${SUMMARY} (development)"

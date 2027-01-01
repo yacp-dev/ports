@@ -1,0 +1,107 @@
+HOMEPAGE="https://github.com/aelmahmoudy/${PN}"
+SRC_URI="https://github.com/aelmahmoudy/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="GObject bindings & introspection data for the ITL library"
+DESCRIPTION="GObject bindings & introspection data for the ITL library."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gobject-introspection
+	libgirepository1.0-devel
+	libglib2.0-devel
+	libitl-devel
+	python3-gi
+"
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	lndirs
+	cygconf
+	cygmake
+}
+
+src_test()
+{
+	cd ${B}
+	cat <<'EOF' > test-itl.c
+#include <assert.h>
+#include "itl-gobject.h"
+
+int main(void)
+{
+	GDate *h = itl_h_date(1, 1, 2024);
+	assert(h != NULL);
+	assert(g_date_valid(h));
+	g_date_free(h);
+
+	ItlPrayer *p = itl_prayer_new();
+	assert(p != NULL);
+	itl_prayer_setMethod(p, EGYPT_NEW);
+	itl_prayer_setLocation(p, 31.4, 30.13, 2.0, FALSE);
+
+	GDate *d = g_date_new_dmy(1, 1, 2024);
+	GList *times = itl_prayer_getPrayerTimes(p, d);
+	assert(g_list_length(times) == 6);
+	g_list_free_full(times, (GDestroyNotify)g_date_time_unref);
+	g_date_free(d);
+	g_object_unref(p);
+	return 0;
+}
+EOF
+	verbose gcc ${CFLAGS} -I${S}/src -I${B}/src -I/usr/include/itl \
+		$(pkg-config --cflags gobject-2.0) \
+		-o test-itl.exe test-itl.c \
+		-L${B}/src/.libs -litl_gobject -litl $(pkg-config --libs gobject-2.0) \
+		|| error "test-itl compile failed"
+	PATH="${B}/src/.libs:${PATH}" verbose ./test-itl.exe || error "test-itl failed"
+	rm -f test-itl.c test-itl.exe
+
+	GI_TYPELIB_PATH="${B}/src" PATH="${B}/src/.libs:${PATH}" \
+		verbose python3 -c '
+import gi
+gi.require_version("Itl", "1.0")
+from gi.repository import GLib, Itl
+h = Itl.h_date(1, 1, 2024)
+assert h.valid()
+p = Itl.Prayer()
+p.setMethod(Itl.Method.EGYPT_NEW)
+p.setLocation(31.4, 30.13, 2.0, False)
+d = GLib.Date.new_dmy(1, 1, 2024)
+times = p.getPrayerTimes(d)
+assert len(times) == 6
+' || error "gi smoke test failed"
+}
+
+PKG_NAMES="
+	libitl-gobject
+	libitl-gobject0
+	libitl-gobject-devel
+	girepository-Itl1.0
+"
+libitl_gobject_CONTENTS="
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}
+"
+libitl_gobject0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libitl_gobject_devel_CONTENTS="
+	usr/include
+	usr/lib/lib*.dll.a
+	usr/lib/pkgconfig
+"
+girepository_Itl1_0_CONTENTS="
+	usr/lib/girepository-1.0
+	usr/share/gir-1.0
+"
+libitl_gobject_SUMMARY="${SUMMARY} (licensing & readmes)"
+libitl_gobject0_SUMMARY="${SUMMARY} (runtime)"
+libitl_gobject_devel_SUMMARY="${SUMMARY} (development)"
+girepository_Itl1_0_SUMMARY="${SUMMARY} (GObject Introspection data)"

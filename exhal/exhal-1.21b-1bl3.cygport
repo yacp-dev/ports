@@ -1,0 +1,40 @@
+HOMEPAGE="https://github.com/devinacker/${PN}"
+SRC_URI="https://github.com/devinacker/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Archive"
+SUMMARY="Compression and decompression tools for HAL Laboratory NES/SNES/GB games"
+DESCRIPTION="exhal and inhal are tools designed to decompress and
+recompress/insert data used by several NES, SNES and Game Boy games developed
+by HAL Laboratory."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING.txt"
+
+src_compile()
+{
+	cd ${B}
+	lndirs
+	cygmake
+}
+
+src_test()
+{
+	# smoke test: compress and decompress a sample file with inhal/exhal
+	cd ${B}
+	printf 'hello world\n' > smoke.in
+	verbose ./inhal.exe -n smoke.in smoke.pak || error "inhal failed"
+	verbose ./exhal.exe smoke.pak 0 smoke.out || error "exhal failed"
+	cmp -s smoke.in smoke.out || error "round-trip mismatch"
+	rm -f smoke.in smoke.pak smoke.out
+}
+
+DOCS="
+	*.txt
+"
+
+src_install()
+{
+	cd ${B}
+	dobin *.exe
+}

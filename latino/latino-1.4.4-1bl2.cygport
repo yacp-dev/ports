@@ -10,17 +10,21 @@ LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
 LICENSE_URI="LICENSE.txt"
 
+BUILD_REQUIRES="
+	liblinenoise-devel
+"
+
 inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
 	-DBUILD_SHARED_LIBS:BOOL=ON
-	-DLATINO_VERSION:STRING=${PV}
 	-DSOVERSION:STRING=${PV[1]}
 "
 
 DIFF_EXCLUDES="
 	*.rc
+	latino.h
 "
 
 PKG_NAMES="

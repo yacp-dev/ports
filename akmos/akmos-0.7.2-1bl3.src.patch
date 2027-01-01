@@ -1,31 +1,27 @@
---- origsrc/akmos-0.7.2/CMakeLists.txt	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/CMakeLists.txt	2025-03-02 15:09:21.803408800 +0900
-@@ -20,3 +20,10 @@ endif()
+--- origsrc/akmos-0.7.2/CMakeLists.txt	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/CMakeLists.txt	2027-01-01 05:21:20.921106500 +0000
+@@ -20,3 +20,19 @@ endif()
  if(AKMOS_ENABLE_BENCH)
      add_subdirectory(bench)
  endif()
 +
-+set(prefix ${CMAKE_INSTALL_PREFIX})
-+set(exec_prefix ${CMAKE_INSTALL_PREFIX})
-+set(libdir ${CMAKE_INSTALL_PREFIX}/lib)
-+set(includedir ${CMAKE_INSTALL_PREFIX}/include)
-+configure_file(${CMAKE_SOURCE_DIR}/akmos.pc.in ${CMAKE_BINARY_DIR}/akmos.pc @ONLY)
-+install(FILES ${CMAKE_BINARY_DIR}/akmos.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/akmos-0.7.2/akmos.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/akmos-0.7.2/akmos.pc.in	2025-03-02 15:08:41.759621700 +0900
-@@ -0,0 +1,10 @@
-+prefix=@prefix@
-+exec_prefix=@exec_prefix@
-+libdir=@libdir@
-+includedir=@includedir@
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/akmos.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
 +
 +Name: akmos
 +Description: Cryptography toolkit
-+Version: @VERSION@
-+Libs: -L${libdir} -lakmos
-+Cflags: -I${includedir}
---- origsrc/akmos-0.7.2/cmake/Flags.txt	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/cmake/Flags.txt	2025-03-02 13:11:10.401376200 +0900
++Version: ${VERSION}
++Libs: -L\${libdir} -lakmos
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/akmos.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/akmos-0.7.2/cmake/Flags.txt	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/cmake/Flags.txt	2027-01-01 05:21:20.923130000 +0000
 @@ -1,7 +1,7 @@
  
  set(C_DEFINE "AKMOS_BUFSZ=8192;_GNU_SOURCE;_POSIX_SOURCE;_POSIX_C_SOURCE=200809L")
@@ -35,8 +31,8 @@
  set(C_CGO_FLAGS -fPIC)
  set(C_DIALECT_FLAGS -ansi -std=c11 -pedantic)
  
---- origsrc/akmos-0.7.2/src/CMakeLists.txt	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/CMakeLists.txt	2025-03-02 10:37:18.778308600 +0900
+--- origsrc/akmos-0.7.2/src/CMakeLists.txt	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/CMakeLists.txt	2027-01-01 05:21:20.923130000 +0000
 @@ -112,14 +112,11 @@ target_compile_options(akmos_obj PUBLIC
  
  if(TARGET akmos_obj_asm)
@@ -61,8 +57,8 @@
          LIBRARY DESTINATION lib
          ARCHIVE DESTINATION lib
          RUNTIME DESTINATION bin)
---- origsrc/akmos-0.7.2/src/algo/anubis.h	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/algo/anubis.h	2025-03-02 13:17:56.439620800 +0900
+--- origsrc/akmos-0.7.2/src/algo/anubis.h	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/algo/anubis.h	2027-01-01 05:21:20.923130000 +0000
 @@ -37,7 +37,7 @@
  #define AKMOS_ANUBIS_MAX_N      10
  #define AKMOS_ANUBIS_MAX_R      (AKMOS_ANUBIS_MAX_N + 8)
@@ -72,8 +68,8 @@
  
  typedef struct {
      int r;
---- origsrc/akmos-0.7.2/src/algo/blowfish.h	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/algo/blowfish.h	2025-03-02 13:18:03.751988800 +0900
+--- origsrc/akmos-0.7.2/src/algo/blowfish.h	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/algo/blowfish.h	2027-01-01 05:21:20.925150100 +0000
 @@ -34,8 +34,8 @@
  #define AKMOS_BLOWFISH_KEYMAX   56
  #define AKMOS_BLOWFISH_KEYSTEP  4
@@ -85,8 +81,8 @@
  
  typedef struct {
      uint32_t p[18];
---- origsrc/akmos-0.7.2/src/algo/camellia.h	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/algo/camellia.h	2025-03-02 13:16:19.709557000 +0900
+--- origsrc/akmos-0.7.2/src/algo/camellia.h	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/algo/camellia.h	2027-01-01 05:21:20.925150100 +0000
 @@ -34,7 +34,7 @@
  #define AKMOS_CAMELLIA_KEYMAX   32
  #define AKMOS_CAMELLIA_KEYSTEP  8
@@ -96,8 +92,8 @@
  
  typedef struct {
      uint64_t k[24];
---- origsrc/akmos-0.7.2/src/algo/cast6.h	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/algo/cast6.h	2025-03-02 13:18:09.668299000 +0900
+--- origsrc/akmos-0.7.2/src/algo/cast6.h	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/algo/cast6.h	2027-01-01 05:21:20.926915400 +0000
 @@ -34,7 +34,7 @@
  #define AKMOS_CAST6_KEYMAX  32
  #define AKMOS_CAST6_KEYSTEP 8
@@ -107,8 +103,8 @@
  
  typedef struct {
      uint32_t l_key[96];
---- origsrc/akmos-0.7.2/src/algo/rijndael.h	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/algo/rijndael.h	2025-03-02 13:18:22.757408300 +0900
+--- origsrc/akmos-0.7.2/src/algo/rijndael.h	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/algo/rijndael.h	2027-01-01 05:21:20.927433600 +0000
 @@ -34,9 +34,9 @@
  #define AKMOS_RIJNDAEL_KEYMAX   32
  #define AKMOS_RIJNDAEL_KEYSTEP  8
@@ -122,8 +118,8 @@
  
  typedef struct {
      uint32_t ke[4*(14+1)];
---- origsrc/akmos-0.7.2/src/algo/seed.h	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/algo/seed.h	2025-03-02 13:18:32.491943600 +0900
+--- origsrc/akmos-0.7.2/src/algo/seed.h	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/algo/seed.h	2027-01-01 05:21:20.927433600 +0000
 @@ -34,8 +34,8 @@
  #define AKMOS_SEED_KEYMAX   AKMOS_SEED_KEYMIN
  #define AKMOS_SEED_KEYSTEP  AKMOS_SEED_KEYMIN
@@ -135,8 +131,8 @@
  
  typedef struct {
      uint32_t key[32];
---- origsrc/akmos-0.7.2/src/algo/tiger.h	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/algo/tiger.h	2025-03-02 13:16:51.850463000 +0900
+--- origsrc/akmos-0.7.2/src/algo/tiger.h	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/algo/tiger.h	2027-01-01 05:21:20.927433600 +0000
 @@ -32,7 +32,7 @@
  #define AKMOS_TIGER_DIGLEN      24
  #define AKMOS_TIGER_BLKLEN      64
@@ -146,8 +142,8 @@
  
  typedef struct {
      uint64_t h[3+8];
---- origsrc/akmos-0.7.2/src/algo/twofish.h	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/algo/twofish.h	2025-03-02 13:17:13.290413000 +0900
+--- origsrc/akmos-0.7.2/src/algo/twofish.h	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/algo/twofish.h	2027-01-01 05:21:20.929451200 +0000
 @@ -35,9 +35,9 @@
  #define AKMOS_TWOFISH_KEYMAX    32
  #define AKMOS_TWOFISH_KEYSTEP   8
@@ -161,8 +157,8 @@
  
  typedef struct {
      uint32_t l_key[40];
---- origsrc/akmos-0.7.2/src/algo/whirlpool.h	2018-04-04 04:45:03.000000000 +0900
-+++ src/akmos-0.7.2/src/algo/whirlpool.h	2025-03-02 13:17:00.787722400 +0900
+--- origsrc/akmos-0.7.2/src/algo/whirlpool.h	2018-04-03 19:45:03.000000000 +0000
++++ src/akmos-0.7.2/src/algo/whirlpool.h	2027-01-01 05:21:20.929451200 +0000
 @@ -34,7 +34,7 @@
  
  #define AKMOS_WHIRLPOOL_ROUNDS  10

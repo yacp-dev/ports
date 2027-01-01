@@ -1,8 +1,5 @@
-HOMEPAGE="https://www.opendap.org/software/${PN}"
+HOMEPAGE="https://www.opendap.org/software/"
 SRC_URI="https://www.opendap.org/pub/source/${P}.tar.gz"
-PATCH_URI="
-	https://sources.debian.org/data/main/libd/${PN}/3.21.1-1/debian/patches/pkgconfig.patch
-"
 
 CATEGORY="Libs"
 SUMMARY="Implementation of DAP 2.0 and DAP4.0"
@@ -12,9 +9,29 @@ LICENSE="LGPL-2.1-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libcurl-devel libtirpc-devel libuuid-devel libxml2-devel"
+BUILD_REQUIRES="
+	bison
+	cppunit
+	flex
+	libcurl-devel
+	libtirpc-devel
+	libuuid-devel
+	libxml2-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+DIFF_EXCLUDES="test_config.h *.chunked *.plain"
+
+src_compile()
+{
+	cd ${S}
+	verbose rm -f unit-tests/test_config.h d4_ce/unit-tests/test_config.h
+	cygautoreconf
+	cd ${B}
+	cygconf
+	cygmake
+}
 
 src_install()
 {
@@ -22,8 +39,18 @@ src_install()
 	cyginstall
 
 	cd ${D}
-	rm -rf usr/include/libdap/test
-	rm -rf usr/lib/libtest-types.a
+	verbose rm -rf usr/include/libdap/test
+	verbose rm -rf usr/lib/libtest-types.a
+}
+
+# cygport check takes ~10 min
+YACP_CHECK_TIMEOUT_MINUTES=20
+
+src_test()
+{
+	cd ${B}
+	PATH="${B}/.libs:${PATH}" cygtest
+	verbose rm -f "${S}"/unit-tests/chunked-io/*.chunked "${S}"/unit-tests/chunked-io/*.plain
 }
 
 PKG_NAMES="

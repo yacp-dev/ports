@@ -1,0 +1,80 @@
+--- origsrc/luabind-1.1.1/CMakeLists.txt	2020-05-24 11:10:59.000000000 +0000
++++ src/luabind-1.1.1/CMakeLists.txt	2027-01-01 06:19:34.837248600 +0000
+@@ -27,20 +27,7 @@ if(NOT Boost_FOUND)
+ endif()
+ 
+ if(NOT LUA_FOUND AND NOT LUA51_FOUND AND NOT LUA52_FOUND)
+-    set(LUABIND_LUA_VERSION "" CACHE STRING
+-        "51 or 52; empty to use 51 if 52 cannot be found and 52 otherwise.")
+-
+-    if(LUABIND_LUA_VERSION)
+-        find_package("Lua${LUABIND_LUA_VERSION}" REQUIRED)
+-    else()
+-        find_package(Lua52)
+-        if(NOT LUA52_FOUND)
+-            find_package(Lua51)
+-            if(NOT LUA51_FOUND)
+-                message(FATAL_ERROR "Neither Lua 5.1 nor 5.2 could be found.")
+-            endif()
+-        endif()
+-    endif()
++    find_package(Lua REQUIRED)
+     set(LUA_INCLUDE_DIRS "${LUA_INCLUDE_DIR}")
+ endif()
+ 
+@@ -254,10 +241,26 @@ if(LUABIND_INSTALL)
+         set(INSTALL_CMAKE_DIR CMake)
+         set(INSTALL_CMAKE_DIR_LUA CMake)
+     else()
+-        set(INSTALL_CMAKE_DIR lib/CMake/Luabind)
+-        set(INSTALL_CMAKE_DIR_LUA lib/CMake/Lua52)
++        set(INSTALL_CMAKE_DIR lib/cmake/Luabind)
++        set(INSTALL_CMAKE_DIR_LUA lib/cmake/Lua52)
+     endif()
+     install(FILES "cmake/Modules/FindLuabind.cmake" DESTINATION ${INSTALL_CMAKE_DIR})
+     install(FILES "cmake/Modules/FindLua52.cmake" DESTINATION ${INSTALL_CMAKE_DIR_LUA})
+     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/luabind/build_information.hpp" DESTINATION include/luabind)
+ endif()
++
++include(GNUInstallDirs)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/luabind.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: luabind
++Description: Library that helps you create bindings between C++ and Lua
++Version: ${VERSION}
++Libs: -L\${libdir} -lluabind
++Cflags: -I\${includedir}
++")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/luabind.pc"
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/luabind-1.1.1/src/CMakeLists.txt	2020-05-24 11:10:59.000000000 +0000
++++ src/luabind-1.1.1/src/CMakeLists.txt	2027-01-01 06:19:34.838243500 +0000
+@@ -156,6 +156,10 @@ else()
+         "luabind")
+ endif()
+ 
++if(DEFINED SOVERSION)
++    set_target_properties(luabind PROPERTIES SOVERSION "${SOVERSION}")
++endif()
++
+ set(ALLHEADERS ${LUABIND_API} ${LUABIND_DETAIL_API} PARENT_SCOPE)
+ set(APIHEADERS ${LUABIND_API} PARENT_SCOPE)
+ 
+--- origsrc/luabind-1.1.1/src/pcall.cpp	2020-05-24 11:10:59.000000000 +0000
++++ src/luabind-1.1.1/src/pcall.cpp	2027-01-01 06:19:34.838243500 +0000
+@@ -48,7 +48,10 @@ namespace luabind { namespace detail
+ 
+     int resume_impl(lua_State *L, int nargs, int)
+     {
+-#if LUA_VERSION_NUM >= 502
++#if LUA_VERSION_NUM >= 504
++        int nres;
++        int res = lua_resume(L, NULL, nargs, &nres);
++#elif LUA_VERSION_NUM >= 502
+         int res = lua_resume(L, NULL, nargs);
+ #else
+         int res = lua_resume(L, nargs);

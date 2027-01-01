@@ -1,0 +1,44 @@
+HOMEPAGE="https://software.clapper.org/${PN}/"
+SRC_URI="https://github.com/bmc/${PN}/archive/refs/tags/release-${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/d/daemonize/1.7.8-4/debian/patches/Fix-FTBFS-issue-by-including-the-required-library.patch
+	https://sources.debian.org/data/main/d/daemonize/1.7.8-4.1/debian/patches/gcc-15.patch
+"
+SRC_DIR="${PN}-release-${PV}"
+
+CATEGORY="Utils"
+SUMMARY="Command line utility to run a program as a Unix daemon"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
+LICENSE_URI="LICENSE.md"
+
+src_compile()
+{
+	cd ${S}
+	cygautoreconf
+	cd ${B}
+	lndirs
+	cygconf
+	cygmake
+}
+
+src_test()
+{
+	# smoke test: prints version and usage on stderr with exit 1 when run without arguments
+	cd ${B}
+	local rc=0
+	./${PN}.exe > smoke.out 2>&1 || rc=$?
+	[ "${rc}" -eq 1 ] || error "expected exit 1, got ${rc}"
+	verbose grep -q "daemonize, version ${PV}" smoke.out || error "unexpected output: $(cat smoke.out)"
+	rm -f smoke.out
+}
+
+DOCS="
+	*.md
+"
+
+DIFF_EXCLUDES="
+	install-sh
+"

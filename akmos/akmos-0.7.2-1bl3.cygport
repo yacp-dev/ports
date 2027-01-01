@@ -3,8 +3,8 @@ SRC_URI="https://github.com/melanhit/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="Cryptography toolkit"
-DESCRIPTION="Akmos provides symmetric encryption/decryption, computing message digests
-(hashes) and calculating a message authentication code (MAC)."
+DESCRIPTION="Akmos provides symmetric encryption/decryption, computing message
+digests (hashes) and calculating a message authentication code (MAC)."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
@@ -14,8 +14,12 @@ inherit cmake
 
 CYGCMAKE_ARGS="
 	-DAKMOS_USE_ASM:BOOL=OFF
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DVERSION:STRING=${PV}
 "
+
+# cygport check takes ~21 minutes (akmos_bench runs 5s per algorithm/mode/key size)
+YACP_CHECK_TIMEOUT_MINUTES=25
 
 src_test()
 {

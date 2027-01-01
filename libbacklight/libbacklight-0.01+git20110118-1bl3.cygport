@@ -1,0 +1,58 @@
+HOMEPAGE="https://cgit.freedesktop.org/${PN}/"
+GIT_URI="https://gitlab.freedesktop.org/archived-projects/${PN}"
+GIT_REV="24361db3b2e4c81810a4e28757de5312656cf302"
+
+CATEGORY="Libs"
+SUMMARY="Backlight Library"
+DESCRIPTION="libbacklight provides an abstraction layer that allows
+applications to identify the appropriate Linux backlight device for their use."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libdrm-devel
+	libpciaccess-devel
+"
+
+inherit git
+
+src_test() {
+	# smoke test: link against libbacklight and verify backlight_init/destroy
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+		#include <libbacklight.h>
+		#include <stdio.h>
+
+		int main(void) {
+			struct backlight *bl = backlight_init(NULL, 0, 0, 0);
+			backlight_destroy(bl);
+			puts("ok");
+			return bl != NULL;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}" $(pkg-config --cflags pciaccess) \
+		smoke.c -o smoke.exe "${B}"/.libs/libbacklight.dll.a ${LDFLAGS} \
+		|| error "cannot link smoke.c"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+PKG_NAMES="
+	libbacklight
+	libbacklight0
+	libbacklight-devel
+"
+libbacklight_CONTENTS="
+	usr/share
+"
+libbacklight0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libbacklight_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libbacklight_SUMMARY="${SUMMARY} (licensing & readmes)"
+libbacklight0_SUMMARY="${SUMMARY} (runtime)"
+libbacklight_devel_SUMMARY="${SUMMARY} (development)"

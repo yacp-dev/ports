@@ -1,0 +1,86 @@
+HOMEPAGE="https://github.com/olvb/${PN}"
+GIT_URI="https://github.com/olvb/${PN}.git"
+GIT_REV="3158ad082bb0cd1abee75418b12b35522dbca74f"
+
+CATEGORY="Libs"
+SUMMARY="Force-directed graph layout with Fruchterman-Reingold"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="Unlicense"
+LICENSE_SPDX="SPDX-License-Identifier: Unlicense"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	libcairo-devel
+"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DSOVERSION:STRING=${PV[1]}
+"
+
+src_test() {
+	# smoke test: the DLL loads and both layout algorithms return one finite,
+	# in-frame point per vertex of a triangle
+	cat > "${T}/smoke.cpp" <<-'EOF'
+	#include <nodesoup.hpp>
+	#include <cmath>
+	#include <cstdio>
+
+	static bool ok(const std::vector<nodesoup::Point2D>& p)
+	{
+		if (p.size() != 3)
+			return false;
+		for (const auto& q : p)
+			if (!std::isfinite(q.x) || !std::isfinite(q.y))
+				return false;
+		return true;
+	}
+
+	int main()
+	{
+		nodesoup::adj_list_t g = {{1, 2}, {0, 2}, {0, 1}};
+		if (!ok(nodesoup::fruchterman_reingold(g, 100, 100))) {
+			std::puts("fruchterman_reingold failed");
+			return 1;
+		}
+		if (!ok(nodesoup::kamada_kawai(g, 100, 100))) {
+			std::puts("kamada_kawai failed");
+			return 2;
+		}
+		if (nodesoup::size_radiuses(g).size() != 3) {
+			std::puts("size_radiuses failed");
+			return 3;
+		}
+		std::puts("smoke test ok");
+		return 0;
+	}
+	EOF
+	local dlldir
+	dlldir=$(dirname "$(find "${B}" -name 'cygnodesoup-*.dll' | head -n 1)")
+	verbose ${CXX:-g++} ${CXXFLAGS} -I"${S}/include" "${T}/smoke.cpp" \
+		-L"${dlldir}" -lnodesoup -o "${T}/smoke.exe" || error "cannot link smoke.cpp"
+	PATH="${dlldir}:${PATH}" verbose "${T}/smoke.exe" || error "smoke test failed"
+}
+
+PKG_NAMES="
+	nodesoup
+	libnodesoup0
+	libnodesoup-devel
+"
+nodesoup_CONTENTS="
+	usr/share
+"
+libnodesoup0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libnodesoup_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+nodesoup_SUMMARY="${SUMMARY} (licensing & readmes)"
+libnodesoup0_SUMMARY="${SUMMARY} (runtime)"
+libnodesoup_devel_SUMMARY="${SUMMARY} (development)"

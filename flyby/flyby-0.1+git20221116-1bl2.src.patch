@@ -1,0 +1,355 @@
+--- origsrc/flyby/CMakeLists.txt	2027-01-01 06:32:25.000000000 +0000
++++ src/flyby/CMakeLists.txt	2027-01-01 06:32:26.372000900 +0000
+@@ -35,7 +35,8 @@ link_directories(${PREDICT_LIBRARY_DIRS}
+ add_executable(flyby src/ui.c src/hamlib.c src/main.c src/string_array.c src/xdg_basedirs.c src/xdg_basedir_extras.c src/tle_db.c src/transponder_db.c src/qth_config.c src/filtered_menu.c src/transponder_editor.c src/multitrack.c src/locator.c src/option_help.c src/singletrack.c src/prediction_schedules.c src/hamlib_status.c src/field_helpers.c src/track_astronomical_bodies.c)
+ install(TARGETS flyby RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+ 
+-target_link_libraries(flyby m ncurses menu form ${PREDICT_LIBRARIES})
++pkg_check_modules(NCURSES ncurses menu form REQUIRED)
++target_link_libraries(flyby m ${NCURSES_LIBRARIES} ${PREDICT_LIBRARIES})
+ 
+ #transponder database utility
+ set(TRANSPONDER_UTILITY_NAME "flyby-transponder-dbutil") #name of transponder utility executable
+--- origsrc/flyby/src/multitrack.c	2027-01-01 06:32:25.000000000 +0000
++++ src/flyby/src/multitrack.c	2027-01-01 06:32:26.372000900 +0000
+@@ -821,7 +821,7 @@ void multitrack_display_listing(multitra
+ 	wbkgd(listing->header_window, HEADER_STYLE);
+ 	wattrset(listing->header_window, HEADER_STYLE);
+ 	char header_text[] = "  Satellite  Azim   Elev Lat Long   Alt   Range     Next AOS/LOS    ";
+-	mvwprintw(listing->header_window, 0, 0, header_text);
++	mvwprintw(listing->header_window, 0, 0, "%s", header_text);
+ 
+ 	//show UTC clock in header
+ 	time_t epoch = time(NULL);
+--- origsrc/flyby/src/prediction_schedules.c	2027-01-01 06:32:25.000000000 +0000
++++ src/flyby/src/prediction_schedules.c	2027-01-01 06:32:26.372000900 +0000
+@@ -235,7 +235,7 @@ int schedule_print(const char *title, co
+ 			int title_col = 79-strlen(title);
+ 			mvprintw(1,title_col, "%s", title);
+ 			attrset(COLOR_PAIR(2)|A_REVERSE|A_BOLD);
+-			mvprintw(3,0,head2);
++			mvprintw(3,0,"%s",head2);
+ 
+ 			attrset(COLOR_PAIR(2)|A_BOLD);
+ 	                mvprintw(4,0,"\n");
+--- origsrc/flyby/src/singletrack.c	2027-01-01 06:32:25.000000000 +0000
++++ src/flyby/src/singletrack.c	2027-01-01 06:32:26.374008600 +0000
+@@ -244,7 +244,7 @@ void singletrack_print_main_menu(WINDOW
+ void singletrack_help_print_keyhint(WINDOW *window, int *row, const char *key_str, const char *desc_str)
+ {
+ 	wattrset(window, COLOR_PAIR(3)|A_BOLD);
+-	mvwprintw(window, *row, SINGLETRACK_HELP_KEY_COL, key_str);
++	mvwprintw(window, *row, SINGLETRACK_HELP_KEY_COL, "%s", key_str);
+ 	mvwprintw(window, *row, SINGLETRACK_HELP_DESC_COL-2, ":");
+ 
+ 	wattrset(window, COLOR_PAIR(1));
+@@ -258,7 +258,7 @@ void singletrack_help_print_keyhint(WIND
+ 		if (strlen(temp_str) > desc_length) {
+ 			temp_str[desc_length] = '\0';
+ 		}
+-		mvwprintw(window, *row, SINGLETRACK_HELP_DESC_COL, temp_str);
++		mvwprintw(window, *row, SINGLETRACK_HELP_DESC_COL, "%s", temp_str);
+ 		free(temp_str);
+ 		start_pos += desc_length;
+ 		print_length -= desc_length;
+@@ -367,7 +367,7 @@ void singletrack_print_satellite_propert
+ 	mvprintw(6,42,"%0.f ",orbit->footprint);
+ 
+ 	attrset(COLOR_PAIR(1)|A_BOLD);
+-	mvprintw(SUNLIGHT_STATUS_ROW,1,sunlight_status_string(orbit, obs));
++	mvprintw(SUNLIGHT_STATUS_ROW,1,"%s",sunlight_status_string(orbit, obs));
+ }
+ 
+ /**
+@@ -571,7 +571,7 @@ void singletrack_print_link_information(
+ 	if (link_status->in_range) {
+ 		//current satellite status: approaching, receding, ...
+ 		attrset(COLOR_PAIR(4)|A_BOLD);
+-		mvprintw(TRANSPONDER_GENERAL_ROW, TRANSPONDER_STATUS_COL, sat_status_string(link_status->satellite_status));
++		mvprintw(TRANSPONDER_GENERAL_ROW, TRANSPONDER_STATUS_COL, "%s", sat_status_string(link_status->satellite_status));
+ 
+ 		//downlink information
+ 		attrset(COLOR_PAIR(2)|A_BOLD);
+--- origsrc/flyby/tests/CMakeLists.txt	2027-01-01 06:32:25.000000000 +0000
++++ src/flyby/tests/CMakeLists.txt	2027-01-01 06:32:26.374008600 +0000
+@@ -1,7 +1,8 @@
+ add_executable(dummy-t dummy-t.c)
+ add_test(NAME dummy COMMAND dummy-t)
+ 
+-find_package(CMocka REQUIRED)
++pkg_check_modules(CMOCKA cmocka REQUIRED)
++set(CMOCKA_LIBRARY ${CMOCKA_LIBRARIES})
+ 
+ #xdg basedir tests
+ add_executable(xdg-dirs-t xdg-dirs-t.c ${CMAKE_SOURCE_DIR}/src/xdg_basedirs.c ${CMAKE_SOURCE_DIR}/src/string_array.c)
+--- origsrc/flyby/tests/tle-db-t.c	2027-01-01 06:32:25.000000000 +0000
++++ src/flyby/tests/tle-db-t.c	2027-01-01 06:32:26.374008600 +0000
+@@ -62,7 +62,7 @@ void test_tle_db_from_file(void **param)
+ 	struct tle_db *tle_db = tle_db_create();
+ 
+ 	//read empty database
+-	int retval = tle_db_from_file("/dev/NULL", tle_db);
++	int retval = tle_db_from_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 	assert_int_not_equal(retval, 0);
+ 	assert_int_equal(tle_db->num_tles, 0);
+ 
+@@ -129,7 +129,7 @@ void test_tle_db_from_directory(void **p
+ 	struct tle_db *tle_db = tle_db_create();
+ 
+ 	//non-existing directory
+-	tle_db_from_directory("/dev/NULL", tle_db);
++	tle_db_from_directory("/nonexistent_dir/nonexistent_file", tle_db);
+ 	assert_int_equal(tle_db->num_tles, 0);
+ 
+ 	//correct number from homogeneous directory
+@@ -137,7 +137,7 @@ void test_tle_db_from_directory(void **p
+ 	assert_int_equal(tle_db->num_tles, 16);
+ 
+ 	//check when there is no trailing '/' in directory name
+-	tle_db_from_file("/dev/NULL", tle_db);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 	assert_int_equal(tle_db->num_tles, 0);
+ 	tle_db_from_directory(TEST_TLE_DIR "old_tles", tle_db);
+ 	assert_int_equal(tle_db->num_tles, 16);
+@@ -150,7 +150,7 @@ void test_tle_db_from_directory(void **p
+ 	tle_db_from_directory(TEST_TLE_DIR "newer_tles/", new_tles);
+ 	assert_int_equal(new_tles->num_tles, 63);
+ 
+-	tle_db_from_file("/dev/NULL", tle_db);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 	tle_db_from_directory(TEST_TLE_DIR "mixture/flyby/tles/", tle_db);
+ 	assert_true(tle_db->num_tles > 0);
+ 
+@@ -235,7 +235,7 @@ void test_tle_db_to_file(void **param)
+ 	assert_int_equal(tle_db_2->num_tles, 0);
+ 
+ 	//try to write to non-existing location
+-	tle_db_to_file("/dev/NULL", tle_db);
++	tle_db_to_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 
+ 	unlink(filename);
+ }
+@@ -249,7 +249,7 @@ void test_whitelist_from_file(void **par
+ 	assert_memory_equal((char*)tle_db_copy, (char*)tle_db, sizeof(struct tle_db));
+ 
+ 	//read non-existing whitelist
+-	whitelist_from_file("/dev/NULL", tle_db);
++	whitelist_from_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 	assert_memory_equal((char*)tle_db_copy, (char*)tle_db, sizeof(struct tle_db));
+ 	for (int i=0; i < tle_db->num_tles; i++) {
+ 		assert_false(tle_db_entry_enabled(tle_db, i));
+@@ -277,7 +277,7 @@ void test_whitelist_to_file(void **param
+ 	struct tle_db *tle_db = tle_db_create();
+ 	tle_db_from_file(TEST_TLE_DIR "old_tles/part1.tle", tle_db);
+ 	int index = 0;
+-	whitelist_from_file("/dev/NULL", tle_db);
++	whitelist_from_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 	tle_db_entry_set_enabled(tle_db, index, true);
+ 
+ 	//write whitelist to file
+@@ -291,13 +291,13 @@ void test_whitelist_to_file(void **param
+ 	//read back whitelist
+ 	struct tle_db *tle_db_new = tle_db_create();
+ 	tle_db_from_file(TEST_TLE_DIR "old_tles/part1.tle", tle_db_new);
+-	whitelist_from_file("/dev/NULL", tle_db_new);
++	whitelist_from_file("/nonexistent_dir/nonexistent_file", tle_db_new);
+ 	assert_false(tle_db_entry_enabled(tle_db_new, index));
+ 	whitelist_from_file(filename, tle_db_new);
+ 	assert_true(tle_db_entry_enabled(tle_db_new, index));
+ 
+ 	//write whitelist to impossible location
+-	whitelist_to_file("/dev/NULL", tle_db);
++	whitelist_to_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 
+ 	tle_db_destroy(&tle_db_new);
+ }
+@@ -318,7 +318,7 @@ void test_tle_db_merge(void **param)
+ 	//check merge behavior for two completely overlapping databases
+ 	tle_db_from_file(TEST_TLE_DIR "old_tles/part1.tle", tle_db_1);
+ 	tle_db_from_file(TEST_TLE_DIR "old_tles/part1.tle", tle_db_2);
+-	tle_db_from_file("/dev/NULL", merged);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", merged);
+ 	tle_db_merge(tle_db_1, merged, TLE_OVERWRITE_NONE);
+ 	tle_db_merge(tle_db_2, merged, TLE_OVERWRITE_NONE);
+ 	assert_int_equal(tle_db_1->num_tles, merged->num_tles);
+@@ -327,14 +327,14 @@ void test_tle_db_merge(void **param)
+ 	//check merge behavior for two partially overlapping databases
+ 	tle_db_from_directory(TEST_TLE_DIR "old_tles/", tle_db_1);
+ 	tle_db_from_file(TEST_TLE_DIR "newer_tles/amateur.txt", tle_db_2);
+-	tle_db_from_file("/dev/NULL", merged);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", merged);
+ 	tle_db_merge(tle_db_1, merged, TLE_OVERWRITE_NONE);
+ 	tle_db_merge(tle_db_2, merged, TLE_OVERWRITE_NONE);
+ 	int expected_num_tles = 66;
+ 	assert_int_equal(merged->num_tles, expected_num_tles);
+ 
+ 	//check that old entries are overwritten with new when this option is chosen
+-	tle_db_from_file("/dev/NULL", merged);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", merged);
+ 	tle_db_merge(tle_db_1, merged, TLE_OVERWRITE_NONE);
+ 	tle_db_merge(tle_db_2, merged, TLE_OVERWRITE_OLD);
+ 	assert_int_equal(merged->num_tles, expected_num_tles);
+@@ -351,7 +351,7 @@ void test_tle_db_merge(void **param)
+ 	assert_true(oldnew_triggered);
+ 
+ 	//check the same, but with opposite order of merge
+-	tle_db_from_file("/dev/NULL", merged);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", merged);
+ 	tle_db_merge(tle_db_2, merged, TLE_OVERWRITE_OLD);
+ 	tle_db_merge(tle_db_1, merged, TLE_OVERWRITE_NONE);
+ 	assert_int_equal(merged->num_tles, expected_num_tles);
+@@ -397,7 +397,7 @@ void test_tle_db_from_search_paths(void
+ 	struct tle_db *tle_db_direct = tle_db_create();
+ 	tle_db_from_directory(TEST_TLE_DIR "old_tles/flyby/tles/", tle_db_direct);
+ 
+-	will_return(xdg_data_dirs, "/dev/NULL");
++	will_return(xdg_data_dirs, "/nonexistent_dir/nonexistent_file");
+ 	will_return(xdg_data_home, TEST_TLE_DIR "old_tles/");
+ 	struct tle_db *tle_db_searchpaths = tle_db_create();
+ 	tle_db_from_search_paths(tle_db_searchpaths);
+@@ -413,7 +413,7 @@ void test_tle_db_from_search_paths(void
+ 
+ 	will_return(xdg_data_dirs, TEST_TLE_DIR "newer_tles/");
+ 	will_return(xdg_data_home, TEST_TLE_DIR "old_tles/");
+-	tle_db_from_file("/dev/NULL", tle_db_searchpaths);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", tle_db_searchpaths);
+ 	tle_db_from_search_paths(tle_db_searchpaths);
+ 
+ 	bool in_both = false;
+@@ -438,7 +438,7 @@ void test_whitelist_from_search_paths(vo
+ 	memcpy(tle_db_copy, tle_db, sizeof(struct tle_db));
+ 
+ 	//read non-existing whitelist
+-	will_return(xdg_config_home, "/dev/NULL");
++	will_return(xdg_config_home, "/nonexistent_dir/nonexistent_file");
+ 	whitelist_from_search_paths(tle_db);
+ 	for (int i=0; i < tle_db->num_tles; i++) {
+ 		assert_false(tle_db_entry_enabled(tle_db, i));
+@@ -478,7 +478,7 @@ void test_tle_db_update(void **param)
+ 	tle_db_from_directory(TEST_TLE_DIR "old_tles/", orig_db);
+ 	struct tle_db *tle_db = tle_db_create();
+ 	tle_db_from_directory(TEST_TLE_DIR "old_tles/", tle_db);
+-	set_filenames(tle_db, "/dev/NULL");
++	set_filenames(tle_db, "/nonexistent_dir/nonexistent_file");
+ 	assert_false(tle_db->read_from_xdg);
+ 	int num_tles = tle_db->num_tles;
+ 
+@@ -495,9 +495,9 @@ void test_tle_db_update(void **param)
+ 	//test with new TLEs in updatefile
+ 
+ 	//non-writable file locations, not read from XDG
+-	tle_db_from_file("/dev/NULL", tle_db);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 	tle_db_from_directory(TEST_TLE_DIR "old_tles/", tle_db);
+-	set_filenames(tle_db, "/dev/NULL");
++	set_filenames(tle_db, "/nonexistent_dir/nonexistent_file");
+ 	tle_db_update(TEST_TLE_DIR "newer_tles/amateur.txt", tle_db, update_status);
+ 	bool updated = false;
+ 	for (int i=0; i < tle_db->num_tles; i++) {
+@@ -517,7 +517,7 @@ void test_tle_db_update(void **param)
+ 	assert_int_equal(num_tles, tle_db->num_tles);
+ 
+ 	//writable location for all, not read from XDG
+-	tle_db_from_file("/dev/NULL", tle_db);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 	tle_db_from_directory(TEST_TLE_DIR "old_tles/", tle_db);
+ 	char temp_dir[] = "/tmp/flybytestXXXXXX";
+ 	mkdtemp(temp_dir);
+@@ -543,9 +543,9 @@ void test_tle_db_update(void **param)
+ 	unlink(filename);
+ 
+ 	//unwriteable location for all, writeable location for XDG_DATA_HOME
+-	tle_db_from_file("/dev/NULL", tle_db);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 	tle_db_from_directory(TEST_TLE_DIR "old_tles/", tle_db);
+-	set_filenames(tle_db, "/dev/NULL");
++	set_filenames(tle_db, "/nonexistent_dir/nonexistent_file");
+ 	updated = false;
+ 
+ 	char tle_path[MAX_NUM_CHARS];
+@@ -575,11 +575,11 @@ void test_tle_db_update(void **param)
+ 	unlink(updatefile);
+ 
+ 	//unwritable location for all, non-writable location for XDG_DATA_HOME
+-	tle_db_from_file("/dev/NULL", tle_db);
++	tle_db_from_file("/nonexistent_dir/nonexistent_file", tle_db);
+ 	tle_db_from_directory(TEST_TLE_DIR "old_tles/", tle_db);
+ 	tle_db->read_from_xdg = true;
+-	will_return(xdg_data_home, "/dev/NULL");
+-	set_filenames(tle_db, "/dev/NULL");
++	will_return(xdg_data_home, "/nonexistent_dir/nonexistent_file");
++	set_filenames(tle_db, "/nonexistent_dir/nonexistent_file");
+ 	updated = false;
+ 	tle_db_update(TEST_TLE_DIR "newer_tles/amateur.txt", tle_db, update_status);
+ 	for (int i=0; i < tle_db->num_tles; i++) {
+--- origsrc/flyby/tests/transponder-db-t.c	2027-01-01 06:32:25.000000000 +0000
++++ src/flyby/tests/transponder-db-t.c	2027-01-01 06:32:26.376015500 +0000
+@@ -20,7 +20,7 @@ void test_transponder_db_from_file(void
+ 	struct transponder_db *transponder_db = transponder_db_create(tle_db);
+ 
+ 	//check loading from non-existing file
+-	assert_int_equal(transponder_db_from_file("/dev/NULL", tle_db, transponder_db, LOCATION_DATA_HOME), -1);
++	assert_int_equal(transponder_db_from_file("/nonexistent_dir/nonexistent_file", tle_db, transponder_db, LOCATION_DATA_HOME), -1);
+ 	assert_int_equal(transponder_db->num_sats, 0);
+ 
+ 	//check loading from existing file when no TLE entries are defined
+@@ -80,7 +80,7 @@ void test_transponder_db_to_file(void **
+ 	tle_db_from_file(TEST_DATA_DIR "old_tles/part1.tle", tle_db);
+ 	assert_true(tle_db->num_tles > 0);
+ 	struct transponder_db *write_db = transponder_db_create(tle_db);
+-	transponder_db_from_file("/dev/NULL", tle_db, write_db, LOCATION_DATA_HOME);
++	transponder_db_from_file("/nonexistent_dir/nonexistent_file", tle_db, write_db, LOCATION_DATA_HOME);
+ 	
+ 	//create transponder entry
+ 	write_db->sats[0].num_transponders = 1;
+@@ -100,7 +100,7 @@ void test_transponder_db_to_file(void **
+ 	int fid = mkstemp(filename);
+ 	assert_true(fid != -1);
+ 	assert_true(strlen(filename) > 0);
+-	transponder_db_to_file("/dev/NULL", tle_db, write_db, should_write);
++	transponder_db_to_file("/nonexistent_dir/nonexistent_file", tle_db, write_db, should_write);
+ 	transponder_db_to_file(filename, tle_db, write_db, should_write);
+ 	transponder_db_destroy(&write_db);
+ 
+@@ -123,7 +123,7 @@ void test_transponder_db_write_to_defaul
+ 	tle_db_from_file(TEST_DATA_DIR "newer_tles/amateur.txt", tle_db);
+ 	assert_true(tle_db->num_tles > 0);
+ 	struct transponder_db *write_db = transponder_db_create(tle_db);
+-	transponder_db_from_file("/dev/NULL", tle_db, write_db, LOCATION_DATA_HOME);
++	transponder_db_from_file("/nonexistent_dir/nonexistent_file", tle_db, write_db, LOCATION_DATA_HOME);
+ 
+ 	//create non-empty entries with the various location flags
+ 	//setting only squintflag in order make entry non-empty
+@@ -221,14 +221,14 @@ void test_transponder_db_from_search_pat
+ 	
+ 	//1: Transponder database defined in XDG_DATA_DIRS
+ 	will_return(xdg_data_dirs, TEST_DATA_DIR);
+-	will_return(xdg_data_home, "/dev/NULL");
++	will_return(xdg_data_home, "/nonexistent_dir/nonexistent_file");
+ 	transponder_db_from_search_paths(tle_db, transponder_db);
+ 	assert_int_equal(transponder_db->sats[sat_ind[0]].location, LOCATION_NONE | LOCATION_DATA_DIRS);
+ 	assert_int_equal(transponder_db->sats[sat_ind[1]].location, LOCATION_NONE | LOCATION_DATA_DIRS);
+ 	assert_int_equal(transponder_db->sats[sat_ind[2]].location, LOCATION_NONE | LOCATION_DATA_DIRS);
+ 	
+ 	//2: Transponder database defined in XDG_DATA_HOME
+-	will_return(xdg_data_dirs, "/dev/NULL");
++	will_return(xdg_data_dirs, "/nonexistent_dir/nonexistent_file");
+ 	will_return(xdg_data_home, TEST_DATA_DIR);
+ 	transponder_db_from_search_paths(tle_db, transponder_db);
+ 	assert_int_equal(transponder_db->sats[sat_ind[0]].location, LOCATION_NONE | LOCATION_DATA_HOME);
+@@ -396,12 +396,13 @@ void test_transponder_db_with_num_transp
+ 		fprintf(modified_db_file, "%s", line);
+ 	}
+ 
++	fclose(db_file);
++	fclose(modified_db_file);
++
+ 	//check that extra entries are correctly ignored
+ 	verify_database_in_file(tle_db, transponder_db, modified_db_filename);
+ 
+ 	//cleanup
+-	fclose(db_file);
+-	fclose(modified_db_file);
+ 	unlink(filename);
+ 	unlink(modified_db_filename);
+ }

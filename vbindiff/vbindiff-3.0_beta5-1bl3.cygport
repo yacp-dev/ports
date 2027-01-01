@@ -1,0 +1,36 @@
+HOMEPAGE="https://www.cjmweb.net/${PN}/"
+SRC_URI="https://www.cjmweb.net/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/v/vbindiff/3.0-beta5-2/debian/patches/0001_f86a72fc6e3ec01efdc69bea2790018d34cb198e.patch
+	https://sources.debian.org/data/main/v/vbindiff/3.0-beta5-2/debian/patches/0002_2747a4c9da2ecbd755441c576bd5a5fab53ec94b.patch
+	https://sources.debian.org/data/main/v/vbindiff/3.0-beta5-2/debian/patches/0003_a6b61d27924ba987418a715b397aacb33acbfa23.patch
+	https://sources.debian.org/data/main/v/vbindiff/3.0-beta5-2/debian/patches/0004_49de38eb86a9f986b66051443a14dfeb55ae921d.patch
+	https://sources.debian.org/data/main/v/vbindiff/3.0-beta5-2/debian/patches/0005_33c32c8911ee8d8f98f5486da8503c819021764d.patch
+	https://sources.debian.org/data/main/v/vbindiff/3.0-beta5-2/debian/patches/0006_14cc7a01354e6aad7a82fc034e3603a4b89354b1.patch
+	https://sources.debian.org/data/main/v/vbindiff/3.0-beta5-2/debian/patches/0007_e6067c3cba0b5a984360c57c1adc25b7c67d49bd.patch
+	https://sources.debian.org/data/main/v/vbindiff/3.0-beta5-2/debian/patches/0008_1143258e3f845447d338f34b5531e0687ee3ee4c.patch
+	https://sources.debian.org/data/main/v/vbindiff/3.0-beta5-2/debian/patches/0009_72181f6854b72baf36436b55f9cb0693f7a217b6.patch
+"
+
+CATEGORY="Utils"
+SUMMARY="Visual binary diff, visually compare binary files"
+DESCRIPTION="Visual Binary Diff (VBinDiff) displays files in hex & ASCII and can
+highlight the differences between 2 files."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="https://spdx.org/licenses/GPL-2.0-or-later.html"
+
+BUILD_REQUIRES="
+	libncurses-devel
+"
+
+DIFF_EXCLUDES="
+	${PN}.1
+"
+
+src_test() {
+	# smoke test: vbindiff --version prints version and exits 0
+	cd ${B}
+	verbose ./${PN}.exe --version || error "smoke test failed"
+}

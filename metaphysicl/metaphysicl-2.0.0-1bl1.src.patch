@@ -1,0 +1,24 @@
+--- origsrc/MetaPhysicL-2.0.0/configure.ac	2025-10-29 17:34:26.000000000 +0000
++++ src/MetaPhysicL-2.0.0/configure.ac	2027-01-01 14:49:09.752125600 +0000
+@@ -18,6 +18,10 @@ dnl Turn off AM_MAINTAINER_MODE for boot
+ dnl uncommenting this:
+ dnl AM_MAINTAINER_MODE # git trashes timestamps, forcing autoreconf needlessly
+ 
++m4_pattern_allow([^AX_MAJOR_VERSION$])
++m4_pattern_allow([^AX_MINOR_VERSION$])
++m4_pattern_allow([^AX_POINT_VERSION$])
++
+ dnl Release versioning
+ AX_SPLIT_VERSION
+ GENERIC_MAJOR_VERSION=$AX_MAJOR_VERSION
+--- origsrc/MetaPhysicL-2.0.0/src/Makefile.am	2025-10-29 17:34:26.000000000 +0000
++++ src/MetaPhysicL-2.0.0/src/Makefile.am	2027-01-01 14:49:09.754136700 +0000
+@@ -6,7 +6,7 @@ bin_PROGRAMS    = metaphysicl_version
+ 
+ lib_LTLIBRARIES = libmetaphysicl.la
+ 
+-libmetaphysicl_la_LDFLAGS = -version-info 11:0:0
++libmetaphysicl_la_LDFLAGS = -no-undefined -version-info 11:0:0
+ 
+ #----------------------------------------------
+ # List of source files to build dynamic library

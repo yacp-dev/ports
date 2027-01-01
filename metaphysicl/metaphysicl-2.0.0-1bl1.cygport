@@ -1,0 +1,60 @@
+HOMEPAGE="https://github.com/libMesh/MetaPhysicL"
+# m4/autoconf-submodule is a git submodule, not in the tag tarball
+AUTOCONF_SUBMODULE_REV="8b18077e9e77f73edf73268b2e482c1d810f0c63"
+SRC_URI="
+	https://github.com/libMesh/MetaPhysicL/archive/refs/tags/v${PV}.tar.gz
+	https://github.com/libMesh/autoconf-submodule/archive/${AUTOCONF_SUBMODULE_REV}.tar.gz#/autoconf-submodule-${AUTOCONF_SUBMODULE_REV}.tar.gz
+"
+SRC_DIR="MetaPhysicL-${PV}"
+
+CATEGORY="Libs"
+SUMMARY="Metaprogramming and operator-overloaded classes for numerical simulations"
+DESCRIPTION="MetaPhysicL provides C++ template metaprogramming and
+operator-overloaded classes for numerical simulations, including automatic
+differentiation."
+
+LICENSE="LGPL-2.1-only"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-only"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gcc-fortran
+"
+
+# feenableexcept() is declared only under _GNU_SOURCE, which the library's
+# headers would have to define before the first libc header
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_unpack_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose rmdir m4/autoconf-submodule
+	verbose mv ${origsrcdir}/autoconf-submodule-${AUTOCONF_SUBMODULE_REV} m4/autoconf-submodule
+}
+
+# autoheader output, which has a suffix cygport diff doesn't exclude
+DIFF_EXCLUDES="
+	metaphysicl_config.h.tmp.in
+"
+
+PKG_NAMES="
+	metaphysicl
+	libmetaphysicl11
+	libmetaphysicl-devel
+"
+metaphysicl_CONTENTS="
+	usr/bin/*.exe
+	usr/share/doc
+"
+libmetaphysicl11_CONTENTS="
+	usr/bin/cygmetaphysicl-11.dll
+"
+libmetaphysicl_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/aclocal
+"
+metaphysicl_SUMMARY="${SUMMARY} (utilities)"
+libmetaphysicl11_SUMMARY="${SUMMARY} (runtime)"
+libmetaphysicl_devel_SUMMARY="${SUMMARY} (development)"

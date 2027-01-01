@@ -1,5 +1,5 @@
---- origsrc/libktomgirl/CMakeLists.txt	2025-03-14 10:49:03.000000000 +0900
-+++ src/libktomgirl/CMakeLists.txt	2025-03-14 11:06:53.056929000 +0900
+--- origsrc/libktomgirl/CMakeLists.txt	2027-01-01 05:37:05.000000000 +0000
++++ src/libktomgirl/CMakeLists.txt	2027-01-01 05:37:07.152367700 +0000
 @@ -1,5 +1,5 @@
  cmake_minimum_required(VERSION 2.8)
 -project(libtomgirl)
@@ -30,8 +30,8 @@
 +#set(includedir ${CMAKE_INSTALL_PREFIX}/include)
 +configure_file(${CMAKE_SOURCE_DIR}/ktomgirl.pc.in ${CMAKE_BINARY_DIR}/ktomgirl.pc @ONLY)
 +install(FILES ${CMAKE_BINARY_DIR}/ktomgirl.pc DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/pkgconfig)
---- origsrc/libktomgirl/ktomgirl.pc.in	2025-03-14 10:49:03.000000000 +0900
-+++ src/libktomgirl/ktomgirl.pc.in	2025-03-14 11:09:30.245326100 +0900
+--- origsrc/libktomgirl/ktomgirl.pc.in	2027-01-01 05:37:05.000000000 +0000
++++ src/libktomgirl/ktomgirl.pc.in	2027-01-01 05:37:07.154154600 +0000
 @@ -1,11 +1,11 @@
 -prefix=@DEST_DIR@
 +prefix=@prefix@
@@ -50,8 +50,8 @@
 \ No newline at end of file
 +Libs: -L${libdir} @PRIVATE_LIBS@ -lktomgirl
 +Cflags: -I${includedir}
---- origsrc/libktomgirl/notetag.cpp	2025-03-14 10:49:03.000000000 +0900
-+++ src/libktomgirl/notetag.cpp	2025-03-14 10:54:55.410109600 +0900
+--- origsrc/libktomgirl/notetag.cpp	2027-01-01 05:37:05.000000000 +0000
++++ src/libktomgirl/notetag.cpp	2027-01-01 05:37:07.154154600 +0000
 @@ -28,7 +28,7 @@
  #include "notetag.hpp"
  
@@ -61,8 +61,8 @@
    {
      if (tag_name.empty()) {
        throw sharp::Exception ("NoteTags must have a tag name.  Use "
---- origsrc/libktomgirl/notetag.hpp	2025-03-14 10:49:03.000000000 +0900
-+++ src/libktomgirl/notetag.hpp	2025-03-14 10:54:26.343158100 +0900
+--- origsrc/libktomgirl/notetag.hpp	2027-01-01 05:37:05.000000000 +0000
++++ src/libktomgirl/notetag.hpp	2027-01-01 05:37:07.156170600 +0000
 @@ -50,13 +50,13 @@ public:
      CAN_SPLIT     = 32
    };

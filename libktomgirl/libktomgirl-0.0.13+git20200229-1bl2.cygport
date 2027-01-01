@@ -1,0 +1,81 @@
+HOMEPAGE="https://github.com/fredollinger/${PN}"
+GIT_URI="https://github.com/fredollinger/${PN}.git"
+GIT_REV="299cc62c3367f20292237f522a274a46be6a47f2"
+
+CATEGORY="Libs"
+SUMMARY="Library the provides Tomboy like capabilities into an application"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="GPL-3.0-only AND GPL-3.0-or-later AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-only AND GPL-3.0-or-later AND MIT"
+LICENSE_URI="https://spdx.org/licenses/GPL-3.0-or-later.html"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libpcre-devel
+	libsigc2.0-devel
+	libxml2-devel
+"
+
+export CXXFLAGS="${CXXFLAGS} -fpermissive"
+
+inherit cmake
+inherit git
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DCXX_LIBS:STRING=-lboost_system
+	-DSOVERSION:STRING=${PV[1]}
+	-DVERSION:STRING=${PV//+git*/}
+"
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libktomgirl_CONTENTS="
+	usr/share
+"
+libktomgirl0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libktomgirl_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libktomgirl_SUMMARY="${SUMMARY} (licensing & readmes)"
+libktomgirl0_SUMMARY="${SUMMARY} (runtime)"
+libktomgirl_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: create a NoteManager in a temp dir, create and find a note, and verify its title
+	cd "${B}"
+	cat > smoke.cpp <<-'EOF'
+	#include <cassert>
+	#include <iostream>
+	#include <string>
+	#include "notemanager.hpp"
+
+	int main(int argc, char *argv[])
+	{
+		if (argc < 2) return 2;
+		std::string dir(argv[1]);
+		gnote::NoteManager man(dir, "");
+		gnote::Note::Ptr note = man.create_new_note("Smoke Test Note", "smoke-uid");
+		assert(note);
+		gnote::Note::Ptr found = man.find("Smoke Test Note");
+		assert(found);
+		assert(found->get_title() == "Smoke Test Note");
+		std::cout << "smoke ok: " << found->get_title() << std::endl;
+		return 0;
+	}
+	EOF
+	local sigc_cflags
+	sigc_cflags=$(pkg-config --cflags sigc++-2.0)
+	verbose ${CXX} ${CXXFLAGS} -I"${S}" ${sigc_cflags} -I/usr/include/libxml2 smoke.cpp -o smoke.exe libktomgirl.dll.a ${LDFLAGS} || error "cannot link smoke.cpp"
+	local tmpdir
+	tmpdir=$(mktemp -d)
+	PATH="${B}:${PATH}" verbose ./smoke.exe "${tmpdir}" || error "smoke test failed"
+	rm -rf "${tmpdir}" smoke.cpp smoke.exe
+}

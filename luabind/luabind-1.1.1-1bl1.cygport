@@ -1,0 +1,58 @@
+HOMEPAGE="https://github.com/ValyriaTear/${PN}"
+SRC_URI="https://github.com/ValyriaTear/${PN}/archive/${PV}/${PN}-${PV}.tar.gz"
+PATCH_URI="
+	https://src.fedoraproject.org/rpms/${PN}/raw/5c33501fe531e68a823849d00d4fbe67729b77cc/f/${PN}-0.9.1-orderfix.patch
+"
+
+CATEGORY="Lua"
+SUMMARY="Library that helps you create bindings between C++ and Lua"
+DESCRIPTION="Luabind is a library that helps you create bindings between C++ and
+Lua. It has the ability to expose functions and classes, written in C++, to
+Lua. It will also supply the functionality to define classes in Lua and let
+them derive from other Lua classes or C++ classes. Lua classes can override
+virtual functions from their C++ base classes. It is written towards Lua 5.0,
+and does not work with Lua 4."
+
+LICENSE="MIT"
+LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE_URI="LICENSE.txt"
+
+BUILD_REQUIRES="
+	libboost-devel
+	liblua-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+	-DLUABIND_APPEND_VERSION_SUFFIX:BOOL=OFF
+	-DLUABIND_DYNAMIC_LINK:BOOL=ON
+	-DSOVERSION:STRING=${PV[1]}
+	-DVERSION:STRING=${PV}
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src:${PATH} ninja_test
+}
+
+PKG_NAMES="
+	luabind
+	libluabind1
+	libluabind-devel
+"
+luabind_CONTENTS="
+	usr/share
+"
+libluabind1_CONTENTS="
+	usr/bin/cyg*-1.dll
+"
+libluabind_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+luabind_SUMMARY="${SUMMARY} (licensing & readmes)"
+libluabind1_SUMMARY="${SUMMARY} (runtime)"
+libluabind_devel_SUMMARY="${SUMMARY} (development)"

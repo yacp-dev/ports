@@ -1,0 +1,42 @@
+HOMEPAGE="https://github.com/adhawkins/${PN}"
+SRC_URI="https://github.com/adhawkins/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/f/flactag/2.0.4-7/debian/patches/use_discid_read_sparse.patch
+	https://sources.debian.org/data/main/f/flactag/2.0.4-7/debian/patches/hardcoded_cdrom.patch
+	https://sources.debian.org/data/main/f/flactag/2.0.4-7/debian/patches/checkflac_usage.patch
+"
+
+CATEGORY="Audio"
+SUMMARY="Tagger for whole-album FLAC files using data from MusicBrainz"
+DESCRIPTION="Utility for tagging single album FLAC files with embedded CUE
+sheets using data from the MusicBrainz service."
+
+LICENSE="GPL-3.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	asciidoc
+	docbook-xml45
+	docbook-xsl
+	flac-devel
+	gettext-devel
+	libdiscid-devel
+	libiconv-devel
+	libjpeg-devel
+	libmusicbrainz5-devel
+	libslang-devel
+	libunac-devel
+"
+
+src_test()
+{
+	# smoke test: flactag --version exits 0 and prints version
+	cd ${B}
+	verbose ./${PN}.exe --version
+}
+
+DIFF_EXCLUDES="
+	${PN}.1
+	${PN}.html
+"

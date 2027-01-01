@@ -3,14 +3,14 @@ SRC_URI="https://github.com/google/${PN}/archive/refs/tags/v${PV}.tar.gz"
 PATCH_URI="
 	https://sources.debian.org/data/main/g/googletest/1.16.0-1/debian/patches/0001-inconsistency-with-GTEST_HAS_PTHREAD-in-library-inte.patch
 	https://sources.debian.org/data/main/g/googletest/1.16.0-1/debian/patches/0006-Separate-GTest-and-GMock-targets.patch
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/dev-cpp/gtest/files/gtest-find-re2-with-pkgconfig.patch
-	https://gitweb.gentoo.org/repo/gentoo.git/plain/dev-cpp/gtest/files/gtest-1.15.2-fix-gtest_help_test.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/a9924d310c7adbc1948b1086e3d4b67b8cdecd19/dev-cpp/gtest/files/gtest-find-re2-with-pkgconfig.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/11790c99bb99d7b06e8eed57d37fde47bf5445a0/dev-cpp/gtest/files/gtest-1.15.2-fix-gtest_help_test.patch
 "
 
 CATEGORY="Devel"
 SUMMARY="Google Testing and Mocking Framework"
-DESCRIPTION="Google's framework for writing C++ tests on a variety of platforms (Linux, Mac
-OS X, Windows, Cygwin, Windows CE, and Symbian). Based on the xUnit
+DESCRIPTION="Google's framework for writing C++ tests on a variety of platforms
+(Linux, Mac OS X, Windows, Cygwin, Windows CE, and Symbian). Based on the xUnit
 architecture. Supports automatic test discovery, a rich set of assertions,
 user-defined assertions, death tests, fatal and non-fatal failures, value- and
 type-parameterized tests, various options for running the tests, and XML test
@@ -69,3 +69,5 @@ libgtest0_SUMMARY="${SUMMARY} (runtime / test)"
 libgtest_devel_SUMMARY="${SUMMARY} (development / test)"
 libgmock0_SUMMARY="${SUMMARY} (runtime / mock)"
 libgmock_devel_SUMMARY="${SUMMARY} (development / mock)"
+
+libgtest_devel_REQUIRES="libgmock-devel"

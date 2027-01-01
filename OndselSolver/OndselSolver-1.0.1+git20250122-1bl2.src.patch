@@ -1,0 +1,329 @@
+--- origsrc/OndselSolver/OndselSolver/ASMTAssembly.cpp	2027-01-01 02:32:11.000000000 +0000
++++ src/OndselSolver/OndselSolver/ASMTAssembly.cpp	2027-01-01 02:32:17.225002100 +0000
+@@ -381,7 +381,8 @@ std::shared_ptr<ASMTAssembly> MbD::ASMTA
+     [[maybe_unused]] bool bool1 = str == "freeCAD: 3D CAD with Motion Simulation  by  askoh.com";
+     [[maybe_unused]] bool bool2 = str == "OndselSolver";
+     assert(bool1 || bool2);
+-    assert(assembly->readStringOffTop(lines) == "Assembly");
++    [[maybe_unused]] auto tag = assembly->readStringOffTop(lines);
++    assert(tag == "Assembly");
+     assembly->setFilename(fileName);
+     assembly->parseASMT(lines);
+     return assembly;
+@@ -1062,21 +1063,26 @@ void MbD::ASMTAssembly::runDraggingLog(c
+     while (std::getline(stream, line)) {
+         lines.push_back(line);
+     }
+-    assert(readStringOffTop(lines) == "runPreDrag");
++    [[maybe_unused]] auto preDragTag = readStringOffTop(lines);
++    assert(preDragTag == "runPreDrag");
+     runPreDrag();
+-    while (lines[0].find("runDragStep") != std::string::npos) {
+-        assert(readStringOffTop(lines) == "runDragStep");
++    while (!lines.empty() && lines[0].find("runDragStep") != std::string::npos) {
++        [[maybe_unused]] auto dragStepTag = readStringOffTop(lines);
++        assert(dragStepTag == "runDragStep");
+         auto dragParts = std::make_shared<std::vector<std::shared_ptr<ASMTPart>>>();
+-        while (lines[0].find("Name") != std::string::npos) {
+-            assert(readStringOffTop(lines) == "Name");
++        while (!lines.empty() && lines[0].find("Name") != std::string::npos) {
++            [[maybe_unused]] auto nameTag = readStringOffTop(lines);
++            assert(nameTag == "Name");
+             auto dragPartName = readStringOffTop(lines);
+             std::string longerName = "/" + name + "/" + dragPartName;
+             auto dragPart = partAt(longerName);
+             dragParts->push_back(dragPart);
+-            assert(readStringOffTop(lines) == "Position3D");
++            [[maybe_unused]] auto posTag = readStringOffTop(lines);
++            assert(posTag == "Position3D");
+             auto dragPartPosition3D = readColumnOfDoublesOffTop(lines);
+             dragPart->setPosition3D(dragPartPosition3D);
+-            assert(readStringOffTop(lines) == "RotationMatrix");
++            [[maybe_unused]] auto rotTag = readStringOffTop(lines);
++            assert(rotTag == "RotationMatrix");
+             auto dragPartRotationMatrix = std::make_shared<FullMatrix<double>>(3);
+             for (size_t i = 0; i < 3; i++) {
+                 auto row = readRowOfDoublesOffTop(lines);
+@@ -1086,7 +1092,8 @@ void MbD::ASMTAssembly::runDraggingLog(c
+         }
+         runDragStep(dragParts);
+     }
+-    assert(readStringOffTop(lines) == "runPostDrag");
++    [[maybe_unused]] auto postDragTag = readStringOffTop(lines);
++    assert(postDragTag == "runPostDrag");
+     runPostDrag();
+ }
+ 
+--- origsrc/OndselSolver/OndselSolver/ASMTItem.cpp	2027-01-01 02:32:11.000000000 +0000
++++ src/OndselSolver/OndselSolver/ASMTItem.cpp	2027-01-01 02:32:17.225002100 +0000
+@@ -11,6 +11,7 @@
+ #include "ASMTSpatialContainer.h"
+ #include "ASMTAssembly.h"
+ #include "Constant.h"
++#include "Numeric.h"
+ #include <algorithm>
+ 
+ using namespace MbD;
+@@ -41,9 +42,7 @@ void MbD::ASMTItem::noop()
+ 
+ std::string MbD::ASMTItem::classname()
+ {
+-	std::string str = typeid(*this).name();
+-	auto answer = str.substr(11, str.size() - 11);
+-	return answer;
++	return demangleClassname(typeid(*this).name());
+ }
+ 
+ void MbD::ASMTItem::setName(const std::string& str)
+@@ -155,8 +154,11 @@ std::string MbD::ASMTItem::readString(co
+ 
+ void MbD::ASMTItem::readName(std::vector<std::string>& lines)
+ {
++	if (lines.empty()) return;
+ 	assert(lines[0].find("Name") != std::string::npos);
++	if (lines[0].find("Name") == std::string::npos) return;
+ 	lines.erase(lines.begin());
++	if (lines.empty()) return;
+ 	name = readString(lines[0]);
+ 	lines.erase(lines.begin());
+ }
+--- origsrc/OndselSolver/OndselSolver/ASMTJoint.cpp	2027-01-01 02:32:11.000000000 +0000
++++ src/OndselSolver/OndselSolver/ASMTJoint.cpp	2027-01-01 02:32:17.227019500 +0000
+@@ -47,8 +47,10 @@ void MbD::ASMTJoint::storeOnLevel(std::o
+ 
+ void MbD::ASMTJoint::storeOnTimeSeries(std::ofstream& os)
+ {
+-	std::string label = typeid(*this).name();
+-	label = label.substr(15, label.size() - 15);
++	auto label = classname();
++	if (label.rfind("ASMT", 0) == 0) {
++		label = label.substr(4);
++	}
+ 	os << label << "Series\t" << fullName("") << std::endl;
+ 	ASMTItemIJ::storeOnTimeSeries(os);
+ }
+--- origsrc/OndselSolver/OndselSolver/ASMTLimit.cpp	2027-01-01 02:32:11.000000000 +0000
++++ src/OndselSolver/OndselSolver/ASMTLimit.cpp	2027-01-01 02:32:17.228037900 +0000
+@@ -35,25 +35,29 @@ void MbD::ASMTLimit::storeOnLevel(std::o
+ 
+ void MbD::ASMTLimit::readMotionJoint(std::vector<std::string>& lines)
+ {
+-	assert(readStringOffTop(lines) == "MotionJoint");
++	[[maybe_unused]] auto str = readStringOffTop(lines);
++	assert(str == "MotionJoint");
+ 	motionJoint = readStringOffTop(lines);
+ }
+ 
+ void MbD::ASMTLimit::readLimit(std::vector<std::string>& lines)
+ {
+-	assert(readStringOffTop(lines) == "Limit");
++	[[maybe_unused]] auto str = readStringOffTop(lines);
++	assert(str == "Limit");
+ 	limit = readStringOffTop(lines);
+ }
+ 
+ void MbD::ASMTLimit::readType(std::vector<std::string>& lines)
+ {
+-	assert(readStringOffTop(lines) == "Type");
++	[[maybe_unused]] auto str = readStringOffTop(lines);
++	assert(str == "Type");
+ 	type = readStringOffTop(lines);
+ }
+ 
+ void MbD::ASMTLimit::readTol(std::vector<std::string>& lines)
+ {
+-	assert(readStringOffTop(lines) == "Tol");
++	[[maybe_unused]] auto str = readStringOffTop(lines);
++	assert(str == "Tol");
+ 	tol = readStringOffTop(lines);
+ }
+ 
+--- origsrc/OndselSolver/OndselSolver/ASMTRefItem.cpp	2027-01-01 02:32:12.000000000 +0000
++++ src/OndselSolver/OndselSolver/ASMTRefItem.cpp	2027-01-01 02:32:17.228554600 +0000
+@@ -20,14 +20,21 @@ void MbD::ASMTRefItem::addMarker(std::sh
+ 
+ void MbD::ASMTRefItem::readMarkers(std::vector<std::string>& lines)
+ {
++	if (lines.empty()) return;
+ 	assert(lines[0].find("Markers") != std::string::npos);
+-	lines.erase(lines.begin());
++	if (lines[0].find("Markers") != std::string::npos) {
++		lines.erase(lines.begin());
++	}
+ 	markers->clear();
+ 	auto it = std::find_if(lines.begin(), lines.end(), [](const std::string& s) {
+ 		return s.find("RefPoint") != std::string::npos;
+ 		});
+ 	std::vector<std::string> markersLines(lines.begin(), it);
+ 	while (!markersLines.empty()) {
++		if (markersLines[0].find("Marker") == std::string::npos) {
++			markersLines.erase(markersLines.begin());
++			continue;
++		}
+ 		readMarker(markersLines);
+ 	}
+ 	lines.erase(lines.begin(), it);
+@@ -35,6 +42,7 @@ void MbD::ASMTRefItem::readMarkers(std::
+ 
+ void MbD::ASMTRefItem::readMarker(std::vector<std::string>& lines)
+ {
++	if (lines.empty()) return;
+ 	assert(lines[0].find("Marker") != std::string::npos);
+ 	lines.erase(lines.begin());
+ 	auto marker = CREATE<ASMTMarker>::With();
+--- origsrc/OndselSolver/OndselSolver/Array.h	2027-01-01 02:32:12.000000000 +0000
++++ src/OndselSolver/OndselSolver/Array.h	2027-01-01 02:32:17.222984200 +0000
+@@ -51,9 +51,7 @@ namespace MbD {
+ 		void atitimes(size_t i, double factor);
+ 
+ 		virtual std::ostream& printOn(std::ostream& s) const {
+-			std::string str = typeid(*this).name();
+-			auto classname = str.substr(11, str.size() - 11);
+-			s << classname << std::endl;
++			s << demangleClassname(typeid(*this).name()) << std::endl;
+ 			return s;
+ 		}
+ 		friend std::ostream& operator<<(std::ostream& s, const Array& array)
+--- origsrc/OndselSolver/OndselSolver/CMakeLists.txt	2027-01-01 02:32:12.000000000 +0000
++++ src/OndselSolver/OndselSolver/CMakeLists.txt	2027-01-01 02:32:17.230097500 +0000
+@@ -654,4 +654,4 @@ install(TARGETS OndselSolver
+         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+         PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/OndselSolver)
+ install(FILES ${CMAKE_BINARY_DIR}/OndselSolver.pc
+-        DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/pkgconfig)
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+--- origsrc/OndselSolver/OndselSolver/Item.cpp	2027-01-01 02:32:12.000000000 +0000
++++ src/OndselSolver/OndselSolver/Item.cpp	2027-01-01 02:32:17.230569100 +0000
+@@ -15,6 +15,7 @@
+ #include "Item.h"
+ #include "System.h"
+ #include "Symbolic.h"
++#include "Numeric.h"
+ 
+ using namespace MbD;
+ 
+@@ -44,9 +45,7 @@ void Item::initialize()
+ 
+ std::ostream& Item::printOn(std::ostream& s) const
+ {
+-	std::string str = typeid(*this).name();
+-	auto classname = str.substr(11, str.size() - 11);
+-	s << classname << std::endl;
++	s << demangleClassname(typeid(*this).name()) << std::endl;
+ 	return s;
+ }
+ 
+@@ -255,9 +254,7 @@ void MbD::Item::postDynCorrectorIteratio
+ 
+ std::string Item::classname()
+ {
+-	std::string str = typeid(*this).name();
+-	auto answer = str.substr(11, str.size() - 11);
+-	return answer;
++	return demangleClassname(typeid(*this).name());
+ }
+ 
+ void Item::preDynFirstStep()
+--- origsrc/OndselSolver/OndselSolver/Numeric.h	2027-01-01 02:32:12.000000000 +0000
++++ src/OndselSolver/OndselSolver/Numeric.h	2027-01-01 02:32:17.232125500 +0000
+@@ -10,6 +10,11 @@
+ #include <vector>
+ #include <cstddef>
+ #include <limits>
++#include <string>
++#ifdef __GNUG__
++#include <cxxabi.h>
++#include <cstdlib>
++#endif
+ 
+ // For Windows platforms only, cstddef includes size_t but not ssize_t
+ #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__NT__)
+@@ -43,5 +48,22 @@ namespace MbD {
+         }
+         return true;
+     }
++
++    inline std::string demangleClassname(const char* mangled)
++    {
++#ifdef __GNUG__
++        int status = 0;
++        char* demangled = abi::__cxa_demangle(mangled, nullptr, nullptr, &status);
++        std::string str = (status == 0 && demangled) ? demangled : mangled;
++        std::free(demangled);
++#else
++        std::string str = mangled;
++#endif
++        auto pos = str.rfind("::");
++        if (pos != std::string::npos) {
++            return str.substr(pos + 2);
++        }
++        return str;
++    }
+ }
+ 
+--- origsrc/OndselSolver/OndselSolver/Symbolic.cpp	2027-01-01 02:32:12.000000000 +0000
++++ src/OndselSolver/OndselSolver/Symbolic.cpp	2027-01-01 02:32:17.232586300 +0000
+@@ -15,6 +15,7 @@
+ #include "Product.h"
+ #include "Sum.h"
+ #include "Power.h"
++#include "Numeric.h"
+ 
+ using namespace MbD;
+ 
+@@ -160,9 +161,7 @@ bool Symbolic::isConstant()
+ 
+ std::ostream& Symbolic::printOn(std::ostream& s) const
+ {
+-	std::string str = typeid(*this).name();
+-	auto classname = str.substr(11, str.size() - 11);
+-	s << classname;
++	s << demangleClassname(typeid(*this).name());
+ 	return s;
+ }
+ 
+--- origsrc/OndselSolver/tests/CMakeLists.txt	2027-01-01 02:32:12.000000000 +0000
++++ src/OndselSolver/tests/CMakeLists.txt	2027-01-01 02:32:17.234153400 +0000
+@@ -1,3 +1,6 @@
++find_package(GTest)
++
++if (NOT GTEST_FOUND)
+ include(FetchContent)
+ FetchContent_Declare(
+   googletest
+@@ -6,6 +9,7 @@ FetchContent_Declare(
+ # For Windows: Prevent overriding the parent project's compiler/linker settings
+ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+ FetchContent_MakeAvailable(googletest)
++endif()
+ 
+ if(MSVC)
+     add_compile_options(/wd4251)
+@@ -53,12 +57,21 @@ target_sources(test_run
+ 	PRIVATE
+ 		${CMAKE_CURRENT_SOURCE_DIR}/test.cpp
+ )
+-target_link_libraries(test_run
+-    gtest_main
+-    gmock_main
+-    ${Google_Tests_LIBS}
+-    OndselSolver
+-)
++if(GTEST_FOUND)
++    target_link_libraries(test_run
++        GTest::gtest_main
++        GTest::gmock_main
++        ${Google_Tests_LIBS}
++        OndselSolver
++    )
++else()
++    target_link_libraries(test_run
++        gtest_main
++        gmock_main
++        ${Google_Tests_LIBS}
++        OndselSolver
++    )
++endif()
+ 
+ include(GoogleTest)
+ # discovers tests by asking the compiled test executable to enumerate its tests

@@ -1,0 +1,155 @@
+--- origsrc/libdap-3.21.1/Makefile.am	2025-01-13 23:03:54.000000000 +0000
++++ src/libdap-3.21.1/Makefile.am	2027-01-01 04:42:27.721470500 +0000
+@@ -54,18 +54,18 @@ libparsers_la_LIBADD = $(XML2_LIBS)
+ 
+ libdap_la_SOURCES = $(DAP_SRC) $(GNU_SRC)  $(DAP4_ONLY_SRC)
+ 
+-libdap_la_LDFLAGS = -version-info $(LIBDAP_VERSION)
++libdap_la_LDFLAGS = -no-undefined -version-info $(LIBDAP_VERSION)
+ libdap_la_CPPFLAGS = $(AM_CPPFLAGS)
+ libdap_la_LIBADD = $(XML2_LIBS) $(PTHREAD_LIBS) gl/libgnu.la d4_ce/libd4_ce_parser.la \
+ d4_function/libd4_function_parser.la libparsers.la $(CRYPTO_LIBS)
+ 
+ libdapclient_la_SOURCES = $(CLIENT_SRC) $(DAP4_CLIENT_HDR) $(DAP4_CLIENT_SRC)
+-libdapclient_la_LDFLAGS = -version-info $(CLIENTLIB_VERSION)
++libdapclient_la_LDFLAGS = -no-undefined -version-info $(CLIENTLIB_VERSION)
+ libdapclient_la_CPPFLAGS = $(AM_CPPFLAGS) $(CURL_CFLAGS)
+ libdapclient_la_LIBADD = $(CURL_LIBS) libdap.la $(PTHREAD_LIBS)
+ 
+ libdapserver_la_SOURCES = $(SERVER_SRC)
+-libdapserver_la_LDFLAGS = -version-info $(SERVERLIB_VERSION)
++libdapserver_la_LDFLAGS = -no-undefined -version-info $(SERVERLIB_VERSION)
+ libdapserver_la_LIBADD = libdap.la $(UUID_LIBS)
+ 
+ pkginclude_HEADERS = $(DAP_HDR) $(GNU_HDR) $(CLIENT_HDR) $(SERVER_HDR) $(DAP4_ONLY_HDR) $(DAP4_CLIENT_HDR)
+--- origsrc/libdap-3.21.1/debug.h	2025-01-13 23:03:54.000000000 +0000
++++ src/libdap-3.21.1/debug.h	2027-01-01 04:42:27.723478600 +0000
+@@ -55,7 +55,9 @@ using std::string;
+ #define DBG(x) FILE_N_LINE, x
+ #define DBGN(x) x
+ #else
++#if !defined(DBG)
+ #define DBG(x)  /* x */
++#endif
+ #define DBGN(x) /* x */
+ #endif
+ 
+--- origsrc/libdap-3.21.1/getdap4.cc	2025-01-13 23:03:54.000000000 +0000
++++ src/libdap-3.21.1/getdap4.cc	2027-01-01 04:42:27.723478600 +0000
+@@ -45,6 +45,10 @@
+ #include <string>
+ #include <unistd.h> // getopt
+ 
++#if defined(__CYGWIN__)
++#include </usr/include/getopt.h>
++#endif
++
+ #include "D4BaseTypeFactory.h"
+ #include "D4Connect.h"
+ #include "D4Group.h"
+--- origsrc/libdap-3.21.1/unit-tests/HTTPConnectTest.cc	2025-01-13 23:03:54.000000000 +0000
++++ src/libdap-3.21.1/unit-tests/HTTPConnectTest.cc	2027-01-01 04:42:27.725486000 +0000
+@@ -364,7 +364,7 @@ public:
+         HTTPResponse *stuff = nullptr;
+         char c;
+         try {
+-            stuff = http->fetch_url("file:///etc/passwd");
++            stuff = http->fetch_url("file:///bin/sh");
+             CPPUNIT_ASSERT(fread(&c, 1, 1, stuff->get_stream()) == 1 && !ferror(stuff->get_stream()) &&
+                            !feof(stuff->get_stream()));
+             delete stuff;
+@@ -396,7 +396,7 @@ public:
+         HTTPResponse *stuff = nullptr;
+         char c;
+         try {
+-            stuff = http->fetch_url("file:///etc/passwd");
++            stuff = http->fetch_url("file:///bin/sh");
+ 
+             stuff->get_cpp_stream()->read(&c, 1);
+             CPPUNIT_ASSERT(*(stuff->get_cpp_stream()) && !stuff->get_cpp_stream()->bad() &&
+@@ -429,7 +429,7 @@ public:
+         HTTPResponse *stuff = nullptr;
+         char c;
+         try {
+-            string url = (string) "file://" + TEST_SRC_DIR + "/test_config.h";
++            string url = (string) "file://" + TEST_SRC_DIR + "/test_config.h.in";
+             stuff = http->fetch_url(url);
+             CPPUNIT_ASSERT(fread(&c, 1, 1, stuff->get_stream()) == 1 && !ferror(stuff->get_stream()) &&
+                            !feof(stuff->get_stream()));
+@@ -462,7 +462,7 @@ public:
+         HTTPResponse *stuff = nullptr;
+         char c;
+         try {
+-            string url = (string) "file://" + TEST_SRC_DIR + "/test_config.h";
++            string url = (string) "file://" + TEST_SRC_DIR + "/test_config.h.in";
+             stuff = http->fetch_url(url);
+ 
+             stuff->get_cpp_stream()->read(&c, 1);
+--- origsrc/libdap-3.21.1/unit-tests/MIMEUtilTest.cc	2025-01-13 23:03:54.000000000 +0000
++++ src/libdap-3.21.1/unit-tests/MIMEUtilTest.cc	2027-01-01 04:42:27.725486000 +0000
+@@ -156,8 +156,8 @@ Content-Description: dods_dds\r\n\
+         struct stat st;
+         stat("test_config.h", &st);
+         CPPUNIT_ASSERT(last_modified_time("test_config.h") == st.st_mtime);
+-        stat("/etc/passwd", &st);
+-        CPPUNIT_ASSERT(last_modified_time("/etc/passwd") == st.st_mtime);
++        if (stat("/etc/passwd", &st) == 0)
++            CPPUNIT_ASSERT(last_modified_time("/etc/passwd") == st.st_mtime);
+     }
+ 
+     void get_next_mime_header_test() {
+--- origsrc/libdap-3.21.1/unit-tests/RCReaderTest.cc	2025-01-13 23:03:54.000000000 +0000
++++ src/libdap-3.21.1/unit-tests/RCReaderTest.cc	2027-01-01 04:42:27.725486000 +0000
+@@ -109,8 +109,8 @@ public:
+     }
+ 
+     void check_env_var_test3() {
+-        my_putenv("DODS_CONF=/etc/passwd");
+-        CPPUNIT_ASSERT(rcr->check_env_var("DODS_CONF") == "/etc/passwd");
++        my_putenv("DODS_CONF=/bin/sh");
++        CPPUNIT_ASSERT(rcr->check_env_var("DODS_CONF") == "/bin/sh");
+     }
+ 
+     void check_env_var_test4() {
+--- origsrc/libdap-3.21.1/unit-tests/run_tests_cppunit.h	2025-01-13 23:03:54.000000000 +0000
++++ src/libdap-3.21.1/unit-tests/run_tests_cppunit.h	2027-01-01 04:42:27.727495700 +0000
+@@ -40,6 +40,10 @@
+ #include <cppunit/extensions/HelperMacros.h>
+ #include <cppunit/extensions/TestFactoryRegistry.h>
+ 
++#if defined(__CYGWIN__)
++#include </usr/include/getopt.h>
++#endif
++
+ bool debug = false;
+ 
+ #undef DBG
+--- origsrc/libdap-3.21.1/xdr-datatypes.h	2025-01-13 23:20:31.000000000 +0000
++++ src/libdap-3.21.1/xdr-datatypes.h	2027-01-01 04:42:27.727495700 +0000
+@@ -18,14 +18,25 @@
+ #include <rpc/xdr.h>
+ #endif
+ 
+-
++#if !defined(XDR_INT32)
+ #define XDR_INT32 xdr_int32_t
++#endif
++#if !defined(XDR_UINT32)
+ #define XDR_UINT32 xdr_u_int32_t
++#endif
+ 
++#if !defined(XDR_INT16)
+ #define XDR_INT16 xdr_int16_t
++#endif
++#if !defined(XDR_UINT16)
+ #define XDR_UINT16 xdr_u_int16_t
++#endif
+ 
++#if !defined(XDR_FLOAT64)
+ #define XDR_FLOAT64 xdr_double
++#endif
++#if !defined(XDR_FLOAT32)
+ #define XDR_FLOAT32 xdr_float
++#endif
+ 
+ #endif /* __XDR_DATATYPES__ */

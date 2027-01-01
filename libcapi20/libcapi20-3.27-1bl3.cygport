@@ -6,8 +6,8 @@ CATEGORY="Libs"
 SUMMARY="ISDN utilities"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="LGPL-2.1-or-later"
-LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE="GPL-2.0-or-later AND LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later AND LGPL-2.1-or-later"
 LICENSE_URI="COPYING.LIB"
 
 src_compile()
@@ -17,6 +17,30 @@ src_compile()
 	cd ${B}
 	cygconf CPPFLAGS="${CPPFLAGS} -I${S}"
 	cygmake
+}
+
+src_test()
+{
+	# smoke test: verify capi20ext port and tracelevel setters/getters
+	cd ${B}
+	cat > smoke.c <<-'EOF'
+		#include <stdio.h>
+		#include <capi20.h>
+
+		int main(void)
+		{
+			capi20ext_set_port(5031);
+			if (capi20ext_get_port() != 5031)
+				return 1;
+			capi20ext_set_tracelevel(2);
+			if (capi20ext_get_tracelevel() != 2)
+				return 2;
+			printf("smoke test ok\n");
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I${S} smoke.c -o smoke.exe ${B}/.libs/libcapi20.dll.a ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
 }
 
 PKG_IGNORE="

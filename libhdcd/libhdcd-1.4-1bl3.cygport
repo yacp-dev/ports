@@ -3,11 +3,11 @@ SRC_URI="https://github.com/bp0/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="HDCD decoder library"
-DESCRIPTION="A stand-alone library for High Definition Compatible Digital (HDCD) decoding
-and analysis based on foo_hdcd and ffmpeg's af_hdcd."
+DESCRIPTION="A stand-alone library for High Definition Compatible Digital (HDCD)
+decoding and analysis based on foo_hdcd and ffmpeg's af_hdcd."
 
-LICENSE="Apache-2.0 AND BSD-2-Clause AND MIT"
-LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND BSD-2-Clause AND MIT"
+LICENSE="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT"
 LICENSE_URI="LICENSE"
 
 PKG_NAMES="
@@ -29,3 +29,9 @@ libhdcd_devel_CONTENTS="
 libhdcd_SUMMARY="${SUMMARY} (utilities)"
 libhdcd1_SUMMARY="${SUMMARY} (runtime)"
 libhdcd_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: verify hdcd-detect runs and prints version
+	cd ${B}
+	PATH=${B}/.libs:${PATH} verbose ./hdcd-detect.exe -v || error "hdcd-detect -v failed"
+}

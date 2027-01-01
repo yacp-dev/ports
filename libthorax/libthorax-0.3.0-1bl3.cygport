@@ -2,21 +2,29 @@ HOMEPAGE="https://github.com/project8/${PN}"
 SRC_URI="https://github.com/project8/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
-SUMMARY="place for common simple routines that get used in analysis"
-DESCRIPTION="libthorax is intended to be a programming lingua franca for common and simple
-operations in project8 analysis.  it is written in ANSI C99, with no bells or
-whistles."
+SUMMARY="Place for common simple routines that get used in analysis"
+DESCRIPTION="libthorax is intended to be a programming lingua franca for common
+and simple operations in project8 analysis.  it is written in ANSI C99, with no
+bells or whistles."
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI=""
+# Upstream source and repository do not specify a license, so binary
+# redistribution is disabled.
+YACP_NO_REDISTRIBUTE=1
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DSET_INSTALL_PREFIX_TO_DEFAULT:BOOL=OFF
 	-DSOVERSION:STRING=${PV[1]}
 "
+
+src_test()
+{
+	# smoke test: run thorax_test.exe against cygthorax-0.dll
+	cd ${B}
+	PATH="${B}:${PATH}" verbose ./thorax_test.exe
+}
 
 PKG_NAMES="
 	${PN}

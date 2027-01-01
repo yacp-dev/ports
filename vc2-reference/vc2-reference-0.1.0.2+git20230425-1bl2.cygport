@@ -1,0 +1,28 @@
+HOMEPAGE="https://github.com/bbc/${PN}"
+GIT_URI="https://github.com/bbc/${PN}.git"
+GIT_REV="46639dcf32d3e510991b0ce599967134d1f05360"
+
+CATEGORY="Video"
+SUMMARY="Reference encoder and decoder for SMPTE ST 2042-1 VC-2 Video Compression"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="Apache-2.0 AND BSL-1.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: Apache-2.0 AND BSL-1.0 AND MIT"
+LICENSE_URI="LICENSE src/boost/COPYING src/tclap/COPYING"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libgtest-devel
+"
+
+inherit git
+
+# .gitmodules uses an SSH URL (git@github.com:...) for googletest
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0="url.https://github.com/.insteadOf"
+export GIT_CONFIG_VALUE_0="git@github.com:"
+
+CYGCONF_ARGS="
+	--enable-frame-decoder
+	--program-prefix=vc2-
+"

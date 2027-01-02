@@ -9,6 +9,13 @@ LICENSE="Unlicense"
 LICENSE_SPDX="SPDX-License-Identifier: Unlicense"
 LICENSE_URI="UNLICENSE"
 
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/AC_INIT(\[libsv\],\[[^]]*\]/AC_INIT([libsv],[${PV}]/" configure.ac
+}
+
 PKG_NAMES="
 	sv
 	libsv1

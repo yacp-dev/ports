@@ -1,0 +1,22 @@
+--- origsrc/sv-1.2/Makefile.am	2023-10-07 04:27:44.000000000 +0000
++++ src/sv-1.2/Makefile.am	2027-01-02 04:22:10.259557500 +0000
+@@ -30,7 +30,7 @@ libsv_AGE      = @libsv_VERSION_INTERFAC
+ include_HEADERS = include/semver.h
+ 
+ lib_LTLIBRARIES  = libsv.la
+-libsv_la_LDFLAGS = -version-info $(libsv_CURRENT):$(libsv_REVISION):$(libsv_AGE)
++libsv_la_LDFLAGS = -no-undefined -version-info $(libsv_CURRENT):$(libsv_REVISION):$(libsv_AGE)
+ libsv_la_SOURCES = \
+ 	src/comp.c     \
+ 	src/id.c       \
+--- origsrc/sv-1.2/scripts/libsv.pc.in	2023-10-07 04:27:44.000000000 +0000
++++ src/sv-1.2/scripts/libsv.pc.in	2027-01-02 04:22:10.259557500 +0000
+@@ -20,7 +20,7 @@ sysconfdir=@sysconfdir@
+ 
+ Name: @PACKAGE_NAME@
+ Description: semantic versioning for the C language
+-Version: @LIBSV_PKG_CONFIG_VERSION@
++Version: @VERSION@
+ Libs: -L${libdir} -lsv
+ Cflags: -I${includedir}
+ 

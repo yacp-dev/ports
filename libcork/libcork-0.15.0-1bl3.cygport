@@ -1,22 +1,30 @@
 HOMEPAGE="https://github.com/dcreager/${PN}"
 SRC_URI="https://github.com/dcreager/${PN}/archive/refs/tags/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/libc/libcork/0.15.0+ds-16/debian/patches/0014-Fix-upstream-issue-120.patch
+"
 
 CATEGORY="Libs"
 SUMMARY="Simple, easily embeddable cross-platform C library"
-DESCRIPTION="So what is libcork, exactly? It's a simple, easily embeddable, cross-platform
-C library. It falls roughly into the same category as glib or APR in the C
-world; the STL, POCO, or QtCore in the C++ world; or the standard libraries of
-any decent dynamic language."
+DESCRIPTION="So what is libcork, exactly? It's a simple, easily embeddable,
+cross-platform C library. It falls roughly into the same category as glib or
+APR in the C world; the STL, POCO, or QtCore in the C++ world; or the standard
+libraries of any decent dynamic language."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	check
+"
 
 export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DENABLE_STATIC:BOOL=OFF
 	-DGIT_SHA1_VERSION:STRING=d6ecc2cfbcdf5013038a72b4544f7d9e6eb8f92d
 	-DVERSION:STRING=${PV}

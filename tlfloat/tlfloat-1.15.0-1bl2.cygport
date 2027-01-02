@@ -3,14 +3,17 @@ SRC_URI="https://github.com/shibatch/${PN}/archive/refs/tags/v${PV}.tar.gz"
 
 CATEGORY="Libs"
 SUMMARY="C++ template library for floating point operations"
-DESCRIPTION="This library implements C++ classes with which half, single, double, quadruple
-and octuple precision IEEE 754 floating point numbers can be operated."
+DESCRIPTION="This library implements C++ classes with which half, single,
+double, quadruple and octuple precision IEEE 754 floating point numbers can be
+operated."
 
 LICENSE="BSL-1.0"
 LICENSE_SPDX="SPDX-License-Identifier: BSL-1.0"
 LICENSE_URI="LICENSE.txt"
 
-BUILD_REQUIRES="libmpfr-devel"
+BUILD_REQUIRES="
+	libmpfr-devel
+"
 
 inherit cmake
 
@@ -18,6 +21,14 @@ CYGCMAKE_ARGS="
 	-DBUILD_BENCH:BOOL=ON
 	-DBUILD_SHARED_LIBS:BOOL=ON
 "
+
+# ctest takes ~12 minutes
+YACP_CHECK_TIMEOUT_MINUTES=15
+
+src_test() {
+	cd ${B}
+	PATH="${B}/lib:${PATH}" ninja_test
+}
 
 PKG_NAMES="
 	tlfloat

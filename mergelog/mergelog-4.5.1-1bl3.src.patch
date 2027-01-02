@@ -1,0 +1,36 @@
+--- origsrc/mergelog-4.5.1/src/mergelog.c	2001-11-05 15:47:49.000000000 +0000
++++ src/mergelog-4.5.1/src/mergelog.c	2027-01-02 09:50:16.307772300 +0000
+@@ -37,13 +37,13 @@
+ 
+ 
+ #ifdef USE_ZLIB
+-#define myFH gzFile
++typedef gzFile myFH;
+ #define myopen gzopen
+ #define mygets(a,b,c,d) fast_gzgets(a,b,c,d)
+ #define myrewind gzrewind
+ #define myclose gzclose
+ #else
+-#define myFH FILE
++typedef FILE * myFH;
+ #define myopen fopen
+ #define mygets(a,b,c,d) fgets(a,b,c)
+ #define myrewind rewind
+@@ -64,7 +64,7 @@ char    *f_end[MAX_FILES];
+ /*
+   replacement for gzgets which reduces calls to zlib decompression
+  */
+-char *fast_gzgets (char *buf, int size, myFH *fp, int i) {
++char *fast_gzgets (char *buf, int size, myFH fp, int i) {
+   
+   char *out_cp=buf;
+ 
+@@ -94,7 +94,7 @@ char *fast_gzgets (char *buf, int size,
+ int main (int argc, char *argv[]) {
+ 
+   int i,j,nb_files,nb_files_orig;
+-  myFH *log_file[argc-1];
++  myFH log_file[argc-1];
+   char *log_buffer[argc-1];
+   char *log_scan[argc-1];
+   char *log_month[argc-1];

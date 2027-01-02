@@ -1,0 +1,50 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://debian/pool/main/${PN:0:1}/${PN}/${PN}_${PV}.orig.tar.gz"
+PATCH_URI="
+	https://raw.githubusercontent.com/gentoo/gentoo/56bd759df1d0c750a065b8c845e93d5dfa6b549d/www-misc/${PN}/files/${PN}-4.5-asneeded.patch
+"
+
+CATEGORY="Web"
+SUMMARY="Utility to merge apache logs in chronological order"
+DESCRIPTION="mergelog is a small and fast C program which merges by date httpd
+log files in 'Common Log Format' from web servers behind round-robin DNS. It
+has been designed to easily manage huge log files from highly stressed servers.
+mergelog is distributed with zmergelog which supports gzipped log files."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	zlib-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	rm -f aclocal.m4 configure
+	find . -name Makefile.in | xargs rm -f
+}
+
+src_test()
+{
+	# smoke test: verify mergelog and zmergelog merge Common Log Format files chronologically
+	cd ${B}
+	local d=$(mktemp -d)
+	printf '127.0.0.1 - - [01/Jan/2027:00:00:02 +0000] "GET /b HTTP/1.0" 200 1\n' > "${d}/a.log"
+	printf '127.0.0.1 - - [01/Jan/2027:00:00:01 +0000] "GET /a HTTP/1.0" 200 1\n' > "${d}/b.log"
+	verbose ./src/mergelog.exe "${d}/a.log" "${d}/b.log"
+	local out
+	out=$(./src/mergelog.exe "${d}/a.log" "${d}/b.log")
+	case "${out}" in
+		*'/a HTTP/1.0'*'/b HTTP/1.0'*) ;;
+		*) error "unexpected mergelog output: ${out}" ;;
+	esac
+	gzip -c "${d}/a.log" > "${d}/a.log.gz"
+	gzip -c "${d}/b.log" > "${d}/b.log.gz"
+	local zout
+	zout=$(./src/zmergelog.exe "${d}/a.log.gz" "${d}/b.log.gz")
+	[ "${zout}" = "${out}" ] || error "zmergelog output mismatch"
+	rm -rf "${d}"
+}

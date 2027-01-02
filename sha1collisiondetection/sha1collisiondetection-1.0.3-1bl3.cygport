@@ -4,11 +4,11 @@ SRC_DIR="${PN}-stable-v${PV}"
 
 CATEGORY="Security"
 SUMMARY="Library and command line tool to detect SHA-1 collision in a file"
-DESCRIPTION="This library and command line tool were designed as near drop-in replacements
-for common SHA-1 libraries and sha1sum. They will compute the SHA-1 hash of
-any given file and additionally will detect cryptanalytic collision attacks
-against SHA-1 present in each file. It is very fast and takes less than twice
-the amount of time as regular SHA-1."
+DESCRIPTION="This library and command line tool were designed as near drop-in
+replacements for common SHA-1 libraries and sha1sum. They will compute the
+SHA-1 hash of any given file and additionally will detect cryptanalytic
+collision attacks against SHA-1 present in each file. It is very fast and
+takes less than twice the amount of time as regular SHA-1."
 
 LICENSE="MIT"
 LICENSE_SPDX="SPDX-License-Identifier: MIT"
@@ -26,7 +26,18 @@ src_install()
 	cd ${B}
 	cyginstall PREFIX=/usr
 
-	cd ${S}
+	cat > sha1collisiondetection.pc <<EOF
+prefix=/usr
+exec_prefix=/usr
+libdir=\${exec_prefix}/lib
+includedir=\${prefix}/include
+
+Name: sha1collisiondetection
+Description: Library to detect SHA-1 collisions in files
+Version: ${PV}
+Libs: -L\${libdir} -lsha1detectcoll
+Cflags: -I\${includedir}
+EOF
 	dopkgconfig sha1collisiondetection.pc
 }
 

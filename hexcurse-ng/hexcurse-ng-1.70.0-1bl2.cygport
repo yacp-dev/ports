@@ -1,0 +1,22 @@
+HOMEPAGE="https://github.com/prso/${PN}"
+SRC_URI="https://github.com/prso/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Editors"
+SUMMARY="Ncurses-based console hexeditor"
+DESCRIPTION="Hexcurse is a curses-base hex editing utility that can open, edit,
+and save files, editing both the hexadecimal and decimal values."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libncurses-devel
+"
+
+src_test() {
+	# smoke test: hexcurse -h prints usage and exits 0
+	cd "${B}"
+	verbose ./src/hexcurse.exe -h || error "hexcurse -h failed"
+	./src/hexcurse.exe -h | grep -q "hexcurse, version" || error "unexpected hexcurse -h output"
+}

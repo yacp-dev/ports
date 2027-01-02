@@ -1,0 +1,84 @@
+HOMEPAGE="https://github.com/jube/${PN}"
+SRC_URI="https://github.com/jube/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="C++11 library for reading TMX files"
+DESCRIPTION="libtmx is a C++11 library for reading TMX files. TMX is a XML
+dialect used in Tiled, a tile map editor."
+
+LICENSE="ISC"
+LICENSE_SPDX="SPDX-License-Identifier: ISC"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libboost-devel
+	libtinyxml2-devel
+	zlib-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_compile()
+{
+	cd ${B}
+	: ${CYGCMAKE_GENERATOR=Ninja}
+	CYGCMAKE_SOURCE="${S}/src"
+	cygcmake
+	cygninja
+}
+
+src_test()
+{
+	# smoke test: parse a minimal TMX map and check properties via cygtmx0-0.dll
+	cd ${B}
+	cat > smoke.tmx <<-'EOF'
+	<map version="1.0" orientation="orthogonal" width="4" height="3" tilewidth="32" tileheight="32"/>
+	EOF
+	cat > smoke.cc <<-'EOF'
+	#include <cassert>
+	#include <iostream>
+	#include <tmx/Map.h>
+
+	int main() {
+		auto map = tmx::Map::parseFile("smoke.tmx");
+		assert(map != nullptr);
+		assert(map->getVersion() == "1.0");
+		assert(map->getOrientation() == tmx::Orientation::ORTHOGONAL);
+		assert(map->getWidth() == 4);
+		assert(map->getHeight() == 3);
+		assert(map->addProperty("key", "value"));
+		assert(map->getProperty("key", "") == "value");
+		std::cout << "smoke ok\n";
+		return 0;
+	}
+	EOF
+	verbose ${CXX} ${CXXFLAGS} -std=c++11 -I"${S}/src/include" smoke.cc -o smoke.exe "${B}/lib/libtmx0.dll.a" -lboost_filesystem -lboost_system ${LDFLAGS} || error "cannot link smoke.cc"
+	PATH="${B}/lib:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}
+
+DOCS="
+	*.md
+"
+
+PKG_NAMES="
+	libtmx
+	libtmx0_0
+	libtmx0-devel
+"
+libtmx_CONTENTS="
+	usr/share
+"
+libtmx0_0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libtmx0_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libtmx_SUMMARY="${SUMMARY} (licensing & readmes)"
+libtmx0_0_SUMMARY="${SUMMARY} (runtime)"
+libtmx0_devel_SUMMARY="${SUMMARY} (development)"

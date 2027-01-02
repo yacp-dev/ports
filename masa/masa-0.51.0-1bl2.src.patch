@@ -1,5 +1,19 @@
---- origsrc/MASA-0.51.0/examples/Makefile.am	2024-11-05 07:20:01.000000000 +0900
-+++ src/MASA-0.51.0/examples/Makefile.am	2025-03-17 10:11:35.776594800 +0900
+--- origsrc/MASA-0.51.0/configure.ac	2024-11-04 22:20:01.000000000 +0000
++++ src/MASA-0.51.0/configure.ac	2027-01-02 00:51:26.982773000 +0000
+@@ -10,6 +10,11 @@ AC_CONFIG_AUX_DIR([build-aux])
+ AC_CONFIG_MACRO_DIR([m4])
+ AM_INIT_AUTOMAKE
+ 
++m4_pattern_allow([^AX_MAJOR_VERSION$])
++m4_pattern_allow([^AX_MINOR_VERSION$])
++m4_pattern_allow([^AX_POINT_VERSION$])
++m4_pattern_allow([^AX_WARNINGS_SANITIZE$])
++
+ # snarf and provide versioning numbers
+ AX_SPLIT_VERSION
+ GENERIC_MAJOR_VERSION=$AX_MAJOR_VERSION
+--- origsrc/MASA-0.51.0/examples/Makefile.am	2024-11-04 22:20:01.000000000 +0000
++++ src/MASA-0.51.0/examples/Makefile.am	2027-01-02 00:51:26.984783200 +0000
 @@ -2,7 +2,7 @@ AM_CPPFLAGS   = -I$(top_srcdir)/src -I$(
  AM_FCFLAGS    = -I$(top_srcdir)/src -I$(top_builddir)/src
  LIBS          = -L$(top_builddir)/src -lmasa
@@ -9,8 +23,8 @@
  
  # License Information
  BUILT_SOURCES = .license.stamp
---- origsrc/MASA-0.51.0/src/Makefile.am	2024-11-05 07:20:01.000000000 +0900
-+++ src/MASA-0.51.0/src/Makefile.am	2025-03-17 11:21:49.749081100 +0900
+--- origsrc/MASA-0.51.0/src/Makefile.am	2024-11-04 22:20:01.000000000 +0000
++++ src/MASA-0.51.0/src/Makefile.am	2027-01-02 00:51:26.986295000 +0000
 @@ -36,7 +36,7 @@ library_include_HEADERS = masa.h
  # MASA C/C++ library
  #-----------------------
@@ -32,15 +46,22 @@
  endif
  
  #-----------------------
-@@ -64,7 +65,7 @@ if SWIG_ENABLED
+@@ -64,12 +65,12 @@ if SWIG_ENABLED
    pkgpyexec_LTLIBRARIES = _masa.la
    _masa_la_SOURCES      = masa_wrap.c
    _masa_la_CFLAGS       = $(AX_SWIG_PYTHON_CPPFLAGS) -I$(top_srcdir)/src
 -  _masa_la_LDFLAGS      = -module
-+  _masa_la_LDFLAGS      = -module -no-undefined
-   _masa_la_LIBADD       = libmasa.la
+-  _masa_la_LIBADD       = libmasa.la
++  _masa_la_LDFLAGS      = -module -avoid-version -shared -no-undefined
++  _masa_la_LIBADD       = libmasa.la $(PYTHON_LIBS)
  
    # Produce two built sources from a single masa.i source
+   masa_wrap.c : $(SWIG_SRC)
+-	$(SWIG) $(AX_SWIG_PYTHON_OPT) $(srcdir)/masa.i
++	$(SWIG) $(AX_SWIG_PYTHON_OPT) -I. -o masa_wrap.c -outdir . $(srcdir)/masa.i
+   masa.py     : masa_wrap.c
+ 	@if test ! -f $@; then rm -f $+; $(MAKE) $(AM_MAKEFLAGS) $+; fi
+ 
 @@ -108,11 +109,11 @@ bin_PROGRAMS                           =
  if FORT_ENABLED
  
@@ -56,3 +77,13 @@
  endif
  
  EXTRA_DIST   = lic_utils/update_license.pl .license.stamp masa.i
+--- origsrc/MASA-0.51.0/src/masa.i	2024-11-04 22:20:01.000000000 +0000
++++ src/MASA-0.51.0/src/masa.i	2027-01-02 00:51:26.986794200 +0000
+@@ -7,6 +7,7 @@
+ // Verbatim #includes passed into C compilation
+ %{
+ #define SWIG_FILE_WITH_INIT
++#include "masa.h"
+ %}
+ 
+ %include "masa.h"

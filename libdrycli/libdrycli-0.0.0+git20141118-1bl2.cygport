@@ -1,0 +1,55 @@
+HOMEPAGE="https://github.com/drycpp/${PN}"
+GIT_URI="https://github.com/drycpp/${PN}.git"
+GIT_REV="6d3a3d42532b1d9c920ec858e322d872709e572e"
+
+CATEGORY="Libs"
+SUMMARY="Command-line interface (CLI) library for C++14"
+DESCRIPTION="${SUMMARY}"
+
+LICENSE="Unlicense"
+LICENSE_SPDX="SPDX-License-Identifier: Unlicense"
+LICENSE_URI="UNLICENSE"
+
+inherit git
+
+DOCS="
+	UNLICENSE
+"
+
+PKG_NAMES="
+	libdrycli
+	libdrycli0
+	libdrycli-devel
+"
+libdrycli_CONTENTS="
+	usr/share
+"
+libdrycli0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libdrycli_devel_CONTENTS="
+	usr/include
+	usr/lib
+"
+libdrycli_SUMMARY="${SUMMARY} (licensing & readmes)"
+libdrycli0_SUMMARY="${SUMMARY} (runtime)"
+libdrycli_devel_SUMMARY="${SUMMARY} (development)"
+
+src_test() {
+	# smoke test: instantiate dry::cli::program and print version string
+	cd "${B}"
+	cat > smoke.cc <<-'EOF'
+		#include <cassert>
+		#include <dry/cli.h>
+		#include <iostream>
+
+		int main(int argc, char* argv[]) {
+			dry::cli::program prog(argc, argv);
+			assert(!dry::cli::version::string.empty());
+			std::cout << "libdrycli " << dry::cli::version::string << std::endl;
+			return 0;
+		}
+	EOF
+	verbose ${CXX} ${CXXFLAGS} -std=c++14 -I"${S}/src" -I"${B}/src" -I"${B}/src/dry" smoke.cc -o smoke.exe "${B}/src/dry/cli/.libs/libdrycli.dll.a" ${LDFLAGS} || error "cannot link smoke.cc"
+	PATH="${B}/src/dry/cli/.libs:${PATH}" verbose ./smoke.exe || error "smoke.exe failed"
+}

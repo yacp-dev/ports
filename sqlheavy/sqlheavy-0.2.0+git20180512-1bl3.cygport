@@ -1,0 +1,94 @@
+HOMEPAGE="https://github.com/nemequ/${PN}"
+GIT_URI="https://github.com/nemequ/${PN}.git"
+GIT_REV="9c1397621da2995f5e0a84c114c32b8aa1503845"
+
+CATEGORY="Libs"
+SUMMARY="Wrapper on top of SQLite with a GObject-based interface"
+DESCRIPTION="SQLHeavy is a wrapper on top of SQLite with a GObject-based
+interface, providing very nice APIs for C and Vala, GObject Introspection
+support, and additional functionality not present in SQLite."
+
+LICENSE="LGPL-2.1-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: LGPL-2.1-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gobject-introspection
+	gtk-doc
+	libglib2.0-devel
+	libsqlite3-devel
+	vala
+"
+
+inherit git
+
+DIFF_EXCLUDES="
+	*.c
+	*.gir
+	*.h
+	*.stamp
+	*.vapi
+"
+
+PKG_IGNORE="
+	usr/share/man/man1/sqlheavy-gen-orm.1.gz
+"
+
+PKG_NAMES="
+	sqlheavy
+	libsqlheavy0.2_0
+	libsqlheavy0.2-devel
+	girepository-SQLHeavy0.2
+	vala-sqlheavy0.2
+"
+sqlheavy_CONTENTS="
+	usr/share/doc
+"
+libsqlheavy0_2_0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libsqlheavy0_2_devel_CONTENTS="
+	usr/include
+	usr/lib/*.dll.a
+	usr/lib/pkgconfig
+	usr/share/devhelp
+"
+girepository_SQLHeavy0_2_CONTENTS="
+	usr/lib/girepository-1.0
+	usr/share/gir-1.0
+"
+vala_sqlheavy0_2_CONTENTS="
+	usr/share/vala
+"
+sqlheavy_SUMMARY="${SUMMARY} (licensing & readmes)"
+libsqlheavy0_2_0_SUMMARY="${SUMMARY} (runtime)"
+libsqlheavy0_2_devel_SUMMARY="${SUMMARY} (development)"
+girepository_SQLHeavy0_2_SUMMARY="${SUMMARY} (GObject Introspection data)"
+vala_sqlheavy0_2_SUMMARY="${SUMMARY} (vala bindings)"
+
+src_test() {
+	# smoke test: verify SQLHeavy version functions link and return expected values
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+	#include <stdio.h>
+	#include <string.h>
+	#include <SQLHeavy.h>
+
+	int main(void) {
+		gchar *api = sql_heavy_version_api();
+		gint ver = sql_heavy_version_library();
+		if (!api || strcmp(api, "0.2") != 0 || ver != 2000) {
+			fprintf(stderr, "unexpected version: api=%s ver=%d\n", api ? api : "(null)", ver);
+			g_free(api);
+			return 1;
+		}
+		printf("sqlheavy smoke ok: api=%s ver=%d\n", api, ver);
+		g_free(api);
+		return 0;
+	}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${B}/sqlheavy" $(pkg-config --cflags glib-2.0 gobject-2.0) \
+		smoke.c -o smoke.exe "${B}/sqlheavy/.libs/libsqlheavy0.2.dll.a" \
+		$(pkg-config --libs glib-2.0 gobject-2.0) ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/sqlheavy/.libs:${PATH}" verbose ./smoke.exe || error "smoke test failed"
+}

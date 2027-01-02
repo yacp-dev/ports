@@ -1,0 +1,41 @@
+HOMEPAGE="https://github.com/${PN}-lang/${PN}"
+SRC_URI="https://github.com/${PN}-lang/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Devel"
+SUMMARY="Translator of Horn clauses into parallel C++"
+DESCRIPTION="Soufflé is a translator of Horn clauses into parallel C++.
+Soufflé language has similarities to Datalog, and is used as a
+domain-specific language for analysis problems."
+
+LICENSE="UPL-1.0 AND BSL-1.0 AND MIT"
+LICENSE_SPDX="SPDX-License-Identifier: UPL-1.0 AND BSL-1.0 AND MIT"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	bash-completion-devel
+	bison
+	flex
+	libffi-devel
+	libncurses-devel
+	libsqlite3-devel
+	mcpp
+	sqlite3
+	zlib-devel
+"
+
+export CPPFLAGS="${CPPFLAGS} -D_GNU_SOURCE"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DSOUFFLE_BASH_COMPLETION:BOOL=ON
+	-DSOUFFLE_GIT:BOOL=OFF
+"
+
+DOCS="
+	licenses/*
+"
+
+DIFF_EXCLUDES="
+    testsuite
+"

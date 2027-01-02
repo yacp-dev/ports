@@ -1,5 +1,5 @@
---- origsrc/kitchen_sync-2.21/CMakeLists.txt	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/CMakeLists.txt	2025-04-20 06:06:46.056462800 +0900
+--- origsrc/kitchen_sync-2.21/CMakeLists.txt	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/CMakeLists.txt	2027-01-02 05:20:55.909217400 +0000
 @@ -51,9 +51,14 @@ set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL
  set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "disable yaml tools")
  set(YAML_CPP_BUILD_CONTRIB OFF CACHE BOOL "disable yaml contrib")
@@ -56,8 +56,8 @@
  	install(TARGETS ks_postgresql RUNTIME DESTINATION bin)
  endif()
  
---- origsrc/kitchen_sync-2.21/src/catch2/catch.hpp	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/src/catch2/catch.hpp	2025-04-20 06:06:46.072102600 +0900
+--- origsrc/kitchen_sync-2.21/src/catch2/catch.hpp	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/src/catch2/catch.hpp	2027-01-02 05:20:55.913266800 +0000
 @@ -10751,8 +10751,8 @@ namespace Catch {
  
      // If neither SEH nor signal handling is required, the handler impls
@@ -69,8 +69,8 @@
      FatalConditionHandler::FatalConditionHandler() = default;
      FatalConditionHandler::~FatalConditionHandler() = default;
  
---- origsrc/kitchen_sync-2.21/src/message_pack/pack.h	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/src/message_pack/pack.h	2025-04-20 06:06:46.072102600 +0900
+--- origsrc/kitchen_sync-2.21/src/message_pack/pack.h	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/src/message_pack/pack.h	2027-01-02 05:20:55.915283100 +0000
 @@ -1,6 +1,7 @@
  #ifndef PACK_H
  #define PACK_H
@@ -79,8 +79,8 @@
  #include "unistd.h"
  #include <cstdint>
  #include <cerrno>
---- origsrc/kitchen_sync-2.21/src/message_pack/unpack.h	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/src/message_pack/unpack.h	2025-04-20 06:06:46.072102600 +0900
+--- origsrc/kitchen_sync-2.21/src/message_pack/unpack.h	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/src/message_pack/unpack.h	2027-01-02 05:20:55.915283100 +0000
 @@ -1,6 +1,7 @@
  #ifndef UNPACK_H
  #define UNPACK_H
@@ -89,8 +89,8 @@
  #include "unistd.h"
  #include <cstdint>
  #include <cerrno>
---- origsrc/kitchen_sync-2.21/test/CMakeLists.txt	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/test/CMakeLists.txt	2025-04-20 06:06:46.072102600 +0900
+--- origsrc/kitchen_sync-2.21/test/CMakeLists.txt	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/test/CMakeLists.txt	2027-01-02 05:20:55.916829200 +0000
 @@ -4,22 +4,22 @@ add_test(unit_tests          ks_unit_tes
  
  # the main tests require ruby (and various extra gems).  to run the suite, run
@@ -138,8 +138,8 @@
 +	target_link_libraries(ks_bench ${XXHASH_LIBRARIES})
 +endif()
  set_property(TARGET ks_bench APPEND PROPERTY COMPILE_FLAGS "-O3")
---- origsrc/kitchen_sync-2.21/test/Gemfile.lock	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/test/Gemfile.lock	2025-04-20 06:13:13.680863600 +0900
+--- origsrc/kitchen_sync-2.21/test/Gemfile.lock	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/test/Gemfile.lock	2027-01-02 05:20:55.916829200 +0000
 @@ -12,6 +12,7 @@ GEM
  
  PLATFORMS
@@ -148,30 +148,30 @@
    x86_64-darwin-21
  
  DEPENDENCIES
---- origsrc/kitchen_sync-2.21/test/basic_uint128_t_test.cpp	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/test/basic_uint128_t_test.cpp	2025-04-20 06:06:46.072102600 +0900
+--- origsrc/kitchen_sync-2.21/test/basic_uint128_t_test.cpp	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/test/basic_uint128_t_test.cpp	2027-01-02 05:20:55.918854500 +0000
 @@ -1,4 +1,4 @@
 -#include "../../catch2/catch.hpp"
 +#include "../src/catch2/catch.hpp"
  
  #include "../src/basic_uint128_t.h"
  
---- origsrc/kitchen_sync-2.21/test/db_url_test.cpp	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/test/db_url_test.cpp	2025-04-20 06:06:46.072102600 +0900
+--- origsrc/kitchen_sync-2.21/test/db_url_test.cpp	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/test/db_url_test.cpp	2027-01-02 05:20:55.918854500 +0000
 @@ -1,4 +1,4 @@
 -#include "../../catch2/catch.hpp"
 +#include "../src/catch2/catch.hpp"
  
  #include "../src/db_url.h"
  
---- origsrc/kitchen_sync-2.21/test/ks_unit_tests.cpp	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/test/ks_unit_tests.cpp	2025-04-20 06:06:46.072102600 +0900
+--- origsrc/kitchen_sync-2.21/test/ks_unit_tests.cpp	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/test/ks_unit_tests.cpp	2027-01-02 05:20:55.920478700 +0000
 @@ -1,2 +1,2 @@
  #define CATCH_CONFIG_MAIN
 -#include "../../catch2/catch.hpp"
 +#include "../src/catch2/catch.hpp"
---- origsrc/kitchen_sync-2.21/test/sql_functions_test.cpp	2025-04-16 08:02:51.000000000 +0900
-+++ src/kitchen_sync-2.21/test/sql_functions_test.cpp	2025-04-20 06:06:46.087730400 +0900
+--- origsrc/kitchen_sync-2.21/test/sql_functions_test.cpp	2025-04-15 23:02:51.000000000 +0000
++++ src/kitchen_sync-2.21/test/sql_functions_test.cpp	2027-01-02 05:20:55.920878000 +0000
 @@ -1,4 +1,4 @@
 -#include "../../catch2/catch.hpp"
 +#include "../src/catch2/catch.hpp"

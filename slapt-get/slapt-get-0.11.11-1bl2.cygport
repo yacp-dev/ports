@@ -3,20 +3,34 @@ SRC_URI="https://github.com/jaos/${PN}/archive/refs/tags/${PV}.tar.gz"
 
 CATEGORY="Utils"
 SUMMARY="APT like system for Slackware package management"
-DESCRIPTION="slapt-get tries to emulate Debian's apt-get as closely as possible."
+DESCRIPTION="slapt-get tries to emulate Debian's apt-get as closely as
+possible."
 
 LICENSE="GPL-2.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libcurl-devel libgpgme-devel libintl-devel libssl-devel zlib-devel"
+BUILD_REQUIRES="
+	check
+	gettext
+	libcurl-devel
+	libgpgme-devel
+	libintl-devel
+	libssl-devel
+	zlib-devel
+"
 
 export LDFLAGS="-lintl"
 
 inherit meson
 
 CYGMESON_ARGS="
+	-Db_lto=false
 	-Dwerror=false
+"
+
+DIFF_EXCLUDES="
+	gslapt-0.3.15-i386-1.tgz
 "
 
 PKG_NAMES="

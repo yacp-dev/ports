@@ -6,17 +6,27 @@ CATEGORY="Games"
 SUMMARY="Snake game in c with no dependencies"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="BSD-2-Clause"
-LICENSE_SPDX="SPDX-License-Identifier: BSD-2-Clause"
+LICENSE="EUPL-1.2"
+LICENSE_SPDX="SPDX-License-Identifier: EUPL-1.2"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libargp-devel libncurses-devel"
+BUILD_REQUIRES="
+	libargp-devel
+	libncurses-devel
+"
 
 src_compile()
 {
 	cd ${B}
 	lndirs
 	cygmake
+}
+
+src_test()
+{
+	# smoke test: upstream has no test suite; verify csnake --version runs and exits 0
+	cd ${B}
+	verbose ./bin/${PN}.exe --version
 }
 
 src_install()

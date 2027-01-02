@@ -1,0 +1,29 @@
+--- origsrc/lugaru-1.2/Source/main.cpp	2017-02-11 19:09:37.000000000 +0000
++++ src/lugaru-1.2/Source/main.cpp	2027-01-02 10:11:43.557870700 +0000
+@@ -36,7 +36,7 @@ along with Lugaru.  If not, see <http://
+ 
+ using namespace Game;
+ 
+-#ifdef WIN32
++#ifdef _WIN32
+ #include <shellapi.h>
+ #include <windows.h>
+ #endif
+@@ -484,7 +484,7 @@ static bool IsFocused()
+     return ((SDL_GetWindowFlags(sdlwindow) & SDL_WINDOW_INPUT_FOCUS) != 0);
+ }
+ 
+-#ifndef WIN32
++#ifndef _WIN32
+ // (code lifted from physfs: http://icculus.org/physfs/ ... zlib license.)
+ static char* findBinaryInPath(const char* bin, char* envr)
+ {
+@@ -652,7 +652,7 @@ int main(int argc, char** argv)
+     }
+ 
+ // !!! FIXME: we could use a Win32 API for this.  --ryan.
+-#ifndef WIN32
++#ifndef _WIN32
+     chdirToAppPath(argv[0]);
+ #endif
+ 

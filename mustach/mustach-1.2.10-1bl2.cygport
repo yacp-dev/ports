@@ -9,9 +9,20 @@ LICENSE="0BSD"
 LICENSE_SPDX="SPDX-License-Identifier: 0BSD"
 LICENSE_URI="LICENSE.txt"
 
-BUILD_REQUIRES="libcjson-devel libjansson-devel libjson-c-devel"
+BUILD_REQUIRES="
+	libcjson-devel
+	libjansson-devel
+	libjson-c-devel
+"
 
 inherit meson
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	verbose sed -i -e "s/version: '[0-9.]*'/version: '${PV}'/" meson.build
+}
 
 DIFF_EXCLUDES="
 	resu.last

@@ -1,0 +1,77 @@
+HOMEPAGE="https://github.com/openE57/openE57"
+SRC_URI="https://github.com/openE57/openE57/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for reading and writing E57 (ASTM E2807) 3D imaging data"
+DESCRIPTION="openE57 is a fork of the libE57 reference implementation of the
+ASTM E2807 standard specification for 3D imaging data exchange (the E57
+format), refined in modern C++ with the Boost dependency removed."
+
+LICENSE="MIT AND BSL-1.0 AND BSD-3-Clause"
+LICENSE_SPDX="SPDX-License-Identifier: MIT AND BSL-1.0 AND BSD-3-Clause"
+LICENSE_URI="LICENSE"
+
+BUILD_REQUIRES="
+	doctest
+	libxml2-devel
+"
+
+inherit cmake
+
+CYGCMAKE_ARGS="
+	-DBUILD_SHARED_LIBS:BOOL=ON
+	-DBUILD_TESTS:BOOL=ON
+	-DBUILD_TOOLS:BOOL=ON
+	-DE57_XML_BACKEND:STRING=libxml2
+"
+
+src_test()
+{
+	cd ${B}
+	PATH=${B}/src/lib:${PATH} ninja_test
+}
+
+DOCS="
+	CHANGELOG.md
+	CONTRIBUTORS.txt
+	LICENSE.libE57
+	README.md
+	doc/*.doc
+	doc/*.odt
+	doc/*.pdf
+"
+
+PKG_NAMES="
+	openE57
+	libopenE57_1
+	libopenE57las_1
+	libopenE57-devel
+	libopenE57las-devel
+"
+openE57_CONTENTS="
+	usr/bin/*.exe
+	usr/share
+"
+libopenE57_1_CONTENTS="
+	usr/bin/cygopenE57-1.dll
+"
+libopenE57las_1_CONTENTS="
+	usr/bin/cygopenE57las-1.dll
+"
+libopenE57_devel_CONTENTS="
+	usr/include/openE57/openE57.h
+	usr/include/openE57/openE57Simple.h
+	usr/include/openE57/opene57_export.h
+	usr/lib/libopenE57.dll.a
+	usr/lib/pkgconfig/openE57.pc
+"
+libopenE57las_devel_CONTENTS="
+	usr/include/openE57/LAS
+	usr/lib/libopenE57las.dll.a
+	usr/lib/pkgconfig/openE57las.pc
+"
+openE57_SUMMARY="${SUMMARY} (utilities)"
+libopenE57_1_SUMMARY="${SUMMARY} (runtime)"
+libopenE57las_1_SUMMARY="${SUMMARY} (runtime / LAS)"
+libopenE57_devel_SUMMARY="${SUMMARY} (development)"
+libopenE57las_devel_SUMMARY="${SUMMARY} (development / LAS)"

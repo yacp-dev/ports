@@ -1,0 +1,115 @@
+--- origsrc/openE57-1.9.1/CMakeLists.txt	2026-10-21 10:06:01.000000000 +0000
++++ src/openE57-1.9.1/CMakeLists.txt	2027-01-02 04:25:05.596368300 +0000
+@@ -67,7 +67,7 @@ option(BUILD_WITH_MT "Build the project
+ set(XERCES_C_DEFAULT_FETCH_TAG "v3.3.0" CACHE STRING "Tag that is used for fetching xerces-c library")
+ 
+ if(BUILD_SHARED_LIBS)
+-  message(FATAL_ERROR "Shared Libraries are not supported due to missing exported symbols")
++  set(LIBRARY_TYPE SHARED)
+ else(BUILD_SHARED_LIBS)
+   set(LIBRARY_TYPE STATIC)
+ endif()
+@@ -83,12 +83,6 @@ endif()
+ 
+ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/src)
+ 
+-#
+-# Install Artifacts
+-#
+-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/CHANGELOG.md
+-        DESTINATION .)
+-
+ set(CPACK_PACKAGE_VENDOR "Michele Adduci <michele@adduci.org>")
+ set(CPACK_PACKAGE_DESCRIPTION "${PROJECT_DESCRIPTION}")
+ set(CPACK_PACKAGE_CHECKSUM SHA256)
+--- origsrc/openE57-1.9.1/src/cmake/compiler_options.cmake	2026-10-21 10:06:01.000000000 +0000
++++ src/openE57-1.9.1/src/cmake/compiler_options.cmake	2027-01-02 04:25:05.596864800 +0000
+@@ -82,9 +82,9 @@ else() # MSVC
+   endif()
+ 
+   list(APPEND linker_flags
+-    $<$<NOT:$<CXX_COMPILER_ID:AppleClang>>:-Wl,-z,defs>
+-    $<$<NOT:$<CXX_COMPILER_ID:AppleClang>>:-Wl,-z,now>
+-    $<$<NOT:$<CXX_COMPILER_ID:AppleClang>>:-Wl,-z,relro>
++    $<$<NOT:$<OR:$<CXX_COMPILER_ID:AppleClang>,$<PLATFORM_ID:CYGWIN>>>:-Wl,-z,defs>
++    $<$<NOT:$<OR:$<CXX_COMPILER_ID:AppleClang>,$<PLATFORM_ID:CYGWIN>>>:-Wl,-z,now>
++    $<$<NOT:$<OR:$<CXX_COMPILER_ID:AppleClang>,$<PLATFORM_ID:CYGWIN>>>:-Wl,-z,relro>
+     # Clang doesn't support these hardening flags
+     $<$<AND:$<NOT:$<CXX_COMPILER_ID:AppleClang>>,$<NOT:$<CXX_COMPILER_ID:Clang>>,$<NOT:$<BOOL:${BUILD_SHARED_LIBS}>>>:-Wl,-pie>
+     $<$<AND:$<NOT:$<CXX_COMPILER_ID:AppleClang>>,$<NOT:$<CXX_COMPILER_ID:Clang>>,$<NOT:$<BOOL:${BUILD_SHARED_LIBS}>>>:-fpie>
+--- origsrc/openE57-1.9.1/src/lib/CMakeLists.txt	2026-10-21 10:06:01.000000000 +0000
++++ src/openE57-1.9.1/src/lib/CMakeLists.txt	2027-01-02 04:25:05.597931100 +0000
+@@ -68,7 +68,7 @@ target_include_directories(${PROJECT_NAM
+       ${XML_INCLUDE_DIRS}
+ )
+ 
+-target_link_libraries(${PROJECT_NAME}las PUBLIC ${XML_LIBRARIES})
++target_link_libraries(${PROJECT_NAME}las PUBLIC ${PROJECT_NAME} ${XML_LIBRARIES})
+ target_clangformat_setup(${PROJECT_NAME}las)
+ 
+ # 
+@@ -89,6 +89,48 @@ install(
+   DESTINATION 
+     include/openE57)
+ 
++install(
++  FILES
++    ${CMAKE_CURRENT_SOURCE_DIR}/include/openE57/LAS/${PROJECT_NAME}las.h
++  DESTINATION
++    include/openE57/LAS)
++
++set_target_properties(${PROJECT_NAME} ${PROJECT_NAME}las PROPERTIES SOVERSION 1)
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ${PROJECT_NAME}
++Description: ${PROJECT_DESCRIPTION}
++Version: ${PROJECT_VERSION}
++Requires.private: libxml-2.0
++Libs: -L\${libdir} -l${PROJECT_NAME}
++Cflags: -I\${includedir}
++")
++
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}las.pc"
++"prefix=${CMAKE_INSTALL_PREFIX}
++exec_prefix=\${prefix}
++libdir=\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}
++includedir=\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}
++
++Name: ${PROJECT_NAME}las
++Description: LAS I/O support for ${PROJECT_NAME}
++Version: ${PROJECT_VERSION}
++Requires: ${PROJECT_NAME}
++Libs: -L\${libdir} -l${PROJECT_NAME}las
++Cflags: -I\${includedir}
++")
++
++install(
++  FILES
++    "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.pc"
++    "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}las.pc"
++  DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+ #
+ # Test Targets
+ #
+--- origsrc/openE57-1.9.1/src/tools/CMakeLists.txt	2026-10-21 10:06:01.000000000 +0000
++++ src/openE57-1.9.1/src/tools/CMakeLists.txt	2027-01-02 04:25:05.598380100 +0000
+@@ -62,6 +62,13 @@ target_link_libraries(las2e57
+ 
+ target_clangformat_setup(las2e57)
+ 
++# e57* and las2e57 are also the names of libE57's tools
++foreach(TOOL ${TOOLS})
++  string(REGEX REPLACE "^e57" "" TOOL_NAME ${TOOL})
++  set_target_properties(${TOOL} PROPERTIES OUTPUT_NAME opene57-${TOOL_NAME})
++endforeach()
++set_target_properties(las2e57 PROPERTIES OUTPUT_NAME opene57-las2e57)
++
+ install(
+   TARGETS 
+     ${TOOLS}

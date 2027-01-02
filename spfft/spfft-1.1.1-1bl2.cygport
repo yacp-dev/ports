@@ -4,19 +4,26 @@ SRC_DIR="SpFFT-${PV}"
 
 CATEGORY="Libs"
 SUMMARY="Sparse 3D FFT library with MPI, OpenMP, CUDA and ROCm support"
-DESCRIPTION="A 3D FFT library for sparse frequency domain data written in C++ with support
-for MPI, OpenMP, CUDA and ROCm."
+DESCRIPTION="A 3D FFT library for sparse frequency domain data written in C++
+with support for MPI, OpenMP, CUDA and ROCm."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="LICENSE"
 
-BUILD_REQUIRES="libfftw3-devel"
+BUILD_REQUIRES="
+	cli11
+	gcc-fortran
+	libfftw3-devel
+	libgtest-devel
+	nlohmann_json
+"
 
 inherit cmake
 
 CYGCMAKE_ARGS="
 	-DSPFFT_BUILD_TESTS:BOOL=ON
+	-DSPFFT_BUNDLED_LIBS:BOOL=OFF
 	-DSPFFT_FORTRAN:BOOL=ON
 	-DSPFFT_MPI:BOOL=OFF
 "

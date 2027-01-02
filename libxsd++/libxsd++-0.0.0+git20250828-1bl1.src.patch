@@ -1,5 +1,5 @@
---- origsrc/libxsd/Makefile.am	2025-04-30 08:37:08.000000000 +0900
-+++ src/libxsd/Makefile.am	2025-04-30 08:37:10.264036500 +0900
+--- origsrc/libxsd/Makefile.am	2027-01-02 07:09:19.000000000 +0000
++++ src/libxsd/Makefile.am	2027-01-02 07:09:20.148100100 +0000
 @@ -1,3 +1,6 @@
  SUBDIRS         = lib src test #doc
  EXTRA_DIST      = AUTHORS CREDITS README UNLICENSE VERSION
@@ -7,8 +7,8 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libxsd/configure.ac	2025-04-30 08:37:08.000000000 +0900
-+++ src/libxsd/configure.ac	2025-04-30 08:37:10.264036500 +0900
+--- origsrc/libxsd/configure.ac	2027-01-02 07:09:19.000000000 +0000
++++ src/libxsd/configure.ac	2027-01-02 07:09:20.150109400 +0000
 @@ -12,8 +12,7 @@ m4_define([VERSION_MINOR],
    m4_esyscmd([cut -d'.' -f2 VERSION | tr -d '\n']))
  m4_define([VERSION_PATCH],
@@ -28,8 +28,8 @@
  AC_SUBST([PACKAGE_VERSION_MAJOR], ["VERSION_MAJOR"])
  AC_SUBST([PACKAGE_VERSION_MINOR], ["VERSION_MINOR"])
  AC_SUBST([PACKAGE_VERSION_PATCH], ["VERSION_PATCH"])
---- origsrc/libxsd/libxsd++.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libxsd/libxsd++.pc.in	2025-04-30 08:37:10.264036500 +0900
+--- origsrc/libxsd/libxsd++.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libxsd/libxsd++.pc.in	2027-01-02 07:09:20.150109400 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -41,8 +41,8 @@
 +Version: @VERSION@
 +Libs: -L${libdir} -lxsd++
 +Cflags: -I${includedir}
---- origsrc/libxsd/src/xsd++/Makefile.am	2025-04-30 08:37:08.000000000 +0900
-+++ src/libxsd/src/xsd++/Makefile.am	2025-04-30 08:37:10.264036500 +0900
+--- origsrc/libxsd/src/xsd++/Makefile.am	2027-01-02 07:09:19.000000000 +0000
++++ src/libxsd/src/xsd++/Makefile.am	2027-01-02 07:09:20.150109400 +0000
 @@ -18,6 +18,10 @@ libxsd___la_SOURCES =     \
    value.cc                \
    version.cc
@@ -54,8 +54,8 @@
  base_pkgincludedir = $(includedir)/xsd++
  
  base_pkginclude_HEADERS = \
---- origsrc/libxsd/test/Makefile.am	2025-04-30 08:37:08.000000000 +0900
-+++ src/libxsd/test/Makefile.am	2025-04-30 08:37:10.264036500 +0900
+--- origsrc/libxsd/test/Makefile.am	2027-01-02 07:09:19.000000000 +0000
++++ src/libxsd/test/Makefile.am	2027-01-02 07:09:20.150109400 +0000
 @@ -1,8 +1,8 @@
 -AM_CPPFLAGS += $(TEST_CPPFLAGS)
 +AM_CPPFLAGS += $(TEST_CPPFLAGS) -I$(top_builddir)/src

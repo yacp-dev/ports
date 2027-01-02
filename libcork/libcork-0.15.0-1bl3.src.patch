@@ -1,5 +1,5 @@
---- origsrc/libcork-0.15.0/CMakeLists.txt	2015-09-04 00:25:39.000000000 +0900
-+++ src/libcork-0.15.0/CMakeLists.txt	2025-04-30 23:13:30.121222300 +0900
+--- origsrc/libcork-0.15.0/CMakeLists.txt	2015-09-03 15:25:39.000000000 +0000
++++ src/libcork-0.15.0/CMakeLists.txt	2027-01-02 07:22:04.184826400 +0000
 @@ -20,17 +20,24 @@ find_package(CTargets)
  #-----------------------------------------------------------------------
  # Retrieve the current version number
@@ -99,8 +99,8 @@
 +if (BUILD_DOCS)
 +    add_subdirectory(docs/old)
 +endif()
---- origsrc/libcork-0.15.0/cmake/FindCTargets.cmake	2015-09-04 00:25:39.000000000 +0900
-+++ src/libcork-0.15.0/cmake/FindCTargets.cmake	2025-04-30 23:12:00.035839000 +0900
+--- origsrc/libcork-0.15.0/cmake/FindCTargets.cmake	2015-09-03 15:25:39.000000000 +0000
++++ src/libcork-0.15.0/cmake/FindCTargets.cmake	2027-01-02 07:22:04.186854900 +0000
 @@ -101,7 +101,8 @@ function(add_c_library __TARGET_NAME)
          # We have to install the shared library if the user asked us to, or if
          # the user asked us to link our programs with the shared library.
@@ -111,8 +111,8 @@
      endif (ENABLE_SHARED OR ENABLE_SHARED_EXECUTABLES)
  
      if (ENABLE_STATIC OR NOT ENABLE_SHARED_EXECUTABLES)
---- origsrc/libcork-0.15.0/include/libcork/config/config.h	2015-09-04 00:25:39.000000000 +0900
-+++ src/libcork-0.15.0/include/libcork/config/config.h	2025-04-30 22:32:04.932594900 +0900
+--- origsrc/libcork-0.15.0/include/libcork/config/config.h	2015-09-03 15:25:39.000000000 +0000
++++ src/libcork-0.15.0/include/libcork/config/config.h	2027-01-02 07:22:04.186854900 +0000
 @@ -44,7 +44,7 @@
  #include <sys/param.h>
  #endif
@@ -122,8 +122,8 @@
  /* Do some Linux-specific autodetection. */
  #include <libcork/config/linux.h>
  
---- origsrc/libcork-0.15.0/src/libcork/posix/subprocess.c	2015-09-04 00:25:39.000000000 +0900
-+++ src/libcork-0.15.0/src/libcork/posix/subprocess.c	2025-04-30 22:33:04.526611200 +0900
+--- origsrc/libcork-0.15.0/src/libcork/posix/subprocess.c	2015-09-03 15:25:39.000000000 +0000
++++ src/libcork-0.15.0/src/libcork/posix/subprocess.c	2027-01-02 07:22:04.188869000 +0000
 @@ -500,6 +500,9 @@ cork_subprocess_is_finished(struct cork_
  #elif defined(__linux__) || defined(BSD)
  #include <sched.h>

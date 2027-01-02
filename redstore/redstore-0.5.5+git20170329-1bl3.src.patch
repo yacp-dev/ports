@@ -1,0 +1,25 @@
+--- origsrc/redstore/Makefile.am	2027-01-02 09:52:17.000000000 +0000
++++ src/redstore/Makefile.am	2027-01-02 09:52:18.919140300 +0000
+@@ -1,10 +1,10 @@
+ ACLOCAL_AMFLAGS = -I build-scripts
+ SUBDIRS = src .
+ 
+-dist_man_MANS = redstore.1
+ EXTRA_DIST = redstore.1.md
+ 
+ if HAVE_PANDOC
++dist_man_MANS = redstore.1
+ redstore.1: redstore.1.md
+ 	pandoc -s -f markdown -t man -o $@ $<
+ endif
+--- origsrc/redstore/src/redstore.c	2027-01-02 09:52:17.000000000 +0000
++++ src/redstore/src/redstore.c	2027-01-02 09:52:18.920492400 +0000
+@@ -84,7 +84,7 @@ static redhttp_response_t *remove_traili
+   redhttp_response_t *response = NULL;
+ 
+   if (path[path_len - 1] == '/') {
+-    char *tmp = calloc(1, path_len);
++    char *tmp = calloc(1, path_len + 1);
+     if (tmp) {
+       strcpy(tmp, path);
+       tmp[path_len - 1] = '\0';

@@ -4,17 +4,21 @@ GIT_REV="d373e036c147a0d26ecafd496097338d9c380431"
 
 CATEGORY="Text"
 SUMMARY="Lightweight RDF triplestore"
-DESCRIPTION="RedStore is a lightweight RDF triplestore written in C using the Redland
-library."
+DESCRIPTION="RedStore is a lightweight RDF triplestore written in C using the
+Redland library."
 
 LICENSE="GPL-3.0-or-later"
 LICENSE_SPDX="SPDX-License-Identifier: GPL-3.0-or-later"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libraptor2-devel librasqal-devel librdf-devel"
+BUILD_REQUIRES="
+	check
+	libraptor2-devel
+	librasqal-devel
+	librdf-devel
+	perl-XML-Parser
+"
 
 inherit git
 
-CYGCONF_ARGS="
-	--enable-mainatiner-mode
-"
+export CFLAGS="${CFLAGS} -std=gnu17"

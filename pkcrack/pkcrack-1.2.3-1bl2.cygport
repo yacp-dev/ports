@@ -5,9 +5,18 @@ CATEGORY="Security"
 SUMMARY="PkZip cipher breaker"
 DESCRIPTION="${SUMMARY}"
 
-# LICENSE=""
-# LICENSE_SPDX="SPDX-License-Identifier: "
-# LICENSE_URI="COPYING"
+# Custom non-SPDX "CardWare" license (doc/README): non-commercial use only;
+# releasing software using parts of the code requires explicit consent.
+LICENSE="LicenseRef-pkcrack"
+LICENSE_SPDX="SPDX-License-Identifier: LicenseRef-pkcrack"
+LICENSE_URI="doc/README"
+
+BUILD_REQUIRES="
+	unzip
+	zip
+"
+
+YACP_NO_REDISTRIBUTE=1
 
 src_compile()
 {
@@ -26,6 +35,12 @@ src_install()
 	do
 		newbin ${exe} ${PN}-${exe}
 	done
+}
+
+src_test()
+{
+	cd ${B}/test
+	cygmake -j1
 }
 
 DOCS="

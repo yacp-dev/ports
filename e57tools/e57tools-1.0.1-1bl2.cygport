@@ -5,16 +5,32 @@ CATEGORY="Utils"
 SUMMARY="Tools for working with E57 format 3D data, based on libE57Format"
 DESCRIPTION="${SUMMARY}"
 
-LICENSE="MIT"
-LICENSE_SPDX="SPDX-License-Identifier: MIT"
+LICENSE="BSL-1.0"
+LICENSE_SPDX="SPDX-License-Identifier: BSL-1.0"
 LICENSE_URI="LICENSE.txt"
 
-BUILD_REQUIRES="libboost-devel libE57Format-devel"
+BUILD_REQUIRES="
+	libboost-devel
+	libE57Format-devel
+"
 
 export CPPFLAGS="${CPPFLAGS} -DE57_INT64_MAX=INT64_MAX -DE57_INT64_MIN=INT64_MIN"
 export LIBE57FORMAT_INSTALL_DIR="/usr"
 
 inherit cmake
+
+CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
+"
+
+src_test()
+{
+	# smoke test: e57unpack starts (loading libE57Format) and prints its version
+	cd ${B}
+	./e57unpack.exe --version > smoke.log || error "e57unpack --version failed"
+	cat smoke.log
+	grep -q '^e57unpack (.*) 1\.0\.' smoke.log || error "unexpected output of e57unpack --version"
+}
 
 src_install()
 {

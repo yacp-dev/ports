@@ -1,0 +1,123 @@
+--- origsrc/libsparql/Makefile.am	2027-01-02 07:23:01.000000000 +0000
++++ src/libsparql/Makefile.am	2027-01-02 07:23:02.120856900 +0000
+@@ -1,3 +1,6 @@
+-SUBDIRS         = lib src test #doc
++SUBDIRS         = src test #doc
+ EXTRA_DIST      = AUTHORS CREDITS README UNLICENSE VERSION
+ ACLOCAL_AMFLAGS = -I etc/aclocal
++
++pkgconfigdir = $(libdir)/pkgconfig
++pkgconfig_DATA = $(PACKAGE).pc
+--- origsrc/libsparql/configure.ac	2027-01-02 07:23:01.000000000 +0000
++++ src/libsparql/configure.ac	2027-01-02 07:23:02.118844800 +0000
+@@ -85,30 +85,14 @@ AX_ARG_ENABLE_FORMAT([xml], [XML])
+ AX_ARG_ENABLE_FORMAT([xslt], [XSLT])    # --enable-xslt/--disable-xslt
+ 
+ dnl Check for libraries:
+-# libyajl (libyajl-dev on Ubuntu, yajl on Mac OS X + MacPorts)
+-AS_IF([test "x$enable_json" != "xno"], [
+-  AC_CHECK_HEADERS([yajl/yajl_gen.h],
+-    AC_SEARCH_LIBS([yajl_gen_alloc], [yajl yajl_s],
+-      [AC_DEFINE([HAVE_LIBYAJL], [1], [Define to 1 if you have the libyajl shared library.])],
+-      AC_MSG_ERROR([*** Shared library libyajl not found; install http://lloyd.github.io/yajl/ ***])),
+-    AC_MSG_ERROR([*** Header file <yajl/yajl_gen.h> not found; install http://lloyd.github.io/yajl/ ***]))
+-])
+-AM_CONDITIONAL([HAVE_LIBYAJL], [test "x$enable_json" != "xno" && test "x$ac_res" != "xno"])
+ # libxml2 (libxml2-dev on Ubuntu, libxml2 on Mac OS X + MacPorts)
+ AS_IF([test "x$enable_xml" != "xno"], [
+   PKG_CHECK_MODULES([libxml2], [libxml-2.0 >= 2.7.8],
+     [AC_DEFINE([HAVE_LIBXML2], [1], [Define to 1 if you have the libxml2 shared library.])])
+ ])
+ AM_CONDITIONAL([HAVE_LIBXML2], [test "x$libxml2_LIBS" != "x"])
+-# libxqilla (libxqilla-dev on Ubuntu, xqilla on Mac OS X + MacPorts)
+-AS_IF([test "x$enable_xslt" != "xno"], [
+-  AC_CHECK_HEADERS([xqilla/xqilla-simple.hpp],
+-    AC_SEARCH_LIBS([createXQillaXQCImplementation], [xqilla],
+-      [AC_DEFINE([HAVE_LIBXQILLA], [1], [Define to 1 if you have the libxqilla shared library.])],
+-      AC_MSG_ERROR([*** Shared library libxqilla not found; install http://xqilla.sourceforge.net/ ***])),
+-    AC_MSG_ERROR([*** Header file <xqilla/xqilla-simple.hpp> not found; install http://xqilla.sourceforge.net/ ***]))
+-])
+-AM_CONDITIONAL([HAVE_LIBXQILLA], [test "x$enable_xslt" != "xno" && test "x$ac_res" != "xno"])
++
++PKG_CHECK_MODULES([LIBRFC], [librfc])
+ 
+ dnl Check for header files:
+ 
+@@ -143,4 +127,5 @@ AC_SUBST([PACKAGE_VERSION_MINOR], ["VERS
+ AC_SUBST([PACKAGE_VERSION_PATCH], ["VERSION_PATCH"])
+ AC_CONFIG_FILES([src/sparql++/version.h])
+ AH_BOTTOM([#include "libcompat.h"])
++AC_CONFIG_FILES([libsparql++.pc])
+ AC_OUTPUT
+--- origsrc/libsparql/lib/xml_writer.h	2027-01-02 07:23:01.000000000 +0000
++++ src/libsparql/lib/xml_writer.h	2027-01-02 07:23:02.118844800 +0000
+@@ -3,6 +3,7 @@
+ #ifndef XML_WRITER_H
+ #define XML_WRITER_H
+ 
++#include <libxml/xmlerror.h>
+ #include <libxml/xmlwriter.h>
+ 
+ #include <cassert>   /* for assert() */
+@@ -139,7 +140,7 @@ namespace {
+   protected:
+     void throw_error() {
+       /* @see http://www.xmlsoft.org/html/libxml-xmlerror.html#xmlGetLastError */
+-      xmlErrorPtr error = xmlGetLastError();
++      const xmlError* error = xmlGetLastError();
+       throw std::runtime_error(error->message); // TODO: use specific error class
+     }
+ 
+--- origsrc/libsparql/libsparql++.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libsparql/libsparql++.pc.in	2027-01-02 07:23:02.120856900 +0000
+@@ -0,0 +1,10 @@
++prefix=@prefix@
++exec_prefix=@exec_prefix@
++libdir=@libdir@
++includedir=@includedir@
++
++Name: libsparql++
++Description: SPARQL Protocol and RDF Query Language (SPARQL) library for C++14
++Version: @PACKAGE_VERSION_MAJOR@.@PACKAGE_VERSION_MINOR@.@PACKAGE_VERSION_PATCH@
++Libs: -L${libdir} -lsparql++
++Cflags: -I${includedir}
+--- origsrc/libsparql/src/sparql++/Makefile.am	2027-01-02 07:23:01.000000000 +0000
++++ src/libsparql/src/sparql++/Makefile.am	2027-01-02 07:23:02.122870600 +0000
+@@ -1,6 +1,8 @@
+ lib_LTLIBRARIES = libsparql++.la
+ 
+-libsparql___la_LIBADD = $(top_srcdir)/lib/librfcjson.la
++libsparql___la_CPPFLAGS = -I$(top_builddir)/src -I$(top_srcdir)/lib -I$(top_srcdir)/src
++libsparql___la_LIBADD = $(LIBRFC_LIBS)
++libsparql___la_LDFLAGS = -no-undefined
+ 
+ libsparql___la_SOURCES =  \
+   extern.cc               \
+@@ -52,13 +54,7 @@ if !DISABLE_XSLT
+   libsparql___la_SOURCES += writer/xslt.cc
+ endif
+ 
+-if HAVE_LIBYAJL
+-endif
+-
+ if HAVE_LIBXML2
+-  AM_CPPFLAGS += $(libxml2_CFLAGS)
++  libsparql___la_CPPFLAGS += $(libxml2_CFLAGS)
+   libsparql___la_LIBADD += $(libxml2_LIBS)
+ endif
+-
+-if HAVE_LIBXQILLA
+-endif
+--- origsrc/libsparql/test/Makefile.am	2027-01-02 07:23:01.000000000 +0000
++++ src/libsparql/test/Makefile.am	2027-01-02 07:23:02.122870600 +0000
+@@ -1,8 +1,8 @@
+-AM_CPPFLAGS += $(TEST_CPPFLAGS)
++AM_CPPFLAGS += $(TEST_CPPFLAGS) -I$(top_builddir)/src
+ AM_CXXFLAGS += $(TEST_CXXFLAGS)
+ AM_LDFLAGS  += $(TEST_LDFLAGS)
+ 
+-LDADD = $(top_srcdir)/src/sparql++/libsparql++.la
++LDADD = $(top_builddir)/src/sparql++/libsparql++.la
+ 
+ check_PROGRAMS = \
+   check_feature  \

@@ -1,0 +1,29 @@
+HOMEPAGE="https://sourceforge.net/projects/${PN}/"
+SRC_URI="mirror://sourceforge/${PN}/${P}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/i/isync/1.5.1-3/debian/patches/fix-build-with-openssl-4.patch
+"
+
+CATEGORY="Mail"
+SUMMARY="Tool to synchronize IMAP4 and Maildir mailboxes"
+DESCRIPTION="isync is a command line application which synchronizes mailboxes;
+currently Maildir and IMAP4 mailboxes are supported.  New messages, message
+deletions and flag changes can be propagated both ways.  isync is suitable for
+use in IMAP-disconnected mode."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libdb-devel
+	libsasl2-devel
+	libssl-devel
+	zlib-devel
+"
+
+src_test()
+{
+	cd ${B}
+	./src/mbsync.exe -v
+}

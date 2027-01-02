@@ -1,0 +1,36 @@
+HOMEPAGE="https://github.com/jaos/${PN}"
+SRC_URI="https://github.com/jaos/${PN}/archive/refs/tags/${PV}.tar.gz"
+
+CATEGORY="X11"
+SUMMARY="GTK version of slapt-get"
+DESCRIPTION="This is a GTK version of slapt-get."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	gettext
+	intltool
+	libgdk_pixbuf2.0-devel
+	libglib2.0-devel
+	libgpgme-devel
+	libgtk3-devel
+	libintl-devel
+	libpolkit-gobject1-devel
+	libslapt-devel
+	polkit
+"
+
+inherit meson
+
+src_test()
+{
+	# smoke test: gslapt starts, loads its DLLs, and exits 1 without a display
+	cd "${S}/_build.${CHOST}"
+	local out rc=0
+	out=$(DISPLAY= verbose ./src/gslapt.exe 2>&1) || rc=$?
+	echo "${out}"
+	test "${rc}" -eq 1 || error "unexpected exit status ${rc}"
+	echo "${out}" | grep -q "cannot open display" || error "unexpected output: ${out}"
+}

@@ -1,0 +1,35 @@
+HOMEPAGE="https://cityinthesky.co.uk/opensource/${PN}/"
+SRC_URI="https://github.com/dawbarton/${PN}/archive/refs/tags/v${PV}.tar.gz"
+
+CATEGORY="Graphics"
+SUMMARY="Small tool to convert PDF files into SVG"
+DESCRIPTION="pdf2svg is based on poppler and cairo and can convert pdf to svg
+files."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libcairo-devel
+	libglib2.0-devel
+	libpoppler-glib-devel
+"
+
+CYGPORT_USE_UNSTABLE_API=1
+src_patch_hook()
+{
+	cd ${origsrcdir}/${SRC_DIR}
+	sed -i -e "/^AC_INIT/s/0\.2\.1/${PV}/" configure.ac
+}
+
+src_test()
+{
+	# smoke test: verify pdf2svg.exe runs and prints usage
+	local out rc=0
+	cd ${B}
+	out=$(./pdf2svg.exe 2>&1) || rc=$?
+	echo "${out}"
+	[ "${rc}" -eq 254 ] || error "expected exit code 254, got ${rc}"
+	echo "${out}" | grep -q "Usage: pdf2svg" || error "expected usage message"
+}

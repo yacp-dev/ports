@@ -4,21 +4,25 @@ GIT_REV="c6f3f115d54a5279378e69c015c492cfe053fc5a"
 
 CATEGORY="Libs"
 SUMMARY="Small C helper library for storing sets of IPv4 and IPv6 addresses"
-DESCRIPTION="The ipset library provides C data types for storing sets of IP addresses, and
-maps of IP addresses to integers. It supports both IPv4 and IPv6 addresses.
-It's implemented using Binary Decision Diagrams (BDDs), which (we hypothesize)
-makes it space efficient for large sets."
+DESCRIPTION="The ipset library provides C data types for storing sets of IP
+addresses, and maps of IP addresses to integers. It supports both IPv4 and
+IPv6 addresses. It's implemented using Binary Decision Diagrams (BDDs), which
+(we hypothesize) makes it space efficient for large sets."
 
 LICENSE="BSD-3-Clause"
 LICENSE_SPDX="SPDX-License-Identifier: BSD-3-Clause"
 LICENSE_URI="COPYING"
 
-BUILD_REQUIRES="libcork-devel"
+BUILD_REQUIRES="
+	check
+	libcork-devel
+"
 
 inherit cmake
 inherit git
 
 CYGCMAKE_ARGS="
+	-DCMAKE_POLICY_VERSION_MINIMUM:STRING=3.5
 	-DENABLE_STATIC:BOOL=OFF
 	-DGIT_SHA1:STRING=${GIT_REV}
 	-DVERSION:STRING=1.1.1

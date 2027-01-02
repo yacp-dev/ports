@@ -1,0 +1,80 @@
+HOMEPAGE="https://sourceforge.net/projects/pqstego/"
+SRC_URI="mirror://sourceforge/pqstego/${P}.tar.gz"
+
+CATEGORY="Libs"
+SUMMARY="Library for Perturbed Quantization Steganography"
+DESCRIPTION="PQStego is a C implementation of J. Fridrich algorithm for
+embedding secret messages in JPEG images as described in her paper
+'Perturbed quantization steganography with wet paper codes'."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING"
+
+BUILD_REQUIRES="
+	libgsl-devel
+"
+
+src_test() {
+	# smoke test: verify libpqstego links and pq_check_capacity succeeds
+	cd "${B}"
+	cat > smoke.c <<-'EOF'
+		#include <stdio.h>
+		#include <string.h>
+		#include <pqstego/pq.h>
+
+		int main(void) {
+			pq_quant_t quant;
+			pq_block_t block;
+			pq_component_t comp;
+			pq_data_t data;
+			pq_parameter_t param;
+			uint32_t capacity = 999;
+
+			memcpy(quant.values, _pq_luminance_quant_tbl, sizeof(quant.values));
+			memset(&block, 0, sizeof(block));
+			comp.quant = &quant;
+			comp.block = &block;
+			comp.blocks = 1;
+
+			data.components = 1;
+			data.component = &comp;
+			data.size_x = 1;
+			data.size_y = 1;
+
+			param.password = (uint8_t *)"test";
+			param.pwlen = 4;
+			param.quality = 75;
+			param.header_size = 0;
+
+			if (pq_check_capacity(&data, &param, &capacity) != 0)
+				return 1;
+			printf("smoke ok: capacity=%u, msg=%s\n", capacity, PQ_ERROR_MSGS[0]);
+			return 0;
+		}
+	EOF
+	verbose ${CC} ${CFLAGS} -I"${S}/include" smoke.c -o smoke.exe \
+		"${B}/src/.libs/libpqstego.dll.a" ${LDFLAGS} || error "cannot link smoke.c"
+	PATH="${B}/src/.libs:${PATH}" verbose ./smoke.exe || error "smoke.exe failed"
+}
+
+PKG_NAMES="
+	${PN}
+	${PN}0
+	${PN}-devel
+"
+libpqstego_CONTENTS="
+	usr/share/doc/Cygwin
+	usr/share/doc/${PN}
+"
+libpqstego0_CONTENTS="
+	usr/bin/cyg*-0.dll
+"
+libpqstego_devel_CONTENTS="
+	usr/include
+	usr/lib
+	usr/share/doc/${P}
+"
+libpqstego_SUMMARY="${SUMMARY} (licensing & readmes)"
+libpqstego0_SUMMARY="${SUMMARY} (runtime)"
+libpqstego_devel_SUMMARY="${SUMMARY} (development)"

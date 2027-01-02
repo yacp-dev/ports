@@ -1,0 +1,32 @@
+HOMEPAGE="https://${PN}.org/"
+SRC_URI="https://git.datatipp.se/dspiljar/${PN}/archive/${PV}.tar.gz"
+PATCH_URI="
+	https://sources.debian.org/data/main/m/mboxgrep/0.7.13-1/debian/patches/manpages_typos.patch
+	https://aur.archlinux.org/cgit/aur.git/plain/pcre2-8bit.patch?h=mboxgrep&id=1abb53f231533dd02967eab4cc928d51acf710cb
+	https://raw.githubusercontent.com/gentoo/gentoo/6a3644bf2f9aace46ad9bbab2e4f3bccd747079e/net-mail/mboxgrep/files/mboxgrep-0.7.13-rm_getopt.patch
+	https://raw.githubusercontent.com/gentoo/gentoo/6a3644bf2f9aace46ad9bbab2e4f3bccd747079e/net-mail/mboxgrep/files/mboxgrep-0.7.13-fix_c23.patch
+"
+SRC_DIR="${PN}"
+
+CATEGORY="Mail"
+SUMMARY="Scan a mailbox for messages matching a regular expression"
+DESCRIPTION="mboxgrep is a small utility that scans a mailbox for messages
+matching a regular expression. Found messages can be either displayed on
+standard output, counted, deleted, piped to a shell command or written to
+another mailbox."
+
+LICENSE="GPL-2.0-or-later"
+LICENSE_SPDX="SPDX-License-Identifier: GPL-2.0-or-later"
+LICENSE_URI="COPYING.md"
+
+BUILD_REQUIRES="
+	libbz2-devel
+	libpcre2-devel
+	zlib-devel
+"
+
+src_test()
+{
+	cd ${B}
+	./src/${PN}.exe -V
+}

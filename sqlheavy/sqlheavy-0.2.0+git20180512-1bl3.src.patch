@@ -1,0 +1,83 @@
+--- origsrc/sqlheavy/docs/Makefile.am	2027-01-02 10:15:35.000000000 +0000
++++ src/sqlheavy/docs/Makefile.am	2027-01-02 10:15:36.526223200 +0000
+@@ -55,8 +55,8 @@ gtkdoc:
+ 	$(VALADOC) \
+ 		-X --ignore-headers \
+ 		-X $(top_srcdir)/sqlheavy/sqlheavy-@SQLHEAVY_API_VERSION@-internal.h \
+-		-X $(top_srcdir)/sqlheavy/SQLHeavy.h \
+-		-X $(top_srcdir)/sqlheavy/config.h \
++		-X $(top_builddir)/sqlheavy/SQLHeavy.h \
++		-X $(top_builddir)/sqlheavy/config.h \
+ 		-X -l -X $(top_srcdir)/sqlheavy/.libs/libsqlheavy@SQLHEAVY_API_VERSION@.so \
+ 		-o gtkdoc \
+ 		--doclet gtkdoc \
+@@ -75,7 +75,6 @@ install-data-hook: devhelp gtkdoc
+ 	$(INSTALL_DATA) -t $(DESTDIR)$(datadir)/devhelp/books/SQLHeavy devhelp/SQLHeavy/*.*
+ 	$(INSTALL_DATA) -t $(DESTDIR)$(datadir)/devhelp/books/SQLHeavy/img devhelp/SQLHeavy/img/*
+ 	$(MKDIR_P) $(DESTDIR)$(datadir)/gtk-doc/html/SQLHeavy
+-	cp -R gtkdoc/html $(DESTDIR)$(datadir)/gtk-doc/html/SQLHeavy
+ 
+ all: valadoc devhelp gtkdoc
+ 
+--- origsrc/sqlheavy/examples/Makefile.am	2027-01-02 10:15:35.000000000 +0000
++++ src/sqlheavy/examples/Makefile.am	2027-01-02 10:15:36.528435100 +0000
+@@ -16,8 +16,10 @@ noinst_PROGRAMS = \
+ 	$(NULL)
+ 
+ AM_VALAFLAGS = \
++	--vapidir $(top_builddir)/sqlheavy \
+ 	--vapidir $(top_srcdir)/sqlheavy \
+ 	--pkg sqlheavy-$(SQLHEAVY_API_VERSION) \
++	--pkg gio-2.0 \
+ 	$(NULL)
+ 
+ AM_CFLAGS = \
+--- origsrc/sqlheavy/sqlheavy/Makefile.am	2027-01-02 10:15:35.000000000 +0000
++++ src/sqlheavy/sqlheavy/Makefile.am	2027-01-02 10:15:36.528435100 +0000
+@@ -73,6 +73,7 @@ libsqlheavy@SQLHEAVY_API_VERSION@_la_CFL
+ 	$(NULL)
+ 
+ libsqlheavy@SQLHEAVY_API_VERSION@_la_LDFLAGS = \
++	-no-undefined \
+ 	$(GIO_LIBS) \
+ 	$(GLIB_LIBS) \
+ 	$(GMODULE_LIBS) \
+--- origsrc/sqlheavy/sqlheavy/sqlheavy-database.vala	2027-01-02 10:15:35.000000000 +0000
++++ src/sqlheavy/sqlheavy/sqlheavy-database.vala	2027-01-02 10:15:36.530881700 +0000
+@@ -17,7 +17,7 @@ namespace SQLHeavy {
+      * List of registered user functions and their respective user data
+      */
+     private GLib.HashTable <string, UserFunction.UserFuncData> user_functions =
+-      new GLib.HashTable <string, UserFunction.UserFuncData>.full (GLib.str_hash, GLib.str_equal, GLib.g_free, GLib.g_object_unref);
++      new GLib.HashTable <string, UserFunction.UserFuncData> (GLib.str_hash, GLib.str_equal);
+ 
+     /**
+      * List of all SQLHeavy.Table objects, used for change notification
+@@ -1011,7 +1011,7 @@ namespace SQLHeavy {
+      * @return a hash table of tables, with the key being the table name
+      */
+     public GLib.HashTable<string, SQLHeavy.Table> get_tables () throws SQLHeavy.Error {
+-      var ht = new GLib.HashTable<string, SQLHeavy.Table>.full (GLib.str_hash, GLib.str_equal, GLib.g_free, GLib.g_object_unref);
++      var ht = new GLib.HashTable<string, SQLHeavy.Table> (GLib.str_hash, GLib.str_equal);
+ 
+       var result = this.prepare ("SELECT `name` FROM `SQLITE_MASTER` WHERE `type` = 'table';").execute (null);
+       while ( !result.finished ) {
+--- origsrc/sqlheavy/sqlheavy/sqlheavy-user-functions.vala	2027-01-02 10:15:35.000000000 +0000
++++ src/sqlheavy/sqlheavy/sqlheavy-user-functions.vala	2027-01-02 10:15:36.532146200 +0000
+@@ -31,7 +31,6 @@ namespace SQLHeavy {
+     /**
+      * Context data for a user function
+      */
+-    [Compact]
+     internal class UserFuncData : GLib.Object {
+       public weak     Database         db;
+       public            string       name;
+@@ -137,7 +136,7 @@ namespace SQLHeavy {
+             else {
+               GLib.Memory.copy (&this._data, this.ctx.aggregate ((int)sizeof (GLib.HashTable)), sizeof (GLib.HashTable));
+               if ( this._data == null )
+-                this._data = g_hash_table_ref (new GLib.HashTable<string, GLib.Value?>.full (GLib.str_hash, GLib.str_equal, GLib.g_free, GLib.g_object_unref));
++                this._data = g_hash_table_ref (new GLib.HashTable<string, GLib.Value?> (GLib.str_hash, GLib.str_equal));
+             }
+           }
+ 

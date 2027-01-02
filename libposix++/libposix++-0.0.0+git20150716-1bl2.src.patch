@@ -1,5 +1,5 @@
---- origsrc/libposix/Makefile.am	2025-04-30 14:51:34.000000000 +0900
-+++ src/libposix/Makefile.am	2025-04-30 16:14:16.772091500 +0900
+--- origsrc/libposix/Makefile.am	2027-01-02 07:11:39.000000000 +0000
++++ src/libposix/Makefile.am	2027-01-02 07:11:40.234800300 +0000
 @@ -1,3 +1,6 @@
  SUBDIRS         = lib src test #doc
  EXTRA_DIST      = AUTHORS CREDITS README UNLICENSE VERSION
@@ -7,16 +7,16 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/libposix/configure.ac	2025-04-30 14:51:34.000000000 +0900
-+++ src/libposix/configure.ac	2025-04-30 16:14:16.787715600 +0900
+--- origsrc/libposix/configure.ac	2027-01-02 07:11:39.000000000 +0000
++++ src/libposix/configure.ac	2027-01-02 07:11:40.234800300 +0000
 @@ -138,4 +138,5 @@ AC_SUBST([PACKAGE_VERSION_MINOR], ["VERS
  AC_SUBST([PACKAGE_VERSION_PATCH], ["VERSION_PATCH"])
  AC_CONFIG_FILES([src/posix++/version.h])
  AH_BOTTOM([#include "libcompat.h"])
 +AC_CONFIG_FILES([libposix++.pc])
  AC_OUTPUT
---- origsrc/libposix/libposix++.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/libposix/libposix++.pc.in	2025-04-30 16:28:00.148490000 +0900
+--- origsrc/libposix/libposix++.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/libposix/libposix++.pc.in	2027-01-02 07:11:40.234800300 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -28,8 +28,8 @@
 +Version: @PACKAGE_VERSION_MAJOR@.@PACKAGE_VERSION_MINOR@.@PACKAGE_VERSION_PATCH@
 +Libs: -L${libdir} -lposix++
 +Cflags: -I${includedir}
---- origsrc/libposix/src/posix++/Makefile.am	2025-04-30 14:51:34.000000000 +0900
-+++ src/libposix/src/posix++/Makefile.am	2025-04-30 14:57:21.699583600 +0900
+--- origsrc/libposix/src/posix++/Makefile.am	2027-01-02 07:11:39.000000000 +0000
++++ src/libposix/src/posix++/Makefile.am	2027-01-02 07:11:40.236565900 +0000
 @@ -1,9 +1,12 @@
  AM_CPPFLAGS     = -I$(top_srcdir)/lib -I$(top_srcdir)/src -iquote $(srcdir)
  AM_CXXFLAGS     = -Wall -Wextra -pipe
@@ -44,8 +44,8 @@
  libposix___la_SOURCES =   \
    descriptor.cc           \
    directory.cc            \
---- origsrc/libposix/src/posix++/message_queue.cc	2025-04-30 14:51:35.000000000 +0900
-+++ src/libposix/src/posix++/message_queue.cc	2025-04-30 15:01:06.186536500 +0900
+--- origsrc/libposix/src/posix++/message_queue.cc	2027-01-02 07:11:39.000000000 +0000
++++ src/libposix/src/posix++/message_queue.cc	2027-01-02 07:11:40.236565900 +0000
 @@ -17,8 +17,10 @@
  
  using namespace posix;
@@ -57,8 +57,8 @@
  
  message_queue
  message_queue::open(const std::string& name,
---- origsrc/libposix/src/posix++/stdio.cc	2025-04-30 14:51:35.000000000 +0900
-+++ src/libposix/src/posix++/stdio.cc	2025-04-30 15:03:36.866260300 +0900
+--- origsrc/libposix/src/posix++/stdio.cc	2027-01-02 07:11:39.000000000 +0000
++++ src/libposix/src/posix++/stdio.cc	2027-01-02 07:11:40.236565900 +0000
 @@ -22,6 +22,16 @@ static struct {
    std::array<std::uint8_t, sizeof(descriptor)> standard_error;
  } static_data;
@@ -76,8 +76,8 @@
  const descriptor&
  posix::standard_input() noexcept {
    static const descriptor* const stdin =
---- origsrc/libposix/test/Makefile.am	2025-04-30 14:51:35.000000000 +0900
-+++ src/libposix/test/Makefile.am	2025-04-30 15:06:32.415686600 +0900
+--- origsrc/libposix/test/Makefile.am	2027-01-02 07:11:39.000000000 +0000
++++ src/libposix/test/Makefile.am	2027-01-02 07:11:40.236565900 +0000
 @@ -1,8 +1,8 @@
 -AM_CPPFLAGS += $(TEST_CPPFLAGS)
 +AM_CPPFLAGS += $(TEST_CPPFLAGS) -I$(top_builddir)/src -I$(top_builddir)/src/posix++

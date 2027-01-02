@@ -1,5 +1,5 @@
---- origsrc/machinery/Makefile.am	2025-04-30 09:21:34.000000000 +0900
-+++ src/machinery/Makefile.am	2025-04-30 09:46:03.878027100 +0900
+--- origsrc/machinery/Makefile.am	2027-01-02 09:19:12.000000000 +0000
++++ src/machinery/Makefile.am	2027-01-02 09:19:13.617464700 +0000
 @@ -1,3 +1,6 @@
  SUBDIRS         = src test #doc
  EXTRA_DIST      = AUTHORS CREDITS README UNLICENSE VERSION
@@ -7,16 +7,16 @@
 +
 +pkgconfigdir = $(libdir)/pkgconfig
 +pkgconfig_DATA = $(PACKAGE).pc
---- origsrc/machinery/configure.ac	2025-04-30 09:21:34.000000000 +0900
-+++ src/machinery/configure.ac	2025-04-30 09:46:03.892894500 +0900
+--- origsrc/machinery/configure.ac	2027-01-02 09:19:12.000000000 +0000
++++ src/machinery/configure.ac	2027-01-02 09:19:13.617464700 +0000
 @@ -124,4 +124,5 @@ AC_SUBST([PACKAGE_VERSION_MAJOR], ["VERS
  AC_SUBST([PACKAGE_VERSION_MINOR], ["VERSION_MINOR"])
  AC_SUBST([PACKAGE_VERSION_PATCH], ["VERSION_PATCH"])
  AC_CONFIG_FILES([src/machinery/version.h ffi/lisp/machinery.asd])
 +AC_CONFIG_FILES([machinery.pc])
  AC_OUTPUT
---- origsrc/machinery/machinery.pc.in	1970-01-01 09:00:00.000000000 +0900
-+++ src/machinery/machinery.pc.in	2025-04-30 10:19:23.756793900 +0900
+--- origsrc/machinery/machinery.pc.in	1970-01-01 00:00:00.000000000 +0000
++++ src/machinery/machinery.pc.in	2027-01-02 09:19:13.619483100 +0000
 @@ -0,0 +1,10 @@
 +prefix=@prefix@
 +exec_prefix=@exec_prefix@
@@ -28,8 +28,8 @@
 +Version: @PACKAGE_VERSION_MAJOR@.@PACKAGE_VERSION_MINOR@.@PACKAGE_VERSION_PATCH@
 +Libs: -L${libdir} -lmachinery
 +Cflags: -I${includedir}
---- origsrc/machinery/src/machinery/Makefile.am	2025-04-30 09:21:34.000000000 +0900
-+++ src/machinery/src/machinery/Makefile.am	2025-04-30 09:32:17.050975400 +0900
+--- origsrc/machinery/src/machinery/Makefile.am	2027-01-02 09:19:12.000000000 +0000
++++ src/machinery/src/machinery/Makefile.am	2027-01-02 09:19:13.619483100 +0000
 @@ -1,5 +1,8 @@
  lib_LTLIBRARIES = libmachinery.la
  
@@ -39,8 +39,8 @@
  libmachinery_la_SOURCES = \
    extern.cc               \
    feature.cc              \
---- origsrc/machinery/test/Makefile.am	2025-04-30 09:21:34.000000000 +0900
-+++ src/machinery/test/Makefile.am	2025-04-30 09:36:31.126261800 +0900
+--- origsrc/machinery/test/Makefile.am	2027-01-02 09:19:12.000000000 +0000
++++ src/machinery/test/Makefile.am	2027-01-02 09:19:13.619483100 +0000
 @@ -1,8 +1,8 @@
 -AM_CPPFLAGS += $(TEST_CPPFLAGS)
 +AM_CPPFLAGS += $(TEST_CPPFLAGS) -I$(top_builddir)/src -I$(top_builddir)/src/machinery
